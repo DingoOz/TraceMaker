@@ -1,0 +1,220 @@
+{
+ "bundle_conns": 0,
+ "bundle_groups": 0,
+ "bundle_lanes": 0,
+ "bundle_spines": 0,
+ "completion_pct": 89.92,
+ "connections": 119,
+ "copper_layers": 2,
+ "escape_corridor_mm": 0.0,
+ "escape_corridors": 0,
+ "escape_reclaimed": 0,
+ "expansions": 254623,
+ "failures": [
+  "Net-(R3-Pad1): U1.3 -> R3.1  ()",
+  "Net-(D1-Pad1): 7.1 -> R5.1  ()",
+  "Net-(D11-Pad1): 5.1 -> R7.1  ()",
+  "Net-(D10-Pad1): 6.1 -> R6.1  ()",
+  "/status1: U1.31 -> ERR.2  ()",
+  "/switch2: U1.11 -> K2.2  ()",
+  "/col1: U1.40 -> R6.2  ()",
+  "/row2: U1.26 -> 4.2  ()",
+  "/row4: U1.29 -> PROG.2  ()",
+  "/row0: U1.27 -> 4_2.2  ()",
+  "/col0: U1.41 -> R5.2  ()",
+  "/switch1: U1.10 -> K1.2  ()"
+ ],
+ "open": 12,
+ "package_pin_edges": 15,
+ "pitch_mm": 0.075,
+ "routed": 107,
+ "run": {
+  "board": "unrouted.kicad_pcb",
+  "date": "2026-11-28T12:58:31Z",
+  "input": "/home/dingo/Programming/TraceMaker/bench/data/freerouting/scripts/benchmark/fixtures/PCBench/kitspace_threeboard/unrouted.kicad_pcb",
+  "options": [
+   {
+    "name": "--output",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_kitspace_threeboard_250000_after.kicad_pcb"
+   },
+   {
+    "name": "--work",
+    "value": "250000"
+   },
+   {
+    "name": "--fast-bends",
+    "value": "false"
+   },
+   {
+    "name": "--no-gpu",
+    "value": "true"
+   },
+   {
+    "name": "--no-kb",
+    "value": "true"
+   },
+   {
+    "name": "--threads",
+    "value": "1"
+   },
+   {
+    "name": "--variants",
+    "value": "1"
+   },
+   {
+    "name": "--record",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_kitspace_threeboard_250000_after.jsonl"
+   },
+   {
+    "name": "--json",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_kitspace_threeboard_250000_after.route.json"
+   }
+  ],
+  "output": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_kitspace_threeboard_250000_after.kicad_pcb",
+  "seed": 1,
+  "threads": 1,
+  "time_limit_s": 120.0,
+  "variants": 1,
+  "version": "0.11.0",
+  "work_budget": 250000
+ },
+ "seconds": 0.776086482,
+ "style": {
+  "acute_angles": 0,
+  "arcs": 0,
+  "bends": 121,
+  "bends_per_connection": 0.7658,
+  "connections": 158,
+  "detour_length_mm": 833.934633,
+  "detour_octile_mm": 772.995208,
+  "detour_ratio": 1.0788,
+  "length_mm": 833.934633,
+  "long_detours": 3,
+  "off_angle_segments": 30,
+  "segments": 296,
+  "short_segments": 6,
+  "stair_steps": 0,
+  "vias": 24
+ },
+ "time_limited": false,
+ "tracks": 296,
+ "tunnels": 0,
+ "variant": 0,
+ "variant_name": "",
+ "variant_seconds": 0.76719432,
+ "vias": 24,
+ "work": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 293814,
+   "commits": 107,
+   "expansions": 254623,
+   "field_cells": 2716074,
+   "fields": 21,
+   "fixed_checks": 384600,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 109
+  },
+  "negotiation": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 293814,
+   "commits": 107,
+   "expansions": 254623,
+   "field_cells": 2716074,
+   "fields": 21,
+   "fixed_checks": 384600,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 109
+  }
+ },
+ "work_all_variants": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 293814,
+   "commits": 107,
+   "expansions": 254623,
+   "field_cells": 2716074,
+   "fields": 21,
+   "fixed_checks": 384600,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 109
+  },
+  "negotiation": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 293814,
+   "commits": 107,
+   "expansions": 254623,
+   "field_cells": 2716074,
+   "fields": 21,
+   "fixed_checks": 384600,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 109
+  }
+ }
+}

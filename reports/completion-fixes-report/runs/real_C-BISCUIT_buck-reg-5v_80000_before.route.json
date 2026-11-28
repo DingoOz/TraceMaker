@@ -1,0 +1,213 @@
+{
+ "bundle_conns": 0,
+ "bundle_groups": 0,
+ "bundle_lanes": 0,
+ "bundle_spines": 0,
+ "completion_pct": 90.91,
+ "connections": 55,
+ "copper_layers": 2,
+ "escape_corridor_mm": 0.0,
+ "escape_corridors": 0,
+ "escape_reclaimed": 0,
+ "expansions": 95589,
+ "failures": [
+  "/FB: C4.2 -> U1.7  (boxed in (target); escapes/neck-down: out of budget; via retry: out of budget)",
+  "GND: U1.10 -> C3.2  ()",
+  "GND: R5.2 -> C11.2  ()",
+  "+5V: U1.12 -> R8.1  ()",
+  "+5V: C11.1 -> U1.12  ()"
+ ],
+ "open": 5,
+ "package_pin_edges": 3,
+ "pitch_mm": 0.075,
+ "routed": 50,
+ "run": {
+  "board": "unrouted.kicad_pcb",
+  "date": "2026-11-28T12:58:25Z",
+  "input": "/home/dingo/Programming/TraceMaker/bench/data/freerouting/scripts/benchmark/fixtures/PCBench/C-BISCUIT_buck-reg-5v/unrouted.kicad_pcb",
+  "options": [
+   {
+    "name": "--output",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_C-BISCUIT_buck-reg-5v_80000_before.kicad_pcb"
+   },
+   {
+    "name": "--work",
+    "value": "80000"
+   },
+   {
+    "name": "--fast-bends",
+    "value": "false"
+   },
+   {
+    "name": "--no-gpu",
+    "value": "true"
+   },
+   {
+    "name": "--no-kb",
+    "value": "true"
+   },
+   {
+    "name": "--threads",
+    "value": "1"
+   },
+   {
+    "name": "--variants",
+    "value": "1"
+   },
+   {
+    "name": "--record",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_C-BISCUIT_buck-reg-5v_80000_before.jsonl"
+   },
+   {
+    "name": "--json",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_C-BISCUIT_buck-reg-5v_80000_before.route.json"
+   }
+  ],
+  "output": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/real_C-BISCUIT_buck-reg-5v_80000_before.kicad_pcb",
+  "seed": 1,
+  "threads": 1,
+  "time_limit_s": 120.0,
+  "variants": 1,
+  "version": "0.11.0",
+  "work_budget": 80000
+ },
+ "seconds": 0.233572452,
+ "style": {
+  "acute_angles": 0,
+  "arcs": 0,
+  "bends": 31,
+  "bends_per_connection": 0.4429,
+  "connections": 70,
+  "detour_length_mm": 273.258927,
+  "detour_octile_mm": 265.075967,
+  "detour_ratio": 1.0309,
+  "length_mm": 273.258927,
+  "long_detours": 0,
+  "off_angle_segments": 4,
+  "segments": 104,
+  "short_segments": 8,
+  "stair_steps": 0,
+  "vias": 4
+ },
+ "time_limited": false,
+ "tracks": 104,
+ "tunnels": 0,
+ "variant": 0,
+ "variant_name": "",
+ "variant_seconds": 0.229109886,
+ "vias": 4,
+ "work": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 105180,
+   "commits": 50,
+   "expansions": 95589,
+   "field_cells": 362876,
+   "fields": 5,
+   "fixed_checks": 153619,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 52
+  },
+  "negotiation": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 105180,
+   "commits": 50,
+   "expansions": 95589,
+   "field_cells": 362876,
+   "fields": 5,
+   "fixed_checks": 153619,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 52
+  }
+ },
+ "work_all_variants": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 105180,
+   "commits": 50,
+   "expansions": 95589,
+   "field_cells": 362876,
+   "fields": 5,
+   "fixed_checks": 153619,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 52
+  },
+  "negotiation": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 105180,
+   "commits": 50,
+   "expansions": 95589,
+   "field_cells": 362876,
+   "fields": 5,
+   "fixed_checks": 153619,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 52
+  }
+ }
+}
