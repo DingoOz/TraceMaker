@@ -194,7 +194,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:aa0f189b7633b13c4be7e30662ee69148"><td class="mdescLeft">&#160;</td><td class="mdescRight">equivalent track length of one via  <br /></td></tr>
 <tr class="memitem:aa945e2391a7cc659b3bebfc8b98b1f3d" id="r_aa945e2391a7cc659b3bebfc8b98b1f3d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa945e2391a7cc659b3bebfc8b98b1f3d">allow_vias</a> = true</td></tr>
 <tr class="memitem:af4aa3a6ffc361d12eb8a0edd2be733aa" id="r_af4aa3a6ffc361d12eb8a0edd2be733aa"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4aa3a6ffc361d12eb8a0edd2be733aa">via_retry</a> = false</td></tr>
-<tr class="memdesc:af4aa3a6ffc361d12eb8a0edd2be733aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">D153 (M22 item 5): a search that stopped at its expansion cap is searched again at once with cheap vias and its busiest layer dearer.  <br /></td></tr>
+<tr class="memdesc:af4aa3a6ffc361d12eb8a0edd2be733aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">D153 (M22 item 5): a strict search that hit its expansion cap or exact check is searched again at once with cheap vias and its busiest layer dearer.  <br /></td></tr>
 <tr class="memitem:a0665e700d1b29a7b840ca9e21354d37e" id="r_a0665e700d1b29a7b840ca9e21354d37e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0665e700d1b29a7b840ca9e21354d37e">polish_fraction</a> = 0</td></tr>
 <tr class="memdesc:a0665e700d1b29a7b840ca9e21354d37e"><td class="mdescLeft">&#160;</td><td class="mdescRight">share of the budget reserved for rebuilding the open connections of the best state (doc 16)  <br /></td></tr>
 <tr class="memitem:afd870146215ec6d90e00b0bebf2455fc" id="r_afd870146215ec6d90e00b0bebf2455fc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd870146215ec6d90e00b0bebf2455fc">polish_trials</a> = 20</td></tr>
@@ -3784,7 +3784,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>D153 (M22 item 5): a search that stopped at its expansion cap is searched again at once with cheap vias and its busiest layer dearer. </p>
+<p>D153 (M22 item 5): a strict search that hit its expansion cap or exact check is searched again at once with cheap vias and its busiest layer dearer. </p>
 
 <p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00087">87</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
 

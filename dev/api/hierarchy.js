@@ -236,6 +236,7 @@ var hierarchy =
     [ "tmk::drc::RuleEngine", "classtmk_1_1drc_1_1RuleEngine.html", null ],
     [ "tmk::crules::RuleOverride", "structtmk_1_1crules_1_1RuleOverride.html", null ],
     [ "tmk::crules::RuleSpec", "structtmk_1_1crules_1_1RuleSpec.html", null ],
+    [ "tmk::route::Obstacles::ScopedUnrippable", "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html", null ],
     [ "tmk::place::Seg", "structtmk_1_1place_1_1Seg.html", null ],
     [ "tmk::server::ServerOptions", "structtmk_1_1server_1_1ServerOptions.html", null ],
     [ "tmk::session::Session", "classtmk_1_1session_1_1Session.html", null ],

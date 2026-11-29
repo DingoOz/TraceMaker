@@ -1,5 +1,6 @@
 var classtmk_1_1route_1_1Obstacles =
 [
+    [ "ScopedUnrippable", "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html", "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable" ],
     [ "Obstacles", "classtmk_1_1route_1_1Obstacles.html#a6a67fdf51d9ed081372e827bedb19f20", null ],
     [ "add_track", "classtmk_1_1route_1_1Obstacles.html#a240637856e47839924c5579096ce0a0f", null ],
     [ "add_via", "classtmk_1_1route_1_1Obstacles.html#a183792e0aa645ffd31ec30c3c60892d7", null ],
@@ -37,10 +38,12 @@ var classtmk_1_1route_1_1Obstacles =
     [ "set_soft_mask_graphics", "classtmk_1_1route_1_1Obstacles.html#abee58207b170329c9da445dbbc8ac9cf", null ],
     [ "set_soft_pad_masks", "classtmk_1_1route_1_1Obstacles.html#a837385d24a76d8570a0ef8876cfd0440", null ],
     [ "set_soft_zones", "classtmk_1_1route_1_1Obstacles.html#a00443be5a1dcd9ff0578e4c23bbcae7c", null ],
+    [ "set_unrippable", "classtmk_1_1route_1_1Obstacles.html#a898e58c737e3ff89f12c52d6a0ecf725", null ],
     [ "set_via_mask", "classtmk_1_1route_1_1Obstacles.html#ac0c6c1c3cecaf5888b95b33601dc3549", null ],
     [ "set_vias_off_pads", "classtmk_1_1route_1_1Obstacles.html#a451fee044d9bcab86f6da42f58f52fc8", null ],
     [ "soft_zones", "classtmk_1_1route_1_1Obstacles.html#abe35656ad438f45fefcf26c9fee057b1", null ],
     [ "track_disallowed", "classtmk_1_1route_1_1Obstacles.html#a723bb57be80457725e04a4cb5f5ca107", null ],
+    [ "unrippable", "classtmk_1_1route_1_1Obstacles.html#a24eb519416777fb81e93ef233fb8c592", null ],
     [ "via_disallowed", "classtmk_1_1route_1_1Obstacles.html#a0473884ad75efb3424a19e43ddbc172e", null ],
     [ "via_mask", "classtmk_1_1route_1_1Obstacles.html#abbc4f460a26b46e9735d15bd2c81adbd", null ],
     [ "via_ok", "classtmk_1_1route_1_1Obstacles.html#a962d182c7ada181e8c809e99825b11ae", null ],

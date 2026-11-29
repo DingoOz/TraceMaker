@@ -95,7 +95,8 @@ $(function(){initNavTree('obstacles_8hpp.html','',''); });
 
 <p>Obstacle model for routing: every copper item, hole, board edge and keepout, with exact legality tests that use the DRC's rule engine, so the router and the DRC can never disagree about what is legal.  
 <a href="#details">More...</a></p>
-<div class="textblock"><code>#include &lt;functional&gt;</code><br />
+<div class="textblock"><code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
@@ -111,6 +112,8 @@ $(function(){initNavTree('obstacles_8hpp.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:tmk_3A_3Aroute_3A_3AObstacles" id="r_tmk_3A_3Aroute_3A_3AObstacles"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1Obstacles.html">tmk::route::Obstacles</a></td></tr>
+<tr class="memitem:tmk_3A_3Aroute_3A_3AObstacles_3A_3AScopedUnrippable" id="r_tmk_3A_3Aroute_3A_3AObstacles_3A_3AScopedUnrippable"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html">tmk::route::Obstacles::ScopedUnrippable</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">RAII guard installing an unrippable-owner mask on an <a class="el" href="classtmk_1_1route_1_1Obstacles.html">Obstacles</a> instance for the current scope.  <a href="classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
