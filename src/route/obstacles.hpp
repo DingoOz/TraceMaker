@@ -2,6 +2,7 @@
 #pragma once
 // Obstacle model for routing: every copper item, hole, board edge and keepout, with exact legality tests that
 // use the DRC's rule engine, so the router and the DRC can never disagree about what is legal.
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -128,6 +129,27 @@ class Obstacles {
   // checks of one deliberate via in pad (the router's --via-in-pad).
   void set_vias_off_pads(bool on, Coord max_pad) { vias_off_pads_ = on; vias_off_pads_max_ = max_pad; }
   void set_pad_via_exempt(bool on) const { pad_via_exempt_ = on; }
+  // Marks routed connection owners (indexed by owner id, non-zero = unrippable) that soft/negotiated queries
+  // treat as blocked (2) instead of rippable (1). Null means all routed owners are rippable.
+  void set_unrippable(const std::vector<std::uint8_t>* owners) const { unrippable_ = owners; }
+  // Current unrippable-owner mask, or null when all routed owners are rippable.
+  const std::vector<std::uint8_t>* unrippable() const { return unrippable_; }
+  // RAII guard installing an unrippable-owner mask on an Obstacles instance for the current scope.
+  class ScopedUnrippable {
+   public:
+    // Sets `owners` as the active unrippable mask on `obs` until this guard leaves scope.
+    ScopedUnrippable(const Obstacles& obs, const std::vector<std::uint8_t>* owners) : obs_(obs), prev_(obs.unrippable()) {
+      obs_.set_unrippable(owners);
+    }
+    // Restores the previous unrippable-owner mask on `obs`.
+    ~ScopedUnrippable() { obs_.set_unrippable(prev_); }
+    ScopedUnrippable(const ScopedUnrippable&) = delete;
+    ScopedUnrippable& operator=(const ScopedUnrippable&) = delete;
+
+   private:
+    const Obstacles& obs_;
+    const std::vector<std::uint8_t>* prev_;
+  };
   // Reference path: test probes against every edge of a zone fill instead of the fill's edge index (the answers
   // are the same; tests/test_design_rules.cpp).
   void set_linear_zone_tests(bool on) { linear_zone_tests_ = on; }
@@ -203,6 +225,10 @@ class Obstacles {
   bool vias_off_pads_ = false;
   Coord vias_off_pads_max_ = 2'000'000;
   mutable bool pad_via_exempt_ = false;
+  mutable const std::vector<std::uint8_t>* unrippable_ = nullptr;
+  bool is_rippable(int owner) const {
+    return owner >= 0 && (!unrippable_ || static_cast<std::size_t>(owner) >= unrippable_->size() || (*unrippable_)[static_cast<std::size_t>(owner)] == 0);
+  }
   bool via_keeps_off(const drc::CopperItem& it) const;
   std::vector<std::pair<geom::Shape, const model::Zone*>> keepouts_;
   std::vector<geom::Shape> mask_open_[2];  // solder-mask openings drawn as graphics (front, back)

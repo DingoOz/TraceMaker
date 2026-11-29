@@ -1,0 +1,249 @@
+{
+ "bundle_conns": 0,
+ "bundle_groups": 0,
+ "bundle_lanes": 0,
+ "bundle_spines": 0,
+ "completion_pct": 50.0,
+ "connections": 2,
+ "copper_layers": 2,
+ "escape_corridor_mm": 0.0,
+ "escape_corridors": 0,
+ "escape_reclaimed": 0,
+ "expansions": 10023,
+ "failures": [
+  "N_MAIN: M1.1 -> M2.1  ()"
+ ],
+ "open": 1,
+ "package_pin_edges": 0,
+ "pitch_mm": 0.1,
+ "routed": 1,
+ "run": {
+  "board": "case4_via_retry.kicad_pcb",
+  "date": "2026-11-28T13:03:55Z",
+  "input": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/boards/case4_via_retry.kicad_pcb",
+  "options": [
+   {
+    "name": "--output",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/case4_no_retry.kicad_pcb"
+   },
+   {
+    "name": "--work",
+    "value": "25000"
+   },
+   {
+    "name": "--pitch-um",
+    "value": "100"
+   },
+   {
+    "name": "--via-cost-mm",
+    "value": "20.0"
+   },
+   {
+    "name": "",
+    "value": "1"
+   },
+   {
+    "name": "",
+    "value": "-40"
+   },
+   {
+    "name": "--no-rip-up",
+    "value": "false"
+   },
+   {
+    "name": "--no-via-retry",
+    "value": "false"
+   },
+   {
+    "name": "",
+    "value": "2000"
+   },
+   {
+    "name": "--no-optimize",
+    "value": "false"
+   },
+   {
+    "name": "--fast-bends",
+    "value": "false"
+   },
+   {
+    "name": "--no-gpu",
+    "value": "true"
+   },
+   {
+    "name": "",
+    "value": "0"
+   },
+   {
+    "name": "--no-field",
+    "value": "false"
+   },
+   {
+    "name": "--no-kb",
+    "value": "true"
+   },
+   {
+    "name": "--threads",
+    "value": "1"
+   },
+   {
+    "name": "--variants",
+    "value": "1"
+   },
+   {
+    "name": "--record",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/case4_no_retry.jsonl"
+   },
+   {
+    "name": "--json",
+    "value": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/case4_no_retry.route.json"
+   }
+  ],
+  "output": "/home/dingo/Programming/TraceMaker/reports/completion-fixes-report/runs/case4_no_retry.kicad_pcb",
+  "seed": 1,
+  "threads": 1,
+  "time_limit_s": 120.0,
+  "variants": 1,
+  "version": "0.11.0",
+  "work_budget": 25000
+ },
+ "seconds": 0.016616276,
+ "style": {
+  "acute_angles": 0,
+  "arcs": 0,
+  "bends": 0,
+  "bends_per_connection": 0.0,
+  "connections": 1,
+  "detour_length_mm": 2.0,
+  "detour_octile_mm": 2.0,
+  "detour_ratio": 1.0,
+  "length_mm": 2.0,
+  "long_detours": 0,
+  "off_angle_segments": 0,
+  "segments": 1,
+  "short_segments": 0,
+  "stair_steps": 0,
+  "vias": 0
+ },
+ "time_limited": false,
+ "tracks": 1,
+ "tunnels": 0,
+ "variant": 0,
+ "variant_name": "",
+ "variant_seconds": 0.015027833,
+ "vias": 0,
+ "work": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "negotiation": {
+   "cell_checks": 11137,
+   "commits": 1,
+   "expansions": 10023,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 6517,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 6
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 11137,
+   "commits": 1,
+   "expansions": 10023,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 6517,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 6
+  }
+ },
+ "work_all_variants": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "negotiation": {
+   "cell_checks": 11137,
+   "commits": 1,
+   "expansions": 10023,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 6517,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 6
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 11137,
+   "commits": 1,
+   "expansions": 10023,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 6517,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 6
+  }
+ }
+}

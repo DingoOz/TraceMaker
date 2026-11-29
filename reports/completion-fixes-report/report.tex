@@ -1,0 +1,323 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.85cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figs/}}
+
+\definecolor{accent}{HTML}{3B6FD6}
+\definecolor{okgreen}{HTML}{2E9E5B}
+\definecolor{warn}{HTML}{E08A1E}
+\definecolor{badred}{HTML}{D62728}
+\definecolor{mag}{HTML}{B536A5}
+\definecolor{slatebg}{HTML}{F6F8FB}
+
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\opt}[1]{\texttt{\detokenize{#1}}}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\newtcolorbox{keypoint}[1][]{colback=accent!5,colframe=accent!60,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+
+\title{Fixing Completion Blockers in TraceMaker's Detailed Router\\[3pt]
+\large Visual Comparison of Before (\texttt{a78ce6a}) and After (Fixes \#1--\#4)}
+\author{TraceMaker Routing Audit \& Fixes Report\\
+\small Baseline: \texttt{a78ce6a} (branch \texttt{via-retry}) \quad $\cdot$ \quad Judge: KiCad 10.0.6 DRC}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\includegraphics[width=0.78\textwidth]{hero_3d.png}\\[3pt]
+{\small \texttt{C-BISCUIT\_buck-reg-5v} (PCBench), routed 55/55 clean with zero added KiCad 10.0.6 DRC errors under \opt{--work 1000000 --no-gpu} after Fixes \#1--\#4.}
+\end{center}
+
+\begin{abstract}
+\noindent
+An audit of TraceMaker's detailed router (\code{src/route/router.cpp} and \code{src/route/obstacles.cpp}) identified four high-leverage implementation bugs that prevented reachable traces from completing or wasted search budget before negotiation could resolve congestion. This report documents all four fixes and illustrates, using side-by-side TraceMaker live-viewer snapshots, expansion heatmaps, and KiCad 10 renders compiled against the pre-fix \texttt{a78ce6a} baseline versus the updated engine, how trace topologies, via placement, and search effort change:
+\begin{enumerate}
+  \item \textbf{Fix \#1 (Unrippable copper blocking):} Blocked unrippable owners (\opt{--first-nets}, buses, bundle lanes, transaction-protected routes, and rip-capped routes) during negotiated A* so searches detour or hop layers instead of repeatedly rejecting at \code{commit()}.
+  \item \textbf{Fix \#2 (\code{nogoods} key collisions \& guards):} Separated overlapping hash bits (\code{(current << 3)} vs.\ \code{via_retry_on}), added missing \code{via_override} and \code{bus_mode} bits, gated \code{strict_pass} on \opt{opt.rip_up}, and stopped poisoning \code{nogoods} on budget exhaustion or capped probes.
+  \item \textbf{Fix \#3 (Two-tier \code{margin = 0} tight fallback):} Added exact \code{margin = 0} fallback for routed tracks (\code{st = 4}) and vias (\code{st = 3}) gated on \code{tight_ok()}, recovering narrow channel packing and tight via sites without inflating Pass-0 congestion.
+  \item \textbf{Fix \#4 (Gated \code{via_retry}, D153):} Restricted \code{via_retry()} strictly to \code{Miss::Budget} and \code{commit()} exact-check failures, eliminating all 186 wasted zero-gain retries across 14 of the 30 \texttt{quick} PCBench boards while preserving legitimate budget-cap rescues.
+\end{enumerate}
+Across full verification, all 306 active Catch2 test cases (1,481,480 assertions), 312 \code{reach_verify} consistency checks, and the 30-board \texttt{quick} PCBench regression tier (\textbf{26/30 clean}, \textbf{99.3\% mean completion}, \textbf{0 added KiCad DRC errors}, \texttt{Gates: pass}) pass across \code{cpu-only}, \code{asan}, and \code{release} presets.
+\end{abstract}
+
+\tableofcontents
+
+%% ======================================================================
+\section{Overview and Search Pipeline Intervention Points}
+\label{sec:overview}
+
+TraceMaker routes each connection in \code{Router::Impl::run()} (\code{src/route/router.cpp}) through a strict Pass~0 (unless disabled), followed by negotiated rip-up and reroute passes where A* may cross other nets' routed copper at penalty \code{soft_unit} plus PathFinder \code{history}. Before each A* search starts, \code{search_and_commit()} hashes the local state into \code{nogoods} to avoid repeating doomed searches. After A* returns a lattice path, \code{commit()} merges collinear runs and checks every segment and via geometrically against \code{Obstacles}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, node distance=5mm and 5.5mm,
+  bx/.style={draw=black!45, fill=slatebg, rounded corners=2.5pt, align=center, inner sep=5pt, minimum width=2.85cm, minimum height=1.0cm},
+  fx/.style={draw=#1, fill=#1!8, rounded corners=2.5pt, align=left, inner sep=5pt, text width=3.3cm},
+  arr/.style={-{Stealth}, thick, black!55}]
+  \node[bx] (run) {\textbf{\code{Impl::run()}}\\Pass 0 strict, Pass $\ge 1$ soft};
+  \node[bx, right=of run] (ng) {\textbf{\code{search_and_commit()}}\\Lookup / record \code{nogoods}};
+  \node[bx, right=of ng] (astar) {\textbf{\code{search()}}\\3D A* + \code{point_state} / \code{via_cost_at}};
+  \node[bx, right=of astar] (com) {\textbf{\code{commit()}}\\Exact DRC check + rip/history};
+
+  \draw[arr] (run) -- (ng);
+  \draw[arr] (ng) -- (astar);
+  \draw[arr] (astar) -- (com);
+
+  \node[fx=mag, below=9mm of ng] (f2) {\textbf{Fix \#2: \code{nogoods} key}\\Disjoint \code{flags[0..6]} + \code{current<<8}; budget/cap guards};
+  \node[fx=accent, below=9mm of astar] (f3) {\textbf{Fix \#3: Tight fallback}\\Routed \code{st=4} \& via \code{st=3} (\code{margin=0}) via \code{tight_ok()}};
+  \node[fx=okgreen, below=9mm of com] (f1) {\textbf{Fix \#1: \code{ScopedUnrippable}}\\Unrippable copper returns \code{st=2} during A*};
+  \node[fx=warn, below=9mm of run] (f4) {\textbf{Fix \#4: Gated \code{via_retry}}\\Runs only on \code{Miss::Budget} or \code{exact check} fail};
+
+  \draw[arr, mag!80!black] (f2) -- (ng);
+  \draw[arr, accent!80!black] (f3) -- (astar);
+  \draw[arr, okgreen!80!black] (f1) -- (astar);
+  \draw[arr, okgreen!80!black] (f1) -- (com);
+  \draw[arr, warn!80!black] (f4) -- (run);
+\end{tikzpicture}%
+}
+\caption{Per-connection search architecture in \code{src/route/router.cpp} showing where Fixes \#1--\#4 intervene.}
+\label{fig:arch}
+\end{figure}
+
+Table~\ref{tab:summary} summarizes the root causes, code changes, and measured visual outcomes obtained by compiling the unmodified baseline binary at commit \texttt{a78ce6a} alongside the current engine. Figure~\ref{fig:case-outcomes} compares completion and via usage across all five visual evaluation cases.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lp{3.4cm}p{4.8cm}rrr@{}}
+\toprule
+\textbf{Fix} & \textbf{Primary Mechanism} & \textbf{Key Files} & \textbf{Before} & \textbf{After} & \textbf{Added DRC} \\
+\midrule
+\#1 & Block unrippable copper in A* & \code{obstacles.{hpp,cpp}}, \code{router.cpp} & 2/4 (50\%) & \textbf{4/4 (100\%)} & 0 \\
+\#2 & Disjoint \code{nogoods} bits \& guards & \code{router.cpp} & 1/3 (33\%) & \textbf{2/3$^*$ (67\%)} & 0 \\
+\#3 & Two-tier \code{margin=0} tracks \& vias & \code{router.cpp} & 2/3 (67\%) & \textbf{3/3 (100\%)} & 0 \\
+\#4a & Synthetic \code{Miss::Budget} retry & \code{router.{hpp,cpp}} & 1/2 (50\%) & \textbf{2/2 (100\%)} & 0 \\
+\#4b & \texttt{655\_testboard} @ 1M work & \code{router.cpp} & 1,046,502 exp & \textbf{1,000,720 exp} & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Summary of fixes and verified outcomes. $^*$In Case~2, \texttt{Conn~0} is intentionally boxed in by two-layer fixed keepouts (unroutable by any legal router), so 2/3 represents 100\% of routable connections. DRC violations are added errors relative to input under KiCad 10.0.6.}
+\label{tab:summary}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{chart_case_outcomes.pdf}
+\caption{Completion rate (left) and committed vias enabling layer transitions (right) before (\texttt{a78ce6a} or \opt{--no-via-retry}) vs.\ after Fixes \#1--\#4 across the four controlled reproduction boards and the real \texttt{655\_testboard} PCBench case.}
+\label{fig:case-outcomes}
+\end{figure}
+
+%% ======================================================================
+\section{Fix \#1: Blocking Unrippable Copper Inside Negotiated A*}
+\label{sec:fix1}
+
+\subsection{Why negotiated traces kept slamming into protected copper}
+During negotiated search (\code{soft == true}), \code{Obstacles} previously reported \emph{every} routed item (\code{it.owner >= 0}) as cheaply crossable (\code{st = 1}, costing \code{soft_unit} $= 1$\,mm plus history). Only afterwards inside \code{commit()} did the router enforce rip-up protection rules: rejecting any path that would rip \opt{--first-nets}, bus members, bundle escape lanes, active transaction victims, or connections already at \code{rip_cap}.
+
+Because that rejection occurred \emph{before} \code{bump_history()}, A* received zero feedback. On every retry window and subsequent pass, crossing protected copper on the same layer remained far cheaper ($1\,\text{mm}$) than paying two vias ($2 \times 8\,\text{mm}$) or detouring around a component, trapping connections in infinite failed-commit loops.
+
+\subsection{Fix implementation}
+\code{fill_unrippable(NetId)} mirrors \code{commit()}'s victim rules once per \code{search_and_commit()} call, builds a deterministic boolean mask and hash \code{unrip.hash} (mixed into \code{nogoods}), and installs \code{Obstacles::ScopedUnrippable} inside \code{search()}. All ten soft/negotiated copper, via, hole, and coupling queries check \code{is_rippable(it.owner)} and return \code{2} (blocked) for protected owners. As an added safety guard, \code{st.dead = true} is suppressed when \code{last_search_had_unrippable} is true so temporary rip-capped copper cannot falsely declare a pin permanently dead.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix1_before.png}
+  \caption{Before (\texttt{a78ce6a}): \texttt{SIG\_A} and \texttt{SIG\_B} flood 1,483,509 expansions around \texttt{FIRST} and fail at \code{commit()} (2/4 routed).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix1_after.png}
+  \caption{After (Fix \#1): \texttt{ScopedUnrippable} blocks \texttt{FIRST}; both signals drop vias to \texttt{B.Cu}, rip \texttt{WALL}, and \texttt{WALL} detours around them (4/4 routed).}
+\end{subfigure}
+\begin{center}
+\includegraphics[width=0.58\textwidth]{fix1_kicad_3d.png}
+\caption*{KiCad 10 3D raytraced view of the solved Case~1 board after Fix~\#1 (0 DRC errors).}
+\end{center}
+\caption{Case~1 (\code{case1_unrippable.kicad_pcb}, \opt{--first-nets FIRST --via-cost-mm 8.0}). Red traces lie on \texttt{F.Cu}, blue traces on \texttt{B.Cu}, dashed magenta lines show unrouted airwires, and amber heatmaps highlight wasted A* expansions.}
+\label{fig:fix1}
+\end{figure}
+
+%% ======================================================================
+\section{Fix \#2: Eliminating \code{nogoods} Bit Collisions and False Poisoning}
+\label{sec:fix2}
+
+\subsection{Root cause of silent skips}
+The \code{nogoods} signature protects against repeating an identical failed attempt, but the pre-fix key combined flags and connection index with overlapping bit shifts:
+\begin{itemize}
+  \item \textbf{\code{via_retry_on} vs.\ \code{current}:} \code{via_retry_on} occupied bit~3 (\code{1 << 3 = 8}) while \code{current} was shifted left by only~3 bits (\code{current << 3}). Whenever even connection $2k$ failed \code{via_retry} over the same routed neighborhood signature, its key \code{((2k << 3) ^ 8)} equaled odd connection $2k+1$'s normal key \code{((2k+1) << 3)}, silently skipping valid connections without a single expansion.
+  \item \textbf{Missing \code{via_override} and \code{bus_mode}:} When \code{force_escapes} failed, escalation enabled neck-down via mode (\code{via_override = true}). On nets whose class track width already equaled the board minimum (\code{neck_width() == 0}), \code{width_override} remained \code{0}, hitting \code{force_escapes}'s nogood and skipping the neck-down via search completely.
+  \item \textbf{No-rip-up cap and poisoning:} With \opt{--no-rip-up}, \code{strict_pass} still capped Pass~0 at 2 windows and poisoned Pass~1. Meanwhile, searches stopped by \code{out_of_budget()} or capped sub-searches (\code{caller_cap > 0} without proving enclosure) still wrote into \code{nogoods}, and nogood hits leaked stale \code{last_miss} values into escalation checks.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize, bit/.style={draw=black!50, minimum height=7mm, align=center, outer sep=0pt}]
+  \node[font=\bfseries\small, anchor=east] at (-0.2, 0.95) {Before (\texttt{a78ce6a}):};
+  \node[bit, fill=badred!18, text width=3.5cm] (b0) at (1.75, 0.95) {\code{width_override << 20}};
+  \node[bit, fill=badred!28, text width=3.7cm] (b1) at (5.4, 0.95) {\code{current << 3} \textbf{overlaps}};
+  \node[bit, fill=badred!35, text width=2.2cm] (b2) at (8.4, 0.95) {\textbf{\code{via_retry} (8)}};
+  \node[bit, fill=black!8, text width=2.5cm] (b3) at (10.8, 0.95) {\code{guide/esc/soft}};
+
+  \node[font=\bfseries\small, anchor=east] at (-0.2, 0.0) {After (Fix \#2 + \#3):};
+  \node[bit, fill=okgreen!16, text width=3.5cm] (a0) at (1.75, 0.0) {\code{uint32(current) << 8}};
+  \node[bit, fill=accent!16, text width=6.0cm] (a1) at (6.55, 0.0) {Bit 6: \code{tight_ok} \quad Bit 5: \code{bus} \quad Bit 4: \code{via_override} \quad Bit 3: \code{via_retry}};
+  \node[bit, fill=black!8, text width=2.5cm] (a2) at (10.8, 0.0) {\code{bits [0..2]}};
+\end{tikzpicture}%
+}
+\caption{\code{nogoods} key layout before and after Fix \#2 (with Fix \#3's \code{tight_ok} bit~6). All state flags now reside in disjoint bits \code{[0..6]} below \code{current << 8}.}
+\label{fig:ng-bits}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix2_before.png}
+  \caption{Before (\texttt{a78ce6a}): \texttt{Conn~2 (N\_NECKVIA)} is skipped by \code{nogoods} after \code{force_escapes} fails (\code{neck_width == 0}), leaving 1/3 routed.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix2_after.png}
+  \caption{After (Fix \#2): \code{via_override} in bit~4 distinguishes the neck-down search; \texttt{N\_NECKVIA} places a 0.40\,mm via in its collar to reach \texttt{B.Cu} (2/3 routed).}
+\end{subfigure}
+\caption{Case~2 (\code{case2_nogoods.kicad_pcb}): eliminating \code{nogoods} bit collisions enables neck-down via escalation even when track width already equals board minimum.}
+\label{fig:fix2}
+\end{figure}
+
+%% ======================================================================
+\section{Fix \#3: Two-Tier Tight (\code{margin = 0}) Fallback for Routed Copper and Vias}
+\label{sec:fix3}
+
+\subsection{Asymmetric lattice bloat and false enclosures}
+A lattice step sweeps a disk of half-width $w/2$ along a discrete pitch $p$, so \code{Obstacles} adds a grid-discretization margin $m = \lfloor 0.71\,p \rfloor + 1$ when querying fixed copper, falling back to $m = 0$ (\code{st = 3}) if \code{hw + m} blocks the cell. Previously:
+\begin{itemize}
+  \item Against \textbf{routed copper} in the cached fast path (\code{use_cache == true}), \code{point_state()} omitted the \code{margin = 0} retry that the uncached path already performed, bloating every routed trace by $\sim 12$--$33\%$ and misclassifying legal adjacent lanes as crossings in negotiated search.
+  \item Against \textbf{vias}, \code{via_cost_at()} and blind/micro-via checks inflated via diameters by $+0.71\,p$ with no \code{margin = 0} fallback even though vias sit at exact lattice points and never sweep between grid nodes. Tight BGA/QFN pockets were falsely proved enclosed (\code{st.dead = true}) and permanently dropped.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{chart_margin_geometry.pdf}
+\caption{Exact clearance envelopes in Case~3 (\code{pitch = 0.10}\,mm, \code{margin = 0.071}\,mm). Right: a 0.60\,mm via fits legally inside a 0.64\,mm \texttt{F.Cu} pocket at \code{margin = 0} (\code{st = 3}), whereas the bloated 0.742\,mm check falsely proved enclosure.}
+\label{fig:fix3-geom}
+\end{figure}
+
+\subsection{Two-tier gating preserves early-pass spreading}
+Enabling zero-penalty tight tracks and vias unconditionally in Pass~0 hurt two \texttt{quick} boards (\texttt{InkjetDriver} and \texttt{kitspace\_threeboard}) because Pass~0 greedily packed adjacent pins on \texttt{F.Cu} instead of hopping layers, and crowded neighbor escapes. Fix~\#3 therefore applies tight copper (\code{st = 4}, penalty $(3\text{ or }12)\,p$) and tight vias (\code{st = 3}, penalty $12\,p$) through:
+\[
+\texttt{tight\_ok()} \equiv \neg\opt{opt.rip_up} \;\lor\; \bigl(\texttt{soft} \land (\texttt{force\_escapes} \lor \texttt{via\_override} \lor \texttt{cur\_pass} \ge 2)\bigr),
+\]
+with \code{tight_ok()} mixed into bit~6 of \code{nogoods} and replicated identically across both cached and uncached \code{Obstacles} branches. Passes~0 and~1 stay spacious; strict-only runs, escape/neck-down escalations, and Pass~2+ negotiations unlock exact \code{margin = 0} packing.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix3_before.png}
+  \caption{Before (\texttt{a78ce6a}, TraceMaker view): \texttt{POCKET\_VIA} stays unrouted (magenta airwire) because $+0.071$\,mm bloat inflates its 0.60\,mm via to 0.742\,mm.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix3_after.png}
+  \caption{After (Fix \#3, TraceMaker view): tight via fallback (\code{st = 3}) places the exact 0.60\,mm via inside the 0.64\,mm pocket and routes to \texttt{B.Cu} (3/3 routed).}
+\end{subfigure}\\[6pt]
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix3_kicad_before.png}
+  \caption{Before (\texttt{kicad-cli pcb export svg}): lower \texttt{F.Cu} red pad stranded with no via to lower \texttt{B.Cu} blue pad.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix3_kicad_after.png}
+  \caption{After (\texttt{kicad-cli pcb export svg}): exact 0.60\,mm via and \texttt{B.Cu} segment verify with 0 KiCad DRC errors.}
+\end{subfigure}
+\caption{Case~3 (\code{case3_tight_fit.kicad_pcb}): two-tier tight fallback resolves false enclosure in tight pockets and supports exact minimum-clearance routing verified in both TraceMaker and KiCad 10.}
+\label{fig:fix3}
+\end{figure}
+
+%% ======================================================================
+\section{Fix \#4: Gating \texttt{via\_retry} (\texttt{D153}) on Budget and Exact-Check Misses}
+\label{sec:fix4}
+
+\subsection{Price-invariance of enclosed and window-exhausted searches}
+\code{via_retry(ci)} (\code{src/route/router.cpp}) repeats \code{search_and_commit(st.c, false)} at \code{via_cost_mult / 4} and busy-layer cost \code{layer_pm[busy] >= 2000} over identical windows and legality predicates (\code{point_state}, \code{via_cost_at}, \code{pad_cells}, \code{is_target}). Neither \code{via_cost_mult} nor \code{layer_pm} alters reachability, and the field heuristic falls back to octile distance at \code{kFieldInf} so it never prunes states. Consequently:
+\begin{itemize}
+  \item On \code{Miss::Enclosed} (``boxed in'' / ``boxed in (target)'') and \code{Miss::Window} (``no path in window''), A* or the reverse probe has already exhausted every reachable state inside the window. Lowering via prices \emph{cannot} create a path.
+  \item Worse, in Pass~0 before \code{cs[ci].fails} was incremented, \code{via_retry} bypassed \code{reach_check == 1} on attempt~0 and flooded the full forward window for pins that a 60k reverse probe had just proved enclosed.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{chart_via_retry_waste.pdf}
+\caption{Observed \code{via_retry} invocations before Fix~\#4 across all 30 \texttt{quick} PCBench boards at 1,000,000 work units (\opt{TM_DEBUG_VIA_RETRY=1}). Every single one of the 186 calls across 14 boards routed 0 connections; gating on \opt{can_via_retry && !out_of_budget()} eliminates all 186 wasted retries.}
+\label{fig:fix4-waste}
+\end{figure}
+
+\subsection{Gating condition and preservation of \code{Miss::Budget}}
+Fix~\#4 captures \code{can_via_retry = !ok && (last_miss == Miss::Budget || why.starts_with("exact check"))} immediately after the primary strict search (before escalation alters \code{last_miss}), preserves \code{Miss::Budget} across \code{global_strict_corridor_only} and the \code{attempt == 0} reverse probe (capping the reverse probe by \code{opt.max_expansions}), and calls \code{via_retry(ci)} only when \code{can_via_retry && !out_of_budget()}.
+
+Figure~\ref{fig:fix4-synth} confirms that genuine \code{Miss::Budget} rescues are preserved: when \code{via_cost_mm = 20} causes A* to hit \code{max_expansions = 2,000} while flooding \texttt{F.Cu}, gated \code{via_retry} cuts via cost $4\times$, switches to \texttt{B.Cu}, and routes 2/2 clean. Figure~\ref{fig:fix4-real} shows \texttt{655\_testboard} at 1M work, where Fix~\#4 drops all 40 wasted Pass-0 \code{via_retry} calls while lowering single-variant expansions from 1,046,502 to 1,000,720 (and completes 57/57 clean in the full \texttt{quick} 8-variant portfolio).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix4_synth_off.png}
+  \caption{With \opt{--no-via-retry}: \texttt{N\_MAIN} hits \code{Miss::Budget} flooding \texttt{F.Cu} at 20\,mm via cost (1/2 routed).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix4_synth_on.png}
+  \caption{With gated \code{via_retry}: \code{Miss::Budget} triggers 4$\times$ cheaper vias and \texttt{N\_MAIN} drops cleanly onto \texttt{B.Cu} (2/2 routed, 0 DRC errors).}
+\end{subfigure}\\[6pt]
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix4_real_before.png}
+  \caption{\texttt{655\_testboard} (PCBench, \opt{--work 1000000 --variants 1}), Before: 51/57 routed in 1,046,502 expansions after 40 wasted Pass-0 \code{via_retry} calls.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.485\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{fix4_real_after.png}
+  \caption{\texttt{655\_testboard}, After Fixes \#1--\#4: 51/57 single-variant (57/57 clean in portfolio) in 1,000,720 expansions with 0 wasted retries and 0 added DRC errors.}
+\end{subfigure}
+\caption{Case~4: controlled \code{Miss::Budget} layer-switch rescue (top) and real PCBench \texttt{655\_testboard} comparison (bottom).}
+\label{fig:fix4}
+\label{fig:fix4-synth}
+\label{fig:fix4-real}
+\end{figure}
+
+%% ======================================================================
+\section{Verification, Benchmark Gate Results, and Next Step (\#5)}
+\label{sec:verify}
+
+All changes were verified across three compiler/sanitizer configurations, integration parity tests, and KiCad 10.0.6 DRC judgment on the 30-board deterministic \texttt{quick} tier:
+
+\begin{itemize}
+  \item \textbf{Targeted regression tests (\code{test_unrippable}, \code{test_nogoods}, \code{test_tight_fit}, \code{test_via_retry}):} Passed across \code{cpu-only}, \code{asan}, and \code{release} presets (10/10 test cases, 121/121 assertions), including cached vs.\ uncached \code{Obstacles} parity.
+  \item \textbf{Full unit suite (\code{./build/cpu-only/tests/tm_tests}):} 306/306 active test cases passed (5 CUDA-only tests skipped cleanly in CPU build), 1,481,480/1,481,480 assertions passed.
+  \item \textbf{Integration \& docs checks:} \code{reach_verify.py} passed 312 checks (39 proved unreachable, 0 mismatches); \code{docs_check.py} passed 36 pages with 0 errors.
+  \item \textbf{30-board \texttt{quick} PCBench benchmark (\opt{--work 1000000 --no-gpu}):} \textbf{26/30 clean}, \textbf{99.3\% mean completion}, \textbf{0 added KiCad 10.0.6 DRC errors}, \textbf{30/30 byte-identical} between Fix~\#3 and Fix~\#4 at identical budgets (\texttt{Gates: pass}). Remaining 4 open \texttt{quick} boards (\texttt{Hangul-Clock} 200/209, \texttt{custom\_cpu--ALU} 73/83, \texttt{mosavr} 106/110, \texttt{kitspace\_threeboard} 118/119) motivate \textbf{Fix~\#5}: per-pass rip tracking in the pass-stall exit, narrower \code{learned_block}, and multi-pin same-net copper targeting / proof-triggered local rip-up.
+\end{itemize}
+
+\end{document}
