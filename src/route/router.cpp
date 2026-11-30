@@ -134,13 +134,14 @@ struct Router::Impl {
   // touch and stamped with the search generation that cleared them, so a search pays only for the states it touches and
   // a new search clears nothing up front: a block whose stamp is not the current generation is cleared when next
   // touched, and an untouched state reads as the never-written record {0, 0, -1}, whose tag matches no live generation.
-  // The --search-mem budget binds the paged store at touch time, per search: it counts the blocks a search newly
-  // allocates, measured from the snapshot of `used` taken when the search began, not the blocks the store retains
-  // from earlier searches (the option is one search's state records at most). A block allocated past the budget
+  // The --search-mem budget binds the paged store at touch time, per search: it counts the blocks a search touches
+  // (stamps for its generation), so whether a block was retained by an earlier search over the same ground cannot
+  // decide whether this search is over budget (hardening #15). A block allocated past the budget
   // still serves the expansion that asked for it (the overshoot is bounded by one expansion's new blocks) and flags
   // the overflow, and the search then stops as Miss::Budget -- the refusal D199 ends at, reached only when the
-  // memory is really touched. Retained blocks are never freed between searches; they are bounded by the largest
-  // window's directory, the same bound as the dense vector.
+  // memory is really touched. Retained blocks are released at prepare time when what is retained passes the
+  // budget (hardening #15); with no budget set they are kept, bounded by the largest window's directory, the same
+  // bound as the dense vector.
   struct NodeStore {
     static constexpr std::size_t kBlockShift = 16;
     static constexpr std::size_t kBlock = std::size_t{1} << kBlockShift;  // states per block
