@@ -1,5 +1,12 @@
 var NAVTREEINDEX7 =
 {
+"philox__fill_8hpp_source.html":[2,0,7,4],
+"place_2legalize_8hpp.html":[2,0,13,7],
+"place_2legalize_8hpp_source.html":[2,0,13,7],
+"place__advice_8hpp.html":[2,0,13,9],
+"place__advice_8hpp_source.html":[2,0,13,9],
+"placer_8hpp.html":[2,0,13,10],
+"placer_8hpp_source.html":[2,0,13,10],
 "point_8hpp.html":[2,0,6,1],
 "point_8hpp_source.html":[2,0,6,1],
 "poly__index_8hpp.html":[2,0,6,2],
@@ -242,12 +249,5 @@ var NAVTREEINDEX7 =
 "structtmk_1_1analysis_1_1FootprintCheckReport.html#ab460fa6a96eeaa0e9a5fc376b67913bf":[1,0,0,1,7,1],
 "structtmk_1_1analysis_1_1FootprintCheckReport.html#ac35007e383addfceba81a8973fa23766":[0,0,0,1,7,2],
 "structtmk_1_1analysis_1_1FootprintCheckReport.html#ac35007e383addfceba81a8973fa23766":[1,0,0,1,7,2],
-"structtmk_1_1analysis_1_1FootprintCheckReport.html#ac7ce6f9d8fa473ae036a09a44f35a262":[0,0,0,1,7,9],
-"structtmk_1_1analysis_1_1FootprintCheckReport.html#ac7ce6f9d8fa473ae036a09a44f35a262":[1,0,0,1,7,9],
-"structtmk_1_1analysis_1_1FootprintIssue.html":[0,0,0,1,4],
-"structtmk_1_1analysis_1_1FootprintIssue.html":[1,0,0,1,4],
-"structtmk_1_1analysis_1_1FootprintIssue.html#a182191f0bbcebef621b5d1399f0179e7":[0,0,0,1,4,5],
-"structtmk_1_1analysis_1_1FootprintIssue.html#a182191f0bbcebef621b5d1399f0179e7":[1,0,0,1,4,5],
-"structtmk_1_1analysis_1_1FootprintIssue.html#a25ba0282a419a13a11620dfc71978305":[0,0,0,1,4,4],
-"structtmk_1_1analysis_1_1FootprintIssue.html#a25ba0282a419a13a11620dfc71978305":[1,0,0,1,4,4]
+"structtmk_1_1analysis_1_1FootprintCheckReport.html#ac7ce6f9d8fa473ae036a09a44f35a262":[0,0,0,1,7,9]
 };

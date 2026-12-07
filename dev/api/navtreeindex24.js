@@ -1,5 +1,12 @@
 var NAVTREEINDEX24 =
 {
+"structtmk_1_1route_1_1LegalizeOptions.html#a6ca3688fa72e93eaee7548b04e3538fd":[1,0,0,15,35,3],
+"structtmk_1_1route_1_1LegalizeOptions.html#a7a97f7e8c93b54d5aae31ff19fefff88":[0,0,0,17,35,7],
+"structtmk_1_1route_1_1LegalizeOptions.html#a7a97f7e8c93b54d5aae31ff19fefff88":[1,0,0,15,35,7],
+"structtmk_1_1route_1_1LegalizeOptions.html#a810e48aacf7676111be3bfafb4bc7d8a":[0,0,0,17,35,1],
+"structtmk_1_1route_1_1LegalizeOptions.html#a810e48aacf7676111be3bfafb4bc7d8a":[1,0,0,15,35,1],
+"structtmk_1_1route_1_1LegalizeOptions.html#ab5aad2d6c2cd636912d1f3da746b9dea":[0,0,0,17,35,2],
+"structtmk_1_1route_1_1LegalizeOptions.html#ab5aad2d6c2cd636912d1f3da746b9dea":[1,0,0,15,35,2],
 "structtmk_1_1route_1_1LegalizeOptions.html#ad366bbd9cee2707fcf854a1e1ee93996":[0,0,0,17,35,5],
 "structtmk_1_1route_1_1LegalizeOptions.html#ad366bbd9cee2707fcf854a1e1ee93996":[1,0,0,15,35,5],
 "structtmk_1_1route_1_1LegalizeOptions.html#ad36f4fbc47269d2589fbd0047f19e8db":[0,0,0,17,35,4],
@@ -242,12 +249,5 @@ var NAVTREEINDEX24 =
 "structtmk_1_1route_1_1RouteResult.html#aa523774f2a9ba6779954cd328a499205":[1,0,0,15,44,32],
 "structtmk_1_1route_1_1RouteResult.html#aaf6564879486a87583c59fda082352b5":[0,0,0,17,44,34],
 "structtmk_1_1route_1_1RouteResult.html#aaf6564879486a87583c59fda082352b5":[1,0,0,15,44,34],
-"structtmk_1_1route_1_1RouteResult.html#ab2a55857261908e03e749c105480539c":[0,0,0,17,44,6],
-"structtmk_1_1route_1_1RouteResult.html#ab2a55857261908e03e749c105480539c":[1,0,0,15,44,6],
-"structtmk_1_1route_1_1RouteResult.html#ab564dd929ef56d60f3ab73f3d253cd80":[0,0,0,17,44,1],
-"structtmk_1_1route_1_1RouteResult.html#ab564dd929ef56d60f3ab73f3d253cd80":[1,0,0,15,44,1],
-"structtmk_1_1route_1_1RouteResult.html#ab5f6809bdc921dbee9f4e911c464965e":[0,0,0,17,44,9],
-"structtmk_1_1route_1_1RouteResult.html#ab5f6809bdc921dbee9f4e911c464965e":[1,0,0,15,44,9],
-"structtmk_1_1route_1_1RouteResult.html#ab7921e29e6add7087f6cb11634f23447":[0,0,0,17,44,23],
-"structtmk_1_1route_1_1RouteResult.html#ab7921e29e6add7087f6cb11634f23447":[1,0,0,15,44,23]
+"structtmk_1_1route_1_1RouteResult.html#ab2a55857261908e03e749c105480539c":[0,0,0,17,44,6]
 };

@@ -4,5 +4,6 @@ var classtmk_1_1index_1_1UniformGrid =
     [ "erase", "classtmk_1_1index_1_1UniformGrid.html#a2f66549665f9b9580a301e182c6657f2", null ],
     [ "insert", "classtmk_1_1index_1_1UniformGrid.html#ac493b6e56e7b746d2faf0f59c6fb3536", null ],
     [ "query", "classtmk_1_1index_1_1UniformGrid.html#a02675601088f2fce7d689b52da395426", null ],
+    [ "query_sorted", "classtmk_1_1index_1_1UniformGrid.html#ae95062dac91ffd79fac4da22db469261", null ],
     [ "query_until", "classtmk_1_1index_1_1UniformGrid.html#acb49676a2fa334c67080742dd0668b10", null ]
 ];

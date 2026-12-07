@@ -1,5 +1,12 @@
 var NAVTREEINDEX19 =
 {
+"structtmk_1_1place_1_1AdvisedMove.html#a2a0168d6b5eed7c0e0b60d2485a62988":[1,0,0,14,18,2],
+"structtmk_1_1place_1_1AdvisedMove.html#a65a3d448dc3d5882efec12903e04afdb":[0,0,0,15,18,1],
+"structtmk_1_1place_1_1AdvisedMove.html#a65a3d448dc3d5882efec12903e04afdb":[1,0,0,14,18,1],
+"structtmk_1_1place_1_1AdvisedMove.html#a734dda507d07527137285a32d1599fa3":[0,0,0,15,18,3],
+"structtmk_1_1place_1_1AdvisedMove.html#a734dda507d07527137285a32d1599fa3":[1,0,0,14,18,3],
+"structtmk_1_1place_1_1AdvisedSeed.html":[0,0,0,15,19],
+"structtmk_1_1place_1_1AdvisedSeed.html":[1,0,0,14,19],
 "structtmk_1_1place_1_1AdvisedSeed.html#a3d34c1708b26adb84f3a8970f861ce16":[0,0,0,15,19,1],
 "structtmk_1_1place_1_1AdvisedSeed.html#a3d34c1708b26adb84f3a8970f861ce16":[1,0,0,14,19,1],
 "structtmk_1_1place_1_1AdvisedSeed.html#aec7256ff017384c2669b0fff6e0f35e0":[0,0,0,15,19,0],
@@ -242,12 +249,5 @@ var NAVTREEINDEX19 =
 "structtmk_1_1place_1_1EcoMemory.html":[1,0,0,14,36],
 "structtmk_1_1place_1_1EcoMemory.html#a33e857e27cde9877169c164f20bfd598":[0,0,0,15,36,0],
 "structtmk_1_1place_1_1EcoMemory.html#a33e857e27cde9877169c164f20bfd598":[1,0,0,14,36,0],
-"structtmk_1_1place_1_1EcoOptions.html":[0,0,0,15,37],
-"structtmk_1_1place_1_1EcoOptions.html":[1,0,0,14,37],
-"structtmk_1_1place_1_1EcoOptions.html#a3890a6960050f61c0cefbacc138687dc":[0,0,0,15,37,0],
-"structtmk_1_1place_1_1EcoOptions.html#a3890a6960050f61c0cefbacc138687dc":[1,0,0,14,37,0],
-"structtmk_1_1place_1_1EcoOptions.html#a3d8adfd5013027f3e59c1a3adbac6114":[0,0,0,15,37,11],
-"structtmk_1_1place_1_1EcoOptions.html#a3d8adfd5013027f3e59c1a3adbac6114":[1,0,0,14,37,11],
-"structtmk_1_1place_1_1EcoOptions.html#a400006f4956188f2e105689c8e61dc68":[0,0,0,15,37,4],
-"structtmk_1_1place_1_1EcoOptions.html#a400006f4956188f2e105689c8e61dc68":[1,0,0,14,37,4]
+"structtmk_1_1place_1_1EcoOptions.html":[0,0,0,15,37]
 };

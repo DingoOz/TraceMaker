@@ -1,5 +1,12 @@
 var NAVTREEINDEX13 =
 {
+"structtmk_1_1drc_1_1FitOptions.html#a6b5570c0b4f107c6010e4c7140facb1f":[1,0,0,6,13,2],
+"structtmk_1_1drc_1_1FitOptions.html#a723c8d909c0d27b17f772a2a3611a977":[0,0,0,7,13,7],
+"structtmk_1_1drc_1_1FitOptions.html#a723c8d909c0d27b17f772a2a3611a977":[1,0,0,6,13,7],
+"structtmk_1_1drc_1_1FitOptions.html#a75bf020fd84dd519a0cdd5de5d0024b3":[0,0,0,7,13,0],
+"structtmk_1_1drc_1_1FitOptions.html#a75bf020fd84dd519a0cdd5de5d0024b3":[1,0,0,6,13,0],
+"structtmk_1_1drc_1_1FitOptions.html#ac86c7d13af0a9ffecf35909f6b8d8459":[0,0,0,7,13,8],
+"structtmk_1_1drc_1_1FitOptions.html#ac86c7d13af0a9ffecf35909f6b8d8459":[1,0,0,6,13,8],
 "structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[0,0,0,7,13,4],
 "structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[1,0,0,6,13,4],
 "structtmk_1_1drc_1_1FitOptions.html#acf419311cd8bd317f7abfa7e5b1f6c71":[0,0,0,7,13,3],
@@ -242,12 +249,5 @@ var NAVTREEINDEX13 =
 "structtmk_1_1gpu_1_1FieldProblem.html#a05fa73a4ce4fa995c8bd074df24a161f":[1,0,0,8,2,7],
 "structtmk_1_1gpu_1_1FieldProblem.html#a5ec78d9f9a78e50c512e4213facc6697":[0,0,0,9,3,0],
 "structtmk_1_1gpu_1_1FieldProblem.html#a5ec78d9f9a78e50c512e4213facc6697":[1,0,0,8,2,0],
-"structtmk_1_1gpu_1_1FieldProblem.html#a625af90a022a64ec046f6da9697098c5":[0,0,0,9,3,5],
-"structtmk_1_1gpu_1_1FieldProblem.html#a625af90a022a64ec046f6da9697098c5":[1,0,0,8,2,5],
-"structtmk_1_1gpu_1_1FieldProblem.html#a6e8b5904b7bc53d33cf336ed57920092":[0,0,0,9,3,4],
-"structtmk_1_1gpu_1_1FieldProblem.html#a6e8b5904b7bc53d33cf336ed57920092":[1,0,0,8,2,4],
-"structtmk_1_1gpu_1_1FieldProblem.html#a75ddf7e48926ad1ab6eaebcfbe74d078":[0,0,0,9,3,1],
-"structtmk_1_1gpu_1_1FieldProblem.html#a75ddf7e48926ad1ab6eaebcfbe74d078":[1,0,0,8,2,1],
-"structtmk_1_1gpu_1_1FieldProblem.html#aba9e0902caf8fdc897296551715656de":[0,0,0,9,3,3],
-"structtmk_1_1gpu_1_1FieldProblem.html#aba9e0902caf8fdc897296551715656de":[1,0,0,8,2,3]
+"structtmk_1_1gpu_1_1FieldProblem.html#a625af90a022a64ec046f6da9697098c5":[0,0,0,9,3,5]
 };

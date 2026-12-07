@@ -107,6 +107,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a9c2d5c0c974e92b8d8f5483cc5897e5f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The entry, allocating its chunk (all unknown) if needed.  <br /></td></tr>
 <tr class="memitem:a1f9b329164ec928e52b7d71177c18011" id="r_a1f9b329164ec928e52b7d71177c18011"><td class="memItemLeft" align="right" valign="top">std::int32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f9b329164ec928e52b7d71177c18011">get</a> (std::size_t i) const</td></tr>
 <tr class="memdesc:a1f9b329164ec928e52b7d71177c18011"><td class="mdescLeft">&#160;</td><td class="mdescRight">The entry without allocating: unknown where nothing was written.  <br /></td></tr>
+<tr class="memitem:aa849f603d41e811d8bfdefeed5090dcf" id="r_aa849f603d41e811d8bfdefeed5090dcf"><td class="memTemplParams" colspan="2">template&lt;class F&gt; </td></tr>
+<tr class="memitem:aa849f603d41e811d8bfdefeed5090dcf template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa849f603d41e811d8bfdefeed5090dcf">for_each_known</a> (std::size_t base, std::size_t len, F &amp;&amp;f) const</td></tr>
+<tr class="memdesc:aa849f603d41e811d8bfdefeed5090dcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Calls f(offset, val) for every computed (non-unknown) entry in [base, base + len), skipping unallocated chunks.  <br /></td></tr>
 <tr class="memitem:af9f9f67f9be5ff42cc3c1566c580b720" id="r_af9f9f67f9be5ff42cc3c1566c580b720"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9f9f67f9be5ff42cc3c1566c580b720">bytes</a> () const</td></tr>
 <tr class="memdesc:af9f9f67f9be5ff42cc3c1566c580b720"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bytes held by allocated chunks (diagnostics, test).  <br /></td></tr>
 </table><table class="memberdecls">
@@ -116,7 +119,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00015">15</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00016">16</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="af9f9f67f9be5ff42cc3c1566c580b720" name="af9f9f67f9be5ff42cc3c1566c580b720"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af9f9f67f9be5ff42cc3c1566c580b720">&#9670;&#160;</a></span>bytes()</h2>
@@ -143,7 +146,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Bytes held by allocated chunks (diagnostics, test). </p>
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00055">55</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00073">73</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -170,7 +173,47 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00036">36</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00037">37</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+
+</div>
+</div>
+<a id="aa849f603d41e811d8bfdefeed5090dcf" name="aa849f603d41e811d8bfdefeed5090dcf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa849f603d41e811d8bfdefeed5090dcf">&#9670;&#160;</a></span>for_each_known()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class F&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void tmk::route::LazyCodes::for_each_known </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">F &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>f</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Calls f(offset, val) for every computed (non-unknown) entry in [base, base + len), skipping unallocated chunks. </p>
+
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00057">57</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -199,7 +242,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>The entry without allocating: unknown where nothing was written. </p>
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00050">50</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00051">51</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -233,7 +276,7 @@ Static Public Attributes</h2></td></tr>
 <p>n entries, all unknown; drops any earlier contents. </p>
 <p><span class="tt">counter</span>, if given, is kept equal to the bytes held, summed with any other <a class="el" href="classtmk_1_1route_1_1LazyCodes.html">LazyCodes</a> sharing it (the router bounds its caches' total, issue #54). </p>
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00021">21</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00022">22</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -262,7 +305,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>The entry, allocating its chunk (all unknown) if needed. </p>
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00040">40</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00041">41</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -291,7 +334,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Every entry back to unknown, freeing the chunks. </p>
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00029">29</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00030">30</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -318,7 +361,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00037">37</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00038">38</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
@@ -343,7 +386,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00017">17</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00018">18</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
 
 </div>
 </div>
