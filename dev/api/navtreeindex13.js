@@ -1,5 +1,9 @@
 var NAVTREEINDEX13 =
 {
+"structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[0,0,0,7,13,4],
+"structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[1,0,0,6,13,4],
+"structtmk_1_1drc_1_1FitOptions.html#acf419311cd8bd317f7abfa7e5b1f6c71":[0,0,0,7,13,3],
+"structtmk_1_1drc_1_1FitOptions.html#acf419311cd8bd317f7abfa7e5b1f6c71":[1,0,0,6,13,3],
 "structtmk_1_1drc_1_1FitOptions.html#aed70ebeb73b406632f587594fa134715":[0,0,0,7,13,6],
 "structtmk_1_1drc_1_1FitOptions.html#aed70ebeb73b406632f587594fa134715":[1,0,0,6,13,6],
 "structtmk_1_1drc_1_1FitOptions.html#af452f03506e96a69fd51b4628f99ad88":[0,0,0,7,13,5],
@@ -245,9 +249,5 @@ var NAVTREEINDEX13 =
 "structtmk_1_1gpu_1_1FieldProblem.html#a75ddf7e48926ad1ab6eaebcfbe74d078":[0,0,0,9,3,1],
 "structtmk_1_1gpu_1_1FieldProblem.html#a75ddf7e48926ad1ab6eaebcfbe74d078":[1,0,0,8,2,1],
 "structtmk_1_1gpu_1_1FieldProblem.html#aba9e0902caf8fdc897296551715656de":[0,0,0,9,3,3],
-"structtmk_1_1gpu_1_1FieldProblem.html#aba9e0902caf8fdc897296551715656de":[1,0,0,8,2,3],
-"structtmk_1_1gpu_1_1FieldProblem.html#acdde52762faf20dfbf647f4237964863":[0,0,0,9,3,6],
-"structtmk_1_1gpu_1_1FieldProblem.html#acdde52762faf20dfbf647f4237964863":[1,0,0,8,2,6],
-"structtmk_1_1gpu_1_1FieldProblem.html#ad4b3293643c606bee3a71d912b99c656":[0,0,0,9,3,2],
-"structtmk_1_1gpu_1_1FieldProblem.html#ad4b3293643c606bee3a71d912b99c656":[1,0,0,8,2,2]
+"structtmk_1_1gpu_1_1FieldProblem.html#aba9e0902caf8fdc897296551715656de":[1,0,0,8,2,3]
 };

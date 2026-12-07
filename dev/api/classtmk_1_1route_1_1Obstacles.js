@@ -28,6 +28,7 @@ var classtmk_1_1route_1_1Obstacles =
     [ "routed_items_in", "classtmk_1_1route_1_1Obstacles.html#a972bbcc8c4877ae6d40e2d2821f4390f", null ],
     [ "routed_state", "classtmk_1_1route_1_1Obstacles.html#a59234e2715ac9469c765d243dae9b8ac", null ],
     [ "routed_via_state", "classtmk_1_1route_1_1Obstacles.html#ad77f3aaa3a1d48d0263428cae22c33fe", null ],
+    [ "routed_via_state_reference", "classtmk_1_1route_1_1Obstacles.html#a0630e9aa69a51b33271b8ac1f5865543", null ],
     [ "rules", "classtmk_1_1route_1_1Obstacles.html#acdd88c2892baa9bf59b8669c18839dfa", null ],
     [ "segment_ok", "classtmk_1_1route_1_1Obstacles.html#abf04469d4b8025cce7888fe5bc47ea75", null ],
     [ "segment_state", "classtmk_1_1route_1_1Obstacles.html#aafebd136b7002687df9e72d14d3e71b1", null ],

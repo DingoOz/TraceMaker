@@ -1,5 +1,9 @@
 var NAVTREEINDEX12 =
 {
+"structtmk_1_1crules_1_1PlacementAffinity.html#ab8c05518e562f449d851a0f3e28e4e47":[0,0,0,6,15,2],
+"structtmk_1_1crules_1_1PlacementAffinity.html#ab8c05518e562f449d851a0f3e28e4e47":[1,0,0,5,15,2],
+"structtmk_1_1crules_1_1Point.html":[0,0,0,6,28],
+"structtmk_1_1crules_1_1Point.html":[1,0,0,5,28],
 "structtmk_1_1crules_1_1Point.html#a0cfcc9e41c26a37f93e04470cbf8c290":[0,0,0,6,28,3],
 "structtmk_1_1crules_1_1Point.html#a0cfcc9e41c26a37f93e04470cbf8c290":[1,0,0,5,28,3],
 "structtmk_1_1crules_1_1Point.html#a1e682c46d2e7707df501bb28f671b57f":[0,0,0,6,28,0],
@@ -245,9 +249,5 @@ var NAVTREEINDEX12 =
 "structtmk_1_1drc_1_1FitOptions.html#a75bf020fd84dd519a0cdd5de5d0024b3":[0,0,0,7,13,0],
 "structtmk_1_1drc_1_1FitOptions.html#a75bf020fd84dd519a0cdd5de5d0024b3":[1,0,0,6,13,0],
 "structtmk_1_1drc_1_1FitOptions.html#ac86c7d13af0a9ffecf35909f6b8d8459":[0,0,0,7,13,8],
-"structtmk_1_1drc_1_1FitOptions.html#ac86c7d13af0a9ffecf35909f6b8d8459":[1,0,0,6,13,8],
-"structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[0,0,0,7,13,4],
-"structtmk_1_1drc_1_1FitOptions.html#acbe1e5985da047041adb780c5ce5bbae":[1,0,0,6,13,4],
-"structtmk_1_1drc_1_1FitOptions.html#acf419311cd8bd317f7abfa7e5b1f6c71":[0,0,0,7,13,3],
-"structtmk_1_1drc_1_1FitOptions.html#acf419311cd8bd317f7abfa7e5b1f6c71":[1,0,0,6,13,3]
+"structtmk_1_1drc_1_1FitOptions.html#ac86c7d13af0a9ffecf35909f6b8d8459":[1,0,0,6,13,8]
 };

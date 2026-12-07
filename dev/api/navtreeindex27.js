@@ -1,5 +1,9 @@
 var NAVTREEINDEX27 =
 {
+"structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html#a9561f60021802fcf2933d0abc7b85e45":[0,0,0,17,40,1,2],
+"structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html#a9561f60021802fcf2933d0abc7b85e45":[1,0,0,15,40,1,2],
+"structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html#abc3b2000dc254c204ab5806897fb59fc":[0,0,0,17,40,1,1],
+"structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html#abc3b2000dc254c204ab5806897fb59fc":[1,0,0,15,40,1,1],
 "structtmk_1_1route_1_1TunnelStats.html":[0,0,0,17,4],
 "structtmk_1_1route_1_1TunnelStats.html":[1,0,0,15,4],
 "structtmk_1_1route_1_1TunnelStats.html#a0bace43978658c8edb7fdd7d2d9663d8":[0,0,0,17,4,0],

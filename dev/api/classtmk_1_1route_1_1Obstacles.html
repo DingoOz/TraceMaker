@@ -130,6 +130,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a59234e2715ac9469c765d243dae9b8ac"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routed (rippable) copper only: 0 free, 1 conflicts (owners appended), 2 blocked when !soft.  <br /></td></tr>
 <tr class="memitem:ad77f3aaa3a1d48d0263428cae22c33fe" id="r_ad77f3aaa3a1d48d0263428cae22c33fe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad77f3aaa3a1d48d0263428cae22c33fe">routed_via_state</a> (const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;s, <a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a> layers, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> net, bool soft, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> hole_r) const</td></tr>
 <tr class="memdesc:ad77f3aaa3a1d48d0263428cae22c33fe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum routed_state over <span class="tt">layers</span> for a via and its hole; layer-independent hole checks run once.  <br /></td></tr>
+<tr class="memitem:a0630e9aa69a51b33271b8ac1f5865543" id="r_a0630e9aa69a51b33271b8ac1f5865543"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0630e9aa69a51b33271b8ac1f5865543">routed_via_state_reference</a> (const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;s, <a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a> layers, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> net, bool soft, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> hole_r) const</td></tr>
+<tr class="memdesc:a0630e9aa69a51b33271b8ac1f5865543"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-layer unfused reference for routed_via_state.  <br /></td></tr>
 <tr class="memitem:a83a7db654de5fbc9e23c800de75fda55" id="r_a83a7db654de5fbc9e23c800de75fda55"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83a7db654de5fbc9e23c800de75fda55">coupling_state</a> (<a class="el" href="structtmk_1_1geom_1_1Point.html">geom::Point</a> a, <a class="el" href="structtmk_1_1geom_1_1Point.html">geom::Point</a> b, int layer, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> width, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> net, bool ignore_routed, std::vector&lt; int &gt; *owners) const</td></tr>
 <tr class="memdesc:a83a7db654de5fbc9e23c800de75fda55"><td class="mdescLeft">&#160;</td><td class="mdescRight">KiCad's diff-pair coupling for a new track of a pair net with a bounded gap (doc 05 §59): 0, 1 (a routed partner track; owners appended) or 2.  <br /></td></tr>
 <tr class="memitem:a1a5fe5a49ee6c7a90a3c7b1592d3d38e" id="r_a1a5fe5a49ee6c7a90a3c7b1592d3d38e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a5fe5a49ee6c7a90a3c7b1592d3d38e">coupling_net</a> (<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> net) const</td></tr>
@@ -289,7 +291,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00089">89</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00091">91</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -335,7 +337,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00084">84</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00086">86</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -364,7 +366,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Copper text as the model holds it: one estimated rectangle per line (copper index, rectangle). </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00086">86</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00088">88</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -391,7 +393,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00076">76</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00078">78</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -677,7 +679,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00088">88</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00090">90</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -801,7 +803,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Rules outside the per-class cache require exact per-point checks. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00080">80</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00082">82</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -830,7 +832,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Board outline polygon (largest Edge.Cuts loop) when it could be assembled; empty otherwise. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00091">91</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00093">93</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -997,6 +999,44 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a0630e9aa69a51b33271b8ac1f5865543" name="a0630e9aa69a51b33271b8ac1f5865543"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0630e9aa69a51b33271b8ac1f5865543">&#9670;&#160;</a></span>routed_via_state_reference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::route::Obstacles::routed_via_state_reference </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a></td>          <td class="paramname"><span class="paramname"><em>layers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>net</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>soft</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>hole_r</em></span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Per-layer unfused reference for routed_via_state. </p>
+
+</div>
+</div>
 <a id="acdd88c2892baa9bf59b8669c18839dfa" name="acdd88c2892baa9bf59b8669c18839dfa"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acdd88c2892baa9bf59b8669c18839dfa">&#9670;&#160;</a></span>rules()</h2>
 
@@ -1020,7 +1060,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00087">87</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00089">89</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1141,7 +1181,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Reference path: test probes against every edge of a zone fill instead of the fill's edge index (the answers are the same; tests/test_design_rules.cpp). </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00155">155</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00157">157</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1168,7 +1208,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00131">131</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00133">133</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1198,7 +1238,7 @@ Static Public Attributes</h2></td></tr>
 <p>Rule fit (doc 20 §2.8): a pad's solder-mask opening that already exposes another net's pad copper on that side no longer keeps tracks out. </p>
 <p>On a card-edge connector with fingers on both sides and openings through both masks, every back finger lies in the front finger's opening, so no track can leave any of them (PCBench fifogfx_c64cart: 40 of 104 connections, open on the bare board); the designer's layout has one solder_mask_bridge per finger there. Off by default. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00110">110</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00112">112</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1228,7 +1268,7 @@ Static Public Attributes</h2></td></tr>
 <p>Net-less copper drawn as BOARD graphics (an EasyEDA import's pours as polygons on a copper layer) is fixed copper that no track may touch, and pins inside it are enclosed; soft, it is ignored like a zone fill (KiCad then flags what touches it). </p>
 <p>Off by default. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00125">125</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00127">127</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1258,7 +1298,7 @@ Static Public Attributes</h2></td></tr>
 <p>Net-less solder-mask openings drawn as footprint graphics (a solder-jumper's bridge, a MEMS microphone's pad group) no longer keep copper out; KiCad's mask checks flag what then lies in them (judgement, not a short). </p>
 <p>Off by default. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00105">105</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00107">107</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1288,7 +1328,7 @@ Static Public Attributes</h2></td></tr>
 <p>Rule fit from a reference layout (doc 20 §2.13, D197): no pad's solder-mask opening keeps tracks or vias out. </p>
 <p>Turned on when the reference itself runs other nets' tracks through pad openings (mask_openings_over_tracks): a board whose pads open 0.2 mm wider than their copper leaves no way between the pads of a MEMS microphone or a fine-pitch part that the designer's own tracks take (PCBench memsarray_mems_modules). KiCad reports solder_mask_bridge there, as on the reference. Off by default. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00115">115</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00117">117</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1317,7 +1357,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Zone fills are ignored as obstacles (they are refilled after routing); they remain connection targets. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00102">102</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00104">104</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1347,7 +1387,7 @@ Static Public Attributes</h2></td></tr>
 <p>Marks routed connection owners (indexed by owner id, non-zero = unrippable) that soft/negotiated queries treat as blocked (2) instead of rippable (1). </p>
 <p>Null means all routed owners are rippable. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00134">134</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00136">136</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1374,7 +1414,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00100">100</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00102">102</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1408,7 +1448,7 @@ Static Public Attributes</h2></td></tr>
 <p>Vias keep clear of SMD pads narrower than <span class="tt">max_pad</span> (any net, net-class clearance), as if they were another net's copper; larger pads (exposed thermal pads) still take vias. </p>
 <p>set_pad_via_exempt(true) lifts this around the checks of one deliberate via in pad (the router's &ndash;via-in-pad). </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00130">130</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00132">132</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1435,7 +1475,7 @@ Static Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00126">126</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00128">128</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1495,7 +1535,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Current unrippable-owner mask, or null when all routed owners are rippable. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00136">136</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00138">138</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1566,7 +1606,7 @@ Static Public Attributes</h2></td></tr>
 <p>Solder-mask expansion the checks give untented vias (0 when the board tents them). </p>
 <p>Escape analysis sets it to 0 to ask "would a via fit here if vias were tented?"; routing never changes it. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00099">99</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00101">101</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1738,7 +1778,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00157">157</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00159">159</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1805,7 +1845,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00157">157</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00159">159</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1821,7 +1861,7 @@ Static Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00157">157</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00159">159</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
@@ -1847,7 +1887,7 @@ Static Public Attributes</h2></td></tr>
 
 <p>Rejection counters (diagnostics): outside board, copper, holes/edges/keepouts. </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00157">157</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00159">159</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>
