@@ -54,6 +54,25 @@ class UniformGrid {
         }
   }
 
+  // Like query(), but stops scanning immediately when f(id) returns true.
+  template <class F>
+  void query_until(const geom::Box& box, F&& f) {
+    if (++gen_ == 0) {
+      std::fill(stamp_.begin(), stamp_.end(), 0u);
+      gen_ = 1;
+    }
+    int x0, y0, x1, y1;
+    range(box, x0, y0, x1, y1);
+    for (int y = y0; y <= y1; ++y)
+      for (int x = x0; x <= x1; ++x)
+        for (int id : cells_[idx(x, y)]) {
+          auto& s = stamp_[static_cast<std::size_t>(id)];
+          if (s == gen_) continue;
+          s = gen_;
+          if (f(id)) return;
+        }
+  }
+
  private:
   std::size_t idx(int x, int y) const { return static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(x); }
   void range(const geom::Box& box, int& x0, int& y0, int& x1, int& y1) const {

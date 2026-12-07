@@ -180,7 +180,9 @@ struct Router::Impl {
     return n >= 0 && static_cast<std::size_t>(n) < crit_rank.size() && crit_rank[static_cast<std::size_t>(n)] > 0 ? crit_rank[static_cast<std::size_t>(n)] : 1000;
   }
   double via_mult_of(NetId n) const { return n >= 0 && static_cast<std::size_t>(n) < net_via_mult.size() ? net_via_mult[static_cast<std::size_t>(n)] : 1.0; }
-  std::unordered_map<std::int64_t, std::uint16_t> history;  // contested lattice cells (PathFinder history cost)
+  std::unordered_map<std::int64_t, std::uint16_t> history;  // fallback for out-of-bounds / huge lattices
+  std::vector<std::uint16_t> hist_grid;                     // flat lattice-indexed PathFinder history (O(1) lookup in cell_cost)
+  std::vector<std::size_t> hist_nonzero;                    // indices with hist_grid[i] > 0 (for O(nonzero) halving/heatmaps)
   std::vector<int> init_root;        // copper item -> initial cluster root (fixed copper)
   // With soft zones: routed copper item -> initial clusters of the same-net plane fills it touches, so a via that
   // passes through several planes of its net joins all of them (`joined`). Teardrops are no planes.
@@ -898,6 +900,10 @@ struct Router::Impl {
     return (static_cast<std::int64_t>(layer) << 48) | (static_cast<std::int64_t>(gy) << 24) | gx;
   }
   std::int64_t hist_cost(int layer, int gx, int gy) const {
+    if (!hist_grid.empty()) {
+      const std::uint16_t v = hist_grid[lat_index(layer, gx, gy)];
+      return v == 0 ? 0 : static_cast<std::int64_t>(static_cast<double>(v) * static_cast<double>(pitch) * opt.history_weight);
+    }
     if (history.empty()) return 0;
     const auto it = history.find(cell_key(layer, gx, gy));
     return it == history.end() ? 0 : static_cast<std::int64_t>(static_cast<double>(it->second) * static_cast<double>(pitch) * opt.history_weight);
@@ -2612,27 +2618,52 @@ struct Router::Impl {
         ++learned;
       }
     }
-    // Every sampled disk legal but the segment not (a diagonal step clipping a fine-pitch pad corner): block
-    // the step's lattice points that are off the connection's pads, or the search repeats the same step.
+    // Every sampled disk legal but the segment not (a diagonal step clipping a fine-pitch pad corner): narrow
+    // to the failing lattice sub-step(s) rather than permanently blocking the entire merged segment.
     if (learned == 0 && obs->segment_state(s.a, s.b, s.layer, width, c.net, true, nullptr) == 2) {
-      for (int k = 0; k <= n; ++k) {
-        const Point q{s.a.x + (s.b.x - s.a.x) * k / n, s.a.y + (s.b.y - s.a.y) * k / n};
-        if (on_pad_copper(q, c.pad_a, s.layer) || (c.pad_b >= 0 && on_pad_copper(q, c.pad_b, s.layer))) continue;
-        if ((k == 0 || k == n) && n > 1) continue;  // interior points suffice for longer steps
-        learned_block.insert({block_owner(c.net), cell_key(s.layer, to_ix(q.x), to_iy(q.y))});
+      int sub_learned = 0;
+      Point prev = s.a;
+      for (int k = 1; k <= n; ++k) {
+        const Point cur{s.a.x + (s.b.x - s.a.x) * k / n, s.a.y + (s.b.y - s.a.y) * k / n};
+        if (obs->segment_state(prev, cur, s.layer, width, c.net, true, nullptr) == 2) {
+          for (const Point q : {prev, cur}) {
+            if (on_pad_copper(q, c.pad_a, s.layer) || (c.pad_b >= 0 && on_pad_copper(q, c.pad_b, s.layer))) continue;
+            learned_block.insert({block_owner(c.net), cell_key(s.layer, to_ix(q.x), to_iy(q.y))});
+            ++sub_learned;
+          }
+        }
+        prev = cur;
+      }
+      if (sub_learned == 0) {
+        for (int k = 0; k <= n; ++k) {
+          const Point q{s.a.x + (s.b.x - s.a.x) * k / n, s.a.y + (s.b.y - s.a.y) * k / n};
+          if (on_pad_copper(q, c.pad_a, s.layer) || (c.pad_b >= 0 && on_pad_copper(q, c.pad_b, s.layer))) continue;
+          if ((k == 0 || k == n) && n > 1) continue;
+          learned_block.insert({block_owner(c.net), cell_key(s.layer, to_ix(q.x), to_iy(q.y))});
+        }
       }
     }
   }
 
   void bump_history(const auto& s, NetId net) {
     if (!soft) return;
+    const std::size_t total = static_cast<std::size_t>(nl) * static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny);
+    const bool use_grid = total <= 64'000'000;
+    if (use_grid && hist_grid.empty()) hist_grid.assign(total, 0);
     const int n = std::max<int>(1, static_cast<int>(std::hypot(static_cast<double>(s.b.x - s.a.x), static_cast<double>(s.b.y - s.a.y)) / static_cast<double>(pitch)));
     for (int k = 0; k <= n; ++k) {
       const Point q{s.a.x + (s.b.x - s.a.x) * k / n, s.a.y + (s.b.y - s.a.y) * k / n};
       std::vector<int> owners;
       if (obs->disk_state(q, s.layer, track_width(net) / 2, net, 0, true, &owners) == 1) {
-        auto& h = history[cell_key(s.layer, to_ix(q.x), to_iy(q.y))];
-        if (h < 60000) h = static_cast<std::uint16_t>(h + 1);
+        const int gx = to_ix(q.x), gy = to_iy(q.y);
+        if (use_grid && gx >= 0 && gx < nx && gy >= 0 && gy < ny) {
+          const std::size_t gi = lat_index(s.layer, gx, gy);
+          if (hist_grid[gi] == 0) hist_nonzero.push_back(gi);
+          if (hist_grid[gi] < 60000) hist_grid[gi] = static_cast<std::uint16_t>(hist_grid[gi] + 1);
+        } else {
+          auto& h = history[cell_key(s.layer, gx, gy)];
+          if (h < 60000) h = static_cast<std::uint16_t>(h + 1);
+        }
       }
     }
   }
@@ -3520,6 +3551,15 @@ struct Router::Impl {
     emit(heat_exp.message("expansions", -1));
     heat_hist.clear();
     // Iterating the hash map is fine here: raise() keeps the maximum per cell, which does not depend on order.
+    if (!hist_grid.empty()) {
+      const std::size_t plane = static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny);
+      for (const std::size_t gi : hist_nonzero) {
+        const std::size_t rem = gi % plane;
+        const int gx = static_cast<int>(rem % static_cast<std::size_t>(nx));
+        const int gy = static_cast<int>(rem / static_cast<std::size_t>(nx));
+        heat_hist.raise(at(gx, gy), hist_grid[gi]);
+      }
+    }
     for (const auto& [key, hv] : history) {
       const int gx = static_cast<int>(key & 0xFFFFFF), gy = static_cast<int>((key >> 24) & 0xFFFFFF);
       if (gx < nx && gy < ny) heat_hist.raise(at(gx, gy), hv);
@@ -7202,6 +7242,15 @@ struct Router::Impl {
       if (restart > opt.max_restarts) {
         nogoods.clear();
         rip_cap += 2;
+        if (!hist_grid.empty()) {
+          std::size_t write = 0;
+          for (std::size_t i = 0; i < hist_nonzero.size(); ++i) {
+            const std::size_t gi = hist_nonzero[i];
+            hist_grid[gi] = static_cast<std::uint16_t>(hist_grid[gi] / 2);
+            if (hist_grid[gi] != 0) hist_nonzero[write++] = gi;
+          }
+          hist_nonzero.resize(write);
+        }
         for (auto it = history.begin(); it != history.end();) {
           it->second = static_cast<std::uint16_t>(it->second / 2);
           it = it->second == 0 ? history.erase(it) : std::next(it);
@@ -7259,6 +7308,7 @@ struct Router::Impl {
       phase = strict_pass ? WorkPhase::FirstPass : WorkPhase::Negotiation;
       std::vector<int> failed;
       const int routed_before = res.routed;
+      const int rips_before = res.rips;
       txn_attempts_pass = 0;
       // --pass-bound (D156): a negotiation pass routes the connections queued when it began; those it rips wait for the next pass, at the
       // next pass's crossing cost. Unbounded, a pass whose successes rip long nets that rip others in turn never ends, so the cost that
@@ -7430,7 +7480,7 @@ struct Router::Impl {
         for (std::size_t k = 0; k < cs.size(); ++k)
           if (!cs[k].routed && !cs[k].dead && std::find(pending.begin(), pending.end(), static_cast<int>(k)) == pending.end()) pending.push_back(static_cast<int>(k));
       }
-      if (pass > 0 && res.routed <= routed_before && res.rips == 0 && txn_attempts_pass == 0) break;
+      if (pass > 0 && res.routed <= routed_before && res.rips == rips_before && txn_attempts_pass == 0) break;
       if (opt.stall_passes > 0) {
         if (res.routed > run_best) run_best = res.routed, run_best_pass = pass;
         if (pass - run_best_pass >= opt.stall_passes) break;
@@ -7663,7 +7713,7 @@ struct Router::Impl {
                  n_ok, exp_ok, n_fail, exp_fail, field_runs, field_cpu_runs, field_seconds, field_gpu_fail, field_hits);
     std::fprintf(stderr, "clean-up: %d connections improved\n", res.optimized);
     std::fprintf(stderr, "restarts %d; legality checks %ld; rips %d, passes %d, boxed-in %d, nogood skips %ld, history cells %zu, transactions %d kept of %d\n", res.restarts, obs->checks, res.rips,
-                 res.passes, res.enclosed, nogood_skips, history.size(), res.txn_kept, res.txn_tried);
+                 res.passes, res.enclosed, nogood_skips, hist_nonzero.size() + history.size(), res.txn_kept, res.txn_tried);
     if (confined_tried) std::fprintf(stderr, "global corridors: %ld of %ld confined searches committed\n", confined_ok, confined_tried);
     if (reach_checks) std::fprintf(stderr, "reachability checks: %ld, %ld proved unreachable, %ld cells visited%s\n", reach_checks, reach_pruned, reach_visits,
                                   opt.reach_verify ? (reach_mismatch ? ", MISMATCHES" : ", verified (0 mismatches)") : "");

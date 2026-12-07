@@ -37,7 +37,12 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     if (!h.plated) h.clearance = std::max(h.clearance, re_->router_edge_clearance());
   for (const auto& h : cm_.holes) max_hole_local_ = std::max(max_hole_local_, h.clearance);
   hgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 1024);
-  for (std::size_t i = 0; i < cm_.holes.size(); ++i) hgrid_->insert(static_cast<int>(i), cm_.holes[i].shape.box);
+  item_hole_.assign(cm_.items.size(), -1);
+  for (std::size_t i = 0; i < cm_.holes.size(); ++i) {
+    hgrid_->insert(static_cast<int>(i), cm_.holes[i].shape.box);
+    if (cm_.holes[i].item >= 0 && static_cast<std::size_t>(cm_.holes[i].item) < item_hole_.size())
+      item_hole_[static_cast<std::size_t>(cm_.holes[i].item)] = static_cast<int>(i);
+  }
   // Board edge as individual segments in a grid, so edge tests cost O(nearby segments).
   for (const auto* list : {&cm_.edges, &cm_.margins})  // Margin graphics keep copper away like the edge (KiCad)
     for (const auto& e : *list)
@@ -825,6 +830,7 @@ int Obstacles::add_track(int index, int owner) {
   rgrid_->insert(id, it.box);
   if (coupling_on_ && static_cast<std::size_t>(t.net) < net_tracks_.size()) net_tracks_[static_cast<std::size_t>(t.net)].push_back(id);
   cm_.items.push_back(std::move(it));
+  item_hole_.push_back(-1);
   return id;
 }
 
@@ -847,10 +853,12 @@ int Obstacles::add_via(int index, int owner) {
   h.pos = v.pos;
   it.owner = owner;
   const int id = static_cast<int>(cm_.items.size());
+  const int hid = static_cast<int>(cm_.holes.size());
   grid_->insert(id, it.box);
   rgrid_->insert(id, it.box);
   cm_.items.push_back(std::move(it));
-  hgrid_->insert(static_cast<int>(cm_.holes.size()), h.shape.box);
+  item_hole_.push_back(hid);
+  hgrid_->insert(hid, h.shape.box);
   cm_.holes.push_back(std::move(h));
   return id;
 }
@@ -861,9 +869,16 @@ void Obstacles::remove_item(int item) {
   it.removed = true;
   grid_->erase(item, it.box);
   rgrid_->erase(item, it.box);
-  if (it.kind == drc::ItemKind::Via)
-    for (auto& h : cm_.holes)
-      if (h.item == item) h.removed = true;
+  if (static_cast<std::size_t>(item) < item_hole_.size()) {
+    const int hid = item_hole_[static_cast<std::size_t>(item)];
+    if (hid >= 0) {
+      auto& h = cm_.holes[static_cast<std::size_t>(hid)];
+      if (!h.removed) {
+        h.removed = true;
+        hgrid_->erase(hid, h.shape.box);
+      }
+    }
+  }
 }
 
 int Obstacles::bridged_mask_openings() const {
@@ -1229,22 +1244,136 @@ int Obstacles::routed_hole_to_hole_part(const Shape& hole, bool soft, std::vecto
 
 int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::ItemKind kind, bool soft, std::vector<int>* owners,
                             bool via_hole, Coord hole_r) const {
-  int state = routed_copper_part(s, layer, net, kind, soft, owners);
-  if (state == 2) return state;
   const Coord hc = re_->router_hole_clearance();
-  if (hc > 0) {
-    state = std::max(state, routed_via_holes_part(s, net, hc, soft, owners));
-    if (via_hole && state != 2) state = std::max(state, routed_hole_copper_part(scratch_hole(s.pts[0], hole_r), layer, net, hc, soft, owners));
-  }
-  if (state != 2) state = std::max(state, physical_copper_state(s, kind, net, layer, false, true, soft, owners));
+  const Coord h2h = via_hole ? re_->router_hole_to_hole() : 0;
+  const Shape* hole = via_hole ? &scratch_hole(s.pts[0], hole_r) : nullptr;
+  const Probe pp(kind, s, net, layer, 2 * s.r, s.pts[0]);
+  const drc::CopperItem& probe = *pp;
+  const model::LayerMask lbit = model::layer_bit(layer);
+  const bool outer = via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1);
+  geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
+  if (via_hole) qbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
+  int state = 0;
+  // Single fused rgrid_ pass covering routed copper, routed via holes, hole-to-copper, and hole-to-hole.
+  rgrid_->query_until(qbox, [&](int id) {
+    const auto& it = cm_.items[static_cast<std::size_t>(id)];
+    if (it.removed) return false;
+    const bool other_net = !(it.net == net && net != 0);
+    bool hit = false;
+    if (other_net && (it.layers & lbit)) {
+      Coord req = re_->clearance(probe, it, layer);
+      if (outer) {
+        if (it.kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + (kind == drc::ItemKind::Via ? via_mask_ : 0) + 1'000);
+        else if (kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + 1'000);
+      }
+      for (const auto& u : it.shapes)
+        if (geom::closer_than(s, u, req)) {
+          hit = true;
+          break;
+        }
+    }
+    if (!hit && hc > 0 && other_net && it.kind == drc::ItemKind::Via) {
+      if (geom::closer_than_disk(s, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, hc)) hit = true;
+    }
+    if (!hit && via_hole && hc > 0 && other_net && (it.layers & lbit)) {
+      for (const auto& u : it.shapes)
+        if (geom::closer_than(*hole, u, hc)) {
+          hit = true;
+          break;
+        }
+    }
+    if (!hit && via_hole && it.kind == drc::ItemKind::Via) {
+      if (geom::closer_than_disk(*hole, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, h2h)) hit = true;
+    }
+    if (!hit) return false;
+    if (soft && is_rippable(it.owner)) {
+      state = 1;
+      if (owners) owners->push_back(it.owner);
+      return false;
+    }
+    state = 2;
+    return true;
+  });
+  if (state == 2) return state;
+  state = std::max(state, physical_copper_state(s, kind, net, layer, false, true, soft, owners));
   if (state != 2) state = std::max(state, physical_state(s, kind, net, layer, false, true, soft, owners));
   if (state == 2 || !via_hole) return state;
-  state = std::max(state, physical_hole_state(scratch_hole(s.pts[0], hole_r), net, layer, false, true, soft, owners));
-  if (state == 2) return state;
-  return std::max(state, routed_hole_to_hole_part(scratch_hole(s.pts[0], hole_r), soft, owners));
+  return std::max(state, physical_hole_state(*hole, net, layer, false, true, soft, owners));
 }
 
 int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::NetId net, bool soft, Coord hole_r) const {
+  if (!layers) return 0;
+  const int nl = b_.copper_count();
+  const Coord hc = re_->router_hole_clearance();
+  const Coord h2h = re_->router_hole_to_hole();
+  const Shape& hole = scratch_hole(s.pts[0], hole_r);
+  geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
+  qbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
+  int state = 0;
+  {
+    std::array<std::optional<Probe>, 64> probes;
+    for (model::LayerMask m = layers; m; m &= m - 1) {
+      const int l = std::countr_zero(m);
+      if (l < nl) probes[static_cast<std::size_t>(l)].emplace(drc::ItemKind::Via, s, net, l, 2 * s.r, s.pts[0]);
+    }
+    // Single fused rgrid_ pass across all active layers and via-hole checks.
+    rgrid_->query_until(qbox, [&](int id) {
+      const auto& it = cm_.items[static_cast<std::size_t>(id)];
+      if (it.removed) return false;
+      const bool other_net = !(it.net == net && net != 0);
+      bool hit = false;
+      const model::LayerMask overlap = it.layers & layers;
+      if (other_net && overlap) {
+        for (model::LayerMask m = overlap; m && !hit; m &= m - 1) {
+          const int l = std::countr_zero(m);
+          if (l >= nl) break;
+          Coord req = re_->clearance(**probes[static_cast<std::size_t>(l)], it, l);
+          if (via_mask_ > 0 && (l == 0 || l == nl - 1))
+            req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
+          for (const auto& u : it.shapes)
+            if (geom::closer_than(s, u, req)) {
+              hit = true;
+              break;
+            }
+          if (!hit && hc > 0) {
+            for (const auto& u : it.shapes)
+              if (geom::closer_than(hole, u, hc)) {
+                hit = true;
+                break;
+              }
+          }
+        }
+      }
+      if (!hit && hc > 0 && other_net && it.kind == drc::ItemKind::Via) {
+        if (geom::closer_than_disk(s, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, hc)) hit = true;
+      }
+      if (!hit && it.kind == drc::ItemKind::Via) {
+        if (geom::closer_than_disk(hole, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, h2h)) hit = true;
+      }
+      if (!hit) return false;
+      if (soft && is_rippable(it.owner)) {
+        state = 1;
+        return false;
+      }
+      state = 2;
+      return true;
+    });
+  }
+  if (state == 2) return state;
+  if (re_->any_physical_hole_clearance() || re_->any_physical_clearance()) {
+    for (model::LayerMask m = layers; m; m &= m - 1) {
+      const int l = std::countr_zero(m);
+      if (l >= nl) break;
+      state = std::max(state, physical_copper_state(s, drc::ItemKind::Via, net, l, false, true, soft, nullptr));
+      if (state != 2) state = std::max(state, physical_state(s, drc::ItemKind::Via, net, l, false, true, soft, nullptr));
+      if (state != 2) state = std::max(state, physical_hole_state(hole, net, l, false, true, soft, nullptr));
+      if (state == 2) return state;
+    }
+  }
+  return state;
+}
+
+int Obstacles::routed_via_state_reference(const Shape& s, model::LayerMask layers, model::NetId net, bool soft, Coord hole_r) const {
   if (!layers) return 0;
   const Coord hc = re_->router_hole_clearance();
   const Shape& hole = scratch_hole(s.pts[0], hole_r);

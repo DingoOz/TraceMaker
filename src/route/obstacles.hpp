@@ -70,6 +70,8 @@ class Obstacles {
                    bool via_hole = false, Coord hole_r = 0) const;
   // Maximum routed_state over `layers` for a via and its hole; layer-independent hole checks run once.
   int routed_via_state(const geom::Shape& s, model::LayerMask layers, model::NetId net, bool soft, Coord hole_r) const;
+  // Per-layer unfused reference for routed_via_state.
+  int routed_via_state_reference(const geom::Shape& s, model::LayerMask layers, model::NetId net, bool soft, Coord hole_r) const;
   // KiCad's diff-pair coupling for a new track of a pair net with a bounded gap (doc 05 §59): 0, 1 (a routed partner track; owners
   // appended) or 2. Part of segment_state; the search also asks it for each step of a net that coupling_net() names.
   int coupling_state(geom::Point a, geom::Point b, int layer, Coord width, model::NetId net, bool ignore_routed, std::vector<int>* owners) const;
@@ -198,6 +200,7 @@ class Obstacles {
   std::unique_ptr<index::UniformGrid> grid_;   // copper items (fixed and routed)
   std::unique_ptr<index::UniformGrid> rgrid_;  // routed copper items only
   std::unique_ptr<index::UniformGrid> hgrid_;  // holes
+  std::vector<int> item_hole_;                 // copper item id -> hole id in cm_.holes (or -1) for O(1) removal
   std::unique_ptr<index::UniformGrid> egrid_;  // board-edge segments
   std::vector<geom::Shape> edge_segs_;
   geom::Box bounds_;

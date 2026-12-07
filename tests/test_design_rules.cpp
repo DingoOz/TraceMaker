@@ -891,6 +891,47 @@ TEST_CASE("fixed via codes: the one-pass check equals the per-layer reference", 
   CHECK(blocked + coded < compared);
 }
 
+TEST_CASE("routed via state: fused single-pass agrees with per-layer reference", "[rules][route]") {
+  const Files f("rvref", board_text(""), "");
+  auto lb = io::read_board_file(f.pcb.string());
+  const auto rules = io::read_design_rules(f.pcb.string());
+  route::Obstacles obs(lb.board, rules);
+  // Add routed tracks on F.Cu and B.Cu plus routed vias across multiple owners (including one removed via).
+  lb.board.tracks.push_back(model::Track{{4'000'000, 3'000'000}, {16'000'000, 3'000'000}, 250'000, 0, 1, false, sexpr::kNoNode});
+  obs.add_track(static_cast<int>(lb.board.tracks.size() - 1), 0);
+  lb.board.tracks.push_back(model::Track{{4'000'000, 5'000'000}, {16'000'000, 5'000'000}, 250'000, 1, 2, false, sexpr::kNoNode});
+  obs.add_track(static_cast<int>(lb.board.tracks.size() - 1), 1);
+  lb.board.vias.push_back(model::Via{{10'000'000, 4'000'000}, 600'000, 300'000, 0, 1, model::ViaType::Through, 2, false, sexpr::kNoNode});
+  obs.add_via(static_cast<int>(lb.board.vias.size() - 1), 1);
+  lb.board.vias.push_back(model::Via{{12'000'000, 4'000'000}, 600'000, 300'000, 0, 1, model::ViaType::Through, 1, false, sexpr::kNoNode});
+  const int removed_via = obs.add_via(static_cast<int>(lb.board.vias.size() - 1), 2);
+  obs.remove_item(removed_via);
+
+  const std::vector<std::uint8_t> unrip = {0, 1, 0};  // owner 1 is unrippable
+  int s0 = 0, s1 = 0, s2 = 0;
+  for (const bool with_unrip : {false, true}) {
+    const route::Obstacles::ScopedUnrippable guard(obs, with_unrip ? &unrip : nullptr);
+    for (const bool soft : {false, true}) {
+      for (const model::LayerMask mask : {model::LayerMask{1}, model::LayerMask{2}, model::LayerMask{3}}) {
+        for (Coord y = 2'000'000; y <= 6'000'000; y += 250'000)
+          for (Coord x = 8'000'000; x <= 14'000'000; x += 250'000)
+            for (model::NetId net : {1, 2}) {
+              const geom::Shape s = geom::Shape::point({x, y}, 300'000);
+              const int fast = obs.routed_via_state(s, mask, net, soft, 150'000);
+              const int ref = obs.routed_via_state_reference(s, mask, net, soft, 150'000);
+              REQUIRE(fast == ref);
+              s0 += fast == 0;
+              s1 += fast == 1;
+              s2 += fast == 2;
+            }
+      }
+    }
+  }
+  CHECK(s0 > 0);
+  CHECK(s1 > 0);
+  CHECK(s2 > 0);
+}
+
 TEST_CASE("fixed via codes: one-pass and per-layer paths agree with soft zones and vias off pads", "[rules][route][planes]") {
   // The one-pass check repeats fixed_code's copper loop, so the plane-aware options (doc 05 §26) must act in both.
   const std::string path = std::string(TM_SOURCE_DIR) + "/tests/boards/plane_smd/plane_smd.kicad_pcb";
