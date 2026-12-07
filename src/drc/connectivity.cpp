@@ -208,8 +208,10 @@ std::vector<int> zones_touching(const CopperModel& cm, const ZoneFills& zf, inde
     const CopperItem& z = cm.items[static_cast<std::size_t>(j)];
     if (z.kind != ItemKind::Zone || !(z.layers & layers) || !z.box.intersects(s.box)) return;
     const int k = zf.slot[static_cast<std::size_t>(j)];
-    if (disk && k >= 0) {
-      if (zf.index[static_cast<std::size_t>(k)].disk_closer(s.pts[0], s.r, clearance)) out.push_back(j);
+    if (k >= 0 && clearance + s.r > 0) {
+      if (disk ? zf.index[static_cast<std::size_t>(k)].disk_closer(s.pts[0], s.r, clearance)
+               : zf.index[static_cast<std::size_t>(k)].shape_closer(s, clearance))
+        out.push_back(j);
       return;
     }
     for (const auto& u : z.shapes)

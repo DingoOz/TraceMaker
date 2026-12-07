@@ -6,6 +6,7 @@
 #include "core/rng.hpp"
 #include "geom/poly_index.hpp"
 #include "geom/shape.hpp"
+#include "index/uniform_grid.hpp"
 
 using namespace tmk::geom;
 
@@ -149,5 +150,61 @@ TEST_CASE("polygon edge index answers shape tests and gaps exactly like the line
   }
   CHECK(near > 800);
   CHECK(near < 5500);
+}
+
+TEST_CASE("polygon edge index edges_in returns every edge intersecting a query box", "[geom]") {
+  const tmk::RngStream rng(91, 5, 0);
+  std::vector<Point> poly;
+  const int n = 400;
+  for (int i = 0; i < n; ++i) {
+    const double a = 2.0 * M_PI * i / n;
+    const double rad = (i % 2 ? 15e6 : 30e6) + static_cast<double>(rng.u64(static_cast<std::uint64_t>(i)) % 4'000'000);
+    poly.push_back({static_cast<tmk::Coord>(rad * std::cos(a)), static_cast<tmk::Coord>(rad * std::sin(a))});
+  }
+  const PolygonIndex idx(poly);
+  std::vector<int> got;
+  int total_hits = 0;
+  for (std::uint64_t k = 0; k < 500; ++k) {
+    const tmk::Coord cx = static_cast<tmk::Coord>(rng.u64(3 * k) % 70'000'000) - 35'000'000;
+    const tmk::Coord cy = static_cast<tmk::Coord>(rng.u64(3 * k + 1) % 70'000'000) - 35'000'000;
+    const tmk::Coord hw = static_cast<tmk::Coord>(rng.u64(3 * k + 2) % 3'000'000) + 100'000;
+    const Box q{cx - hw, cy - hw, cx + hw, cy + hw};
+    idx.edges_in(q, got);
+    // Reference: every edge whose bounding box intersects q must be in `got`.
+    for (int i = 0; i < n; ++i) {
+      Box eb;
+      eb.add(poly[static_cast<std::size_t>(i)]);
+      eb.add(poly[static_cast<std::size_t>((i + 1) % n)]);
+      if (eb.intersects(q)) {
+        REQUIRE(std::binary_search(got.begin(), got.end(), i));
+        ++total_hits;
+      }
+    }
+  }
+  CHECK(total_hits > 1000);
+}
+
+TEST_CASE("uniform grid query_sorted equals sorted query", "[geom]") {
+  const tmk::RngStream rng(77, 13, 0);
+  const Box bounds{-10'000'000, -10'000'000, 10'000'000, 10'000'000};
+  tmk::index::UniformGrid g(bounds, 1'000'000, 300);
+  for (int i = 0; i < 300; ++i) {
+    const tmk::Coord x = static_cast<tmk::Coord>(rng.u64(static_cast<std::uint64_t>(3 * i)) % 18'000'000) - 9'000'000;
+    const tmk::Coord y = static_cast<tmk::Coord>(rng.u64(static_cast<std::uint64_t>(3 * i + 1)) % 18'000'000) - 9'000'000;
+    const tmk::Coord r = static_cast<tmk::Coord>(rng.u64(static_cast<std::uint64_t>(3 * i + 2)) % 1'500'000) + 50'000;
+    g.insert(i, {x - r, y - r, x + r, y + r});
+  }
+  std::vector<int> got, ref;
+  for (std::uint64_t k = 0; k < 200; ++k) {
+    const tmk::Coord x = static_cast<tmk::Coord>(rng.u64(1000 + 3 * k) % 18'000'000) - 9'000'000;
+    const tmk::Coord y = static_cast<tmk::Coord>(rng.u64(1000 + 3 * k + 1) % 18'000'000) - 9'000'000;
+    const tmk::Coord r = static_cast<tmk::Coord>(rng.u64(1000 + 3 * k + 2) % 2'000'000) + 100'000;
+    const Box q{x - r, y - r, x + r, y + r};
+    g.query_sorted(q, got);
+    ref.clear();
+    g.query(q, [&](int id) { ref.push_back(id); });
+    std::sort(ref.begin(), ref.end());
+    REQUIRE(got == ref);
+  }
 }
 

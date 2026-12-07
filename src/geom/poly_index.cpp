@@ -100,4 +100,17 @@ bool PolygonIndex::disk_closer(Point c, Coord r, Coord clearance) const {
   return false;
 }
 
+void PolygonIndex::edges_in(const Box& near, std::vector<int>& out) const {
+  out.clear();
+  if (pts_.size() < 3 || !near.intersects(box_)) return;
+  const int x0 = cell_x(near.x0), x1 = cell_x(near.x1), y0 = cell_y(near.y0), y1 = cell_y(near.y1);
+  for (int y = y0; y <= y1; ++y)
+    for (int x = x0; x <= x1; ++x) {
+      const auto& bucket = cells_[static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(x)];
+      out.insert(out.end(), bucket.begin(), bucket.end());
+    }
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+}
+
 }  // namespace tmk::geom

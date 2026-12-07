@@ -199,7 +199,10 @@ class Obstacles {
   bool linear_zone_tests_ = false;
   std::unique_ptr<index::UniformGrid> grid_;   // copper items (fixed and routed)
   std::unique_ptr<index::UniformGrid> rgrid_;  // routed copper items only
-  std::unique_ptr<index::UniformGrid> hgrid_;  // holes
+  std::vector<std::unique_ptr<index::UniformGrid>> fgrid_;  // fixed copper items per layer (for fixed_code)
+  std::unique_ptr<index::UniformGrid> fgrid_all_;  // all fixed copper items (for fixed_via_code / via_hole_code)
+  std::unique_ptr<index::UniformGrid> hgrid_;  // holes (fixed and routed)
+  std::unique_ptr<index::UniformGrid> fhgrid_;  // fixed holes only (for fixed_code / fixed_via_code / via_hole_code)
   std::vector<int> item_hole_;                 // copper item id -> hole id in cm_.holes (or -1) for O(1) removal
   std::unique_ptr<index::UniformGrid> egrid_;  // board-edge segments
   std::vector<geom::Shape> edge_segs_;
@@ -251,7 +254,33 @@ class Obstacles {
   Coord via_mask_ = 0;
   Coord max_hole_local_ = 0;                         // largest local (pad/footprint) clearance on a hole                               // mask expansion of untented vias (0 when tented)
   // Mask-opening and copper-text conflicts for new copper on `layer` (fixed obstacles only).
-  void aperture_codes(const geom::Shape& s, int layer, bool via_probe, const std::function<void(model::NetId)>& hit) const;
+  // Callback `hit(net)` returns true to stop scanning early.
+  template <class F>
+  void aperture_codes(const geom::Shape& s, int layer, bool via_probe, F&& hit) const {
+    const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
+    if (side >= 0 && !apertures_[side].empty()) {
+      const Coord extra = 1'000 + (via_probe ? via_mask_ : 0);
+      bool stop = false;
+      agrid_[side]->query_until(s.box.inflated(extra + 1), [&](int id) {
+        const auto& a = apertures_[side][static_cast<std::size_t>(id)];
+        if (a.bridged && soft_bridged_masks_) return false;
+        if (a.pad && soft_pad_masks_) return false;
+        for (const auto& u : a.shapes)
+          if (geom::closer_than(s, u, a.margin + extra)) {
+            stop = hit(a.net);
+            return stop;
+          }
+        return false;
+      });
+      if (stop) return;
+    }
+    if (!texts_.empty()) {
+      const Coord tc = std::max(r_.minimums.clearance, r_.default_class().clearance);
+      for (const auto& [l, t] : texts_)
+        if (l == layer && t.box.inflated(tc).intersects(s.box) && geom::closer_than(s, t, tc))
+          if (hit(0)) return;
+    }
+  }
 };
 
 // Filled area of zone fill items (nm^2), shoelace over each item's outline.

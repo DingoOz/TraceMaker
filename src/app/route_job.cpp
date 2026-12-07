@@ -1901,8 +1901,23 @@ RouteJobResult run_route_job(RouteJob job) {
     nlohmann::json proved = nlohmann::json::array(), neck_pins = nlohmann::json::array();
     int congested = 0, neck = 0, vip = 0, soft_only = 0;
     bool want_soft_zones = false, want_soft_graphics = false;
-    for (const int p : pads) {
-      const auto e = ea.run(p);
+    std::vector<analysis::PinEscape> results(pads.size());
+    const int n_why = std::min<int>(std::max(1, job.threads), static_cast<int>(pads.size()));
+    if (n_why > 1) {
+      std::atomic<std::size_t> next_pin{0};
+      std::vector<std::thread> workers;
+      workers.reserve(static_cast<std::size_t>(n_why));
+      for (int t = 0; t < n_why; ++t)
+        workers.emplace_back([&] {
+          for (std::size_t k; (k = next_pin.fetch_add(1, std::memory_order_relaxed)) < pads.size();) results[k] = ea.run(pads[k]);
+        });
+      for (auto& th : workers) th.join();
+    } else {
+      for (std::size_t k = 0; k < pads.size(); ++k) results[k] = ea.run(pads[k]);
+    }
+    for (std::size_t k = 0; k < pads.size(); ++k) {
+      const int p = pads[k];
+      const auto& e = results[k];
       if (!e.analysed) continue;
       if (e.soft_only) {
         ++soft_only;

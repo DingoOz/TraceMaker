@@ -31,6 +31,10 @@ int field_cpu(const FieldProblem& p, std::vector<std::int32_t>& out);
 // The line-by-line sweeps field_cpu replaced (reference for its test): identical output and round count.
 int field_cpu_reference(const FieldProblem& p, std::vector<std::int32_t>& out);
 
+// Accelerated CPU path (2-pass row-major Fast Sweeping Method with row-dirty skipping); produces bit-identical
+// distances to field_cpu_reference() in fewer sweeps and rounds.
+int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out);
+
 // Compiled GPU backend; on failure (no device, no memory) returns !ok and leaves `out` empty.
 GpuStatus field_gpu(int device_index, const FieldProblem& p, std::vector<std::int32_t>& out);
 

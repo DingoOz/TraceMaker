@@ -766,6 +766,22 @@ TEST_CASE("lazy codes: unknown until written, allocated by chunk", "[route]") {
   CHECK(held == 4096 * sizeof(std::int32_t));
   CHECK(d.get(1) == route::LazyCodes::kUnknown);
   CHECK(e.get(3) == 3);
+  // for_each_known matches per-index get() across chunk boundaries and unallocated chunks.
+  route::LazyCodes f;
+  f.init(20'000);
+  f[10] = 11;
+  f[4095] = 22;
+  f[4096] = 33;
+  f[12'500] = -4;
+  for (std::pair<std::size_t, std::size_t> span : {std::pair<std::size_t, std::size_t>{0, 20'000}, {4090, 20}, {4096, 8000}, {8000, 5000}}) {
+    std::vector<std::pair<std::size_t, std::int32_t>> got, ref;
+    f.for_each_known(span.first, span.second, [&](std::size_t off, std::int32_t v) { got.emplace_back(off, v); });
+    for (std::size_t k = 0; k < span.second; ++k) {
+      const std::int32_t v = f.get(span.first + k);
+      if (v != route::LazyCodes::kUnknown) ref.emplace_back(k, v);
+    }
+    REQUIRE(got == ref);
+  }
 }
 
 bool same_copper(const route::RouteResult& x, const route::RouteResult& y) {

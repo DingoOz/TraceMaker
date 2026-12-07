@@ -73,6 +73,20 @@ class UniformGrid {
         }
   }
 
+  // Thread-safe const box query: appends every id whose inserted box shares a cell with `box`, sorted and deduplicated.
+  void query_sorted(const geom::Box& box, std::vector<int>& out) const {
+    out.clear();
+    int x0, y0, x1, y1;
+    range(box, x0, y0, x1, y1);
+    for (int y = y0; y <= y1; ++y)
+      for (int x = x0; x <= x1; ++x) {
+        const auto& cell = cells_[idx(x, y)];
+        out.insert(out.end(), cell.begin(), cell.end());
+      }
+    std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+  }
+
  private:
   std::size_t idx(int x, int y) const { return static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(x); }
   void range(const geom::Box& box, int& x0, int& y0, int& x1, int& y1) const {

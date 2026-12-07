@@ -7,10 +7,12 @@
 #include <cstdio>
 #include <deque>
 #include <map>
+#include <memory>
 
 #include "drc/copper.hpp"
 #include "drc/rule_engine.hpp"
 #include "geom/shape.hpp"
+#include "index/uniform_grid.hpp"
 
 namespace tmk::analysis {
 namespace {
@@ -42,10 +44,23 @@ struct Grid {
   int at(int i, int j) const { return j * n + i; }
 };
 
+LD point_seg_dist_sq(Point p, Point a, Point b) {
+  const LD dx = LD(b.x - a.x), dy = LD(b.y - a.y);
+  const LD l2 = dx * dx + dy * dy;
+  if (l2 == 0) {
+    const LD ex = LD(p.x - a.x), ey = LD(p.y - a.y);
+    return ex * ex + ey * ey;
+  }
+  const LD t = std::clamp((LD(p.x - a.x) * dx + LD(p.y - a.y) * dy) / l2, LD(0), LD(1));
+  const LD ex = LD(p.x - a.x) - t * dx, ey = LD(p.y - a.y) - t * dy;
+  return ex * ex + ey * ey;
+}
+
 // Marks the cells within `reach` of the shape's copper (its skeleton grown by its radius), and the inside of a closed shape.
 void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
   const LD reach = LD(keep) + LD(s.r) - LD(slack);
   if (reach <= 0 && !s.closed) return;
+  const LD reach2 = reach > 0 ? reach * reach : LD(0);
   auto block = [&](int i, int j) {
     auto& o = g.owner[static_cast<std::size_t>(g.at(i, j))];
     if (o < 0) o = id;
@@ -55,13 +70,15 @@ void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
     b = std::min(g.n - 1, static_cast<int>(std::floor(LD(hi - origin) / LD(g.cell))));
   };
   auto seg = [&](Point a, Point b) {
-    const Coord r = static_cast<Coord>(std::ceil(std::max<LD>(reach, 0)));
+    if (reach <= 0) return;
+    const Coord r = static_cast<Coord>(std::ceil(reach));
     int i0, i1, j0, j1;
     cells(std::min(a.x, b.x) - r, std::max(a.x, b.x) + r, g.x0, i0, i1);
     cells(std::min(a.y, b.y) - r, std::max(a.y, b.y) + r, g.y0, j0, j1);
+    if (i0 > i1 || j0 > j1) return;
     for (int j = j0; j <= j1; ++j)
       for (int i = i0; i <= i1; ++i)
-        if (geom::point_seg_dist(g.centre(i, j), a, b) < reach) block(i, j);
+        if (g.owner[static_cast<std::size_t>(g.at(i, j))] < 0 && point_seg_dist_sq(g.centre(i, j), a, b) < reach2) block(i, j);
   };
   if (s.pts.size() == 1) {
     seg(s.pts[0], s.pts[0]);
@@ -74,6 +91,7 @@ void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
     for (const auto& p : s.pts) ylo = std::min(ylo, p.y), yhi = std::max(yhi, p.y);
     int j0, j1;
     cells(ylo, yhi, g.y0, j0, j1);
+    if (j0 > j1) return;
     std::vector<LD> xs;
     for (int j = j0; j <= j1; ++j) {
       const LD y = LD(g.centre(0, j).y);
@@ -110,12 +128,25 @@ struct EscapeAnalyser::Impl {
   drc::CopperModel cm;
   drc::RuleEngine re;
   std::vector<int> item_of_pad;  // board pad -> copper item with its copper (-1: none)
+  std::unique_ptr<index::UniformGrid> item_grid, hole_grid;
   Impl(const model::Board& board, const model::DesignRules& r, EscapeOptions o) : b(board), rules(r), opt(o), cm(drc::build_copper(board)), re(board, r) {
     item_of_pad.assign(b.pads.size(), -1);
+    geom::Box all;
     for (std::size_t i = 0; i < cm.items.size(); ++i) {
       const auto& it = cm.items[i];
+      if (!it.removed && !it.box.empty()) all.add(it.box);
       if (it.kind == drc::ItemKind::Pad && it.bare_of < 0 && it.index >= 0) item_of_pad[static_cast<std::size_t>(it.index)] = static_cast<int>(i);
     }
+    for (const auto& h : cm.holes)
+      if (!h.removed) all.add(h.shape.box);
+    if (all.empty()) all = geom::Box{0, 0, 1, 1};
+    all = all.inflated(1'000'000);
+    item_grid = std::make_unique<index::UniformGrid>(all, 1'000'000, cm.items.size());
+    for (std::size_t i = 0; i < cm.items.size(); ++i)
+      if (!cm.items[i].removed && !cm.items[i].shapes.empty()) item_grid->insert(static_cast<int>(i), cm.items[i].box);
+    hole_grid = std::make_unique<index::UniformGrid>(all, 1'000'000, cm.holes.size());
+    for (std::size_t i = 0; i < cm.holes.size(); ++i)
+      if (!cm.holes[i].removed) hole_grid->insert(static_cast<int>(i), cm.holes[i].shape.box);
   }
 
   // The walls a probe (a track of `width`, or a via of diameter `width` when `via`) of `net` meets on `layer` near `box`.
@@ -130,7 +161,10 @@ struct EscapeAnalyser::Impl {
     std::vector<Wall> out;
     const Coord reach = width / 2 + re.max_clearance() + 1'000'000;
     const geom::Box near{box.x0 - reach, box.y0 - reach, box.x1 + reach, box.y1 + reach};
-    for (const auto& it : cm.items) {
+    std::vector<int> ids;
+    item_grid->query_sorted(near, ids);
+    for (const int id : ids) {
+      const auto& it = cm.items[static_cast<std::size_t>(id)];
       if (it.removed || it.net == net || !(it.layers & model::layer_bit(layer)) || it.shapes.empty()) continue;
       if (soft && it.kind == drc::ItemKind::Zone) continue;
       if (soft && it.kind == drc::ItemKind::Graphic && it.net == 0 && pin && touches(*pin, it)) continue;
@@ -148,7 +182,11 @@ struct EscapeAnalyser::Impl {
       const bool soft_wall = it.kind == drc::ItemKind::Zone || (it.kind == drc::ItemKind::Graphic && it.net == 0 && pin && touches(*pin, it));
       for (const auto& s : it.shapes) out.push_back({&s, keep, what, soft_wall, it.pos});
     }
-    for (const auto& h : cm.holes) {
+    const Coord hole_reach = std::max(reach, drill / 2 + rules.minimums.hole_to_hole + 1'000'000);
+    const geom::Box near_hole{box.x0 - hole_reach, box.y0 - hole_reach, box.x1 + hole_reach, box.y1 + hole_reach};
+    hole_grid->query_sorted(near_hole, ids);
+    for (const int id : ids) {
+      const auto& h = cm.holes[static_cast<std::size_t>(id)];
       if (h.removed || (h.net == net && h.net != 0)) continue;
       const drc::CopperItem* owner = h.item >= 0 ? &cm.items[static_cast<std::size_t>(h.item)] : nullptr;
       Coord keep = width / 2 + re.hole_clearance(owner, probe, layer);
@@ -193,22 +231,31 @@ struct EscapeAnalyser::Impl {
     f.reached.assign(g.owner.size(), 0);
     std::deque<int> q;
     const Coord slack = g.cell * 7072 / 10000;
-    for (int j = 0; j < g.n; ++j)
-      for (int i = 0; i < g.n; ++i) {
+    const Coord pad_grow = half_width + slack + g.cell;
+    const int i0 = std::max(0, static_cast<int>(std::floor(LD(pin.box.x0 - pad_grow - g.x0) / LD(g.cell))));
+    const int i1 = std::min(g.n - 1, static_cast<int>(std::floor(LD(pin.box.x1 + pad_grow - g.x0) / LD(g.cell))));
+    const int j0 = std::max(0, static_cast<int>(std::floor(LD(pin.box.y0 - pad_grow - g.y0) / LD(g.cell))));
+    const int j1 = std::min(g.n - 1, static_cast<int>(std::floor(LD(pin.box.y1 + pad_grow - g.y0) / LD(g.cell))));
+    for (int j = j0; j <= j1; ++j)
+      for (int i = i0; i <= i1; ++i) {
         const int k = g.at(i, j);
         if (g.owner[static_cast<std::size_t>(k)] >= 0) continue;
         bool in = false;
+        const Point c = g.centre(i, j);
         for (const auto& s : pin.shapes) {
-          const Point c = g.centre(i, j);
+          const LD lim = LD(s.r) + LD(half_width) + LD(slack);
+          const LD lim2 = lim * lim;
           if ((s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) ||
               [&] {
-                LD best = 1e30L;
-                if (s.pts.size() == 1) best = geom::point_seg_dist(c, s.pts[0], s.pts[0]);
-                for (std::size_t m = 0; m + 1 < s.pts.size(); ++m) best = std::min(best, geom::point_seg_dist(c, s.pts[m], s.pts[m + 1]));
-                if (s.closed && s.pts.size() > 2) best = std::min(best, geom::point_seg_dist(c, s.pts.back(), s.pts.front()));
-                return best <= LD(s.r) + LD(half_width) + LD(slack);
-              }())
+                LD best = 1e60L;
+                if (s.pts.size() == 1) best = point_seg_dist_sq(c, s.pts[0], s.pts[0]);
+                for (std::size_t m = 0; m + 1 < s.pts.size(); ++m) best = std::min(best, point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]));
+                if (s.closed && s.pts.size() > 2) best = std::min(best, point_seg_dist_sq(c, s.pts.back(), s.pts.front()));
+                return best <= lim2;
+              }()) {
             in = true;
+            break;
+          }
         }
         if (in) {
           f.reached[static_cast<std::size_t>(k)] = 1;
@@ -260,7 +307,11 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
   auto goal_grid = [&](const Grid& like, int layer, Coord half_width) {
     Grid g = like;
     std::fill(g.owner.begin(), g.owner.end(), -1);
-    for (const auto& it : m.cm.items) {
+    const geom::Box gb = m.box_of(g).inflated(half_width + slack + g.cell);
+    std::vector<int> ids;
+    m.item_grid->query_sorted(gb, ids);
+    for (const int id : ids) {
+      const auto& it = m.cm.items[static_cast<std::size_t>(id)];
       if (it.removed || it.net != P.net || &it == &pin || !(it.layers & model::layer_bit(layer))) continue;
       if (it.kind == drc::ItemKind::Pad && it.index >= 0 && m.b.pads[static_cast<std::size_t>(it.index)].footprint == P.footprint &&
           m.b.pads[static_cast<std::size_t>(it.index)].number == P.number)

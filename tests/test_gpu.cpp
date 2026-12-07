@@ -125,6 +125,41 @@ TEST_CASE("A device that refused is not asked again until its back-off ends, whi
   CHECK(b.next_delay_ms() == DeviceBackOff::kFirstMs);
 }
 
+TEST_CASE("cost-to-go field: fast-sweeping CPU equals reference CPU on random, blocked-target, and winding grids", "[field]") {
+  tmk::RngStream rng(77, 1, 0);
+  std::uint64_t ctr = 0;
+  for (int trial = 0; trial < 8; ++trial) {
+    const int w = 13 + trial * 9, h = 11 + trial * 7, layers = 1 + (trial % 4);
+    const std::size_t n = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
+    std::vector<std::uint8_t> pass(n * static_cast<std::size_t>(layers), 1), via(n, 1), target(n * static_cast<std::size_t>(layers), 0);
+    for (auto& v : pass) v = rng.uniform(ctr++) < 0.72 ? 1 : 0;
+    for (auto& v : via) v = rng.uniform(ctr++) < 0.55 ? 1 : 0;
+    for (int t = 0; t < 4; ++t) {
+      const std::size_t ti = static_cast<std::size_t>(rng.uniform(ctr++) * static_cast<double>(target.size()));
+      target[std::min(ti, target.size() - 1)] = 1;
+      if (t > 0) pass[std::min(ti, target.size() - 1)] = 1;
+    }
+    const tmk::gpu::FieldProblem p{w, h, layers, 50'000, 70'711, 250'000, pass.data(), via.data(), target.data()};
+    std::vector<std::int32_t> ref, fast;
+    tmk::gpu::field_cpu_reference(p, ref);
+    tmk::gpu::field_cpu_fast(p, fast);
+    REQUIRE(fast == ref);
+  }
+  const int w = 120, h = 41;
+  const std::size_t n = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
+  std::vector<std::uint8_t> pass(n * 2, 1), via(n, 0), target(n * 2, 0);
+  for (int y = 1; y < h; y += 2)
+    for (int x = 0; x < w; ++x)
+      if (x != ((y / 2) % 2 == 0 ? w - 1 : 0)) pass[static_cast<std::size_t>(y * w + x)] = 0;
+  via[n - 1] = 1;
+  target[0] = 1;
+  const tmk::gpu::FieldProblem p{w, h, 2, 75'000, 106'066, 3'000'000, pass.data(), via.data(), target.data()};
+  std::vector<std::int32_t> ref, fast;
+  tmk::gpu::field_cpu_reference(p, ref);
+  tmk::gpu::field_cpu_fast(p, fast);
+  REQUIRE(fast == ref);
+}
+
 TEST_CASE("cost-to-go field: unavailable device clears the result", "[gpu][field]") {
   const std::uint8_t cell[] = {1};
   const tmk::gpu::FieldProblem p{1, 1, 1, 10, 14, 100, cell, cell, cell};

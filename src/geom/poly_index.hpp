@@ -25,6 +25,9 @@ class PolygonIndex {
   bool shape_closer(const Shape& s, Coord clearance) const;
   double shape_gap(const Shape& s, Coord bound) const;
 
+  // Appends sorted, deduplicated polygon edge indices whose bucketed cells overlap `near`.
+  void edges_in(const Box& near, std::vector<int>& out) const;
+
  private:
   bool inside(Point c) const;  // crossing parity; a point on the boundary may count either way
   // Calls f(p, q, a, b) for every core edge pq of s and every polygon edge ab in a cell within `reach` of pq
