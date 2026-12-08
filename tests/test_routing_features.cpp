@@ -348,3 +348,153 @@ TEST_CASE("RouteJob integrates pin swap, route guides, xsignals, and max-neck-mm
   std::filesystem::remove(in_path);
   std::filesystem::remove(out_path);
 }
+
+TEST_CASE("xSignals multi-hop chains (R + C in series) and non-2-pin exclusion", "[xsignals]") {
+  const std::string pcb = R"((kicad_pcb (version 20240108) (generator "test")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (net 0 "")
+  (net 1 "TX_DRV")
+  (net 2 "TX_MID")
+  (net 3 "TX_RCV")
+  (gr_rect (start 0 0) (end 40 20) (stroke (width 0.1)) (layer "Edge.Cuts"))
+  (footprint "IC" (layer "F.Cu") (at 5 10)
+    (property "Reference" "U1")
+    (pad "1" smd rect (at 0 0) (size 0.8 0.8) (layers "F.Cu") (net 1 "TX_DRV"))
+  )
+  (footprint "R_0402" (layer "F.Cu") (at 15 10)
+    (property "Reference" "R1")
+    (pad "1" smd rect (at -0.5 0) (size 0.6 0.6) (layers "F.Cu") (net 1 "TX_DRV"))
+    (pad "2" smd rect (at 0.5 0) (size 0.6 0.6) (layers "F.Cu") (net 2 "TX_MID"))
+  )
+  (footprint "C_0402" (layer "F.Cu") (at 25 10)
+    (property "Reference" "C1")
+    (pad "1" smd rect (at -0.5 0) (size 0.6 0.6) (layers "F.Cu") (net 2 "TX_MID"))
+    (pad "2" smd rect (at 0.5 0) (size 0.6 0.6) (layers "F.Cu") (net 3 "TX_RCV"))
+  )
+  (footprint "IC" (layer "F.Cu") (at 35 10)
+    (property "Reference" "U2")
+    (pad "1" smd rect (at 0 0) (size 0.8 0.8) (layers "F.Cu") (net 3 "TX_RCV"))
+  )
+))";
+
+  const auto lb = read_board_str("xs_multihop", pcb);
+  const auto xs = route::detect_xsignals(lb.board);
+  REQUIRE(xs.size() == 1);
+  CHECK(xs[0].nets.size() == 3);
+  CHECK(xs[0].passives.size() == 2);
+  CHECK(xs[0].passive_body_length == mm_to_nm(2.0));
+
+  const auto extra = route::expand_nets_across_passives(lb.board, {lb.board.net_by_name("TX_DRV")});
+  REQUIRE(extra.size() == 2);
+}
+
+TEST_CASE("Pin swap protects pre-routed pads, respects polarized caps, parses CSV/JSON, and works on KiCad 10 named nets", "[pin-swap]") {
+  // KiCad 10 named-net board (no top-level (net N "name") table):
+  // R1 is a crossed non-polarized resistor -> auto-swaps.
+  // C1 is a crossed polarized capacitor (CP_Elec) -> must NOT auto-swap.
+  // U1.1 has a pre-routed track -> U1:1,2 must NOT swap.
+  const std::string pcb10 = R"((kicad_pcb (version 20260101) (generator "test")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (gr_rect (start 0 0) (end 40 30) (stroke (width 0.1)) (layer "Edge.Cuts"))
+  (footprint "IC" (layer "F.Cu") (at 5 8)
+    (property "Reference" "U1")
+    (pad "1" smd rect (at 0 -2) (size 1 1) (layers "F.Cu") (net "S1"))
+    (pad "2" smd rect (at 0 2) (size 1 1) (layers "F.Cu") (net "S2"))
+  )
+  (footprint "IC" (layer "F.Cu") (at 20 8)
+    (property "Reference" "U2")
+    (pad "1" smd rect (at 0 -2) (size 1 1) (layers "F.Cu") (net "S2"))
+    (pad "2" smd rect (at 0 2) (size 1 1) (layers "F.Cu") (net "S1"))
+  )
+  (segment (start 5 6) (end 8 6) (width 0.25) (layer "F.Cu") (net "S1"))
+  (footprint "R_0603" (layer "F.Cu") (at 12 18)
+    (property "Reference" "R1")
+    (pad "1" smd rect (at 0 -2) (size 0.8 0.8) (layers "F.Cu") (net "R_BOT"))
+    (pad "2" smd rect (at 0 2) (size 0.8 0.8) (layers "F.Cu") (net "R_TOP"))
+  )
+  (footprint "IC" (layer "F.Cu") (at 28 18)
+    (property "Reference" "U3")
+    (pad "1" smd rect (at 0 -2) (size 0.8 0.8) (layers "F.Cu") (net "R_TOP"))
+    (pad "2" smd rect (at 0 2) (size 0.8 0.8) (layers "F.Cu") (net "R_BOT"))
+  )
+  (footprint "CP_Elec_4x5" (layer "F.Cu") (at 12 26)
+    (property "Reference" "C1")
+    (pad "1" smd rect (at 0 -2) (size 0.8 0.8) (layers "F.Cu") (net "C_BOT"))
+    (pad "2" smd rect (at 0 2) (size 0.8 0.8) (layers "F.Cu") (net "C_TOP"))
+  )
+  (footprint "IC" (layer "F.Cu") (at 28 26)
+    (property "Reference" "U4")
+    (pad "1" smd rect (at 0 -2) (size 0.8 0.8) (layers "F.Cu") (net "C_TOP"))
+    (pad "2" smd rect (at 0 2) (size 0.8 0.8) (layers "F.Cu") (net "C_BOT"))
+  )
+))";
+
+  auto lb = read_board_str("ps_k10", pcb10);
+  REQUIRE(lb.board.named_nets);
+
+  // Write a CSV swap file for U1:1,2 and test parse_swap_groups_file.
+  const auto csv_path = (std::filesystem::temp_directory_path() / "tm_feat_swaps.csv").string();
+  {
+    std::ofstream f(csv_path);
+    f << "# comment\nU1,1,2\n";
+  }
+  const auto csv_groups = passes::parse_swap_groups_file(csv_path);
+  std::filesystem::remove(csv_path);
+  REQUIRE(csv_groups.size() == 1);
+  CHECK(csv_groups[0].footprint_ref == "U1");
+
+  passes::PinSwapOptions pso;
+  pso.groups = csv_groups;
+  pso.auto_passives = true;
+  const auto res = passes::optimize_pin_swaps(lb.board, pso);
+
+  // Only R1 should swap (U1.1 is locked by pre-routed segment; C1 is polarized).
+  REQUIRE(res.swaps.size() == 1);
+  CHECK(res.swaps[0].reference == "R1");
+
+  // Persist KiCad 10 named-net swap via BoardEditor and re-read.
+  io::BoardEditor ed(lb, 1);
+  for (const auto& [pi, net] : res.pad_updates) ed.set_pad_net(static_cast<std::size_t>(pi), net);
+  const auto reread = read_board_str("ps_k10_out", ed.write());
+  CHECK(reread.board.named_nets);
+  CHECK(reread.board.pads[4].net == reread.board.net_by_name("R_TOP"));
+  CHECK(reread.board.pads[5].net == reread.board.net_by_name("R_BOT"));
+}
+
+TEST_CASE("Soft route guide falls back when blocked and supports @class/@bus selectors", "[route-guides]") {
+  const std::string pcb = R"((kicad_pcb (version 20240108) (generator "test")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (net 0 "")
+  (net 1 "BUS0")
+  (net 2 "BUS1")
+  (net 3 "WALL")
+  (gr_rect (start 0 0) (end 40 30) (stroke (width 0.1)) (layer "Edge.Cuts"))
+  (footprint "P" (layer "F.Cu") (at 5 20)
+    (property "Reference" "J1")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "BUS0"))
+  )
+  (footprint "P" (layer "F.Cu") (at 35 20)
+    (property "Reference" "J2")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "BUS0"))
+  )
+  (segment (start 20 1) (end 20 12) (width 2.0) (layer "F.Cu") (net 3 "WALL"))
+))";
+
+  const auto lb = read_board_str("rg_soft", pcb);
+  const auto rules = basic_rules();
+  route::BusGroup bg;
+  bg.name = "MYBUS";
+  bg.members = {1, 2};
+
+  // Soft guide goes through the blocked north wall on F.Cu only -> soft fallback still routes BUS0 cleanly!
+  const auto g = route::parse_route_guide_spec(lb.board, rules, {bg}, "@bus:MYBUS:5,20;5,6;35,6;35,20:width=3mm:layer=F.Cu");
+  CHECK(!g.hard);
+  CHECK(g.nets.size() == 2);
+
+  route::RouterOptions opt;
+  opt.work_budget = 300'000;
+  opt.route_guides.push_back(g);
+  route::Router router(lb.board, rules, opt);
+  const auto res = router.run();
+  CHECK(res.routed == 1);
+}

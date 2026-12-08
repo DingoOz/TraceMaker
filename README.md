@@ -24,6 +24,33 @@ reference (command line, C++ API) and the design documents.
   Metal backend (macOS 15 and 26, Apple silicon) is contributed; it is tested on contributors' Macs, not in CI.
 - **Status:** release 0.12.1. Licence GPL-3.0-or-later.
 
+## Feature Highlights
+
+### xSignals — Cross-Passive Skew Matching & Return-Path Audits
+Stitch signal paths across two-pin series passives (termination resistors, AC-coupling capacitors, ferrite beads, inductors) while excluding decoupling caps to power/ground rails. Skew matching and return-path audits measure the full driver-to-receiver path (`--xsignals`, `--xsignal-group DATA=D[0-3]`, `--xsignal-skew-mm 1.0`).
+
+![xSignals cross-passive skew matching across series resistors R1-R4](docs/img/feature_xsignals.png)
+
+### Corridor Route Guides (`User.Drawings` & CLI)
+Sketch routing corridors directly on KiCad user layers (`User.Drawings`, `User.Eco1`, `User.Eco2`) with a `guide:<PATTERN>[:width=MM][:hard][:layer=L]` label—or pass corridors on the command line (`--route-guide`)—to steer buses and net classes around sensitive analog or keep-clear areas.
+
+![Corridor route guide on KiCad User.Drawings steering a 4-net SPI bus](docs/img/feature_route_guides.png)
+
+### Pre-Route Pin Swapping & Lossless Back-Annotation
+Untangle ratsnest crossings before routing by declaring swappable pin groups (`--swap-pins U1:1,2,3,4,5,6`, `--swap-pins-file`) or flipping symmetric non-polarized two-pin passives (`--auto-swap-passives`). Pre-routed pads are protected, swapped nets are written losslessly into the `.kicad_pcb`, and a JSON back-annotation report is emitted (`--swap-report`).
+
+![Before and after pre-route pin swapping: 11 crossings and 4 vias reduced to 0 crossings and 0 vias](docs/img/feature_pin_swap.png)
+
+### Neck-Down Max-Length Restoration
+Bound how far narrowed escape tracks may stay below their net-class width (`--max-neck-mm 2.0`). Long necked segments are split at the pad escape boundary so their unobstructed body widens back to full class width, and any contiguous run still exceeding the limit is flagged.
+
+![Neck-down max-length restoration: 2.0 mm pad escape neck with full class width across the open board](docs/img/feature_neck_down.png)
+
+### Real-World KiCad Boards
+Tested across open-source 2-layer and 4–8 layer KiCad boards—including automatic handling of KiCad-saved zone fills (soft during routing, refilled before saving) and pre-routed copper island starts/targets.
+
+![Gallery of real-world KiCad boards routed and audited with TraceMaker](docs/img/realworld_gallery.png)
+
 ## How good is it?
 
 Share of boards routed with **every connection made and no KiCad error added** (PCBench, 120 s per board):
@@ -178,7 +205,11 @@ Every command below starts with `build/release/src/app/tracemaker` unless it say
 | Let a script or a language model suggest hints when routing leaves connections open (experimental: the rule-based advisor measured no gain, [docs/17-llm-advisor.md](docs/17-llm-advisor.md) section 8) | `route board.kicad_pcb -o out.kicad_pcb --advisor "python3 advisors/heuristic_advisor.py"` |
 | Let an agent (a coding agent, a script, a model) drive the router connection by connection over MCP or JSON lines: list open connections, route with hints, rip, undo, save; every route is a checked transaction (experimental, [docs/19-agent-interface.md](docs/19-agent-interface.md)) | `session board.kicad_pcb --out routed.kicad_pcb` |
 | Route with a hint file you wrote (nets first, layer costs, reserved regions) | `route board.kicad_pcb -o out.kicad_pcb --advice advice.json`; check it first with `advice-check board.kicad_pcb advice.json` |
-| Check whether fast nets have copper under them on their reference layer, and how far the return detours round voids (read-only; doc 05 §42) | `return-paths board.kicad_pcb --nets 'DDR*,*CLK*' --view` |
+| Check whether fast nets have copper under them on their reference layer, and how far the return detours round voids (read-only; doc 05 §42) | `return-paths board.kicad_pcb --nets 'DDR*,*CLK*' --xsignals --view` |
+| Match end-to-end skew across series passives (resistors, AC-coupling caps, ferrite beads) | `route board.kicad_pcb -o out.kicad_pcb --xsignals --xsignal-group 'DATA=D[0-7]' --xsignal-skew-mm 0.5` |
+| Steer buses/nets through corridors drawn on KiCad `User.Drawings` (`guide:<PATTERN>`) | `route board.kicad_pcb -o out.kicad_pcb --route-guides` (or `--route-guide 'SPI*:5,20;5,6;35,6;35,20:width=4mm:hard'`) |
+| Untangle ratsnest crossings via pin swapping (with JSON back-annotation) | `route board.kicad_pcb -o out.kicad_pcb --swap-pins 'U1:1,2,3,4' --auto-swap-passives --swap-report swaps.json` |
+| Limit neck-down length and widen unobstructed track bodies back to class width | `route board.kicad_pcb -o out.kicad_pcb --max-neck-mm 2.0` |
 | Route critical signals first, with dearer vias, and keep them off plane splits (JLCPCB's three rules; off by default; doc 05 §44) | `route board.kicad_pcb -o out.kicad_pcb --si-rules`, or `--critical-auto --critical-first --critical-via-cost 3 --split-cost 4` one by one; `--critical-nets 'CLK*'` names more |
 | Check every footprint against its datasheet land pattern, from references of brands you trust; errors stop a route (doc 05 §43) | `footprint-check board.kicad_pcb --refs refs/ --view`; or `route board.kicad_pcb -o out.kicad_pcb --footprint-refs refs/` (examples in `docs/footprint_refs/`) |
 | Get a report of what failed and why | `route board.kicad_pcb -o out.kicad_pcb --stuck-report stuck.json` |
@@ -220,6 +251,11 @@ down beside the board and reported.
   measures a routed board (doc 05 §38). Experimental: it meets the skew limits on generated bus boards, but on
   real boards it has so far routed slightly fewer connections, and `--buses` can group indexed nets that are
   not a bus.
+- `--xsignals`, `--xsignal-group NAME=PATTERN`, `--xsignal-skew-mm MM`: stitch signal paths across two-pin series passives (`R*`, `C*`, `L*`, `FB*` between non-supply signal nets) for end-to-end bus skew matching and return-path audits.
+- `--route-guides`, `--route-guide PATTERN:x1,y1;x2,y2[:width=MM][:hard][:layer=L]`: steer matched nets, `@class:NAME`, or `@bus:NAME` inside user-drawn corridors on KiCad user layers (`guide:...`) or CLI polylines/polygons.
+- `--swap-pins REF:P1,P2,...`, `--swap-pins-file FILE` (JSON/CSV), `--auto-swap-passives`, `--swap-report FILE`: deterministic pre-route 2-opt pin swapping to reduce crossings and wirelength without touching pre-routed pads, written losslessly into the output `.kicad_pcb`.
+- `--max-neck-mm MM`: splits long narrowed tracks at the escape boundary so their unobstructed body widens back to net-class width and reports any contiguous necked run exceeding `MM`.
+- Pre-routed copper & saved zone fills: existing pre-routed vias, tracks, and multi-pad islands are automatically used as route starts/targets; copper pour zones saved filled by KiCad are treated softly during routing and refilled automatically before saving (`--no-fill-planes` keeps saved fills as fixed obstacles).
 - `--component-rules on`: apply detected layout rules (keep-outs, widths from impedance and current).
 - `--rules-override FILE`: correct what was detected (doc 15 §6.3).
 - `--escape-plan`: reserve exit paths from dense packages in every variant (two use them by default).
