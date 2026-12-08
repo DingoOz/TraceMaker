@@ -42,6 +42,9 @@
 #include "geom/clip.hpp"
 #include "route/diff_pair.hpp"
 #include "route/layer_limits.hpp"
+#include "route/route_guide.hpp"
+#include "route/xsignal.hpp"
+#include "passes/pin_swap.hpp"
 #include "gpu/device.hpp"
 #include "io/kicad/board_editor.hpp"
 #include "io/kicad/board_reader.hpp"
@@ -512,6 +515,8 @@ RouteJobResult run_route_job(RouteJob job) {
   std::vector<passes::StitchOptions::ReturnNet> stitch_returns;
   if (job.power_width_mm < 0 || job.power_width_mm > 20) throw std::invalid_argument("--power-width: expected a width in millimetres (0 to 20)");
   if (job.power_width_mm > 0) job.widen_power = true;  // routed wide first, then topped up where room is left
+  if (job.max_neck_mm < 0) throw std::invalid_argument("--max-neck-mm: expected a length >= 0");
+  if (job.max_neck_mm > 0) job.widen_power = true;     // neck-down max-length runs through widen_tracks()
   // "PATTERN=VALUE": the nets whose name matches the pattern (KiCad wildcards), and the text after the last '='.
   auto pattern_nets = [&](const std::string& opt_name, const std::string& entry, std::string& value) {
     const auto eq = entry.rfind('=');
@@ -707,6 +712,36 @@ RouteJobResult run_route_job(RouteJob job) {
     engine_warnings = re.warnings();
     for (const auto& w : engine_warnings) log("warning: " + w);
   }
+  // Pre-route Pin & Gate Swapping (passes/pin_swap.hpp): untangle ratsnest crossings before planning/routing.
+  passes::PinSwapResult pin_swap_res;
+  nlohmann::json pin_swap_summary;
+  if (!job.swap_pins.empty() || !job.swap_pins_file.empty() || job.auto_swap_passives) {
+    passes::PinSwapOptions pso;
+    pso.auto_passives = job.auto_swap_passives;
+    for (const auto& s : job.swap_pins) pso.groups.push_back(passes::parse_swap_group_spec(s));
+    if (!job.swap_pins_file.empty()) {
+      auto fg = passes::parse_swap_groups_file(job.swap_pins_file);
+      pso.groups.insert(pso.groups.end(), std::make_move_iterator(fg.begin()), std::make_move_iterator(fg.end()));
+    }
+    pin_swap_res = passes::optimize_pin_swaps(lb.board, pso);
+    for (const auto& w : pin_swap_res.warnings) log("warning: " + w);
+    if (route_board == &with_rules) {
+      for (const auto& [pi, net] : pin_swap_res.pad_updates)
+        if (pi >= 0 && static_cast<std::size_t>(pi) < with_rules.pads.size())
+          with_rules.pads[static_cast<std::size_t>(pi)].net = net;
+    }
+    log(fmt("pin swap: %zu swap%s across %d group%s (crossings %ld -> %ld, wirelength %.2f -> %.2f mm)",
+            pin_swap_res.swaps.size(), pin_swap_res.swaps.size() == 1 ? "" : "s",
+            pin_swap_res.groups_considered, pin_swap_res.groups_considered == 1 ? "" : "s",
+            pin_swap_res.crossings_before, pin_swap_res.crossings_after,
+            pin_swap_res.wirelength_before_mm, pin_swap_res.wirelength_after_mm));
+    pin_swap_summary = passes::pin_swaps_json(lb.board, pin_swap_res);
+    if (!job.swap_report_out.empty()) {
+      std::ofstream sf(job.swap_report_out);
+      if (!sf) throw std::runtime_error("cannot write --swap-report file: " + job.swap_report_out);
+      sf << pin_swap_summary.dump(2) << '\n';
+    }
+  }
   // Buses (doc 05 §38): the groups asked for, with the nets found for each, so a wrong pattern shows before routing.
   std::vector<route::BusGroup> bus_groups;
   if (!job.buses.empty() || job.detect_buses) {
@@ -720,6 +755,47 @@ RouteJobResult run_route_job(RouteJob job) {
       log(fmt("  bus %s (%s, %zu nets, %s): %s", g.name.c_str(), g.source.c_str(), g.members.size(),
               g.skew_limit > 0 ? fmt("skew limit %.3f mm from the %s", nm_to_mm(g.skew_limit), g.skew_source.c_str()).c_str() : "no skew limit", nets.c_str()));
       opt.buses.push_back({g.name, g.members, g.skew_limit});
+    }
+  }
+  // xSignals (cross-passive pin-to-pin signal paths, route/xsignal.hpp).
+  std::vector<route::XSignal> detected_xsignals;
+  if (job.xsignals || !job.xsignal_groups.empty()) {
+    const Coord xs_skew_nm = job.xsignal_skew_mm > 0 ? mm_to_nm(job.xsignal_skew_mm) : (job.bus_skew_mm > 0 ? mm_to_nm(job.bus_skew_mm) : Coord{0});
+    for (const auto& spec : job.xsignal_groups) {
+      auto xg = route::xsignal_group_from_option(*route_board, spec, xs_skew_nm);
+      log(fmt("xsignal group %s (%zu members, skew limit %.3f mm)", xg.name.c_str(), xg.members.size(), nm_to_mm(xg.skew_limit)));
+      opt.xsignal_groups.push_back(std::move(xg));
+    }
+    if (job.xsignals) {
+      job.return_paths.follow_xsignals = true;
+      detected_xsignals = route::detect_xsignals(*route_board);
+      log(fmt("xsignals: %zu cross-passive signal path%s detected", detected_xsignals.size(), detected_xsignals.size() == 1 ? "" : "s"));
+      for (const auto& bg : bus_groups) {
+        const Coord lim = bg.skew_limit > 0 ? bg.skew_limit : xs_skew_nm;
+        auto xg = route::xsignal_group_from_nets(*route_board, bg.name, bg.members, lim);
+        if (xg.members.size() >= 2) {
+          log(fmt("  xsignal bus %s: %zu stitched paths (skew limit %.3f mm)", xg.name.c_str(), xg.members.size(), nm_to_mm(xg.skew_limit)));
+          opt.xsignal_groups.push_back(std::move(xg));
+        }
+      }
+    }
+  }
+  // Corridor Route Guides (route/route_guide.hpp).
+  if (job.route_guides || !job.route_guide_specs.empty()) {
+    if (job.route_guides) {
+      std::vector<std::string> rg_notes;
+      auto bg = route::parse_board_route_guides(*route_board, rules, bus_groups, &rg_notes);
+      for (const auto& n : rg_notes) log("warning: " + n);
+      opt.route_guides.insert(opt.route_guides.end(), std::make_move_iterator(bg.begin()), std::make_move_iterator(bg.end()));
+    }
+    for (const auto& spec : job.route_guide_specs) {
+      opt.route_guides.push_back(route::parse_route_guide_spec(*route_board, rules, bus_groups, spec));
+    }
+    if (!opt.route_guides.empty()) {
+      log(fmt("route guides: %zu corridor%s loaded", opt.route_guides.size(), opt.route_guides.size() == 1 ? "" : "s"));
+      for (const auto& rg : opt.route_guides)
+        log(fmt("  guide %s (%s, %zu nets, %s, radius %.2f mm)", rg.name.c_str(), rg.source.c_str(), rg.nets.size(),
+                rg.hard ? "hard" : "soft", nm_to_mm(rg.radius)));
     }
   }
   // KiCad 10 tuning profiles (doc 05 §58, D145). The router has one width per net. A single-ended profile's nets are routed at the widest
@@ -1600,6 +1676,7 @@ RouteJobResult run_route_job(RouteJob job) {
       wo.targets = widen_targets;
       wo.soft_zones = opt.soft_zones;
       wo.work_limit = job.pass_work;
+      if (job.max_neck_mm > 0) wo.max_neck_length = mm_to_nm(job.max_neck_mm);
       // Coupled pairs keep their pair width.
       {
         const drc::RuleEngine re(lb.board, rules);
@@ -1644,6 +1721,19 @@ RouteJobResult run_route_job(RouteJob job) {
               wr.widened > 0 && !kept ? fmt("; discarded: a net has more unconnected items with it (%d in all, %d without)", after, before).c_str() : ""));
       widen_summary = {{"tracks_widened", kept ? wr.widened : 0}, {"widened_mm", kept ? nm_to_mm(total) : 0.0}, {"checks", wr.checks},
                        {"out_of_work", wr.out_of_work}, {"kept", kept}, {"nets", nets}};
+      if (job.max_neck_mm > 0) {
+        nlohmann::json nv = nlohmann::json::array();
+        for (const auto& v : wr.neck_violations) {
+          const std::string& net_name = lb.board.nets[static_cast<std::size_t>(v.net)].name;
+          log(fmt("  warning: neck-down max-length exceeded on %s: %.3f mm > %.3f mm (%d tracks)",
+                  net_name.c_str(), nm_to_mm(v.necked_length), nm_to_mm(v.max_allowed), v.tracks));
+          nv.push_back({{"net", net_name}, {"necked_mm", nm_to_mm(v.necked_length)},
+                        {"max_allowed_mm", nm_to_mm(v.max_allowed)}, {"tracks", v.tracks}});
+        }
+        widen_summary["max_neck_mm"] = job.max_neck_mm;
+        widen_summary["neck_splits"] = wr.neck_splits;
+        widen_summary["neck_violations"] = std::move(nv);
+      }
       if (kept) {
         res.tracks = std::move(widened);
         if (unconnected_after_refill >= 0) out.unconnected_after_refill = unconnected_after_refill = after;
@@ -1783,6 +1873,7 @@ RouteJobResult run_route_job(RouteJob job) {
   if (!job.out.empty()) {
     live::field("stage", "writing the board");
     io::BoardEditor ed(lb, opt.seed);
+    for (const auto& [pi, net] : pin_swap_res.pad_updates) ed.set_pad_net(static_cast<std::size_t>(pi), net);
     for (const auto& t : res.tracks) ed.add_track(t);
     for (const auto& v : res.vias) ed.add_via(v);
     for (const auto& [i, p] : pours) ed.set_zone_fills(i, p.zone.fills);
@@ -2052,6 +2143,37 @@ RouteJobResult run_route_job(RouteJob job) {
   if (!fit_summary.is_null()) out.summary["fitted_rules"] = fit_summary;
   if (!cr_classes.empty()) out.summary["component_rule_net_classes"] = cr_classes;
   if (!widen_summary.is_null()) out.summary["widen"] = widen_summary;
+  if (!pin_swap_summary.is_null()) out.summary["pin_swaps"] = pin_swap_summary;
+  if (!opt.route_guides.empty()) {
+    nlohmann::json rgs = nlohmann::json::array();
+    for (const auto& rg : opt.route_guides)
+      rgs.push_back({{"name", rg.name}, {"source", rg.source}, {"nets", rg.nets.size()},
+                     {"hard", rg.hard}, {"radius_mm", nm_to_mm(rg.radius)}});
+    out.summary["route_guides"] = {{"corridors", std::move(rgs)}, {"connections_matched", res.route_guides_matched}};
+  }
+  if (!detected_xsignals.empty() || !opt.xsignal_groups.empty()) {
+    nlohmann::json xs_groups = nlohmann::json::array();
+    if (!opt.xsignal_groups.empty()) {
+      model::Board routed = *route_board;
+      routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
+      routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
+      const auto joined = route::nets_joined(routed, rules);
+      const auto vh = drc::via_heights(routed, rules);
+      for (const auto& xg : opt.xsignal_groups) {
+        const auto st = route::measure_xsignal_group(routed, vh, routed.tracks, routed.arcs, routed.vias, joined, xg);
+        nlohmann::json mems = nlohmann::json::array();
+        for (const auto& m : st.members)
+          mems.push_back({{"name", m.name}, {"routed", m.routed}, {"total_mm", m.total_length / 1e6},
+                          {"track_mm", m.track_length / 1e6}, {"via_mm", m.via_length / 1e6},
+                          {"passive_mm", m.passive_length / 1e6}, {"vias", m.vias}, {"hops", m.passives.size()}});
+        xs_groups.push_back({{"name", st.name}, {"routed", st.routed}, {"skew_mm", st.skew() / 1e6},
+                             {"skew_limit_mm", nm_to_mm(st.skew_limit)}, {"within_limit", st.within_limit()},
+                             {"members", std::move(mems)}});
+      }
+    }
+    out.summary["xsignals"] = {{"detected", detected_xsignals.size()}, {"groups_tuned", res.xsignals_tuned},
+                               {"groups", std::move(xs_groups)}};
+  }
   if (!octilinear_summary.is_null()) out.summary["octilinear"] = octilinear_summary;
   if (!stitch_summary.is_null()) out.summary["stitch"] = stitch_summary;
   if (!pour_summary.is_null()) out.summary["pours"] = pour_summary;

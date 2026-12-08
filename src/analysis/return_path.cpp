@@ -15,6 +15,7 @@
 
 #include "analysis/region.hpp"
 #include "drc/refill.hpp"
+#include "route/xsignal.hpp"
 #include "geom/clip.hpp"
 
 namespace tmk::analysis {
@@ -227,6 +228,13 @@ ReturnPathReport analyse_return_paths(const model::Board& in, const model::Desig
   }
   if (opt.diff_pairs)
     for (const auto& [x, y] : opt.pair_nets) selected.insert(x), selected.insert(y);
+  if (opt.follow_xsignals && !selected.empty()) {
+    const std::vector<NetId> seeds(selected.begin(), selected.end());
+    const auto extra = route::expand_nets_across_passives(in, seeds);
+    for (NetId n : extra) selected.insert(n);
+    if (!extra.empty())
+      rep.notes.push_back("xSignals expanded return-path audit by " + std::to_string(extra.size()) + " continuation net(s) across series passives");
+  }
   if (selected.empty() || nl < 2) {
     if (nl < 2) rep.notes.push_back("the board has one copper layer: there is no reference layer");
     return rep;

@@ -472,9 +472,11 @@ class Reader {
     gr.node = g;
     gr.footprint = fi;
     if (NodeId l = d_.find(g, "layer"); l != kNoNode) gr.layer = d_.str_at(l, 1);
-    // Keep only layers that matter for routing and placement.
+    // Keep only layers that matter for routing, placement, and board-level user-layer route guides.
+    const bool user_layer = fi < 0 && (gr.layer.starts_with("User.") || gr.layer == "Dwgs.User" ||
+                                       gr.layer == "Cmts.User" || gr.layer == "Eco1.User" || gr.layer == "Eco2.User");
     const bool keep = gr.layer == "Edge.Cuts" || b_.copper_index(gr.layer) >= 0 || gr.layer.ends_with(".CrtYd") ||
-                      gr.layer == "Margin" || gr.layer == "F.Mask" || gr.layer == "B.Mask";
+                      gr.layer == "Margin" || gr.layer == "F.Mask" || gr.layer == "B.Mask" || user_layer;
     if (!keep) return;
     const std::string_view h = d_.head(g);
     const std::string_view kind = h.substr(3);  // after "gr_" / "fp_"
@@ -546,8 +548,10 @@ class Reader {
     model::Text tx;
     tx.footprint = fi;
     if (NodeId l = d_.find(t, "layer"); l != kNoNode) tx.layer = d_.str_at(l, 1);
-    // Copper text is an obstacle; text on a solder-mask layer opens the mask (PCBench MySensorIRBlaster, FRM16).
-    if (b_.copper_index(tx.layer) < 0 && tx.layer != "F.Mask" && tx.layer != "B.Mask") return;
+    // Copper text is an obstacle; mask text opens the mask; board-level user-layer text carries route-guide labels.
+    const bool user_layer = fi < 0 && (tx.layer.starts_with("User.") || tx.layer == "Dwgs.User" ||
+                                       tx.layer == "Cmts.User" || tx.layer == "Eco1.User" || tx.layer == "Eco2.User");
+    if (b_.copper_index(tx.layer) < 0 && tx.layer != "F.Mask" && tx.layer != "B.Mask" && !user_layer) return;
     const bool fp_text = d_.head(t) == "fp_text";
     tx.text = d_.str_at(t, fp_text ? 2 : 1);
     Point p{};

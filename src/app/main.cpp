@@ -1374,6 +1374,16 @@ static int run_main(int argc, char** argv) {
   route->add_flag("--buses", r_job.detect_buses, "Experimental. Also find buses in the net names: nets differing only in a trailing index, four or more between the same two components");
   route->add_flag("--bus-first", ropt.bus_first, "Route the buses before everything else (default: each bus where the router's order puts its first connection)");
   route->add_option("--bus-skew-mm", r_job.bus_skew_mm, "Length-match the --bus groups: meanders until their lengths (tracks and via height, as KiCad's skew check) differ by at most this (0 = only the board's custom skew rules)");
+  route->add_flag("--xsignals", r_job.xsignals, "Stitch signal paths across two-pin series passives (R/C/L/FB) for end-to-end bus skew matching and return-path audits");
+  route->add_option("--xsignal-group", r_job.xsignal_groups, "Cross-passive xSignal group as NAME=PATTERN (repeatable, e.g. 'DQ=DQ[0-7]')");
+  route->add_option("--xsignal-skew-mm", r_job.xsignal_skew_mm, "Skew limit in mm for --xsignal-group / stitched --xsignals (0 = bus skew or report only)");
+  route->add_flag("--route-guides", r_job.route_guides, "Read corridor route guides from KiCad user layers (text labels starting with 'guide:<PATTERN>')");
+  route->add_option("--route-guide", r_job.route_guide_specs, "Corridor route guide as PATTERN:x1,y1;x2,y2[:width=MM][:hard][:layer=L] (repeatable)");
+  route->add_option("--swap-pins", r_job.swap_pins, "Pre-route swappable pin group as REF:P1,P2[,P3...] (repeatable, e.g. 'U1:1,2,3,4')");
+  route->add_option("--swap-pins-file", r_job.swap_pins_file, "JSON or CSV file of swappable pin groups for pre-route ratsnest untangling");
+  route->add_flag("--auto-swap-passives", r_job.auto_swap_passives, "Automatically flip symmetric two-pin non-polarized passives (R/C/L/FB) when it reduces crossings/wirelength");
+  route->add_option("--swap-report", r_job.swap_report_out, "Write JSON pin-swap back-annotation report to FILE");
+  route->add_option("--max-neck-mm", r_job.max_neck_mm, "Maximum neck-down length in mm: splits long narrowed tracks so their body widens to class width and flags runs exceeding this (0 = off)");
   route->add_flag("!--no-field", ropt.field_heuristic, "Use the octile heuristic only (no cost-to-go fields)");
   int r_threads = 8;
   std::string r_kb = tmk::learn::KnowledgeBase::default_path();
@@ -1571,6 +1581,7 @@ static int run_main(int argc, char** argv) {
   rp_cmd->add_option("--nets", rp_opt.name_patterns, "Nets to analyse, KiCad wildcards, comma separated (e.g. 'DDR*,*CLK*')")->delimiter(',');
   rp_cmd->add_option("--netclass", rp_opt.net_classes, "Also the nets of these net classes")->delimiter(',');
   rp_cmd->add_flag("--diff-pairs", rp_opt.diff_pairs, "Also the nets that are halves of a differential pair (names ending in P/N or +/-)");
+  rp_cmd->add_flag("--xsignals", rp_opt.follow_xsignals, "Follow selected nets across two-pin series passives (R/C/L/FB)");
   rp_cmd->add_option("--reference-layer", rp_refs, "PATTERN=LAYER: the reference layer of the nets that match, instead of the adjacent layer with the most copper under the trace (repeatable)");
   rp_cmd->add_option("--stitch-radius-mm", rp_opt.stitch_radius_mm, "How far a stitching via or a capacitor may be from a layer change (default 5)")->check(CLI::PositiveNumber);
   rp_cmd->add_option("--warn-detour-mm", rp_opt.warn_detour_mm, "Warn when a net's return detours more than this (default 2)");

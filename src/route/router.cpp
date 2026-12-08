@@ -3109,12 +3109,14 @@ struct Router::Impl {
     }
     corr = (opt.global_route && !global.corridor.empty() && current >= 0 && static_cast<std::size_t>(current) < global.corridor.size()) ? &global.corridor[static_cast<std::size_t>(current)] : nullptr;
     const int gi = (current >= 0 && static_cast<std::size_t>(current) < conn_guide.size()) ? conn_guide[static_cast<std::size_t>(current)] : -1;
+    const int rgi = (gi < 0 && current >= 0 && static_cast<std::size_t>(current) < conn_route_guide.size()) ? conn_route_guide[static_cast<std::size_t>(current)] : -1;
     if (!conn_lpref.empty() && current >= 0 && static_cast<std::size_t>(current) < conn_lpref.size() && conn_lpref[static_cast<std::size_t>(current)] >= 0) {
       lp_on = true;
       lp_layer = conn_lpref[static_cast<std::size_t>(current)];
       lp_pen = static_cast<std::int64_t>(opt.layer_assign_pen * static_cast<double>(pitch));
     }
     bool ok = false;
+    bool skip_fallback = false;
     if (gi >= 0 && bus_mode == 0) {
       guide_set(gi);
       // First a search inside the guide, cut off at a few expansions per cell (as a bus lane's, doc 05 §38): a guide
@@ -3137,8 +3139,29 @@ struct Router::Impl {
       if (std::getenv("TM_DEBUG_GUIDE"))
         std::fprintf(stderr, "guide conn %d (net %d): cells %zu cap-found %d committed %d%s\n", current, static_cast<int>(c.net), gd_cells.size(), found ? 1 : 0, ok ? 1 : 0, soft ? " soft" : "");
       gd_pen = static_cast<std::int64_t>(opt.guide_pen * static_cast<double>(pitch));
+    } else if (rgi >= 0 && bus_mode == 0) {
+      const auto& rg = opt.route_guides[static_cast<std::size_t>(rgi)];
+      route_guide_set(rgi, c);
+      if (!gd_cells.empty()) {
+        Window w;
+        w.x0 = std::clamp(to_ix(gd_box.x0) - 1, 0, nx - 1);
+        w.y0 = std::clamp(to_iy(gd_box.y0) - 1, 0, ny - 1);
+        w.w = std::clamp(to_ix(gd_box.x1) + 1, 0, nx - 1) - w.x0 + 1;
+        w.h = std::clamp(to_iy(gd_box.y1) + 1, 0, ny - 1) - w.y0 + 1;
+        gd_hard = true;
+        const long saved_cap = expansion_cap;
+        if (!rg.hard) expansion_cap = std::max<long>(50'000, 4 * static_cast<long>(gd_cells.size()) / std::max(1, nl));
+        std::vector<PathNode> gpath;
+        const bool found = !out_of_budget() && search(c, w, gpath);
+        expansion_cap = saved_cap;
+        gd_hard = false;
+        last_miss = Miss::None;
+        if (found && commit(c, gpath)) ok = true;
+        if (rg.hard) skip_fallback = true;
+      }
+      gd_pen = static_cast<std::int64_t>(rg.penalty * static_cast<double>(pitch));
     }
-    if (!ok) ok = search_and_commit_inner(c);
+    if (!ok && !skip_fallback) ok = search_and_commit_inner(c);
     lp_on = false;
     if (gd_on) guide_clear();
     corr = nullptr;
@@ -5127,6 +5150,7 @@ struct Router::Impl {
   // Path guidance (RouterOptions::guides): per connection the guide matching its pads, or -1; cells within
   // guide_radius of the current connection's guide are set in gd_mask.
   std::vector<int> conn_guide;
+  std::vector<int> conn_route_guide;         // per connection: matching index into opt.route_guides, or -1
   std::vector<std::uint8_t> gd_mask;
   std::vector<std::size_t> gd_cells;
   bool gd_on = false, gd_hard = false;  // gd_hard: cells off the guide are blocked
@@ -5173,8 +5197,88 @@ struct Router::Impl {
     gd_pen = static_cast<std::int64_t>(opt.guide_pen * static_cast<double>(pitch));
     gd_on = true;
   }
+  void guide_mark_poly(const std::vector<Point>& poly, model::LayerMask mask) {
+    if (poly.size() < 3) return;
+    geom::Box sb;
+    for (Point p : poly) sb.add(p);
+    gd_box.add(Point{sb.x0, sb.y0});
+    gd_box.add(Point{sb.x1, sb.y1});
+    const int x0 = std::clamp(to_ix(sb.x0), 0, nx - 1), x1 = std::clamp(to_ix(sb.x1), 0, nx - 1);
+    const int y0 = std::clamp(to_iy(sb.y0), 0, ny - 1), y1 = std::clamp(to_iy(sb.y1), 0, ny - 1);
+    for (int gy = y0; gy <= y1; ++gy)
+      for (int gx = x0; gx <= x1; ++gx) {
+        if (!geom::point_in_polygon(at(gx, gy), poly)) continue;
+        for (int l = 0; l < nl; ++l) {
+          if (!(mask & model::layer_bit(l))) continue;
+          const std::size_t i = lat_index(l, gx, gy);
+          if (gd_mask[i]) continue;
+          gd_mask[i] = 1;
+          gd_cells.push_back(i);
+        }
+      }
+  }
+  void route_guide_set(int rgi, const Connection& c) {
+    guide_clear();
+    if (gd_mask.empty()) gd_mask.assign(static_cast<std::size_t>(nl) * static_cast<std::size_t>(ny) * static_cast<std::size_t>(nx), 0);
+    const auto& rg = opt.route_guides[static_cast<std::size_t>(rgi)];
+    const model::LayerMask all = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
+    const model::LayerMask mask = rg.layers ? (rg.layers & all) : all;
+    const Coord r = std::max(rg.radius, 2 * pitch);
+    for (const auto& s : rg.segments) guide_mark(s[0], s[1], r, mask);
+    for (const auto& poly : rg.polygons) guide_mark_poly(poly, mask);
+    // Bridge each pad endpoint into the nearest corridor vertex/segment so pads just outside a drawn corridor can enter it.
+    auto bridge_pad = [&](int pad_idx) {
+      if (pad_idx < 0) return;
+      const Point p = b.pads[static_cast<std::size_t>(pad_idx)].pos;
+      guide_mark(p, p, std::max<Coord>(2 * pitch, 600'000), all);
+      Point best = p;
+      long double best_d = 1e30L;
+      auto consider = [&](Point a, Point e) {
+        const long double dx = static_cast<long double>(e.x - a.x), dy = static_cast<long double>(e.y - a.y);
+        const long double l2 = dx * dx + dy * dy;
+        long double t = l2 > 0 ? ((static_cast<long double>(p.x - a.x) * dx + static_cast<long double>(p.y - a.y) * dy) / l2) : 0.0L;
+        t = std::clamp(t, 0.0L, 1.0L);
+        const Point q{static_cast<Coord>(std::llround(a.x + t * dx)), static_cast<Coord>(std::llround(a.y + t * dy))};
+        const long double d = std::hypot(static_cast<long double>(p.x - q.x), static_cast<long double>(p.y - q.y));
+        if (d < best_d) {
+          best_d = d;
+          best = q;
+        }
+      };
+      for (const auto& s : rg.segments) consider(s[0], s[1]);
+      for (const auto& poly : rg.polygons) {
+        if (geom::point_in_polygon(p, poly)) {
+          best_d = 0;
+          break;
+        }
+        for (std::size_t i = 0; i < poly.size(); ++i) consider(poly[i], poly[(i + 1) % poly.size()]);
+      }
+      if (best_d > 0 && best_d < 1e29L) guide_mark(p, best, std::min(r, std::max<Coord>(3 * pitch, 1'000'000)), all);
+    };
+    bridge_pad(c.pad_a);
+    bridge_pad(c.pad_b);
+    gd_pen = static_cast<std::int64_t>(rg.penalty * static_cast<double>(pitch));
+    gd_on = true;
+  }
   void guide_match() {
     conn_guide.assign(cs.size(), -1);
+    conn_route_guide.assign(cs.size(), -1);
+    if (!opt.route_guides.empty()) {
+      std::vector<int> net_rg(b.nets.size(), -1);
+      for (std::size_t g = 0; g < opt.route_guides.size(); ++g)
+        for (NetId n : opt.route_guides[g].nets)
+          if (n > 0 && static_cast<std::size_t>(n) < net_rg.size() && net_rg[static_cast<std::size_t>(n)] < 0)
+            net_rg[static_cast<std::size_t>(n)] = static_cast<int>(g);
+      int matched_rg = 0;
+      for (std::size_t i = 0; i < cs.size(); ++i) {
+        const NetId n = cs[i].c.net;
+        if (n > 0 && static_cast<std::size_t>(n) < net_rg.size() && net_rg[static_cast<std::size_t>(n)] >= 0) {
+          conn_route_guide[i] = net_rg[static_cast<std::size_t>(n)];
+          ++matched_rg;
+        }
+      }
+      res.route_guides_matched = matched_rg;
+    }
     if (opt.guides.empty()) return;
     const Coord tol = 150'000;
     auto near = [&](Point u, Point v) { return std::llabs(u.x - v.x) <= tol && std::llabs(u.y - v.y) <= tol; };
@@ -5534,6 +5638,84 @@ struct Router::Impl {
     return within;
   }
 
+  // Cross-passive xSignal skew matching: measures total end-to-end length across every net in each xSignal
+  // (tracks + via heights + passive pad-to-pad body) and meanders the longest tunable net of shorter members
+  // until every member lies within `[longest - skew/2, longest]`. Returns the number of groups within limit.
+  int tune_xsignal_skew() {
+    if (opt.xsignal_groups.empty()) return 0;
+    if (bus_vh.from.empty()) bus_vh = via_heights(b, rules);
+    int within = 0;
+    std::set<NetId> open;
+    for (const auto& st : cs)
+      if (!st.routed) open.insert(st.c.net);
+    for (const auto& g : opt.xsignal_groups) {
+      if (g.skew_limit <= 0 || g.members.size() < 2) continue;
+      auto member_len = [&](const XSignal& xs, const std::map<NetId, std::vector<int>>& by, bool& complete) {
+        complete = !xs.nets.empty();
+        double total = static_cast<double>(xs.passive_body_length);
+        for (NetId net : xs.nets) {
+          if (open.count(net)) {
+            complete = false;
+            return 0.0;
+          }
+          const auto it = by.find(net);
+          if (it != by.end()) total += bus_length(net, it->second);
+        }
+        return total;
+      };
+      auto range = [&](double& lo, double& hi) {
+        const auto by = routed_conns_by_net();
+        int n = 0;
+        for (const auto& xs : g.members) {
+          bool ok = false;
+          const double len = member_len(xs, by, ok);
+          if (!ok) continue;
+          lo = n ? std::min(lo, len) : len;
+          hi = n ? std::max(hi, len) : len;
+          ++n;
+        }
+        return n;
+      };
+      double lo = 0, hi = 0;
+      if (range(lo, hi) < 2) continue;
+      const double longest = hi;
+      tune_bus = true;
+      for (const auto& xs : g.members) {
+        const auto by = routed_conns_by_net();
+        bool ok = false;
+        const double cur = member_len(xs, by, ok);
+        if (!ok) continue;
+        const double deficit = longest - cur;
+        if (deficit <= static_cast<double>(g.skew_limit) / 2.0) continue;
+        // Pick the constituent net with the most routed track length to absorb the meander.
+        NetId best_net = 0;
+        double best_track_len = -1.0;
+        for (NetId net : xs.nets) {
+          const auto it = by.find(net);
+          if (it == by.end()) continue;
+          const double tl = net_length(it->second);
+          if (tl > best_track_len) {
+            best_track_len = tl;
+            best_net = net;
+          }
+        }
+        if (best_net <= 0) continue;
+        const auto it = by.find(best_net);
+        const double other_len = cur - best_track_len;
+        const Coord target_lo = static_cast<Coord>(std::max(0.0, longest - static_cast<double>(g.skew_limit) / 2.0 - other_len));
+        const Coord target_hi = static_cast<Coord>(std::max(0.0, longest - other_len));
+        tune_net(best_net, it->second, target_lo, target_hi);
+      }
+      tune_bus = false;
+      range(lo, hi);
+      if (hi - lo <= static_cast<double>(g.skew_limit)) ++within;
+      if (opt.sink)
+        emit("{\"type\":\"xsignal_skew\",\"group\":\"" + json_text(g.name) + "\",\"skew\":" +
+             std::to_string(static_cast<Coord>(hi - lo)) + ",\"limit\":" + std::to_string(g.skew_limit) + "}");
+    }
+    return within;
+  }
+
   // Tidy sweep (doc 16 §12): every routed connection is lifted and searched again with nothing else moving (strict, the usual
   // costs); the new copper is kept only if length + 2 mm per via went down, else the old copper comes back exactly. A route
   // can only get cheaper, and the room a detour or loop gave up may be what an open connection needs. Longest excess first.
@@ -5612,6 +5794,7 @@ struct Router::Impl {
     for (std::size_t i = 0; i < cs.size(); ++i) {
       const auto& st = cs[i];
       if (!st.routed || st.implicit || st.coupled || st.bus_lane || st.items.empty()) continue;
+      if (i < conn_route_guide.size() && conn_route_guide[i] >= 0) continue;
       int v = 0;
       cost_of(st.items, v);
       if (v > 0) order.emplace_back(-v, static_cast<int>(i));
@@ -6050,7 +6233,7 @@ struct Router::Impl {
               }
               for (int o : owners)
                 if (!room_rippable(o, net, keep)) soft_only = false;
-              if (soft_only && !owners.empty() && ripped->size() + owners.size() <= 16) {
+              if (ripped && soft_only && !owners.empty() && ripped->size() + owners.size() <= 16) {
                 for (int o : owners) {
                   if (cs[static_cast<std::size_t>(o)].routed) rip(o);
                   ripped->push_back(o);
@@ -6201,7 +6384,7 @@ struct Router::Impl {
   // Does the clean-up have tuning to do on this board: a net with a length, delay or skew rule, a pair skew asked for on the
   // command line, or buses (whose skew tune_bus_skew matches)?
   bool wants_tuning() const {
-    if (!opt.buses.empty() || opt.pair_skew > 0) return true;
+    if (!opt.buses.empty() || !opt.xsignal_groups.empty() || opt.pair_skew > 0) return true;
     if (std::any_of(opt.pair_net_skew.begin(), opt.pair_net_skew.end(), [](Coord k) { return k > 0; })) return true;
     const auto& rr = obs->rules();
     for (const auto& st : cs) {
@@ -6401,6 +6584,7 @@ struct Router::Impl {
     };
     for (std::size_t ci = 0; ci < cs.size(); ++ci) {
       auto& st = cs[ci];
+      if (ci < conn_route_guide.size() && conn_route_guide[ci] >= 0) continue;
       if (!st.routed || st.implicit || st.coupled || st.items.empty()) continue;
       std::vector<model::Track> tr;
       std::vector<int> others;  // vias and anything not a track keep their items
@@ -7842,6 +8026,10 @@ struct Router::Impl {
       }
       res.length_tuned = tune_lengths() + tune_skew() + tune_delays();
       if (!opt.buses.empty()) res.length_tuned += tune_bus_skew();
+      if (!opt.xsignal_groups.empty()) {
+        res.xsignals_tuned = tune_xsignal_skew();
+        res.length_tuned += res.xsignals_tuned;
+      }
       if (std::getenv("TM_DEBUG_TUNE")) std::fprintf(stderr, "tuned nets: %d\n", res.length_tuned);
       snapshot();
       snapshot_unrouted();

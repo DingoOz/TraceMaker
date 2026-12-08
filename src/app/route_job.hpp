@@ -138,6 +138,23 @@ struct RouteJob {
   std::vector<std::string> buses;
   bool detect_buses = false;
   double bus_skew_mm = 0;
+  // xSignals (cross-passive pin-to-pin paths, route/xsignal.hpp): stitch nets across two-pin series passives
+  // (R/C/L/FB) for end-to-end skew matching and return-path audits.
+  bool xsignals = false;
+  std::vector<std::string> xsignal_groups;  // "NAME=PATTERN" (--xsignal-group, repeatable)
+  double xsignal_skew_mm = 0;               // skew limit in mm for --xsignal-group / stitched --xsignals (0 = bus skew or none)
+  // Corridor Route Guides (route/route_guide.hpp): corridors drawn on KiCad user layers (`guide:...`)
+  // or passed via `--route-guide`.
+  bool route_guides = false;
+  std::vector<std::string> route_guide_specs;
+  // Pre-route Pin & Gate Swapping (passes/pin_swap.hpp): untangle ratsnest crossings before routing.
+  std::vector<std::string> swap_pins;       // "REF:P1,P2,..." (--swap-pins, repeatable)
+  std::string swap_pins_file;               // JSON or CSV file (--swap-pins-file)
+  bool auto_swap_passives = false;          // flip non-polarized 2-pin R/C/L/FB if it reduces crossings/length
+  std::string swap_report_out;              // optional JSON back-annotation file (--swap-report)
+  // Routing Neck-Down Max-Length constraint (mm; 0 = off): split long necked tracks at this distance so their
+  // body widens back to class width, and flag any contiguous necked run still longer than this.
+  double max_neck_mm = 0;
   // After-route passes (doc 05 §39), all off by default. Each changes the new copper only through the router's
   // exact check and is kept only if no net has more unconnected items with it than without (rule 4).
   // --widen-power: new tracks narrower than their net class width go back up to it where there is room; nets with

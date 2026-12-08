@@ -21,6 +21,57 @@ Coord length_of(const model::Track& t) {
 WidenResult widen_tracks(const model::Board& board, const model::DesignRules& rules, std::vector<model::Track>& tracks,
                          const std::vector<model::Via>& vias, const WidenOptions& opt) {
   WidenResult res;
+  const std::size_t nets = board.nets.size();
+  std::vector<Coord> class_width(nets, 0), target(nets, 0);
+  std::vector<std::string> source(nets);
+  std::vector<std::uint8_t> skip(nets, 0);
+  for (std::size_t n = 1; n < nets; ++n) class_width[n] = std::max(rules.class_for(board.nets[n].name).track_width, rules.minimums.track_width);
+  for (const NetId n : opt.skip_nets)
+    if (n > 0 && static_cast<std::size_t>(n) < nets) skip[static_cast<std::size_t>(n)] = 1;
+
+  // Neck-down max-length subdivision: split long necked-down segments at `opt.max_neck_length` from their ends so
+  // the unobstructed interior body can widen back up to class width while the short escape leg stays necked.
+  if (opt.max_neck_length > 0) {
+    auto lerp_pt = [](Point a, Point b, double t) -> Point {
+      return Point{a.x + static_cast<Coord>(std::llround(static_cast<double>(b.x - a.x) * t)),
+                   a.y + static_cast<Coord>(std::llround(static_cast<double>(b.y - a.y) * t))};
+    };
+    std::vector<model::Track> split;
+    split.reserve(tracks.size());
+    for (const auto& t : tracks) {
+      const auto n = static_cast<std::size_t>(t.net);
+      const Coord len = length_of(t);
+      if (t.locked || t.net <= 0 || n >= nets || skip[n] || t.width >= class_width[n] || len <= opt.max_neck_length) {
+        split.push_back(t);
+        continue;
+      }
+      const double L = static_cast<double>(len);
+      const double d = static_cast<double>(opt.max_neck_length);
+      if (len > 2 * opt.max_neck_length) {
+        const Point m1 = lerp_pt(t.a, t.b, d / L);
+        const Point m2 = lerp_pt(t.a, t.b, (L - d) / L);
+        model::Track s1 = t, s2 = t, s3 = t;
+        s1.b = m1;
+        s2.a = m1;
+        s2.b = m2;
+        s3.a = m2;
+        split.push_back(s1);
+        split.push_back(s2);
+        split.push_back(s3);
+        ++res.neck_splits;
+      } else {
+        const Point m = lerp_pt(t.a, t.b, d / L);
+        model::Track s1 = t, s2 = t;
+        s1.b = m;
+        s2.a = m;
+        split.push_back(s1);
+        split.push_back(s2);
+        ++res.neck_splits;
+      }
+    }
+    tracks = std::move(split);
+  }
+
   // The router's own obstacle model over the board plus the new copper (rule 1): a wider track is accepted only if
   // segment_state calls it free against everything, the copper routed in this run included.
   model::Board w = board;
@@ -36,13 +87,6 @@ WidenResult widen_tracks(const model::Board& board, const model::DesignRules& ru
     obs.add_via(static_cast<int>(w.vias.size()) - 1, 0);
   }
 
-  const std::size_t nets = board.nets.size();
-  std::vector<Coord> class_width(nets, 0), target(nets, 0);
-  std::vector<std::string> source(nets);
-  std::vector<std::uint8_t> skip(nets, 0);
-  for (std::size_t n = 1; n < nets; ++n) class_width[n] = std::max(rules.class_for(board.nets[n].name).track_width, rules.minimums.track_width);
-  for (const NetId n : opt.skip_nets)
-    if (n > 0 && static_cast<std::size_t>(n) < nets) skip[static_cast<std::size_t>(n)] = 1;
   for (const auto& t : opt.targets) {
     const auto n = static_cast<std::size_t>(t.net);
     if (t.net <= 0 || n >= nets || skip[n] || t.width <= target[n]) continue;
@@ -167,6 +211,49 @@ WidenResult widen_tracks(const model::Board& board, const model::DesignRules& ru
     rn.after[tracks[i].width] += length_of(tracks[i]);
   }
   std::sort(res.nets.begin(), res.nets.end(), [](const WidenNet& a, const WidenNet& b) { return a.net < b.net; });
+
+  // Audit contiguous runs of still-necked tracks against `opt.max_neck_length`.
+  if (opt.max_neck_length > 0) {
+    std::vector<std::vector<std::size_t>> necked_by_net(nets);
+    for (std::size_t i = 0; i < tracks.size(); ++i) {
+      const auto n = static_cast<std::size_t>(tracks[i].net);
+      if (tracks[i].net > 0 && n < nets && !skip[n] && tracks[i].width < class_width[n])
+        necked_by_net[n].push_back(i);
+    }
+    for (std::size_t n = 1; n < nets; ++n) {
+      const auto& idxs = necked_by_net[n];
+      if (idxs.empty()) continue;
+      const std::size_t k = idxs.size();
+      std::vector<std::uint8_t> vis(k, 0);
+      auto touches = [&](const model::Track& u, const model::Track& v) {
+        if (u.layer != v.layer) return false;
+        return u.a == v.a || u.a == v.b || u.b == v.a || u.b == v.b;
+      };
+      for (std::size_t s = 0; s < k; ++s) {
+        if (vis[s]) continue;
+        vis[s] = 1;
+        std::vector<std::size_t> q = {s};
+        Coord run_len = 0;
+        int run_tracks = 0;
+        while (!q.empty()) {
+          const std::size_t cur = q.back();
+          q.pop_back();
+          const auto& tc = tracks[idxs[cur]];
+          run_len += length_of(tc);
+          ++run_tracks;
+          for (std::size_t j = 0; j < k; ++j) {
+            if (!vis[j] && touches(tc, tracks[idxs[j]])) {
+              vis[j] = 1;
+              q.push_back(j);
+            }
+          }
+        }
+        if (run_len > opt.max_neck_length) {
+          res.neck_violations.push_back(NeckViolation{static_cast<NetId>(n), run_len, opt.max_neck_length, run_tracks});
+        }
+      }
+    }
+  }
   return res;
 }
 

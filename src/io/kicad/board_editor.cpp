@@ -94,6 +94,29 @@ void BoardEditor::add_via(const model::Via& v) {
 void BoardEditor::remove_track(std::size_t index) { lb_.doc.remove(lb_.board.tracks.at(index).node); }
 void BoardEditor::remove_via(std::size_t index) { lb_.doc.remove(lb_.board.vias.at(index).node); }
 
+void BoardEditor::set_pad_net(std::size_t index, model::NetId net) {
+  const auto& pad = lb_.board.pads.at(index);
+  if (pad.node == kNoNode) return;
+  const auto& b = lb_.board;
+  const auto& n = b.nets.at(static_cast<std::size_t>(net));
+  std::string expr;
+  if (net == 0) {
+    expr = "";
+  } else if (b.named_nets) {
+    expr = "(net " + quote(n.name) + ")";
+  } else {
+    expr = "(net " + std::to_string(n.file_number < 0 ? 0 : n.file_number) + " " + quote(n.name) + ")";
+  }
+  const sexpr::NodeId old_net = lb_.doc.find(pad.node, "net");
+  if (expr.empty()) {
+    if (old_net != kNoNode) lb_.doc.remove(old_net);
+  } else if (old_net != kNoNode) {
+    lb_.doc.replace(old_net, expr);
+  } else {
+    lb_.doc.append_child(pad.node, expr);
+  }
+}
+
 void BoardEditor::move_footprint(std::size_t index, model::Point pos, double angle) {
   auto& doc = lb_.doc;
   const auto& fp = lb_.board.footprints.at(index);

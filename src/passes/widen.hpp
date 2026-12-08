@@ -31,6 +31,10 @@ struct WidenOptions {
   // Work budget in exact checks (rule 5). When it runs out the remaining tracks keep their width.
   long work_limit = 2'000'000;
   bool soft_zones = false;  // as RouterOptions::soft_zones: stale fills do not block (the caller refills and judges)
+  // Routing Neck-Down Max-Length constraint (nm; 0 = off): tracks narrower than their net class
+  // width that are longer than this are split at the neck boundary before widening so their unobstructed body
+  // widens back to class width, and any contiguous necked run still longer than this is reported in `neck_violations`.
+  Coord max_neck_length = 0;
 };
 
 struct WidenNet {
@@ -44,11 +48,20 @@ struct WidenNet {
   Coord widened_length = 0;             // length of the tracks made wider
 };
 
+struct NeckViolation {
+  model::NetId net = 0;
+  Coord necked_length = 0;   // total length of a contiguous run of tracks narrower than class width, nm
+  Coord max_allowed = 0;     // WidenOptions::max_neck_length, nm
+  int tracks = 0;            // number of segments in the necked run
+};
+
 struct WidenResult {
   std::vector<WidenNet> nets;           // nets with at least one track below its target, by net id
+  std::vector<NeckViolation> neck_violations;  // contiguous necked runs exceeding max_neck_length
   long checks = 0;                      // exact checks done (the pass's work)
   bool out_of_work = false;
   int widened = 0;
+  int neck_splits = 0;                  // long necked tracks split at max_neck_length so their body could widen
 };
 
 // `board` is the board as the router saw it (without the new copper); `tracks` and `vias` are the run's new
