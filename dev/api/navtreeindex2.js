@@ -1,5 +1,7 @@
 var NAVTREEINDEX2 =
 {
+"classtmk_1_1place_1_1detail_1_1Annealer.html#ac4a3515a59397e96021eef6cc3aabf8d":[0,0,0,15,0,3,17],
+"classtmk_1_1place_1_1detail_1_1Annealer.html#ac4a3515a59397e96021eef6cc3aabf8d":[1,0,0,14,0,3,17],
 "classtmk_1_1place_1_1detail_1_1Annealer.html#accad8999d9854f2b916b36c525a2b892":[0,0,0,15,0,3,20],
 "classtmk_1_1place_1_1detail_1_1Annealer.html#accad8999d9854f2b916b36c525a2b892":[1,0,0,14,0,3,20],
 "classtmk_1_1place_1_1detail_1_1Annealer.html#acf3824030a9b533853b9b956c4765a66":[0,0,0,15,0,3,34],
@@ -184,12 +186,12 @@ var NAVTREEINDEX2 =
 "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html#abece12ec87f3dd14ef987d56a771459d":[1,0,0,15,37,0,1],
 "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html#adbfa632d1ebe1adbce03699a8a1ba6f8":[0,0,0,17,37,0,0],
 "classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html#adbfa632d1ebe1adbce03699a8a1ba6f8":[1,0,0,15,37,0,0],
-"classtmk_1_1route_1_1Router.html":[0,0,0,17,46],
-"classtmk_1_1route_1_1Router.html":[1,0,0,15,46],
-"classtmk_1_1route_1_1Router.html#a8cfa53026ad6aed3b85d0eea984c0720":[0,0,0,17,46,0],
-"classtmk_1_1route_1_1Router.html#a8cfa53026ad6aed3b85d0eea984c0720":[1,0,0,15,46,0],
-"classtmk_1_1route_1_1Router.html#a9f99722561a5af81604f4a6dcb104866":[0,0,0,17,46,1],
-"classtmk_1_1route_1_1Router.html#a9f99722561a5af81604f4a6dcb104866":[1,0,0,15,46,1],
+"classtmk_1_1route_1_1Router.html":[0,0,0,17,47],
+"classtmk_1_1route_1_1Router.html":[1,0,0,15,47],
+"classtmk_1_1route_1_1Router.html#a8cfa53026ad6aed3b85d0eea984c0720":[0,0,0,17,47,0],
+"classtmk_1_1route_1_1Router.html#a8cfa53026ad6aed3b85d0eea984c0720":[1,0,0,15,47,0],
+"classtmk_1_1route_1_1Router.html#a9f99722561a5af81604f4a6dcb104866":[0,0,0,17,47,1],
+"classtmk_1_1route_1_1Router.html#a9f99722561a5af81604f4a6dcb104866":[1,0,0,15,47,1],
 "classtmk_1_1server_1_1BurnHistory.html":[0,0,0,18,4],
 "classtmk_1_1server_1_1BurnHistory.html":[1,0,0,16,4],
 "classtmk_1_1server_1_1BurnHistory.html#a021289300b46382311c0a57ab1220844":[0,0,0,18,4,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX2 =
 "classtmk_1_1server_1_1ViewerServer.html#a3756a9c4c534f202dae27bc2d156f9eb":[0,0,0,18,8,7],
 "classtmk_1_1server_1_1ViewerServer.html#a3756a9c4c534f202dae27bc2d156f9eb":[1,0,0,16,8,7],
 "classtmk_1_1server_1_1ViewerServer.html#a42c65368813c7fef84e8319768d9cef9":[0,0,0,18,8,2],
-"classtmk_1_1server_1_1ViewerServer.html#a42c65368813c7fef84e8319768d9cef9":[1,0,0,16,8,2],
-"classtmk_1_1server_1_1ViewerServer.html#a562bf32f6836988b41c739eea6aa1315":[0,0,0,18,8,5],
-"classtmk_1_1server_1_1ViewerServer.html#a562bf32f6836988b41c739eea6aa1315":[1,0,0,16,8,5]
+"classtmk_1_1server_1_1ViewerServer.html#a42c65368813c7fef84e8319768d9cef9":[1,0,0,16,8,2]
 };

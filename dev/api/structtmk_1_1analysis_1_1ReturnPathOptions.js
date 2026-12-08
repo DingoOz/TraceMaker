@@ -1,6 +1,7 @@
 var structtmk_1_1analysis_1_1ReturnPathOptions =
 [
     [ "diff_pairs", "structtmk_1_1analysis_1_1ReturnPathOptions.html#aad49571c9c209ce8dcaa26c71d7b2607", null ],
+    [ "follow_xsignals", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a34e5b90fd39efbed482dc18794533483", null ],
     [ "min_void_mm", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a48ed9bfe526a0d5de909d8fbee77d565", null ],
     [ "name_patterns", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a6b1eb8a25ebf68c9fdc6ddeb61f20aa6", null ],
     [ "net_classes", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a8efdd43239326ccd3e61136dc3a66b6b", null ],

@@ -13,13 +13,14 @@ var searchData=
   ['window_5faround_10',['window_around',['../classtmk_1_1place_1_1detail_1_1Annealer.html#a8fa9d7c4bb42697b3ab35d3ea2865047',1,'tmk::place::detail::Annealer']]],
   ['with_5fsynthetic_5fclasses_11',['with_synthetic_classes',['../namespacetmk_1_1crules.html#ad132c3ba879be277a237a7a391ce6a0f',1,'tmk::crules']]],
   ['with_5fturn_12',['with_turn',['../namespacetmk_1_1place.html#a8e47928f21415ce79a4b499aae58c9c7',1,'tmk::place']]],
-  ['work_5fphase_5fname_13',['work_phase_name',['../namespacetmk_1_1route.html#ac3d5afa2f8f115e7943d7ccdee6254d9',1,'tmk::route']]],
-  ['work_5fused_14',['work_used',['../classtmk_1_1session_1_1Session.html#a51b35ceef5e6b2ae8afff7e073200d05',1,'tmk::session::Session']]],
-  ['workdir_15',['workdir',['../classtmk_1_1app_1_1tui_1_1Model.html#a27269bcebd71dbc3cd02381565c4ab0b',1,'tmk::app::tui::Model']]],
-  ['working_5fset_5fheadroom_16',['working_set_headroom',['../namespacetmk_1_1gpu_1_1metal.html#a4432f5aca9304959f13f4fb8a27b0924',1,'tmk::gpu::metal']]],
-  ['wrap_17',['wrap',['../namespacetmk_1_1app_1_1tui_1_1draw.html#ad83ccff58d7dd8f9278d963829b8d482',1,'tmk::app::tui::draw']]],
-  ['write_18',['write',['../classtmk_1_1io_1_1BoardEditor.html#a6745095e332dfebe0534cac64fd89198',1,'tmk::io::BoardEditor::write()'],['../classtmk_1_1sexpr_1_1Document.html#a2d2314e0f0a62a4be32665a1df9d211a',1,'tmk::sexpr::Document::write()']]],
-  ['write_5fdrc_5fjson_19',['write_drc_json',['../namespacetmk_1_1drc.html#a4550789200edec8ef61885cb80b481f5',1,'tmk::drc']]],
-  ['write_5fline_20',['write_line',['../classtmk_1_1server_1_1ReplayWriter.html#aabc592215b9e42cf0aa0bd3183f32936',1,'tmk::server::ReplayWriter']]],
-  ['write_5ftruth_5fjson_21',['write_truth_json',['../namespacetmk_1_1app.html#a8b363f51016083c972b45ad687e3a5a3',1,'tmk::app']]]
+  ['within_5flimit_13',['within_limit',['../structtmk_1_1route_1_1XSignalGroupStats.html#a4502f36db91d551047d28fecbe56d0d8',1,'tmk::route::XSignalGroupStats']]],
+  ['work_5fphase_5fname_14',['work_phase_name',['../namespacetmk_1_1route.html#ac3d5afa2f8f115e7943d7ccdee6254d9',1,'tmk::route']]],
+  ['work_5fused_15',['work_used',['../classtmk_1_1session_1_1Session.html#a51b35ceef5e6b2ae8afff7e073200d05',1,'tmk::session::Session']]],
+  ['workdir_16',['workdir',['../classtmk_1_1app_1_1tui_1_1Model.html#a27269bcebd71dbc3cd02381565c4ab0b',1,'tmk::app::tui::Model']]],
+  ['working_5fset_5fheadroom_17',['working_set_headroom',['../namespacetmk_1_1gpu_1_1metal.html#a4432f5aca9304959f13f4fb8a27b0924',1,'tmk::gpu::metal']]],
+  ['wrap_18',['wrap',['../namespacetmk_1_1app_1_1tui_1_1draw.html#ad83ccff58d7dd8f9278d963829b8d482',1,'tmk::app::tui::draw']]],
+  ['write_19',['write',['../classtmk_1_1io_1_1BoardEditor.html#a6745095e332dfebe0534cac64fd89198',1,'tmk::io::BoardEditor::write()'],['../classtmk_1_1sexpr_1_1Document.html#a2d2314e0f0a62a4be32665a1df9d211a',1,'tmk::sexpr::Document::write()']]],
+  ['write_5fdrc_5fjson_20',['write_drc_json',['../namespacetmk_1_1drc.html#a4550789200edec8ef61885cb80b481f5',1,'tmk::drc']]],
+  ['write_5fline_21',['write_line',['../classtmk_1_1server_1_1ReplayWriter.html#aabc592215b9e42cf0aa0bd3183f32936',1,'tmk::server::ReplayWriter']]],
+  ['write_5ftruth_5fjson_22',['write_truth_json',['../namespacetmk_1_1app.html#a8b363f51016083c972b45ad687e3a5a3',1,'tmk::app']]]
 ];

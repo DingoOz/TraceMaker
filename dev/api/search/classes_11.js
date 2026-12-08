@@ -32,5 +32,6 @@ var searchData=
   ['stuckreport_29',['StuckReport',['../structtmk_1_1advice_1_1StuckReport.html',1,'tmk::advice']]],
   ['styleoptions_30',['StyleOptions',['../structtmk_1_1passes_1_1StyleOptions.html',1,'tmk::passes']]],
   ['stylereport_31',['StyleReport',['../structtmk_1_1passes_1_1StyleReport.html',1,'tmk::passes']]],
-  ['syntheticclass_32',['SyntheticClass',['../structtmk_1_1crules_1_1SyntheticClass.html',1,'tmk::crules']]]
+  ['swapgroup_32',['SwapGroup',['../structtmk_1_1passes_1_1SwapGroup.html',1,'tmk::passes']]],
+  ['syntheticclass_33',['SyntheticClass',['../structtmk_1_1crules_1_1SyntheticClass.html',1,'tmk::crules']]]
 ];

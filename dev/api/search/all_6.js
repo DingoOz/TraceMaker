@@ -33,9 +33,10 @@ var searchData=
   ['grid_30',['grid',['../structtmk_1_1route_1_1BundleOptions.html#a215ede1258feb7b94ec45238f1a46100',1,'tmk::route::BundleOptions::grid'],['../classtmk_1_1route_1_1Obstacles.html#ac042e49f24afcf2818b906289fb4c00b',1,'tmk::route::Obstacles::grid()']]],
   ['ground_31',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
   ['ground_5flike_5fname_32',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]],
-  ['groups_33',['groups',['../structtmk_1_1analysis_1_1TrustedBrands.html#a45bfb63cb1cdf00c4c604544535a9cd5',1,'tmk::analysis::TrustedBrands::groups'],['../structtmk_1_1route_1_1BundleStats.html#ac0b3a36a9ded49009d1ef61d2aab46ba',1,'tmk::route::BundleStats::groups']]],
-  ['guide_5fpen_34',['guide_pen',['../structtmk_1_1route_1_1RouterOptions.html#a67a1b9c200ea1418fbd987713e2198ae',1,'tmk::route::RouterOptions']]],
-  ['guide_5fradius_35',['guide_radius',['../structtmk_1_1route_1_1RouterOptions.html#a4b28be1435d16b27db72c3bd4ce5ac90',1,'tmk::route::RouterOptions']]],
-  ['guidepath_36',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]],
-  ['guides_37',['guides',['../structtmk_1_1route_1_1RouterOptions.html#a78e981e8b162ca8e599a300f4c1ff397',1,'tmk::route::RouterOptions']]]
+  ['groups_33',['groups',['../structtmk_1_1analysis_1_1TrustedBrands.html#a45bfb63cb1cdf00c4c604544535a9cd5',1,'tmk::analysis::TrustedBrands::groups'],['../structtmk_1_1passes_1_1PinSwapOptions.html#a9341df95e5c7682fecf2175ab4f28740',1,'tmk::passes::PinSwapOptions::groups'],['../structtmk_1_1route_1_1BundleStats.html#ac0b3a36a9ded49009d1ef61d2aab46ba',1,'tmk::route::BundleStats::groups']]],
+  ['groups_5fconsidered_34',['groups_considered',['../structtmk_1_1passes_1_1PinSwapResult.html#a1358b7eb0d9f83a765e93aefeb720ca0',1,'tmk::passes::PinSwapResult']]],
+  ['guide_5fpen_35',['guide_pen',['../structtmk_1_1route_1_1RouterOptions.html#a67a1b9c200ea1418fbd987713e2198ae',1,'tmk::route::RouterOptions']]],
+  ['guide_5fradius_36',['guide_radius',['../structtmk_1_1route_1_1RouterOptions.html#a4b28be1435d16b27db72c3bd4ce5ac90',1,'tmk::route::RouterOptions']]],
+  ['guidepath_37',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]],
+  ['guides_38',['guides',['../structtmk_1_1route_1_1RouterOptions.html#a78e981e8b162ca8e599a300f4c1ff397',1,'tmk::route::RouterOptions']]]
 ];

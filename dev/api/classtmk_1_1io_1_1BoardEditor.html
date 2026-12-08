@@ -103,6 +103,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2ec14c2d21b50855f31593772c23fb9d" id="r_a2ec14c2d21b50855f31593772c23fb9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ec14c2d21b50855f31593772c23fb9d">add_via</a> (const <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &amp;v)</td></tr>
 <tr class="memitem:ab4ac7f2dd0508750ebf45b7da8461b9d" id="r_ab4ac7f2dd0508750ebf45b7da8461b9d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab4ac7f2dd0508750ebf45b7da8461b9d">remove_track</a> (std::size_t <a class="el" href="namespacetmk_1_1index.html">index</a>)</td></tr>
 <tr class="memitem:ab5dcb1f0fde69cb4a084f9c60e2911ac" id="r_ab5dcb1f0fde69cb4a084f9c60e2911ac"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab5dcb1f0fde69cb4a084f9c60e2911ac">remove_via</a> (std::size_t <a class="el" href="namespacetmk_1_1index.html">index</a>)</td></tr>
+<tr class="memitem:ac92c848fecf64141ff0d87b89787c9c2" id="r_ac92c848fecf64141ff0d87b89787c9c2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac92c848fecf64141ff0d87b89787c9c2">set_pad_net</a> (std::size_t <a class="el" href="namespacetmk_1_1index.html">index</a>, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> net)</td></tr>
+<tr class="memdesc:ac92c848fecf64141ff0d87b89787c9c2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reassigns the net of pad <span class="tt"><a class="el" href="namespacetmk_1_1index.html">index</a></span> (board.pads order) in place in the s-expression tree (used by pin swapping).  <br /></td></tr>
 <tr class="memitem:a97c49209eb7bdeed416b64a3244f49a4" id="r_a97c49209eb7bdeed416b64a3244f49a4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97c49209eb7bdeed416b64a3244f49a4">move_footprint</a> (std::size_t <a class="el" href="namespacetmk_1_1index.html">index</a>, <a class="el" href="structtmk_1_1geom_1_1Point.html">model::Point</a> pos, double angle)</td></tr>
 <tr class="memdesc:a97c49209eb7bdeed416b64a3244f49a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves footprint <span class="tt"><a class="el" href="namespacetmk_1_1index.html">index</a></span> to <span class="tt">pos</span> with orientation <span class="tt">angle</span> (degrees).  <br /></td></tr>
 <tr class="memitem:a3fcb6245774a695124242467f1e5eb1c" id="r_a3fcb6245774a695124242467f1e5eb1c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fcb6245774a695124242467f1e5eb1c">flip_footprint</a> (std::size_t <a class="el" href="namespacetmk_1_1index.html">index</a>, <a class="el" href="structtmk_1_1geom_1_1Point.html">model::Point</a> pos, double angle)</td></tr>
@@ -345,7 +347,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="board__editor_8hpp_source.html#l00047">47</a> of file <a class="el" href="board__editor_8hpp_source.html">board_editor.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="board__editor_8hpp_source.html#l00049">49</a> of file <a class="el" href="board__editor_8hpp_source.html">board_editor.hpp</a>.</p>
 
 </div>
 </div>
@@ -375,6 +377,29 @@ Public Member Functions</h2></td></tr>
 
 <p>Gives the board <span class="tt">n</span> copper layers (even, 2..32; doc 05 §53): inner layers are added after the last one, or the last ones removed. </p>
 <p>Removing needs those layers empty (no track, arc, blind via, zone, graphic, text or pad that names them); through vias and plated holes follow the layer count by themselves. A (stackup) block is removed, since its copper and dielectrics no longer match, and KiCad builds its default stackup for the new count. Returns false with the reason in <span class="tt">why</span> (and the document unchanged) when it cannot; <span class="tt">notes</span> receives what changed besides the layers. </p>
+
+</div>
+</div>
+<a id="ac92c848fecf64141ff0d87b89787c9c2" name="ac92c848fecf64141ff0d87b89787c9c2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac92c848fecf64141ff0d87b89787c9c2">&#9670;&#160;</a></span>set_pad_net()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void tmk::io::BoardEditor::set_pad_net </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>index</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>net</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Reassigns the net of pad <span class="tt"><a class="el" href="namespacetmk_1_1index.html">index</a></span> (board.pads order) in place in the s-expression tree (used by pin swapping). </p>
 
 </div>
 </div>
@@ -424,7 +449,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="board__editor_8hpp_source.html#l00046">46</a> of file <a class="el" href="board__editor_8hpp_source.html">board_editor.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="board__editor_8hpp_source.html#l00048">48</a> of file <a class="el" href="board__editor_8hpp_source.html">board_editor.hpp</a>.</p>
 
 </div>
 </div>

@@ -231,6 +231,25 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a25c736b6af5d126afa910bf5fbd3f083"><td class="mdescLeft">&#160;</td><td class="mdescRight">Buses (doc 05 §38): "NAME=PATTERN" groups (&ndash;bus), automatic detection (&ndash;buses) and the skew limit of the command-line groups in mm (&ndash;bus-skew-mm; 0 = none).  <br /></td></tr>
 <tr class="memitem:aea26262838a3f71623c5644cec23f551" id="r_aea26262838a3f71623c5644cec23f551"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea26262838a3f71623c5644cec23f551">detect_buses</a> = false</td></tr>
 <tr class="memitem:af9890e067917f79d4726254cd5d14b40" id="r_af9890e067917f79d4726254cd5d14b40"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9890e067917f79d4726254cd5d14b40">bus_skew_mm</a> = 0</td></tr>
+<tr class="memitem:abe788d0b9a744aa918a827e4ac9dbc11" id="r_abe788d0b9a744aa918a827e4ac9dbc11"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe788d0b9a744aa918a827e4ac9dbc11">xsignals</a> = false</td></tr>
+<tr class="memdesc:abe788d0b9a744aa918a827e4ac9dbc11"><td class="mdescLeft">&#160;</td><td class="mdescRight">xSignals (cross-passive pin-to-pin paths, <a class="el" href="xsignal_8hpp.html" title="xSignals (cross-passive pin-to-pin signal paths): stitches signal nets across two-pin series passive ...">route/xsignal.hpp</a>): stitch nets across two-pin series passives (R/C/L/FB) for end-to-end skew matching and return-path audits.  <br /></td></tr>
+<tr class="memitem:a6dd724321608596922b3eab6ff9f3a81" id="r_a6dd724321608596922b3eab6ff9f3a81"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dd724321608596922b3eab6ff9f3a81">xsignal_groups</a></td></tr>
+<tr class="memdesc:a6dd724321608596922b3eab6ff9f3a81"><td class="mdescLeft">&#160;</td><td class="mdescRight">"NAME=PATTERN" (&ndash;xsignal-group, repeatable)  <br /></td></tr>
+<tr class="memitem:a4a50d9aefb8a43fb93b135369c5175da" id="r_a4a50d9aefb8a43fb93b135369c5175da"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a50d9aefb8a43fb93b135369c5175da">xsignal_skew_mm</a> = 0</td></tr>
+<tr class="memdesc:a4a50d9aefb8a43fb93b135369c5175da"><td class="mdescLeft">&#160;</td><td class="mdescRight">skew limit in mm for &ndash;xsignal-group / stitched &ndash;xsignals (0 = bus skew or none)  <br /></td></tr>
+<tr class="memitem:a81c58331f84729f68165bf4c6e1a8aea" id="r_a81c58331f84729f68165bf4c6e1a8aea"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a81c58331f84729f68165bf4c6e1a8aea">route_guides</a> = false</td></tr>
+<tr class="memdesc:a81c58331f84729f68165bf4c6e1a8aea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Corridor Route Guides (<a class="el" href="route__guide_8hpp.html" title="Corridor Route Guides (user-drawn routing corridors): Lets designers sketch rough routing corridors o...">route/route_guide.hpp</a>): corridors drawn on KiCad user layers (<span class="tt">guide:...</span>) or passed via <span class="tt">--route-guide</span>.  <br /></td></tr>
+<tr class="memitem:a5bc932562b83df2362e9f2b0bb8d7e51" id="r_a5bc932562b83df2362e9f2b0bb8d7e51"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bc932562b83df2362e9f2b0bb8d7e51">route_guide_specs</a></td></tr>
+<tr class="memitem:a25fbfa2c1075b150eddfe6cd42e1ec3f" id="r_a25fbfa2c1075b150eddfe6cd42e1ec3f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25fbfa2c1075b150eddfe6cd42e1ec3f">swap_pins</a></td></tr>
+<tr class="memdesc:a25fbfa2c1075b150eddfe6cd42e1ec3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-route Pin &amp; Gate Swapping (<a class="el" href="pin__swap_8hpp.html" title="Pre-route Pin &amp; Gate Swapping (ratsnest untangling): Swaps electrically equivalent pins within declar...">passes/pin_swap.hpp</a>): untangle ratsnest crossings before routing.  <br /></td></tr>
+<tr class="memitem:a4a5a3b6a643b5c78252c309f8e61fffc" id="r_a4a5a3b6a643b5c78252c309f8e61fffc"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a5a3b6a643b5c78252c309f8e61fffc">swap_pins_file</a></td></tr>
+<tr class="memdesc:a4a5a3b6a643b5c78252c309f8e61fffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">JSON or CSV file (&ndash;swap-pins-file).  <br /></td></tr>
+<tr class="memitem:a198679c7ffea5843816b90d79a3c1dd3" id="r_a198679c7ffea5843816b90d79a3c1dd3"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a198679c7ffea5843816b90d79a3c1dd3">auto_swap_passives</a> = false</td></tr>
+<tr class="memdesc:a198679c7ffea5843816b90d79a3c1dd3"><td class="mdescLeft">&#160;</td><td class="mdescRight">flip non-polarized 2-pin R/C/L/FB if it reduces crossings/length  <br /></td></tr>
+<tr class="memitem:a8df534f7d27e031069c38b4b78130133" id="r_a8df534f7d27e031069c38b4b78130133"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8df534f7d27e031069c38b4b78130133">swap_report_out</a></td></tr>
+<tr class="memdesc:a8df534f7d27e031069c38b4b78130133"><td class="mdescLeft">&#160;</td><td class="mdescRight">optional JSON back-annotation file (&ndash;swap-report)  <br /></td></tr>
+<tr class="memitem:ac9c3a3f5fdf7e83f26cc35c6bb669ff1" id="r_ac9c3a3f5fdf7e83f26cc35c6bb669ff1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac9c3a3f5fdf7e83f26cc35c6bb669ff1">max_neck_mm</a> = 0</td></tr>
+<tr class="memdesc:ac9c3a3f5fdf7e83f26cc35c6bb669ff1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routing Neck-Down Max-Length constraint (mm; 0 = off): split long necked tracks at this distance so their body widens back to class width, and flag any contiguous necked run still longer than this.  <br /></td></tr>
 <tr class="memitem:a9d35bba2c5a0802a404b040864697b51" id="r_a9d35bba2c5a0802a404b040864697b51"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d35bba2c5a0802a404b040864697b51">widen_power</a> = false</td></tr>
 <tr class="memdesc:a9d35bba2c5a0802a404b040864697b51"><td class="mdescLeft">&#160;</td><td class="mdescRight">After-route passes (doc 05 §39), all off by default.  <br /></td></tr>
 <tr class="memitem:a079af804d12f97a9693cff43ee37ec72" id="r_a079af804d12f97a9693cff43ee37ec72"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a079af804d12f97a9693cff43ee37ec72">widen_nets</a></td></tr>
@@ -380,6 +399,24 @@ Public Attributes</h2></td></tr>
 <p>&ndash;advisor-timeout S: the advisor's time limit (its wall time is not routing work) </p>
 
 <p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00111">111</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a198679c7ffea5843816b90d79a3c1dd3" name="a198679c7ffea5843816b90d79a3c1dd3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a198679c7ffea5843816b90d79a3c1dd3">&#9670;&#160;</a></span>auto_swap_passives</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::auto_swap_passives = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>flip non-polarized 2-pin R/C/L/FB if it reduces crossings/length </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00153">153</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -942,7 +979,25 @@ Public Attributes</h2></td></tr>
 
 <p>Progress lines (the CLI's stdout text, one line per call, no trailing newline). Empty = silent. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00164">164</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00181">181</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac9c3a3f5fdf7e83f26cc35c6bb669ff1" name="ac9c3a3f5fdf7e83f26cc35c6bb669ff1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9c3a3f5fdf7e83f26cc35c6bb669ff1">&#9670;&#160;</a></span>max_neck_mm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double tmk::app::RouteJob::max_neck_mm = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Routing Neck-Down Max-Length constraint (mm; 0 = off): split long necked tracks at this distance so their body widens back to class width, and flag any contiguous necked run still longer than this. </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00157">157</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -980,7 +1035,7 @@ Public Attributes</h2></td></tr>
 <p>&ndash;octilinear (D187, M23 E3): new tracks off the eight directions become doglegs of two that are on them where the exact check allows, judged like the other passes (kept only if no net has more unconnected items). </p>
 <p>Off by default. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00153">153</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00170">170</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -998,7 +1053,7 @@ Public Attributes</h2></td></tr>
 
 <p>&ndash;octilinear-min-leg: shortest leg, in track widths (0 = any); 0.5 measured (bench/records/m23-e3) </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00154">154</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00171">171</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1089,7 +1144,7 @@ Public Attributes</h2></td></tr>
 
 <p>work budget of each pass, in exact checks (rule 5) </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00162">162</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00179">179</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1127,7 +1182,7 @@ Public Attributes</h2></td></tr>
 <p>&ndash;power-width MM (D184): supply nets (by name: GND*, VCC*, VDD*, VBUS*, VIN*, +..., 3V3 ...) get MM as their widening target unless a target is stated, every net with a target is routed at it first (RouterOptions::preferred_widths) and necked to its pads afterwards, and &ndash;widen-power runs. </p>
 <p>0 = off. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00150">150</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00167">167</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1313,6 +1368,40 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a5bc932562b83df2362e9f2b0bb8d7e51" name="a5bc932562b83df2362e9f2b0bb8d7e51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bc932562b83df2362e9f2b0bb8d7e51">&#9670;&#160;</a></span>route_guide_specs</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; tmk::app::RouteJob::route_guide_specs</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00149">149</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a81c58331f84729f68165bf4c6e1a8aea" name="a81c58331f84729f68165bf4c6e1a8aea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a81c58331f84729f68165bf4c6e1a8aea">&#9670;&#160;</a></span>route_guides</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::route_guides = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Corridor Route Guides (<a class="el" href="route__guide_8hpp.html" title="Corridor Route Guides (user-drawn routing corridors): Lets designers sketch rough routing corridors o...">route/route_guide.hpp</a>): corridors drawn on KiCad user layers (<span class="tt">guide:...</span>) or passed via <span class="tt">--route-guide</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00148">148</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a0638d1a7c6ff8284a9af0177de373f7d" name="a0638d1a7c6ff8284a9af0177de373f7d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0638d1a7c6ff8284a9af0177de373f7d">&#9670;&#160;</a></span>rules_override</h2>
 
@@ -1449,7 +1538,7 @@ Public Attributes</h2></td></tr>
 
 <p>0 = the rule's stitch_via_mm, else the catalogue value </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00160">160</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00177">177</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1467,7 +1556,7 @@ Public Attributes</h2></td></tr>
 
 <p>0 = the catalogue's stitch_via_within_mm </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00159">159</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00176">176</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1483,7 +1572,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00161">161</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00178">178</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1502,7 +1591,7 @@ Public Attributes</h2></td></tr>
 <p>&ndash;stitch-vias: "planes" (vias of a plane's net on a grid where its fills overlap on two or more layers), "return" (a plane via near each via of the signals that need a reference plane: component rules of kind reference_plane, and &ndash;stitch-return "PATTERN=PLANE_NET"), or "all". </p>
 <p>Empty = off. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00158">158</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00175">175</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1521,6 +1610,61 @@ Public Attributes</h2></td></tr>
 <p>&ndash;stuck-report FILE: write the stuck report (of the run the advisor saw, else the final one) </p>
 
 <p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00115">115</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a25fbfa2c1075b150eddfe6cd42e1ec3f" name="a25fbfa2c1075b150eddfe6cd42e1ec3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25fbfa2c1075b150eddfe6cd42e1ec3f">&#9670;&#160;</a></span>swap_pins</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; tmk::app::RouteJob::swap_pins</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Pre-route Pin &amp; Gate Swapping (<a class="el" href="pin__swap_8hpp.html" title="Pre-route Pin &amp; Gate Swapping (ratsnest untangling): Swaps electrically equivalent pins within declar...">passes/pin_swap.hpp</a>): untangle ratsnest crossings before routing. </p>
+<p>"REF:P1,P2,..." (&ndash;swap-pins, repeatable) </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00151">151</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4a5a3b6a643b5c78252c309f8e61fffc" name="a4a5a3b6a643b5c78252c309f8e61fffc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a5a3b6a643b5c78252c309f8e61fffc">&#9670;&#160;</a></span>swap_pins_file</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::app::RouteJob::swap_pins_file</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>JSON or CSV file (&ndash;swap-pins-file). </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00152">152</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8df534f7d27e031069c38b4b78130133" name="a8df534f7d27e031069c38b4b78130133"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8df534f7d27e031069c38b4b78130133">&#9670;&#160;</a></span>swap_report_out</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::app::RouteJob::swap_report_out</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>optional JSON back-annotation file (&ndash;swap-report) </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00154">154</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1752,7 +1896,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00146">146</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00163">163</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1771,7 +1915,61 @@ Public Attributes</h2></td></tr>
 <p>After-route passes (doc 05 §39), all off by default. </p>
 <p>Each changes the new copper only through the router's exact check and is kept only if no net has more unconnected items with it than without (rule 4). &ndash;widen-power: new tracks narrower than their net class width go back up to it where there is room; nets with a target (&ndash;widen-net "PATTERN=WIDTH_MM", or a width the component rules computed) are widened towards it. </p>
 
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00162">162</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a6dd724321608596922b3eab6ff9f3a81" name="a6dd724321608596922b3eab6ff9f3a81"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6dd724321608596922b3eab6ff9f3a81">&#9670;&#160;</a></span>xsignal_groups</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;std::string&gt; tmk::app::RouteJob::xsignal_groups</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>"NAME=PATTERN" (&ndash;xsignal-group, repeatable) </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00144">144</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a4a50d9aefb8a43fb93b135369c5175da" name="a4a50d9aefb8a43fb93b135369c5175da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a50d9aefb8a43fb93b135369c5175da">&#9670;&#160;</a></span>xsignal_skew_mm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double tmk::app::RouteJob::xsignal_skew_mm = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>skew limit in mm for &ndash;xsignal-group / stitched &ndash;xsignals (0 = bus skew or none) </p>
+
 <p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00145">145</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="abe788d0b9a744aa918a827e4ac9dbc11" name="abe788d0b9a744aa918a827e4ac9dbc11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe788d0b9a744aa918a827e4ac9dbc11">&#9670;&#160;</a></span>xsignals</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::xsignals = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>xSignals (cross-passive pin-to-pin paths, <a class="el" href="xsignal_8hpp.html" title="xSignals (cross-passive pin-to-pin signal paths): stitches signal nets across two-pin series passive ...">route/xsignal.hpp</a>): stitch nets across two-pin series passives (R/C/L/FB) for end-to-end skew matching and return-path audits. </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00143">143</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>

@@ -11,9 +11,10 @@ var searchData=
   ['operator_3d_8',['operator=',['../classtmk_1_1analysis_1_1EscapeAnalyser.html#a2ba3b9310cf466ef0633bb80ad20866b',1,'tmk::analysis::EscapeAnalyser::operator=()'],['../classtmk_1_1route_1_1Obstacles_1_1ScopedUnrippable.html#a38d69a7d79a17e6dcb0053bbbba80944',1,'tmk::route::Obstacles::ScopedUnrippable::operator=()'],['../classtmk_1_1server_1_1ReplayWriter.html#af29df0801b3809c6b82397fc15287358',1,'tmk::server::ReplayWriter::operator=()'],['../classtmk_1_1server_1_1ReplayReader.html#a94bdc60d146cfaef60c1f50b277be7c2',1,'tmk::server::ReplayReader::operator=()'],['../classtmk_1_1server_1_1ViewerServer.html#a7a8e645d9f73b4cf8fefe1215580718b',1,'tmk::server::ViewerServer::operator=()']]],
   ['operator_5b_5d_9',['operator[]',['../classtmk_1_1route_1_1LazyCodes.html#a9c2d5c0c974e92b8d8f5483cc5897e5f',1,'tmk::route::LazyCodes']]],
   ['optimise_5frotations_10',['optimise_rotations',['../namespacetmk_1_1place.html#ae73cf870cc1088139f108969eeae84ee',1,'tmk::place']]],
-  ['option_11',['option',['../structtmk_1_1app_1_1tui_1_1Job.html#a7971b56cc2a735908d25f1b9a010faff',1,'tmk::app::tui::Job']]],
-  ['orient_12',['orient',['../namespacetmk_1_1geom.html#a835a08772a6df161ce20600ea6f6d534',1,'tmk::geom']]],
-  ['outline_13',['outline',['../classtmk_1_1route_1_1Obstacles.html#a641a115b09690d40683a167e277f160d',1,'tmk::route::Obstacles']]],
-  ['overflow_14',['overflow',['../classtmk_1_1place_1_1detail_1_1Annealer.html#a63e24d0549ee409270d2dc09710e019c',1,'tmk::place::detail::Annealer']]],
-  ['override_5ffor_15',['override_for',['../structtmk_1_1crules_1_1Instance.html#a4b0d4c62844441fcb2b000be791dfdf8',1,'tmk::crules::Instance']]]
+  ['optimize_5fpin_5fswaps_11',['optimize_pin_swaps',['../namespacetmk_1_1passes.html#abb52441beb120fafd17ed9ca704990d2',1,'tmk::passes']]],
+  ['option_12',['option',['../structtmk_1_1app_1_1tui_1_1Job.html#a7971b56cc2a735908d25f1b9a010faff',1,'tmk::app::tui::Job']]],
+  ['orient_13',['orient',['../namespacetmk_1_1geom.html#a835a08772a6df161ce20600ea6f6d534',1,'tmk::geom']]],
+  ['outline_14',['outline',['../classtmk_1_1route_1_1Obstacles.html#a641a115b09690d40683a167e277f160d',1,'tmk::route::Obstacles']]],
+  ['overflow_15',['overflow',['../classtmk_1_1place_1_1detail_1_1Annealer.html#a63e24d0549ee409270d2dc09710e019c',1,'tmk::place::detail::Annealer']]],
+  ['override_5ffor_16',['override_for',['../structtmk_1_1crules_1_1Instance.html#a4b0d4c62844441fcb2b000be791dfdf8',1,'tmk::crules::Instance']]]
 ];

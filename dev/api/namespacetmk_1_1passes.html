@@ -97,6 +97,10 @@ $(function(){initNavTree('namespacetmk_1_1passes.html','',''); });
 Classes</h2></td></tr>
 <tr class="memitem:OctilinearOptions" id="r_OctilinearOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1OctilinearOptions.html">OctilinearOptions</a></td></tr>
 <tr class="memitem:OctilinearResult" id="r_OctilinearResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1OctilinearResult.html">OctilinearResult</a></td></tr>
+<tr class="memitem:SwapGroup" id="r_SwapGroup"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a></td></tr>
+<tr class="memitem:PinSwapOptions" id="r_PinSwapOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1PinSwapOptions.html">PinSwapOptions</a></td></tr>
+<tr class="memitem:PinSwap" id="r_PinSwap"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1PinSwap.html">PinSwap</a></td></tr>
+<tr class="memitem:PinSwapResult" id="r_PinSwapResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1PinSwapResult.html">PinSwapResult</a></td></tr>
 <tr class="memitem:PourPlan" id="r_PourPlan"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1PourPlan.html">PourPlan</a></td></tr>
 <tr class="memitem:RepairOptions" id="r_RepairOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1RepairOptions.html">RepairOptions</a></td></tr>
 <tr class="memitem:RepairStep" id="r_RepairStep"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1RepairStep.html">RepairStep</a></td></tr>
@@ -113,6 +117,7 @@ Classes</h2></td></tr>
 <tr class="memitem:StyleReport" id="r_StyleReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1StyleReport.html">StyleReport</a></td></tr>
 <tr class="memitem:WidenOptions" id="r_WidenOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1WidenOptions.html">WidenOptions</a></td></tr>
 <tr class="memitem:WidenNet" id="r_WidenNet"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1WidenNet.html">WidenNet</a></td></tr>
+<tr class="memitem:NeckViolation" id="r_NeckViolation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1NeckViolation.html">NeckViolation</a></td></tr>
 <tr class="memitem:WidenResult" id="r_WidenResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1WidenResult.html">WidenResult</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
@@ -121,6 +126,16 @@ Functions</h2></td></tr>
 <tr class="memdesc:af677689f3a802a10bf96ad8a49f83ab2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">board</span> is the board as the router saw it (without the new copper); <span class="tt">tracks</span> and <span class="tt">vias</span> are the run's new copper.  <br /></td></tr>
 <tr class="memitem:a2c7fb91252a1a7dbcb8dcc13db3225f5" id="r_a2c7fb91252a1a7dbcb8dcc13db3225f5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c7fb91252a1a7dbcb8dcc13db3225f5">off_octilinear_segment</a> (<a class="el" href="structtmk_1_1geom_1_1Point.html">model::Point</a> a, <a class="el" href="structtmk_1_1geom_1_1Point.html">model::Point</a> b)</td></tr>
 <tr class="memdesc:a2c7fb91252a1a7dbcb8dcc13db3225f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when a→b is more than 0.1 degree off the eight directions (the style metric's test, passes/style.cpp).  <br /></td></tr>
+<tr class="memitem:a15bc4db8f1038bde3c2dbf7a7a05a64a" id="r_a15bc4db8f1038bde3c2dbf7a7a05a64a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15bc4db8f1038bde3c2dbf7a7a05a64a">parse_swap_group_spec</a> (const std::string &amp;spec)</td></tr>
+<tr class="memdesc:a15bc4db8f1038bde3c2dbf7a7a05a64a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a CLI spec "REF:P1,P2,P3" into a <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a>. Throws std::runtime_error on bad syntax.  <br /></td></tr>
+<tr class="memitem:a57413b95a8627ad6e4707c9ec69c20de" id="r_a57413b95a8627ad6e4707c9ec69c20de"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57413b95a8627ad6e4707c9ec69c20de">parse_swap_groups_file</a> (const std::string &amp;path)</td></tr>
+<tr class="memdesc:a57413b95a8627ad6e4707c9ec69c20de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a JSON or CSV swap-groups file: JSON: [{"ref": "U1", "pads": ["1", "2", "3", "4"]}, ...] CSV: U1,1,2,3,4 (lines starting with '#' or empty lines ignored).  <br /></td></tr>
+<tr class="memitem:a2231c393c29ca3f9d5ad2834293d9f49" id="r_a2231c393c29ca3f9d5ad2834293d9f49"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2231c393c29ca3f9d5ad2834293d9f49">detect_swappable_passives</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board)</td></tr>
+<tr class="memdesc:a2231c393c29ca3f9d5ad2834293d9f49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detects two-pin non-polarized passives (R*, C* without polarity markers, L*, FB*) whose two electrical pads sit on distinct non-zero nets and are safe to flip.  <br /></td></tr>
+<tr class="memitem:abb52441beb120fafd17ed9ca704990d2" id="r_abb52441beb120fafd17ed9ca704990d2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1PinSwapResult.html">PinSwapResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abb52441beb120fafd17ed9ca704990d2">optimize_pin_swaps</a> (<a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1passes_1_1PinSwapOptions.html">PinSwapOptions</a> &amp;opt)</td></tr>
+<tr class="memdesc:abb52441beb120fafd17ed9ca704990d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optimizes pin assignments in place on <span class="tt">board</span> (mutating <span class="tt">board.pads[p].net</span>) to reduce ratsnest crossings and MST wirelength.  <br /></td></tr>
+<tr class="memitem:a62f21cd8cffb06e30ff00b6b36b56e57" id="r_a62f21cd8cffb06e30ff00b6b36b56e57"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62f21cd8cffb06e30ff00b6b36b56e57">pin_swaps_json</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1passes_1_1PinSwapResult.html">PinSwapResult</a> &amp;res)</td></tr>
+<tr class="memdesc:a62f21cd8cffb06e30ff00b6b36b56e57"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serializes the swap report for schematic back-annotation (JSON).  <br /></td></tr>
 <tr class="memitem:a358e1d8a371b9b3951378d161532ca1b" id="r_a358e1d8a371b9b3951378d161532ca1b"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1PourPlan.html">PourPlan</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a358e1d8a371b9b3951378d161532ca1b">plan_pours</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const std::vector&lt; std::string &gt; &amp;specs, std::vector&lt; std::string &gt; *notes=nullptr)</td></tr>
 <tr class="memdesc:a358e1d8a371b9b3951378d161532ca1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resolves <span class="tt"><a class="el" href="namespacetmk_1_1route.html">route</a> --pour</span> entries against the board:  <br /></td></tr>
 <tr class="memitem:a8663223534d94b9d75b45a543781e375" id="r_a8663223534d94b9d75b45a543781e375"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8663223534d94b9d75b45a543781e375">open_connections</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules)</td></tr>
@@ -140,6 +155,25 @@ Functions</h2></td></tr>
 <tr class="memdesc:ac054ae882767ad733586957461b9a2a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pad necks for tracks routed wide (D184): a new track wider than a pad of its net that it ends in is split, and the piece at the pad gets the pad's smaller side as its width (never less than <span class="tt">floor</span> of its net, the width the router would have used), so the wide copper starts just outside the pad, as a designer draws it.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a2231c393c29ca3f9d5ad2834293d9f49" name="a2231c393c29ca3f9d5ad2834293d9f49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2231c393c29ca3f9d5ad2834293d9f49">&#9670;&#160;</a></span>detect_swappable_passives()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a> &gt; tmk::passes::detect_swappable_passives </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Detects two-pin non-polarized passives (R*, C* without polarity markers, L*, FB*) whose two electrical pads sit on distinct non-zero nets and are safe to flip. </p>
+
+</div>
+</div>
 <a id="ad9c8875a09d7cf6713ded3307309d89d" name="ad9c8875a09d7cf6713ded3307309d89d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad9c8875a09d7cf6713ded3307309d89d">&#9670;&#160;</a></span>measure_style()</h2>
 
@@ -293,6 +327,30 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="abb52441beb120fafd17ed9ca704990d2" name="abb52441beb120fafd17ed9ca704990d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb52441beb120fafd17ed9ca704990d2">&#9670;&#160;</a></span>optimize_pin_swaps()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1passes_1_1PinSwapResult.html">PinSwapResult</a> tmk::passes::optimize_pin_swaps </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1passes_1_1PinSwapOptions.html">PinSwapOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optimizes pin assignments in place on <span class="tt">board</span> (mutating <span class="tt">board.pads[p].net</span>) to reduce ratsnest crossings and MST wirelength. </p>
+<p>Deterministic. </p>
+
+</div>
+</div>
 <a id="aee3b2f7b2bd91b335d63960ed8b5178f" name="aee3b2f7b2bd91b335d63960ed8b5178f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aee3b2f7b2bd91b335d63960ed8b5178f">&#9670;&#160;</a></span>padless_islands()</h2>
 
@@ -321,6 +379,67 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a15bc4db8f1038bde3c2dbf7a7a05a64a" name="a15bc4db8f1038bde3c2dbf7a7a05a64a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15bc4db8f1038bde3c2dbf7a7a05a64a">&#9670;&#160;</a></span>parse_swap_group_spec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a> tmk::passes::parse_swap_group_spec </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>spec</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parses a CLI spec "REF:P1,P2,P3" into a <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a>. Throws std::runtime_error on bad syntax. </p>
+
+</div>
+</div>
+<a id="a57413b95a8627ad6e4707c9ec69c20de" name="a57413b95a8627ad6e4707c9ec69c20de"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57413b95a8627ad6e4707c9ec69c20de">&#9670;&#160;</a></span>parse_swap_groups_file()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1SwapGroup.html">SwapGroup</a> &gt; tmk::passes::parse_swap_groups_file </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parses a JSON or CSV swap-groups file: JSON: [{"ref": "U1", "pads": ["1", "2", "3", "4"]}, ...] CSV: U1,1,2,3,4 (lines starting with '#' or empty lines ignored). </p>
+
+</div>
+</div>
+<a id="a62f21cd8cffb06e30ff00b6b36b56e57" name="a62f21cd8cffb06e30ff00b6b36b56e57"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62f21cd8cffb06e30ff00b6b36b56e57">&#9670;&#160;</a></span>pin_swaps_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json tmk::passes::pin_swaps_json </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1passes_1_1PinSwapResult.html">PinSwapResult</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>res</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serializes the swap report for schematic back-annotation (JSON). </p>
 
 </div>
 </div>

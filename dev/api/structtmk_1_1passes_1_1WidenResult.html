@@ -99,14 +99,18 @@ $(function(){initNavTree('structtmk_1_1passes_1_1WidenResult.html','','structtmk
 Public Attributes</h2></td></tr>
 <tr class="memitem:a35e5f5b4ca9074d0ef7c0afe72f420d7" id="r_a35e5f5b4ca9074d0ef7c0afe72f420d7"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1WidenNet.html">WidenNet</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35e5f5b4ca9074d0ef7c0afe72f420d7">nets</a></td></tr>
 <tr class="memdesc:a35e5f5b4ca9074d0ef7c0afe72f420d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">nets with at least one track below its target, by net id  <br /></td></tr>
+<tr class="memitem:ad1ba19e398acb9205caad93474d9c66a" id="r_ad1ba19e398acb9205caad93474d9c66a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1NeckViolation.html">NeckViolation</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1ba19e398acb9205caad93474d9c66a">neck_violations</a></td></tr>
+<tr class="memdesc:ad1ba19e398acb9205caad93474d9c66a"><td class="mdescLeft">&#160;</td><td class="mdescRight">contiguous necked runs exceeding max_neck_length  <br /></td></tr>
 <tr class="memitem:a02a930930d84d93d927b4f847955f719" id="r_a02a930930d84d93d927b4f847955f719"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02a930930d84d93d927b4f847955f719">checks</a> = 0</td></tr>
 <tr class="memdesc:a02a930930d84d93d927b4f847955f719"><td class="mdescLeft">&#160;</td><td class="mdescRight">exact checks done (the pass's work)  <br /></td></tr>
 <tr class="memitem:ad4e3854dd660d7d427b8cb9cbc20bfb7" id="r_ad4e3854dd660d7d427b8cb9cbc20bfb7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4e3854dd660d7d427b8cb9cbc20bfb7">out_of_work</a> = false</td></tr>
 <tr class="memitem:a6d079bbb271238e993ed68be82f5d671" id="r_a6d079bbb271238e993ed68be82f5d671"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d079bbb271238e993ed68be82f5d671">widened</a> = 0</td></tr>
+<tr class="memitem:ad87fadb64ec922c8da075502fab9924e" id="r_ad87fadb64ec922c8da075502fab9924e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad87fadb64ec922c8da075502fab9924e">neck_splits</a> = 0</td></tr>
+<tr class="memdesc:ad87fadb64ec922c8da075502fab9924e"><td class="mdescLeft">&#160;</td><td class="mdescRight">long necked tracks split at max_neck_length so their body could widen  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00047">47</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00058">58</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a02a930930d84d93d927b4f847955f719" name="a02a930930d84d93d927b4f847955f719"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a02a930930d84d93d927b4f847955f719">&#9670;&#160;</a></span>checks</h2>
@@ -122,7 +126,43 @@ Public Attributes</h2></td></tr>
 
 <p>exact checks done (the pass's work) </p>
 
-<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00049">49</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00061">61</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad87fadb64ec922c8da075502fab9924e" name="ad87fadb64ec922c8da075502fab9924e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad87fadb64ec922c8da075502fab9924e">&#9670;&#160;</a></span>neck_splits</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::WidenResult::neck_splits = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>long necked tracks split at max_neck_length so their body could widen </p>
+
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00064">64</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ad1ba19e398acb9205caad93474d9c66a" name="ad1ba19e398acb9205caad93474d9c66a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1ba19e398acb9205caad93474d9c66a">&#9670;&#160;</a></span>neck_violations</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structtmk_1_1passes_1_1NeckViolation.html">NeckViolation</a>&gt; tmk::passes::WidenResult::neck_violations</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>contiguous necked runs exceeding max_neck_length </p>
+
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00060">60</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 
 </div>
 </div>
@@ -140,7 +180,7 @@ Public Attributes</h2></td></tr>
 
 <p>nets with at least one track below its target, by net id </p>
 
-<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00048">48</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00059">59</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 
 </div>
 </div>
@@ -156,7 +196,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00050">50</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00062">62</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 
 </div>
 </div>
@@ -172,7 +212,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00051">51</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00063">63</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 
 </div>
 </div>

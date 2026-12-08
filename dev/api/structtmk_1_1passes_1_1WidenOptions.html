@@ -113,11 +113,31 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:acacc16001d918231b70e92e50a28139b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Work budget in exact checks (rule 5). When it runs out the remaining tracks keep their width.  <br /></td></tr>
 <tr class="memitem:acefdf7a4f74e73dbee37fa34937a4b8e" id="r_acefdf7a4f74e73dbee37fa34937a4b8e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acefdf7a4f74e73dbee37fa34937a4b8e">soft_zones</a> = false</td></tr>
 <tr class="memdesc:acefdf7a4f74e73dbee37fa34937a4b8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">as RouterOptions::soft_zones: stale fills do not block (the caller refills and judges)  <br /></td></tr>
+<tr class="memitem:a39864a86d2b628aff4ab4989db0a57b0" id="r_a39864a86d2b628aff4ab4989db0a57b0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39864a86d2b628aff4ab4989db0a57b0">max_neck_length</a> = 0</td></tr>
+<tr class="memdesc:a39864a86d2b628aff4ab4989db0a57b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Routing Neck-Down Max-Length constraint (nm; 0 = off): tracks narrower than their net class width that are longer than this are split at the neck boundary before widening so their unobstructed body widens back to class width, and any contiguous necked run still longer than this is reported in <span class="tt">neck_violations</span>.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00015">15</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a39864a86d2b628aff4ab4989db0a57b0" name="a39864a86d2b628aff4ab4989db0a57b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39864a86d2b628aff4ab4989db0a57b0">&#9670;&#160;</a></span>max_neck_length</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> tmk::passes::WidenOptions::max_neck_length = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Routing Neck-Down Max-Length constraint (nm; 0 = off): tracks narrower than their net class width that are longer than this are split at the neck boundary before widening so their unobstructed body widens back to class width, and any contiguous necked run still longer than this is reported in <span class="tt">neck_violations</span>. </p>
+
+<p class="definition">Definition at line <a class="el" href="widen_8hpp_source.html#l00037">37</a> of file <a class="el" href="widen_8hpp_source.html">widen.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aec56f45d94f7f6fefdcefd0eb971bfda" name="aec56f45d94f7f6fefdcefd0eb971bfda"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aec56f45d94f7f6fefdcefd0eb971bfda">&#9670;&#160;</a></span>restore_necked</h2>
 

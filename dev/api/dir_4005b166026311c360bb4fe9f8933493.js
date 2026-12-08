@@ -14,5 +14,7 @@ var dir_4005b166026311c360bb4fe9f8933493 =
     [ "legalize.hpp", "route_2legalize_8hpp.html", "route_2legalize_8hpp" ],
     [ "obstacles.hpp", "obstacles_8hpp.html", "obstacles_8hpp" ],
     [ "ref_map.hpp", "ref__map_8hpp.html", "ref__map_8hpp" ],
-    [ "router.hpp", "router_8hpp.html", "router_8hpp" ]
+    [ "route_guide.hpp", "route__guide_8hpp.html", "route__guide_8hpp" ],
+    [ "router.hpp", "router_8hpp.html", "router_8hpp" ],
+    [ "xsignal.hpp", "xsignal_8hpp.html", "xsignal_8hpp" ]
 ];

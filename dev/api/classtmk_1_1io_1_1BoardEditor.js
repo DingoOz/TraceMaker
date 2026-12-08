@@ -11,6 +11,7 @@ var classtmk_1_1io_1_1BoardEditor =
     [ "remove_via", "classtmk_1_1io_1_1BoardEditor.html#ab5dcb1f0fde69cb4a084f9c60e2911ac", null ],
     [ "save", "classtmk_1_1io_1_1BoardEditor.html#a4dc9e55f77fdbdce3f91a5671c18f19b", null ],
     [ "set_copper_layer_count", "classtmk_1_1io_1_1BoardEditor.html#afc25e9a4e07a1bd2dd5a7d260a4d1534", null ],
+    [ "set_pad_net", "classtmk_1_1io_1_1BoardEditor.html#ac92c848fecf64141ff0d87b89787c9c2", null ],
     [ "set_zone_fills", "classtmk_1_1io_1_1BoardEditor.html#a052dcaf3f71c73a4974c7998cf893f34", null ],
     [ "write", "classtmk_1_1io_1_1BoardEditor.html#a6745095e332dfebe0534cac64fd89198", null ]
 ];

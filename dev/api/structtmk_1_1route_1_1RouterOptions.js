@@ -151,6 +151,7 @@ var structtmk_1_1route_1_1RouterOptions =
     [ "rip_up", "structtmk_1_1route_1_1RouterOptions.html#a62174f899466810f455b6fa2299dcd0d", null ],
     [ "round_work", "structtmk_1_1route_1_1RouterOptions.html#aee90e743a1dfd091b44078047f3d64d8", null ],
     [ "rounds", "structtmk_1_1route_1_1RouterOptions.html#acf1a0112042bd6f315ec16792a8043fd", null ],
+    [ "route_guides", "structtmk_1_1route_1_1RouterOptions.html#affac7920f5367ef02ef2f0de6ea2779b", null ],
     [ "search_mem_mb", "structtmk_1_1route_1_1RouterOptions.html#a84c1c3309ced1664acae0974fb4b6cb0", null ],
     [ "seed", "structtmk_1_1route_1_1RouterOptions.html#acaa0798be81536b89327860cb8d5375e", null ],
     [ "sink", "structtmk_1_1route_1_1RouterOptions.html#adb09d94af3f7e9ed37c05e777abd3b91", null ],
@@ -202,5 +203,6 @@ var structtmk_1_1route_1_1RouterOptions =
     [ "warm_tracks", "structtmk_1_1route_1_1RouterOptions.html#ac8b707bc551be1e6152ddb0e51c7da70", null ],
     [ "warm_vias", "structtmk_1_1route_1_1RouterOptions.html#acf6ad454051800005075548751c58eed", null ],
     [ "window_escalate", "structtmk_1_1route_1_1RouterOptions.html#a09843b7cafe54c59f441d85b5418410b", null ],
-    [ "work_budget", "structtmk_1_1route_1_1RouterOptions.html#a865857389d3b90db50b8d3850db69356", null ]
+    [ "work_budget", "structtmk_1_1route_1_1RouterOptions.html#a865857389d3b90db50b8d3850db69356", null ],
+    [ "xsignal_groups", "structtmk_1_1route_1_1RouterOptions.html#aec6af9e99992c1ae7111191d0cbbf93a", null ]
 ];

@@ -191,6 +191,10 @@ var annotated_dup =
       [ "passes", "namespacetmk_1_1passes.html", [
         [ "OctilinearOptions", "structtmk_1_1passes_1_1OctilinearOptions.html", "structtmk_1_1passes_1_1OctilinearOptions" ],
         [ "OctilinearResult", "structtmk_1_1passes_1_1OctilinearResult.html", "structtmk_1_1passes_1_1OctilinearResult" ],
+        [ "SwapGroup", "structtmk_1_1passes_1_1SwapGroup.html", "structtmk_1_1passes_1_1SwapGroup" ],
+        [ "PinSwapOptions", "structtmk_1_1passes_1_1PinSwapOptions.html", "structtmk_1_1passes_1_1PinSwapOptions" ],
+        [ "PinSwap", "structtmk_1_1passes_1_1PinSwap.html", "structtmk_1_1passes_1_1PinSwap" ],
+        [ "PinSwapResult", "structtmk_1_1passes_1_1PinSwapResult.html", "structtmk_1_1passes_1_1PinSwapResult" ],
         [ "PourPlan", "structtmk_1_1passes_1_1PourPlan.html", "structtmk_1_1passes_1_1PourPlan" ],
         [ "RepairOptions", "structtmk_1_1passes_1_1RepairOptions.html", "structtmk_1_1passes_1_1RepairOptions" ],
         [ "RepairStep", "structtmk_1_1passes_1_1RepairStep.html", "structtmk_1_1passes_1_1RepairStep" ],
@@ -204,6 +208,7 @@ var annotated_dup =
         [ "StyleReport", "structtmk_1_1passes_1_1StyleReport.html", "structtmk_1_1passes_1_1StyleReport" ],
         [ "WidenOptions", "structtmk_1_1passes_1_1WidenOptions.html", "structtmk_1_1passes_1_1WidenOptions" ],
         [ "WidenNet", "structtmk_1_1passes_1_1WidenNet.html", "structtmk_1_1passes_1_1WidenNet" ],
+        [ "NeckViolation", "structtmk_1_1passes_1_1NeckViolation.html", "structtmk_1_1passes_1_1NeckViolation" ],
         [ "WidenResult", "structtmk_1_1passes_1_1WidenResult.html", "structtmk_1_1passes_1_1WidenResult" ]
       ] ],
       [ "place", "namespacetmk_1_1place.html", [
@@ -298,6 +303,7 @@ var annotated_dup =
         [ "LegalizeResult", "structtmk_1_1route_1_1LegalizeResult.html", "structtmk_1_1route_1_1LegalizeResult" ],
         [ "Obstacles", "classtmk_1_1route_1_1Obstacles.html", "classtmk_1_1route_1_1Obstacles" ],
         [ "ReferenceMap", "structtmk_1_1route_1_1ReferenceMap.html", "structtmk_1_1route_1_1ReferenceMap" ],
+        [ "RouteGuide", "structtmk_1_1route_1_1RouteGuide.html", "structtmk_1_1route_1_1RouteGuide" ],
         [ "ConnRoute", "structtmk_1_1route_1_1ConnRoute.html", "structtmk_1_1route_1_1ConnRoute" ],
         [ "RouterOptions", "structtmk_1_1route_1_1RouterOptions.html", "structtmk_1_1route_1_1RouterOptions" ],
         [ "Connection", "structtmk_1_1route_1_1Connection.html", "structtmk_1_1route_1_1Connection" ],
@@ -306,6 +312,11 @@ var annotated_dup =
         [ "RouteResult", "structtmk_1_1route_1_1RouteResult.html", "structtmk_1_1route_1_1RouteResult" ],
         [ "PortfolioResult", "structtmk_1_1route_1_1PortfolioResult.html", "structtmk_1_1route_1_1PortfolioResult" ],
         [ "Router", "classtmk_1_1route_1_1Router.html", "classtmk_1_1route_1_1Router" ],
+        [ "XSignalOptions", "structtmk_1_1route_1_1XSignalOptions.html", "structtmk_1_1route_1_1XSignalOptions" ],
+        [ "XSignal", "structtmk_1_1route_1_1XSignal.html", "structtmk_1_1route_1_1XSignal" ],
+        [ "XSignalGroup", "structtmk_1_1route_1_1XSignalGroup.html", "structtmk_1_1route_1_1XSignalGroup" ],
+        [ "XSignalMemberStats", "structtmk_1_1route_1_1XSignalMemberStats.html", "structtmk_1_1route_1_1XSignalMemberStats" ],
+        [ "XSignalGroupStats", "structtmk_1_1route_1_1XSignalGroupStats.html", "structtmk_1_1route_1_1XSignalGroupStats" ],
         [ "ViaHeights", "structtmk_1_1route_1_1ViaHeights.html", "structtmk_1_1route_1_1ViaHeights" ],
         [ "Point", "structtmk_1_1route_1_1Point.html", "structtmk_1_1route_1_1Point" ]
       ] ],

@@ -143,6 +143,7 @@ Classes</h2></td></tr>
 <tr class="memitem:LegalizeResult" id="r_LegalizeResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1LegalizeResult.html">LegalizeResult</a></td></tr>
 <tr class="memitem:Obstacles" id="r_Obstacles"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1Obstacles.html">Obstacles</a></td></tr>
 <tr class="memitem:ReferenceMap" id="r_ReferenceMap"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1ReferenceMap.html">ReferenceMap</a></td></tr>
+<tr class="memitem:RouteGuide" id="r_RouteGuide"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1RouteGuide.html">RouteGuide</a></td></tr>
 <tr class="memitem:ConnRoute" id="r_ConnRoute"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1ConnRoute.html">ConnRoute</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The copper of one routed connection, keyed by its two pads: what a later run can start from (<a class="el" href="structtmk_1_1route_1_1RouterOptions.html#a9885e0f7de33a19109e0716b24f48c5f" title="start from these routes (a previous result&#39;s conn_routes): they are kept, negotiation starts at once">RouterOptions::warm</a>).  <a href="structtmk_1_1route_1_1ConnRoute.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RouterOptions" id="r_RouterOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1RouterOptions.html">RouterOptions</a></td></tr>
@@ -154,6 +155,11 @@ Classes</h2></td></tr>
 <tr class="memitem:PortfolioResult" id="r_PortfolioResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1PortfolioResult.html">PortfolioResult</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs several differently configured routers (portfolio variants) and keeps the best result.  <a href="structtmk_1_1route_1_1PortfolioResult.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Router" id="r_Router"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1Router.html">Router</a></td></tr>
+<tr class="memitem:XSignalOptions" id="r_XSignalOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a></td></tr>
+<tr class="memitem:XSignal" id="r_XSignal"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1XSignal.html">XSignal</a></td></tr>
+<tr class="memitem:XSignalGroup" id="r_XSignalGroup"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a></td></tr>
+<tr class="memitem:XSignalMemberStats" id="r_XSignalMemberStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1XSignalMemberStats.html">XSignalMemberStats</a></td></tr>
+<tr class="memitem:XSignalGroupStats" id="r_XSignalGroupStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1XSignalGroupStats.html">XSignalGroupStats</a></td></tr>
 <tr class="memitem:ViaHeights" id="r_ViaHeights"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1ViaHeights.html">ViaHeights</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The length a via adds to its net in KiCad's length calculation (KiCad 10, BOARD_STACKUP::GetLayerDistance): the stackup between the two copper layers the via joins, with the copper of an outer layer in full and of an inner layer by half.  <a href="structtmk_1_1route_1_1ViaHeights.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Point" id="r_Point"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1Point.html">Point</a></td></tr>
@@ -234,6 +240,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad361dde7177b3e836ac8b52657426eea"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">lat</span> is the lattice box (cell (x, y) is at lat.x0 + x * pitch, lat.y0 + y * pitch), <span class="tt">nx</span> x <span class="tt">ny</span> its size.  <br /></td></tr>
 <tr class="memitem:a659aabddb66d3977cd3d5e80ba14fee1" id="r_a659aabddb66d3977cd3d5e80ba14fee1"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a659aabddb66d3977cd3d5e80ba14fee1">rasterise</a> (const <a class="el" href="namespacetmk_1_1geom.html#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">geom::Rings</a> &amp;region, const <a class="el" href="structtmk_1_1geom_1_1Box.html">geom::Box</a> &amp;lat, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> pitch, int nx, int ny)</td></tr>
 <tr class="memdesc:a659aabddb66d3977cd3d5e80ba14fee1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rasterises a region (rings under the non-zero rule, holes included): 1 where the cell centre is inside.  <br /></td></tr>
+<tr class="memitem:a07394508a4c794fadd462877160fd3b9" id="r_a07394508a4c794fadd462877160fd3b9"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1RouteGuide.html">RouteGuide</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07394508a4c794fadd462877160fd3b9">parse_board_route_guides</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const std::vector&lt; <a class="el" href="structtmk_1_1route_1_1BusGroup.html">BusGroup</a> &gt; &amp;buses={}, std::vector&lt; std::string &gt; *notes=nullptr)</td></tr>
+<tr class="memdesc:a07394508a4c794fadd462877160fd3b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scans board-level graphics and <span class="tt">guide:...</span> text annotations on KiCad user layers and resolves each guide against <span class="tt">board</span> nets, <span class="tt">rules</span> net classes, and <span class="tt">buses</span>.  <br /></td></tr>
+<tr class="memitem:a69b1ecc409d3971ffceb5b8a01046d13" id="r_a69b1ecc409d3971ffceb5b8a01046d13"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1RouteGuide.html">RouteGuide</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69b1ecc409d3971ffceb5b8a01046d13">parse_route_guide_spec</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const std::vector&lt; <a class="el" href="structtmk_1_1route_1_1BusGroup.html">BusGroup</a> &gt; &amp;buses, const std::string &amp;spec)</td></tr>
+<tr class="memdesc:a69b1ecc409d3971ffceb5b8a01046d13"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a CLI <span class="tt">--route-guide</span> spec: PATTERN:x1,y1;x2,y2[;x3,y3...][:width=MM][:hard][:pen=F][:layer=L1,L2][:poly] Coordinates and width are in millimetres.  <br /></td></tr>
 <tr class="memitem:ac3d5afa2f8f115e7943d7ccdee6254d9" id="r_ac3d5afa2f8f115e7943d7ccdee6254d9"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac3d5afa2f8f115e7943d7ccdee6254d9">work_phase_name</a> (<a class="el" href="#aa07b2911aa3920d0a70125836a15e71c">WorkPhase</a> p)</td></tr>
 <tr class="memitem:a94906d09c53b6b81d65dc40faa3b0d12" id="r_a94906d09c53b6b81d65dc40faa3b0d12"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94906d09c53b6b81d65dc40faa3b0d12">failure_reason_code</a> (const std::string &amp;why)</td></tr>
 <tr class="memdesc:a94906d09c53b6b81d65dc40faa3b0d12"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reason code of a failure explanation (<a class="el" href="structtmk_1_1route_1_1RouteResult_1_1Unrouted.html#a615816611e4795eaee52c9ce745b56b9" title="code: boxed_in, exact_check, rip_limit, ripped_not_rerouted, layer_limit, out_of_budget,...">RouteResult::Unrouted::reason</a>).  <br /></td></tr>
@@ -242,6 +252,18 @@ Functions</h2></td></tr>
 <tr class="memitem:aab2e31777f6ffab8d925f74d779830cf" id="r_aab2e31777f6ffab8d925f74d779830cf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aab2e31777f6ffab8d925f74d779830cf">portfolio_size</a> ()</td></tr>
 <tr class="memitem:aa00363c1f27d1499e716818d7750b05b" id="r_aa00363c1f27d1499e716818d7750b05b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa00363c1f27d1499e716818d7750b05b">route_result_better</a> (const <a class="el" href="structtmk_1_1route_1_1RouteResult.html">RouteResult</a> &amp;a, const <a class="el" href="structtmk_1_1route_1_1RouteResult.html">RouteResult</a> &amp;b)</td></tr>
 <tr class="memdesc:aa00363c1f27d1499e716818d7750b05b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The portfolio's total order on results: true when <span class="tt">a</span> beats <span class="tt">b</span> (more routed, then fewer connections off their bus lanes, then fewer vias, then shorter copper).  <br /></td></tr>
+<tr class="memitem:aa71aa195b74d3d4b81bab29c6e7ad7b9" id="r_aa71aa195b74d3d4b81bab29c6e7ad7b9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa71aa195b74d3d4b81bab29c6e7ad7b9">is_series_passive</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, int fp_idx, const std::vector&lt; std::string &gt; &amp;extra_passives={})</td></tr>
+<tr class="memdesc:aa71aa195b74d3d4b81bab29c6e7ad7b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when footprint <span class="tt">fp_idx</span> is a two-pad series passive (R*, C*, L*, FB*, or matching <span class="tt">extra_passives</span>) whose two electrical pads sit on two distinct non-supply, non-ground signal nets.  <br /></td></tr>
+<tr class="memitem:a4c32a70d58c9e31a781e8687b2c555e1" id="r_a4c32a70d58c9e31a781e8687b2c555e1"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1XSignal.html">XSignal</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c32a70d58c9e31a781e8687b2c555e1">detect_xsignals</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:a4c32a70d58c9e31a781e8687b2c555e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Detects all end-to-end xSignals on <span class="tt">b</span> that traverse at least one series passive. Deterministic ascending order.  <br /></td></tr>
+<tr class="memitem:abdb7d3e7f5efccd56b6ef4ac04a39a59" id="r_abdb7d3e7f5efccd56b6ef4ac04a39a59"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdb7d3e7f5efccd56b6ef4ac04a39a59">xsignal_group_from_option</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::string &amp;spec, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> skew_limit=0, const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:abdb7d3e7f5efccd56b6ef4ac04a39a59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Builds an xSignal group from a CLI spec "NAME=PATTERN" (using bus_pattern_match on net names).  <br /></td></tr>
+<tr class="memitem:ac7d4075a17a0776dd824ccdbff315277" id="r_ac7d4075a17a0776dd824ccdbff315277"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7d4075a17a0776dd824ccdbff315277">xsignal_group_from_nets</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::string &amp;name, const std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; &amp;seed_nets, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> skew_limit=0, const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:ac7d4075a17a0776dd824ccdbff315277"><td class="mdescLeft">&#160;</td><td class="mdescRight">Expands a bus group (e.g.  <br /></td></tr>
+<tr class="memitem:ae56e5c5bb9c86420c72acf9d1216d72e" id="r_ae56e5c5bb9c86420c72acf9d1216d72e"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae56e5c5bb9c86420c72acf9d1216d72e">expand_nets_across_passives</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; &amp;seed_nets, const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:ae56e5c5bb9c86420c72acf9d1216d72e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Given seed nets (e.g.  <br /></td></tr>
+<tr class="memitem:a24f78c2252cb62655a09b5a5e68ee01b" id="r_a24f78c2252cb62655a09b5a5e68ee01b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1XSignalGroupStats.html">XSignalGroupStats</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a24f78c2252cb62655a09b5a5e68ee01b">measure_xsignal_group</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1drc_1_1ViaHeights.html">drc::ViaHeights</a> &amp;vh, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1ArcTrack.html">model::ArcTrack</a> &gt; &amp;arcs, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;vias, const std::vector&lt; std::uint8_t &gt; &amp;net_routed, const <a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> &amp;g, bool include_passive_body=true)</td></tr>
+<tr class="memdesc:a24f78c2252cb62655a09b5a5e68ee01b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measures an <a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> on the given copper (same length model as <a class="el" href="structtmk_1_1route_1_1BusStats.html">BusStats</a>: tracks + via heights + passive body).  <br /></td></tr>
 <tr class="memitem:a1a7db7bba9f75137230a69fa3a34307f" id="r_a1a7db7bba9f75137230a69fa3a34307f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1ViaHeights.html">ViaHeights</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a7db7bba9f75137230a69fa3a34307f">via_heights</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -304,7 +326,7 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="aa07b2911aa3920d0a70125836a15e71ca8c6384dda98d8864d00e29dc96179970" name="aa07b2911aa3920d0a70125836a15e71ca8c6384dda98d8864d00e29dc96179970"></a>Cleanup&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00382">382</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00390">390</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
 
 </div>
 </div>
@@ -594,6 +616,58 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a4c32a70d58c9e31a781e8687b2c555e1" name="a4c32a70d58c9e31a781e8687b2c555e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c32a70d58c9e31a781e8687b2c555e1">&#9670;&#160;</a></span>detect_xsignals()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1XSignal.html">XSignal</a> &gt; tmk::route::detect_xsignals </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Detects all end-to-end xSignals on <span class="tt">b</span> that traverse at least one series passive. Deterministic ascending order. </p>
+
+</div>
+</div>
+<a id="ae56e5c5bb9c86420c72acf9d1216d72e" name="ae56e5c5bb9c86420c72acf9d1216d72e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae56e5c5bb9c86420c72acf9d1216d72e">&#9670;&#160;</a></span>expand_nets_across_passives()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; tmk::route::expand_nets_across_passives </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>seed_nets</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Given seed nets (e.g. </p>
+<p>for return-path audit or critical nets), returns all additional continuation nets reachable from <span class="tt">seed_nets</span> across series passives (sorted, deduplicated, excluding <span class="tt">seed_nets</span> themselves). </p>
+
+</div>
+</div>
 <a id="a94906d09c53b6b81d65dc40faa3b0d12" name="a94906d09c53b6b81d65dc40faa3b0d12"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a94906d09c53b6b81d65dc40faa3b0d12">&#9670;&#160;</a></span>failure_reason_code()</h2>
 
@@ -647,6 +721,35 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa71aa195b74d3d4b81bab29c6e7ad7b9" name="aa71aa195b74d3d4b81bab29c6e7ad7b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa71aa195b74d3d4b81bab29c6e7ad7b9">&#9670;&#160;</a></span>is_series_passive()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::route::is_series_passive </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fp_idx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::string &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>extra_passives</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>True when footprint <span class="tt">fp_idx</span> is a two-pad series passive (R*, C*, L*, FB*, or matching <span class="tt">extra_passives</span>) whose two electrical pads sit on two distinct non-supply, non-ground signal nets. </p>
+<p>Decoupling capacitors (one pad on supply/GND) return false. </p>
 
 </div>
 </div>
@@ -840,6 +943,59 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a24f78c2252cb62655a09b5a5e68ee01b" name="a24f78c2252cb62655a09b5a5e68ee01b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24f78c2252cb62655a09b5a5e68ee01b">&#9670;&#160;</a></span>measure_xsignal_group()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1route_1_1XSignalGroupStats.html">XSignalGroupStats</a> tmk::route::measure_xsignal_group </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1ViaHeights.html">drc::ViaHeights</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>vh</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>tracks</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1ArcTrack.html">model::ArcTrack</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>arcs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>vias</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; std::uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>net_routed</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>g</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>include_passive_body</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Measures an <a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> on the given copper (same length model as <a class="el" href="structtmk_1_1route_1_1BusStats.html">BusStats</a>: tracks + via heights + passive body). </p>
 
 </div>
 </div>
@@ -1075,6 +1231,74 @@ Variables</h2></td></tr>
 </div><div class="memdoc">
 
 <p><span class="tt">via_mask</span>: solder-mask expansion of untented vias (<a class="el" href="classtmk_1_1route_1_1Obstacles.html#abbc4f460a26b46e9735d15bd2c81adbd" title="Solder-mask expansion the checks give untented vias (0 when the board tents them).">route::Obstacles::via_mask()</a>); two vias then need their mask openings apart as well. </p>
+
+</div>
+</div>
+<a id="a07394508a4c794fadd462877160fd3b9" name="a07394508a4c794fadd462877160fd3b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07394508a4c794fadd462877160fd3b9">&#9670;&#160;</a></span>parse_board_route_guides()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1RouteGuide.html">RouteGuide</a> &gt; tmk::route::parse_board_route_guides </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1route_1_1BusGroup.html">BusGroup</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>buses</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; std::string &gt; *</td>          <td class="paramname"><span class="paramname"><em>notes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Scans board-level graphics and <span class="tt">guide:...</span> text annotations on KiCad user layers and resolves each guide against <span class="tt">board</span> nets, <span class="tt">rules</span> net classes, and <span class="tt">buses</span>. </p>
+<p>Warnings (e.g. unmatched pattern or orphan label) are appended to <span class="tt">notes</span> if non-null. </p>
+
+</div>
+</div>
+<a id="a69b1ecc409d3971ffceb5b8a01046d13" name="a69b1ecc409d3971ffceb5b8a01046d13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69b1ecc409d3971ffceb5b8a01046d13">&#9670;&#160;</a></span>parse_route_guide_spec()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1route_1_1RouteGuide.html">RouteGuide</a> tmk::route::parse_route_guide_spec </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1route_1_1BusGroup.html">BusGroup</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>buses</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>spec</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Parses a CLI <span class="tt">--route-guide</span> spec: PATTERN:x1,y1;x2,y2[;x3,y3...][:width=MM][:hard][:pen=F][:layer=L1,L2][:poly] Coordinates and width are in millimetres. </p>
+<p>Throws std::runtime_error on malformed spec. </p>
 
 </div>
 </div>
@@ -1456,6 +1680,79 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ac7d4075a17a0776dd824ccdbff315277" name="ac7d4075a17a0776dd824ccdbff315277"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7d4075a17a0776dd824ccdbff315277">&#9670;&#160;</a></span>xsignal_group_from_nets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> tmk::route::xsignal_group_from_nets </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>seed_nets</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>skew_limit</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Expands a bus group (e.g. </p>
+<p>from &ndash;bus / &ndash;buses) into an <a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> when at least one member net traverses a series passive. Returns an empty group if no member crosses a series passive. </p>
+
+</div>
+</div>
+<a id="abdb7d3e7f5efccd56b6ef4ac04a39a59" name="abdb7d3e7f5efccd56b6ef4ac04a39a59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abdb7d3e7f5efccd56b6ef4ac04a39a59">&#9670;&#160;</a></span>xsignal_group_from_option()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1route_1_1XSignalGroup.html">XSignalGroup</a> tmk::route::xsignal_group_from_option </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>spec</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>skew_limit</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1XSignalOptions.html">XSignalOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Builds an xSignal group from a CLI spec "NAME=PATTERN" (using bus_pattern_match on net names). </p>
+<p>Every matched net is stitched across any connected series passives into an xSignal. Throws std::runtime_error on invalid spec. </p>
+
+</div>
+</div>
 <a id="a70cc99cb4e45c31015a4b330a96a0291" name="a70cc99cb4e45c31015a4b330a96a0291"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a70cc99cb4e45c31015a4b330a96a0291">&#9670;&#160;</a></span>zone_fill_area()</h2>
 
@@ -1502,7 +1799,7 @@ Variables</h2></td></tr>
 
 <p>Variant indices from here up are the advised copies the portfolio adds when <a class="el" href="structtmk_1_1route_1_1RouterOptions.html#a71e9bf1534dd6edf71aa3fc97724afd3">RouterOptions::advice</a> is active (position k of the advice's variants has index kAdvisedIndex + k). </p>
 
-<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00495">495</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00505">505</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
 
 </div>
 </div>
@@ -1601,7 +1898,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00383">383</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="router_8hpp_source.html#l00391">391</a> of file <a class="el" href="router_8hpp_source.html">router.hpp</a>.</p>
 
 </div>
 </div>

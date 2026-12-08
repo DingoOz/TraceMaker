@@ -109,7 +109,9 @@ var searchData=
   ['at_5ftarget_106',['at_target',['../structtmk_1_1passes_1_1WidenNet.html#ae12bbb9f8766f4d395fe33731235f089',1,'tmk::passes::WidenNet']]],
   ['attr_5fsmd_107',['attr_smd',['../structtmk_1_1model_1_1Footprint.html#a54effd2a09ee43d3c6b55e91d2acbed0',1,'tmk::model::Footprint']]],
   ['attr_5fthrough_5fhole_108',['attr_through_hole',['../structtmk_1_1model_1_1Footprint.html#a21c3741b6f1cbd960991afca459c1f9a',1,'tmk::model::Footprint']]],
-  ['avoid_5fnets_109',['avoid_nets',['../structtmk_1_1advice_1_1Region.html#a2fb72e9f67600e225a59ee2807b57308',1,'tmk::advice::Region']]],
-  ['ax_110',['ax',['../structtmk_1_1place_1_1PNet.html#a70a00c58d9244755d7f92e4b17aceea6',1,'tmk::place::PNet']]],
-  ['ay_111',['ay',['../structtmk_1_1place_1_1PNet.html#a66308a1193d9b8e128e576211cbe98da',1,'tmk::place::PNet']]]
+  ['auto_5fpassives_109',['auto_passives',['../structtmk_1_1passes_1_1PinSwapOptions.html#abdab776237d6d72765240d435911a313',1,'tmk::passes::PinSwapOptions']]],
+  ['auto_5fswap_5fpassives_110',['auto_swap_passives',['../structtmk_1_1app_1_1RouteJob.html#a198679c7ffea5843816b90d79a3c1dd3',1,'tmk::app::RouteJob']]],
+  ['avoid_5fnets_111',['avoid_nets',['../structtmk_1_1advice_1_1Region.html#a2fb72e9f67600e225a59ee2807b57308',1,'tmk::advice::Region']]],
+  ['ax_112',['ax',['../structtmk_1_1place_1_1PNet.html#a70a00c58d9244755d7f92e4b17aceea6',1,'tmk::place::PNet']]],
+  ['ay_113',['ay',['../structtmk_1_1place_1_1PNet.html#a66308a1193d9b8e128e576211cbe98da',1,'tmk::place::PNet']]]
 ];
