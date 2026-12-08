@@ -26,6 +26,11 @@ reference (command line, C++ API) and the design documents.
 
 ## Feature Highlights
 
+### 6-Layer BGA-100 + DDR3L-64 + USB-C + QSPI Reference Demo
+Included in [`examples/bga-ddr-demo/`](examples/bga-ddr-demo/README.md) — a self-contained 6-layer board exercising BGA escape, cross-passive DDR xSignal skew matching (`0.25 mm` across `R1–R8`), coupled differential pairs, a `Dwgs.User` QSPI corridor guide, pre-route GPIO pin swapping, solid `GND`/`+3V3` planes, and neck-down max-length in one run: **101/101 routed (100%) in 33.6 s, 0 KiCad DRC errors, 0 unconnected.**
+
+![6-layer BGA-100 + DDR3L-64 + USB-C + QSPI demo routed 100% DRC-clean by TraceMaker](docs/img/hero_bga_ddr_demo.png)
+
 ### xSignals — Cross-Passive Skew Matching & Return-Path Audits
 Stitch signal paths across two-pin series passives (termination resistors, AC-coupling capacitors, ferrite beads, inductors) while excluding decoupling caps to power/ground rails. Skew matching and return-path audits measure the full driver-to-receiver path (`--xsignals`, `--xsignal-group DATA=D[0-3]`, `--xsignal-skew-mm 1.0`).
 

@@ -1,0 +1,66 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.12,
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.4,
+        "min_via_annular_width": 0.1,
+        "min_through_hole_diameter": 0.2,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "solder_mask_min_width": 0.0
+      }
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.14,
+        "track_width": 0.16,
+        "via_diameter": 0.44,
+        "via_drill": 0.2,
+        "diff_pair_width": 0.14,
+        "diff_pair_gap": 0.14,
+        "diff_pair_via_gap": 0.2
+      },
+      {
+        "name": "DDR_HS",
+        "clearance": 0.13,
+        "track_width": 0.15,
+        "via_diameter": 0.44,
+        "via_drill": 0.2,
+        "diff_pair_width": 0.14,
+        "diff_pair_gap": 0.14,
+        "diff_pair_via_gap": 0.2
+      },
+      {
+        "name": "Power",
+        "clearance": 0.15,
+        "track_width": 0.28,
+        "via_diameter": 0.48,
+        "via_drill": 0.22
+      }
+    ],
+    "netclass_patterns": [
+      {
+        "netclass": "DDR_HS",
+        "pattern": "DQ*"
+      },
+      {
+        "netclass": "DDR_HS",
+        "pattern": "DDR_*"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3"
+      }
+    ]
+  }
+}
