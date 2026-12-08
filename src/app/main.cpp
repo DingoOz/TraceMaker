@@ -1408,8 +1408,8 @@ static int run_main(int argc, char** argv) {
   route->add_option("--fit-edge-floor", r_job.fit_edge_floor_mm, "With a rule fit: the copper-to-edge clearance is not fitted below this, mm (default 0)")->check(CLI::Range(0.0, 10.0));
   bool r_no_fill_planes = false;
   route->add_flag("--no-fill-planes", r_no_fill_planes,
-                  "Leave zones that have no fill unfilled while routing (default: fill them in memory and route with --soft-zones, so plane "
-                  "nets drop vias into their planes)");
+                  "Keep saved zone fills as fixed copper and leave unfilled zones unfilled (default: fill unfilled zones in memory, route all pour "
+                  "zones with --soft-zones, and refill saved fills afterwards)");
   route->add_option("--pour", r_job.pours,
                     "Add a copper pour before routing: auto (the ground net on the first inner layer, else the back layer, when the board has no "
                     "zone) or NET@LAYER; repeatable. Turns on --soft-zones; the pour is written with its fill")

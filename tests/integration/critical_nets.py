@@ -71,7 +71,7 @@ def main():
         text = pcb.read_text()
         pcb.write_text(text[: text.rindex(")")] + zone(bridge) + ")\n")
         boards[name] = pcb
-    base = ["--work", "300000", "--variants", "1", "--threads", "1", "--no-kb", "--no-gpu"]
+    base = ["--work", "300000", "--variants", "1", "--threads", "1", "--no-kb", "--no-gpu", "--no-fill-planes"]
 
     def route(board, out, *extra):
         r = run("route", board, "-o", work / out, "--json", work / (out + ".json"), *base, *extra)

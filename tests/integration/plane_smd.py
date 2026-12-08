@@ -57,9 +57,9 @@ def main() -> int:
     work.mkdir(parents=True, exist_ok=True)
     errors = []
 
-    _, base, base_b = route(tm, work, "default", [])
+    _, base, base_b = route(tm, work, "default", ["--no-fill-planes"])
     if base["routed"] >= base["connections"] or base_b["vias"]:
-        errors.append(f"defaults: expected an incomplete, via-less result, got {base['routed']}/{base['connections']} and {len(base_b['vias'])} vias")
+        errors.append(f"fixed fills (--no-fill-planes): expected an incomplete, via-less result, got {base['routed']}/{base['connections']} and {len(base_b['vias'])} vias")
 
     out, res, b = route(tm, work, "planes", OPTS)
     if res["routed"] != res["connections"]:

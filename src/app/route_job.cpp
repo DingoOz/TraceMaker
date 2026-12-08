@@ -374,11 +374,17 @@ RouteJobResult run_route_job(RouteJob job) {
   // so a plane net's pads are joined by tracks round the board (1,773 mm of GND and +54V track, some on the other net's plane layer, on
   // a 1,194-connection WholeBoard board) and fine-pitch escapes fight them. Filled in memory as KiCad will fill them and routed with soft
   // zones, the pads drop a via into their plane. The output keeps the zones as written: KiCad fills them.
+  // Zones without a fill (doc 05 §54) or with saved fills from KiCad (issue #98): filled in memory as KiCad will fill them
+  // (when unfilled) and routed with soft zones, so plane nets drop vias into their planes and other nets route through.
+  // Zones that already had saved fills in the input are refilled for the final copper before writing.
+  std::vector<std::size_t> saved_filled;
   if (job.fill_planes) {
     std::vector<std::size_t> empty;
     for (std::size_t i = 0; i < lb.board.zones.size(); ++i) {
       const auto& z = lb.board.zones[i];
-      if (!z.rule_area && !z.teardrop && z.net > 0 && z.copper != 0 && z.fills.empty()) empty.push_back(i);
+      if (z.rule_area || z.teardrop || z.net <= 0 || z.copper == 0) continue;
+      if (z.fills.empty()) empty.push_back(i);
+      else saved_filled.push_back(i);
     }
     if (!empty.empty()) {
       const auto filled = drc::refill_zones(lb.board, rules);
@@ -393,6 +399,23 @@ RouteJobResult run_route_job(RouteJob job) {
       }
       if (!opt.soft_zones) log("planes: zone fills are soft for this run (--soft-zones): plane nets drop vias into their planes, other nets route through");
       opt.soft_zones = true;
+    }
+    if (!saved_filled.empty()) {
+      for (const std::size_t i : saved_filled) {
+        const auto& z = lb.board.zones[i];
+        log(fmt("planes: zone %s (%s on %s) has a saved fill: treating as soft for routing (will refill afterwards; --no-fill-planes keeps it fixed)",
+                z.name.empty() ? "(unnamed)" : z.name.c_str(), lb.board.nets[static_cast<std::size_t>(z.net)].name.c_str(),
+                z.layers.empty() ? "?" : z.layers.front().c_str()));
+      }
+      if (!opt.soft_zones) log("planes: zone fills are soft for this run (--soft-zones): plane nets drop vias into their planes, other nets route through");
+      opt.soft_zones = true;
+    }
+  } else if (!opt.soft_zones) {
+    for (const auto& z : lb.board.zones) {
+      if (z.rule_area || z.teardrop || z.net <= 0 || z.copper == 0 || z.fills.empty()) continue;
+      log(fmt("warning: zone %s (%s on %s) has a saved fill: fixed copper for this run; remove --no-fill-planes or pass --soft-zones to route through it",
+              z.name.empty() ? "(unnamed)" : z.name.c_str(), lb.board.nets[static_cast<std::size_t>(z.net)].name.c_str(),
+              z.layers.empty() ? "?" : z.layers.front().c_str()));
     }
   }
   // Generated pours (doc 05 §53): added to the document (so they are written), filled in memory for the router, routed with soft
@@ -1734,24 +1757,28 @@ RouteJobResult run_route_job(RouteJob job) {
     }
   }
   nlohmann::json pour_summary;
-  if (!pours.empty()) {
-    // The pours' fills for the copper as written: the engine's refill (doc 05 §36), as KiCad's would be after pressing B.
+  std::vector<std::pair<std::size_t, std::vector<std::pair<int, std::vector<geom::Point>>>>> refilled_saved;
+  if (!pours.empty() || !saved_filled.empty()) {
+    // Refill generated pours and saved-fill zones routed softly (issue #98) for the final copper before writing.
     model::Board routed = lb.board;
     routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
     routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
     const auto filled = drc::refill_zones(routed, rules);
-    pour_summary = nlohmann::json::array();
-    for (auto& [i, p] : pours) {
-      p.zone.fills = filled.board.zones[i].fills;
-      double area = 0;
-      for (const auto& [l, ring] : p.zone.fills) area += std::abs(geom::area(ring));
-      const int layer = std::countr_zero(p.zone.copper);
-      log(fmt("pour %s on %s: %zu filled polygons, %.0f mm2 after routing", lb.board.nets[static_cast<std::size_t>(p.zone.net)].name.c_str(),
-              lb.board.copper_name(layer).c_str(), p.zone.fills.size(), area / 1e12));
-      pour_summary.push_back({{"net", lb.board.nets[static_cast<std::size_t>(p.zone.net)].name}, {"layer", lb.board.copper_name(layer)},
-                              {"reason", p.reason}, {"clearance_mm", nm_to_mm(p.zone.clearance)}, {"polygons", p.zone.fills.size()},
-                              {"area_mm2", std::round(area / 1e10) / 100.0}});
+    if (!pours.empty()) {
+      pour_summary = nlohmann::json::array();
+      for (auto& [i, p] : pours) {
+        p.zone.fills = filled.board.zones[i].fills;
+        double area = 0;
+        for (const auto& [l, ring] : p.zone.fills) area += std::abs(geom::area(ring));
+        const int layer = std::countr_zero(p.zone.copper);
+        log(fmt("pour %s on %s: %zu filled polygons, %.0f mm2 after routing", lb.board.nets[static_cast<std::size_t>(p.zone.net)].name.c_str(),
+                lb.board.copper_name(layer).c_str(), p.zone.fills.size(), area / 1e12));
+        pour_summary.push_back({{"net", lb.board.nets[static_cast<std::size_t>(p.zone.net)].name}, {"layer", lb.board.copper_name(layer)},
+                                {"reason", p.reason}, {"clearance_mm", nm_to_mm(p.zone.clearance)}, {"polygons", p.zone.fills.size()},
+                                {"area_mm2", std::round(area / 1e10) / 100.0}});
+      }
     }
+    for (const std::size_t i : saved_filled) refilled_saved.emplace_back(i, filled.board.zones[i].fills);
   }
   if (!job.out.empty()) {
     live::field("stage", "writing the board");
@@ -1759,6 +1786,7 @@ RouteJobResult run_route_job(RouteJob job) {
     for (const auto& t : res.tracks) ed.add_track(t);
     for (const auto& v : res.vias) ed.add_via(v);
     for (const auto& [i, p] : pours) ed.set_zone_fills(i, p.zone.fills);
+    for (const auto& [i, fills] : refilled_saved) ed.set_zone_fills(i, fills);
     ed.save(job.out);
     copy_project_files(job.in, job.out);
   }

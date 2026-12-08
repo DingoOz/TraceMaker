@@ -99,9 +99,12 @@ json classify_open_connections(const std::string& path, const CausesOptions& opt
   int filled_zones = 0;
   if (opt.fill_planes) {
     std::vector<std::size_t> empty;
+    bool has_saved = false;
     for (std::size_t i = 0; i < board.zones.size(); ++i) {
       const auto& z = board.zones[i];
-      if (!z.rule_area && !z.teardrop && z.net > 0 && z.copper != 0 && z.fills.empty()) empty.push_back(i);
+      if (z.rule_area || z.teardrop || z.net <= 0 || z.copper == 0) continue;
+      if (z.fills.empty()) empty.push_back(i);
+      else has_saved = true;
     }
     if (!empty.empty()) {
       const auto filled = drc::refill_zones(board, rules);
@@ -110,6 +113,7 @@ json classify_open_connections(const std::string& path, const CausesOptions& opt
       soft = true;
       if (print) std::printf("%s: %d zone%s without a fill: filled in memory and routed with soft zones, as route does\n", path.c_str(), filled_zones, filled_zones == 1 ? "" : "s");
     }
+    if (has_saved) soft = true;
   }
 
   route::RouterOptions base;

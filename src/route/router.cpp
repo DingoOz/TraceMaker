@@ -28,6 +28,7 @@
 #include <set>
 #include <thread>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "core/live.hpp"
 #include "core/rng.hpp"
@@ -837,7 +838,16 @@ struct Router::Impl {
     std::vector<std::int64_t> cost;                    // per cell: cost from the pad centre
     std::size_t in_pad_from = SIZE_MAX;                // cells from here on are via-in-pad endpoints (add_in_pad)
     std::vector<int> drop_layer;                       // per cell (may be shorter): the pad's layer when the cell is reached through a via drop (stub = the via), else -1
+    std::vector<std::uint8_t> direct;                  // per cell (may be shorter): 1 when stub is another already-connected anchor of the pad's island (issue #97)
   };
+  // Pre-routed copper anchors (vias, track/arc ends, other pads) belonging to a multi-item initial island (issue #97).
+  struct IslandAnchor {
+    Point pos;
+    model::LayerMask layers = 0;
+    int pad = -1;  // >= 0 for a pad of the island, -1 for a fixed via or track/arc endpoint
+  };
+  std::unordered_map<int, std::vector<IslandAnchor>> island_anchors;  // init_root -> anchors (only for islands with >1 item)
+  std::unordered_map<int, geom::Box> island_box;                       // init_root -> bounding box of island anchors
   // Off-lattice escapes: straight exits from the pad centre in 8 directions, exactly checked, joining the
   // lattice at the first legal point (fine-pitch pins are often unreachable from lattice points alone).
   struct Escape {
@@ -1251,10 +1261,75 @@ struct Router::Impl {
         e.cost.push_back(static_cast<std::int64_t>(std::hypot(static_cast<double>(C.x - p.pos.x), static_cast<double>(C.y - p.pos.y))));
       }
     }
+    // Issue #97: fixed copper already connected to this pad's initial island (pre-routed vias, track/arc ends,
+    // and other pads of the island) is also a valid start/target for the connection.
+    const Coord width = track_width(p.net);
+    if (static_cast<std::size_t>(item) < init_root.size()) {
+      if (const auto ait = island_anchors.find(init_root[static_cast<std::size_t>(item)]); ait != island_anchors.end()) {
+        for (const auto& anc : ait->second) {
+          if (anc.pad == pad) continue;
+          if (anc.pad >= 0) {
+            const auto& qp = b.pads[static_cast<std::size_t>(anc.pad)];
+            const int qitem = pad_item[static_cast<std::size_t>(anc.pad)];
+            if (qitem < 0) continue;
+            const auto& qit = obs->copper().items[static_cast<std::size_t>(qitem)];
+            const int qx0 = std::max(0, to_ix(qit.box.x0) - w.x0), qx1 = std::min(w.w - 1, to_ix(qit.box.x1) - w.x0);
+            const int qy0 = std::max(0, to_iy(qit.box.y0) - w.y0), qy1 = std::min(w.h - 1, to_iy(qit.box.y1) - w.y0);
+            for (int l = 0; l < nl; ++l) {
+              if (!(qp.copper & model::layer_bit(l)) || !layer_ok(p.net, l)) continue;
+              const std::size_t before = e.cells.size();
+              for (int cy = qy0; cy <= qy1; ++cy)
+                for (int cx = qx0; cx <= qx1; ++cx) {
+                  const Point C = at(w.x0 + cx, w.y0 + cy);
+                  const geom::Shape pt = geom::Shape::point(C, 0);
+                  bool in = false;
+                  for (const auto& s : qit.shapes)
+                    if (geom::closer_than(pt, s, 1)) { in = true; break; }
+                  if (!in) continue;
+                  e.direct.resize(e.cells.size(), 0);
+                  e.cells.emplace_back(l, static_cast<std::int64_t>(cy) * w.w + cx);
+                  e.stub.push_back(qp.pos);
+                  e.cost.push_back(static_cast<std::int64_t>(std::hypot(static_cast<double>(C.x - qp.pos.x), static_cast<double>(C.y - qp.pos.y))));
+                  e.direct.push_back(1);
+                }
+              if (e.cells.size() == before) {
+                const int cx = to_ix(qp.pos.x) - w.x0, cy = to_iy(qp.pos.y) - w.y0;
+                if (cx >= 0 && cy >= 0 && cx < w.w && cy < w.h) {
+                  const Point C = at(w.x0 + cx, w.y0 + cy);
+                  e.direct.resize(e.cells.size(), 0);
+                  e.cells.emplace_back(l, static_cast<std::int64_t>(cy) * w.w + cx);
+                  e.stub.push_back(qp.pos);
+                  e.cost.push_back(static_cast<std::int64_t>(std::hypot(static_cast<double>(C.x - qp.pos.x), static_cast<double>(C.y - qp.pos.y))));
+                  e.direct.push_back(1);
+                }
+              }
+            }
+          } else {
+            const int vx = to_ix(anc.pos.x), vy = to_iy(anc.pos.y);
+            for (int l = 0; l < nl; ++l) {
+              if (!(anc.layers & model::layer_bit(l)) || !layer_ok(p.net, l)) continue;
+              for (int oy = 0; oy <= 1; ++oy)
+                for (int ox = 0; ox <= 1; ++ox) {
+                  const int gx = vx + ox, gy = vy + oy;
+                  const int cx = gx - w.x0, cy = gy - w.y0;
+                  if (gx < 0 || gy < 0 || gx >= nx || gy >= ny || cx < 0 || cy < 0 || cx >= w.w || cy >= w.h) continue;
+                  if (point_state(l, gx, gy, p.net, width / 2) == 2) continue;
+                  const Point C = at(gx, gy);
+                  if (!(anc.pos == C) && obs->segment_state(anc.pos, C, l, width, p.net, soft) == 2) continue;
+                  e.direct.resize(e.cells.size(), 0);
+                  e.cells.emplace_back(l, static_cast<std::int64_t>(cy) * w.w + cx);
+                  e.stub.push_back(anc.pos);
+                  e.cost.push_back(static_cast<std::int64_t>(std::hypot(static_cast<double>(C.x - anc.pos.x), static_cast<double>(C.y - anc.pos.y))));
+                  e.direct.push_back(1);
+                }
+            }
+          }
+        }
+      }
+    }
     // Escapes only for pads without a usable lattice point of their own (typically fine-pitch pins): elsewhere
     // they steal space other pins need.
     bool any_free = false;
-    const Coord width = track_width(p.net);
     for (const auto& [l, ci] : e.cells) {
       const int gx = w.x0 + static_cast<int>(ci % w.w), gy = w.y0 + static_cast<int>(ci / w.w);
       if (point_state(l, gx, gy, p.net, width / 2) != 2) {
@@ -1800,9 +1875,13 @@ struct Router::Impl {
     geom::Box need;
     const auto& pa = b.pads[static_cast<std::size_t>(c.pad_a)];
     need.add(geom::Box{pa.pos.x, pa.pos.y, pa.pos.x, pa.pos.y});
+    if (const int ia = pad_item[static_cast<std::size_t>(c.pad_a)]; ia >= 0 && static_cast<std::size_t>(ia) < init_root.size())
+      if (const auto bit = island_box.find(init_root[static_cast<std::size_t>(ia)]); bit != island_box.end()) need.add(bit->second);
     if (c.pad_b >= 0) {
       const auto& pb = b.pads[static_cast<std::size_t>(c.pad_b)];
       need.add(geom::Box{pb.pos.x, pb.pos.y, pb.pos.x, pb.pos.y});
+      if (const int ib = pad_item[static_cast<std::size_t>(c.pad_b)]; ib >= 0 && static_cast<std::size_t>(ib) < init_root.size())
+        if (const auto bit = island_box.find(init_root[static_cast<std::size_t>(ib)]); bit != island_box.end()) need.add(bit->second);
     }
     const int room = 16;
     const int bx0 = std::clamp(to_ix(need.x0) - room, w.x0, w.x0 + w.w - 1), by0 = std::clamp(to_iy(need.y0) - room, w.y0, w.y0 + w.h - 1);
@@ -2095,12 +2174,17 @@ struct Router::Impl {
     target_stub.clear();
     start_drop.clear();
     target_drop.clear();
+    start_direct.clear();
+    target_direct.clear();
     for (std::size_t k = 0; k < dst.cells.size(); ++k) {
       const auto key = cell_key(dst.cells[k].first, w.x0 + static_cast<int>(dst.cells[k].second % w.w), w.y0 + static_cast<int>(dst.cells[k].second / w.w));
-      if (!target_stub.count(key) || dst.stub[k] == tp) {
+      const bool is_dir = k < dst.direct.size() && dst.direct[k] != 0;
+      if (!target_stub.count(key) || (!is_dir && dst.stub[k] == tp)) {
         target_stub[key] = dst.stub[k];
         if (k < dst.drop_layer.size() && dst.drop_layer[k] >= 0) target_drop[key] = dst.drop_layer[k];
         else target_drop.erase(key);
+        if (is_dir) target_direct.insert(key);
+        else target_direct.erase(key);
       }
     }
     (void)sp;
@@ -2110,9 +2194,12 @@ struct Router::Impl {
       const std::int64_t g0 = src.cost[k];
       const std::size_t s = sidx(l, ci, kNoDir);
       if ((sn[s].tag & kGenMask) == gen && sn[s].g <= g0) continue;
-      start_stub[cell_key(l, w.x0 + cx, w.y0 + cy)] = src.stub[k];
-      if (k < src.drop_layer.size() && src.drop_layer[k] >= 0) start_drop[cell_key(l, w.x0 + cx, w.y0 + cy)] = src.drop_layer[k];
-      else start_drop.erase(cell_key(l, w.x0 + cx, w.y0 + cy));
+      const auto skey = cell_key(l, w.x0 + cx, w.y0 + cy);
+      start_stub[skey] = src.stub[k];
+      if (k < src.drop_layer.size() && src.drop_layer[k] >= 0) start_drop[skey] = src.drop_layer[k];
+      else start_drop.erase(skey);
+      if (k < src.direct.size() && src.direct[k] != 0) start_direct.insert(skey);
+      else start_direct.erase(skey);
       sn[s] = SNode{g0, gen | (static_cast<std::uint32_t>(kNoDir) << 28), -1};
       if (h(l, w.x0 + cx, w.y0 + cy) >= kUnreachable) continue;
       push(g0, g0 + h(l, w.x0 + cx, w.y0 + cy), s);
@@ -2388,10 +2475,15 @@ struct Router::Impl {
     Point cur = pa;
     int layer = path.front().layer;
     auto P = [&](const PathNode& n) { return at(n.gx, n.gy); };
-    // Leading escape stub (pad centre -> escape point) before the first lattice point.
+    // Leading escape stub (pad centre -> escape point) before the first lattice point,
+    // or direct start at an already-connected anchor of the pad's island (issue #97).
     bool start_drops = false;
-    if (auto it = start_stub.find(cell_key(path.front().layer, path.front().gx, path.front().gy)); it != start_stub.end() && !(it->second == pa)) {
-      if (const auto dr = start_drop.find(cell_key(path.front().layer, path.front().gx, path.front().gy)); dr != start_drop.end()) {  // pin -> via on the pad's layer, then on
+    const auto skey = cell_key(path.front().layer, path.front().gx, path.front().gy);
+    const bool s_direct = start_direct.count(skey) > 0;
+    if (s_direct) {
+      cur = start_stub.at(skey);
+    } else if (auto it = start_stub.find(skey); it != start_stub.end() && !(it->second == pa)) {
+      if (const auto dr = start_drop.find(skey); dr != start_drop.end()) {  // pin -> via on the pad's layer, then on
         segs.push_back({pa, it->second, dr->second});
         vias.push_back(it->second);
         via_span.emplace_back(std::min(layer, dr->second), std::max(layer, dr->second));
@@ -2420,18 +2512,28 @@ struct Router::Impl {
       if (!(cur == p)) segs.push_back({cur, p, layer});
       cur = p;
     }
+    const auto tkey = cell_key(path.back().layer, path.back().gx, path.back().gy);
+    const bool t_direct = c.pad_b >= 0 && target_direct.count(tkey) > 0;
     if (c.pad_b >= 0) {
-      if (auto it = target_stub.find(cell_key(path.back().layer, path.back().gx, path.back().gy)); it != target_stub.end() && !(it->second == pb) && !(it->second == cur)) {
-        segs.push_back({cur, it->second, layer});
-        cur = it->second;
-        if (const auto dr = target_drop.find(cell_key(path.back().layer, path.back().gx, path.back().gy)); dr != target_drop.end()) {  // via, then the pad's layer to the pin
-          vias.push_back(it->second);
-          via_span.emplace_back(std::min(layer, dr->second), std::max(layer, dr->second));
-          layer = dr->second;
+      if (t_direct) {
+        const Point tb = target_stub.at(tkey);
+        if (!(cur == tb)) segs.push_back({cur, tb, layer});
+        cur = tb;
+      } else {
+        if (auto it = target_stub.find(tkey); it != target_stub.end() && !(it->second == pb) && !(it->second == cur)) {
+          segs.push_back({cur, it->second, layer});
+          cur = it->second;
+          if (const auto dr = target_drop.find(tkey); dr != target_drop.end()) {  // via, then the pad's layer to the pin
+            vias.push_back(it->second);
+            via_span.emplace_back(std::min(layer, dr->second), std::max(layer, dr->second));
+            layer = dr->second;
+          }
         }
+        if (!(cur == pb)) segs.push_back({cur, pb, layer});
       }
+    } else if (!(cur == pb)) {
+      segs.push_back({cur, pb, layer});
     }
-    if (!(cur == pb)) segs.push_back({cur, pb, layer});
     // Merge collinear consecutive segments on the same layer (after adding the pad legs).
     std::vector<Seg> merged;
     for (const auto& s : segs) {
@@ -2458,8 +2560,8 @@ struct Router::Impl {
     }
     // Vias in pad where the path starts or ends on a layer the pad is not on (only offered by add_in_pad).
     std::vector<Point> pad_vias;
-    if (!start_drops && in_pad_via_needed(c.pad_a, path.front().layer)) pad_vias.push_back(pa);
-    if (c.pad_b >= 0 && in_pad_via_needed(c.pad_b, path.back().layer)) pad_vias.push_back(pb);
+    if (!start_drops && !s_direct && in_pad_via_needed(c.pad_a, path.front().layer)) pad_vias.push_back(pa);
+    if (c.pad_b >= 0 && !t_direct && in_pad_via_needed(c.pad_b, path.back().layer)) pad_vias.push_back(pb);
     // The search keeps off layers without tracks; nothing may be committed there whatever produced the path.
     for (const auto& s : merged)
       if (!layer_ok(net, s.layer)) {
@@ -2944,6 +3046,7 @@ struct Router::Impl {
   }
   std::unordered_map<std::int64_t, Point> start_stub, target_stub;  // lattice point -> escape point (pad centre if none)
   std::unordered_map<std::int64_t, int> start_drop, target_drop;    // lattice point -> the pad's layer, when its stub is the via of a via drop
+  std::unordered_set<std::int64_t> start_direct, target_direct;     // lattice point keys whose stub is a direct island anchor (issue #97)
   // Routed connections that `net` must not rip in a negotiated search (matching commit()'s victim rules):
   // --first-nets (for non-first nets), buses (for non-bus nets), protected coupled pair halves, bundle lanes/tunnels,
   // active transaction protections, and connections at the rip cap. Blocked during A* instead of failing at commit().
@@ -3127,10 +3230,27 @@ struct Router::Impl {
         return false;
       }
       const Coord m = margins[std::min(attempt, 3)] + c.length / 4;
+      Coord xlo = std::min(a.x, e.x), ylo = std::min(a.y, e.y);
+      Coord xhi = std::max(a.x, e.x), yhi = std::max(a.y, e.y);
+      if (const int ia = pad_item[static_cast<std::size_t>(c.pad_a)]; ia >= 0 && static_cast<std::size_t>(ia) < init_root.size())
+        if (const auto bit = island_box.find(init_root[static_cast<std::size_t>(ia)]); bit != island_box.end()) {
+          xlo = std::min(xlo, bit->second.x0);
+          ylo = std::min(ylo, bit->second.y0);
+          xhi = std::max(xhi, bit->second.x1);
+          yhi = std::max(yhi, bit->second.y1);
+        }
+      if (c.pad_b >= 0)
+        if (const int ib = pad_item[static_cast<std::size_t>(c.pad_b)]; ib >= 0 && static_cast<std::size_t>(ib) < init_root.size())
+          if (const auto bit = island_box.find(init_root[static_cast<std::size_t>(ib)]); bit != island_box.end()) {
+            xlo = std::min(xlo, bit->second.x0);
+            ylo = std::min(ylo, bit->second.y0);
+            xhi = std::max(xhi, bit->second.x1);
+            yhi = std::max(yhi, bit->second.y1);
+          }
       Window w;
-      w.x0 = std::max(0, to_ix(std::min(a.x, e.x) - m));
-      w.y0 = std::max(0, to_iy(std::min(a.y, e.y) - m));
-      const int x1 = std::min(nx - 1, to_ix(std::max(a.x, e.x) + m)), y1 = std::min(ny - 1, to_iy(std::max(a.y, e.y) + m));
+      w.x0 = std::max(0, to_ix(xlo - m));
+      w.y0 = std::max(0, to_iy(ylo - m));
+      const int x1 = std::min(nx - 1, to_ix(xhi + m)), y1 = std::min(ny - 1, to_iy(yhi + m));
       w.w = x1 - w.x0 + 1;
       w.h = y1 - w.y0 + 1;
       // The cheap reachability check first: on every strict search (mode 2) or only on likely failures (mode 1:
@@ -6822,6 +6942,45 @@ struct Router::Impl {
     auto con = drc::compute_connectivity(b, obs->copper(), obs->grid());
     if (tdbg) std::fprintf(stderr, "[%.2f s] connectivity done\n", elapsed());
     init_root = con.root;
+    // Issue #97: index pre-routed copper (vias, track/arc ends, other pads) per multi-item initial island.
+    island_anchors.clear();
+    island_box.clear();
+    {
+      std::unordered_map<int, int> root_count;
+      for (std::size_t i = 0; i < init_root.size(); ++i) {
+        const auto& it = obs->copper().items[i];
+        if (it.removed || it.bare_of >= 0 || it.net <= 0 || it.kind == drc::ItemKind::Zone || it.kind == drc::ItemKind::Graphic) continue;
+        ++root_count[init_root[i]];
+      }
+      std::map<std::tuple<int, Coord, Coord, model::LayerMask>, bool> seen_pt;
+      for (std::size_t i = 0; i < init_root.size(); ++i) {
+        const auto& it = obs->copper().items[i];
+        if (it.removed || it.bare_of >= 0 || it.net <= 0 || it.owner >= 0) continue;
+        const int r = init_root[i];
+        if (root_count[r] <= 1) continue;
+        auto add_pt = [&](Point pt, model::LayerMask layers, int pad_idx) {
+          if (pad_idx < 0 && !seen_pt.emplace(std::make_tuple(r, pt.x, pt.y, layers), true).second) return;
+          island_anchors[r].push_back(IslandAnchor{pt, layers, pad_idx});
+          island_box[r].add(geom::Box{pt.x, pt.y, pt.x, pt.y});
+        };
+        if (it.kind == drc::ItemKind::Pad && it.index >= 0) {
+          const auto& p = b.pads[static_cast<std::size_t>(it.index)];
+          add_pt(p.pos, p.copper, it.index);
+        } else if (it.kind == drc::ItemKind::Via) {
+          add_pt(it.pos, it.layers, -1);
+        } else if (it.kind == drc::ItemKind::Track && it.index >= 0 && static_cast<std::size_t>(it.index) < b.tracks.size()) {
+          const auto& t = b.tracks[static_cast<std::size_t>(it.index)];
+          const model::LayerMask lm = model::layer_bit(t.layer);
+          add_pt(t.a, lm, -1);
+          add_pt(t.b, lm, -1);
+        } else if (it.kind == drc::ItemKind::Arc && it.index >= 0 && static_cast<std::size_t>(it.index) < b.arcs.size()) {
+          const auto& a_trk = b.arcs[static_cast<std::size_t>(it.index)];
+          const model::LayerMask lm = model::layer_bit(a_trk.layer);
+          add_pt(a_trk.a, lm, -1);
+          add_pt(a_trk.b, lm, -1);
+        }
+      }
+    }
     drc::UnionFind uf(obs->copper().items.size());
     for (std::size_t i = 0; i < con.root.size(); ++i) uf.unite(static_cast<int>(i), con.root[i]);
     const auto conns = plan(uf);
