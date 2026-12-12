@@ -393,7 +393,7 @@ keep-outs hatched.
 
 ## 8. Catalogue
 
-The tables below are generated from [`component_rules.yaml`](component_rules.yaml) (42 categories, 193 rules);
+The tables below are generated from [`component_rules.yaml`](component_rules.yaml) (42 categories, 199 rules);
 edit the YAML and regenerate, do not edit the tables by hand. Columns:
 
 - **Parameters** are the defaults the engine would use, with units in the key (`_mm`, `_ohm`, `_ps`, `_nF`).
@@ -452,7 +452,7 @@ part table is an open question (§11.2).
 
 #### `usb2` — USB 2.0 (Full/High Speed) port
 
-Detected by: lib_id (up to 60), pin_name (up to 30), net_name (up to 20), ref_prefix (up to 10). Roles: `connector`, `dp`, `dm`, `esd`, `cmc`, `transceiver`.
+Detected by: lib_id (up to 60), pin_name (up to 30), net_name (up to 20), ref_prefix (up to 10). Roles: `connector`, `dp`, `dm`, `vbus`, `shield`, `vbus_cap`, `esd`, `cmc`, `transceiver`.
 
 | ID | Rule | Parameters (defaults) | Sev. | Enforced | Ev. | Sources |
 |---|---|---|---|---|---|---|
@@ -467,15 +467,19 @@ Detected by: lib_id (up to 60), pin_name (up to 30), net_name (up to 20), ref_pr
 | USB2-09 | Route over solid GND on the adjacent layer; never cross a plane split | plane_net=GND; no_split_crossing=true | soft | route, report | V | TI-SPRAAR7J |
 | USB2-10 | No AC coupling capacitors on D+/D-; P/N swap only if the PHY supports it | — | adv. | report | V | TI-SLLA414, RPI-CM5 |
 | USB2-11 | Receptacle at the board edge, mating face at or just past the edge | max_mm=0.5 | soft | place, report | R | TMK-PRACTICE |
+| USB2-12 | USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace | min_vias=2; max_via_dist_mm=3.0 | soft | route, report | D | TI-SPRAAR7J, TMK-PRACTICE |
+| USB2-13 | Place VBUS bulk/filter capacitor(s) close to the USB receptacle (<= 5 mm) with a short ground return | to=connector; max_mm=5 | soft | place, report | D | TI-TPS65987D, TI-SPRAAR7J |
 
 - USB2-01: SLLA414 states +/-15 %; SPRAAR7J tables +/-10 %. Needs a stackup (doc 15 §5.3). FS-only links tolerate much more; HS is the reason for the rule.
 - USB2-02: TI 50 mil; Raspberry Pi CM5 asks 0.15 mm. Default is TI's value.
 - USB2-07: 5 mm is TraceMaker's default for 'as close as possible'; sources give no number.
 - USB2-11: General connector practice (CONN-01); kept here so the USB report is self-contained.
+- USB2-12: Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default.
+- USB2-13: 5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load.
 
 #### `usb3_typec` — USB 3.x SuperSpeed and USB Type-C receptacle
 
-Detected by: lib_id (up to 60), pin_name (up to 40), value (up to 30). Roles: `connector`, `cc`, `sbu`, `vbus`, `sstx`, `ssrx`, `dp_tie`, `ac_cap`, `esd`.
+Detected by: lib_id (up to 60), pin_name (up to 40), value (up to 30). Roles: `connector`, `cc`, `sbu`, `vbus`, `sstx`, `ssrx`, `dp_tie`, `shield`, `vbus_cap`, `ac_cap`, `esd`.
 
 | ID | Rule | Parameters (defaults) | Sev. | Enforced | Ev. | Sources |
 |---|---|---|---|---|---|---|
@@ -491,11 +495,15 @@ Detected by: lib_id (up to 60), pin_name (up to 40), value (up to 30). Roles: `c
 | USBC-10 | ESD/TVS on CC, SBU, D+/D-, VBUS as close to the receptacle as possible | to=connector; max_mm=5 | soft | place, report | V | TI-SPRAAR7J, TI-SLVA680A |
 | USBC-11 | Sink (UFP) needs Rd = 5.1 kohm (+/-20 %, +/-10 % if the sink reads the source's current advertisement) on each CC unless the controller integrates it | rd_kohm=5.1 | adv. | report | V | USB-TYPEC-SPEC, TI-TUSB320 |
 | USBC-12 | SBU: no numeric layout rule found; treat as low-speed signal with ESD at the connector | — | adv. | report | V | TI-SPRAAR7J |
+| USBC-13 | USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace | min_vias=2; max_via_dist_mm=3.0 | soft | route, report | D | TI-SPRAAR7J, TMK-PRACTICE |
+| USBC-14 | Place VBUS bulk/filter capacitor(s) close to the USB receptacle (<= 5 mm) with a short ground return | to=connector; max_mm=5 | soft | place, report | D | TI-TPS65987D, TI-SPRAAR7J |
 
 - USBC-01: Tolerance varies: +/-7 % (SPRAAR7J), +/-10 % (TUSB8041), +/-15 % (SLLA414); some SoCs ask 95 ohm +/-5 %.
 - USBC-06: Spec range 75-265 nF (recalled, not re-read).
 - USBC-07: Changes plane geometry; reported, not generated, until P4.
 - USBC-09: Default current 3 A (Type-C default max without PD 5 A cable). See PWR-01.
+- USBC-13: Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default.
+- USBC-14: 5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load.
 
 #### `ethernet` — Ethernet 10/100/1000BASE-T (PHY, magnetics, RJ45)
 
@@ -756,7 +764,7 @@ Detected by: value (up to 50), keywords (up to 40), pin_name (up to 10). Roles: 
 
 #### `power_path` — High-current power path (power input, regulator in/out, motor/LED supply)
 
-Detected by: lib_id (up to 40), net_name (up to 20), topology (up to 30). Roles: `net`, `pads`.
+Detected by: lib_id (up to 40), net_name (up to 20), topology (up to 30). Roles: `net`, `pads`, `connector`, `fuse`, `tvs`, `rev_pol`, `bulk_cap`.
 
 | ID | Rule | Parameters (defaults) | Sev. | Enforced | Ev. | Sources |
 |---|---|---|---|---|---|---|
@@ -764,9 +772,11 @@ Detected by: lib_id (up to 40), net_name (up to 20), topology (up to 30). Roles:
 | PWR-02 | Via count at layer changes >= ceil(I / I_via); I_via ~0.8 A for 0.25-0.3 mm drill, 1 oz, 10 C rise | amps_per_via={d0_20: 0.55, d0_25: 0.81, d0_30: 0.84, d0_41: 1.1} | soft | route, report | V | TI-SLVA959B, IPC-2152 |
 | PWR-03 | High-current and thermal pads connect solid to zones (no spoke relief) | style=solid | soft | route, report | V | TI-SLVA959B |
 | PWR-04 | Via rows must not slice the return plane; keep copper webs between antipads | min_web_mm=0.25 | adv. | report | V | TI-SLVA959B |
+| PWR-05 | Power-entry protection order along the rail: connector -> fuse/PTC -> TVS -> reverse-polarity diode/PFET -> bulk cap -> downstream | sequence=[connector, fuse, tvs, rev_pol, bulk_cap] | soft | place, route, report | R | TI-SLVA680A, TMK-PRACTICE |
 
 - PWR-01: Needs the current (user override or net-name convention). IPC-2221 internal values are very conservative vs IPC-2152.
 - PWR-02: TI table is not monotonic per mm; treat as approximate.
+- PWR-05: Physical placement should follow electrical flow from the power connector inward so surge/fault energy is clamped before downstream circuitry.
 
 #### `motor_driver` — Motor driver / H-bridge / MOSFET power stage / gate driver
 
@@ -1034,8 +1044,10 @@ Detected by: lib_id (up to 60), ref_prefix (up to 20). Roles: `fuse`, `input`.
 | ID | Rule | Parameters (defaults) | Sev. | Enforced | Ev. | Sources |
 |---|---|---|---|---|---|---|
 | FUSE-01 | Fuse at the power-entry point before any other branch; traces sized for the fuse rating (PWR-01) | sequence=[input, fuse] | soft | place, route, report | R | TMK-PRACTICE |
+| FUSE-02 | Place input fuse/PTC close to the power-entry connector (<= 10 mm) before any shunt protection or downstream branch | to=input; max_mm=10 | soft | place, report | D | TMK-PRACTICE |
 
 - FUSE-01: Practice; thin primary evidence.
+- FUSE-02: 10 mm is TraceMaker's default to keep the unprotected pre-fuse trace short.
 
 #### `test_point` — Test point (bed-of-nails / probe)
 

@@ -159,13 +159,13 @@ std::vector<ProximityPairs> proximity_pairs(const model::Board& b, const Catalog
               if (const int cp = nearest_pad(b, conn->parts.front(), n, pos(tp)); cp >= 0) pp.pairs.emplace_back(tp, cp);
           }
         }
-      } else if (id == "USB2-07" || id == "USBC-10" || id == "CAN-02" || id == "RS485-02") {
+      } else if (id == "USB2-07" || id == "USBC-10" || id == "USB2-13" || id == "USBC-14" || id == "CAN-02" || id == "RS485-02") {
         const char* conn_role = (id == "CAN-02" || id == "RS485-02") ? "connector" : nullptr;
         const int conn = conn_role ? (in.role(conn_role) ? in.role(conn_role)->parts.front() : -1) : anchor;
         if (conn < 0) {
           pp.unbound = "role connector not bound";
         } else {
-          pp.weight = 20;
+          pp.weight = (id == "USB2-13" || id == "USBC-14") ? 10 : 20;
           bool any_role = false;
           for (const auto& role : r.applies_to)
             if (const Role* x = in.role(role)) {
@@ -173,6 +173,11 @@ std::vector<ProximityPairs> proximity_pairs(const model::Board& b, const Catalog
               for (int f : x->parts) pairs_to_connector(b, ix, f, conn, pp.pairs);
             }
           if (!any_role) pp.unbound = "role " + r.applies_to.front() + " not bound";
+        }
+      } else if (id == "FUSE-02") {
+        if (const Role* inp = need("input")) {
+          pp.weight = 15;
+          pairs_to_connector(b, ix, anchor, inp->parts.front(), pp.pairs);
         }
       } else {
         continue;  // not a proximity rule TraceMaker binds to pads (yet)

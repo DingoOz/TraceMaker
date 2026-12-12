@@ -267,6 +267,26 @@ Bound bind_usb(const Ctx& c, int anchor, bool typec_only) {
     }
     if (!cc.nets.empty()) r.roles.push_back(cc);
   }
+  Role shield = make_role("shield");
+  static const std::regex shield_fn = icase("^(shield|shld|shell|chassis|case|mh|mp|gnd_?sh|s[1-6])$");
+  static const std::regex shield_num = icase("^(s[1-6]|sh\\d*|mh\\d*|mp\\d*)$");
+  for (int pi : fp.pads) {
+    const auto& p = c.b.pads[static_cast<std::size_t>(pi)];
+    if (p.type == model::PadType::NpThruHole || p.copper == 0) continue;
+    if (search(p.pinfunction, shield_fn) || search(p.number, shield_num)) {
+      shield.pads.push_back(pi);
+      if (p.net > 0) add_unique_net(shield.nets, p.net);
+    }
+  }
+  if (!shield.pads.empty()) r.roles.push_back(shield);
+  if (!vbus.nets.empty()) {
+    Role vbus_cap = make_role("vbus_cap");
+    for (NetId vn : vbus.nets)
+      for (int f : own_caps(c, vn, anchor))
+        if (f != anchor) add_unique(vbus_cap.parts, f);
+    std::sort(vbus_cap.parts.begin(), vbus_cap.parts.end());
+    if (!vbus_cap.parts.empty()) r.roles.push_back(vbus_cap);
+  }
   return r;
 }
 
@@ -547,6 +567,108 @@ Bound bind_connector(const Ctx& c, int anchor) {
   return r;
 }
 
+Bound bind_fuse(const Ctx& c, int anchor) {
+  Bound r;
+  Role fuse = make_role("fuse");
+  fuse.parts.push_back(anchor);
+  for (NetId n : c.ix.fp_nets(anchor))
+    if (!c.ix.ground(n)) add_unique_net(fuse.nets, n);
+  r.roles.push_back(fuse);
+  Role input = make_role("input");
+  for (NetId n : fuse.nets)
+    for (int f : c.ix.parts_on(n))
+      if (f != anchor && c.ix.is_connector(f)) add_unique(input.parts, f);
+  std::sort(input.parts.begin(), input.parts.end());
+  if (!input.parts.empty()) r.roles.push_back(input);
+  return r;
+}
+
+Bound bind_power_path(const Ctx& c, int anchor) {
+  Bound r;
+  Role net_role = make_role("net"), pads_role = make_role("pads");
+  for (int pi : c.b.footprints[static_cast<std::size_t>(anchor)].pads) {
+    const auto& p = c.b.pads[static_cast<std::size_t>(pi)];
+    if (p.net <= 0 || c.ix.ground(p.net)) continue;
+    add_unique_net(net_role.nets, p.net);
+    pads_role.pads.push_back(pi);
+  }
+  if (!net_role.nets.empty()) r.roles.push_back(net_role);
+  if (!pads_role.pads.empty()) r.roles.push_back(pads_role);
+  if (!c.ix.is_connector(anchor) || net_role.nets.empty()) return r;
+
+  Role conn = make_role("connector");
+  conn.parts.push_back(anchor);
+  Role fuse = make_role("fuse"), tvs = make_role("tvs"), rev_pol = make_role("rev_pol"), bulk_cap = make_role("bulk_cap");
+  std::vector<int> all_caps;
+
+  static const std::regex fuse_re = icase("fuse|polyfuse|ptc");
+  static const std::regex tvs_re = icase("tvs|esd|smbj|smaj|smcj|pesd|zener|varistor|diode_tvs");
+
+  std::vector<NetId> frontier = net_role.nets;
+  std::set<NetId> visited(frontier.begin(), frontier.end());
+  bool feeds_stage = false;
+
+  for (int hop = 0; hop < 3 && !frontier.empty(); ++hop) {
+    std::vector<NetId> next;
+    for (NetId n : frontier) {
+      for (int f : c.ix.parts_on(n)) {
+        if (f == anchor) continue;
+        const auto& fp = c.b.footprints[static_cast<std::size_t>(f)];
+        const std::string& l = c.ix.letters(f);
+        const int npads = c.ix.pad_count(f);
+        if (hop <= 1 && c.ix.is_regulator_ref(f)) feeds_stage = true;
+
+        bool has_gnd = false;
+        std::vector<NetId> non_gnd;
+        for (NetId m : c.ix.fp_nets(f)) {
+          if (c.ix.ground(m)) has_gnd = true;
+          else add_unique_net(non_gnd, m);
+        }
+
+        const bool is_fuse = (npads == 2 && (l == "F" || l == "FU")) || (npads == 2 && search(fp.lib_id, fuse_re));
+        const bool is_tvs_ref = l == "D" || l == "TVS" || l == "ESD" || l == "RV" || l == "Z" || l == "ZD";
+        const bool is_tvs = has_gnd && !non_gnd.empty() && is_tvs_ref && (search(fp.value, tvs_re) || search(fp.lib_id, tvs_re));
+        const bool is_rev_diode = !has_gnd && l == "D" && npads == 2 && non_gnd.size() == 2 && !is_tvs;
+        const bool is_rev_pfet = l == "Q" && npads >= 3 && non_gnd.size() >= 2;
+        const bool is_cap_gnd = l == "C" && npads == 2 && has_gnd && non_gnd.size() == 1;
+
+        if (is_fuse) {
+          add_unique(fuse.parts, f);
+          feeds_stage = true;
+        } else if (is_tvs) {
+          add_unique(tvs.parts, f);
+        } else if (is_rev_diode || is_rev_pfet) {
+          add_unique(rev_pol.parts, f);
+        } else if (is_cap_gnd) {
+          add_unique(all_caps, f);
+        }
+
+        const bool can_walk = is_fuse || is_rev_diode || is_rev_pfet || c.ix.is_series(f);
+        if (can_walk) {
+          for (NetId m : non_gnd) {
+            if (visited.insert(m).second) add_unique_net(next, m);
+          }
+        }
+      }
+    }
+    std::sort(next.begin(), next.end());
+    frontier = std::move(next);
+  }
+  if (feeds_stage) r.topology.push_back("net_feeds_power_stage");
+
+  for (int f : all_caps) {
+    if (const auto cap = capacitance_pf(c.b.footprints[static_cast<std::size_t>(f)].value); cap && *cap >= 1'000'000)
+      add_unique(bulk_cap.parts, f);
+  }
+  if (bulk_cap.parts.empty()) bulk_cap.parts = all_caps;
+
+  for (Role* x : {&conn, &fuse, &tvs, &rev_pol, &bulk_cap}) {
+    std::sort(x->parts.begin(), x->parts.end());
+    if (!x->empty()) r.roles.push_back(*x);
+  }
+  return r;
+}
+
 // CAN / RS-485 transceivers: bus nets, the bus connector, protection and termination on the bus.
 Bound bind_bus_xcvr(const Ctx& c, int anchor, const std::regex& pin_re, const std::regex& net_re) {
   Bound r;
@@ -673,6 +795,8 @@ Bound bind(const Ctx& c, const Category& cat, int anchor) {
   if (id == "buck" || id == "boost") return bind_regulator(c, anchor, true);
   if (id == "esd_tvs") return bind_esd(c, anchor);
   if (id == "connector_general") return bind_connector(c, anchor);
+  if (id == "fuse") return bind_fuse(c, anchor);
+  if (id == "power_path") return bind_power_path(c, anchor);
   if (id == "ethernet") return bind_ethernet(c, anchor);
   if (id == "rf_module") return bind_module(c, anchor, "module");
   if (id == "chip_antenna") return bind_module(c, anchor, "antenna");

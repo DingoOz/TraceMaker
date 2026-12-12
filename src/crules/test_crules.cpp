@@ -124,7 +124,7 @@ TEST_CASE("catalogue: embedded JSON loads with every category and rule", "[crule
   const Catalogue& cat = builtin_catalogue();
   CHECK(cat.version == 1);
   CHECK(cat.categories.size() == 42);
-  CHECK(cat.rule_count() == 193);
+  CHECK(cat.rule_count() == 199);
   CHECK(cat.apply == 70);
   CHECK(cat.suggest == 40);
   std::set<std::string> ids;
@@ -818,5 +818,139 @@ TEST_CASE("ethernet: four layers, MagJack, through-hole magnetics", "[crules][et
     REQUIRE(e);
     INFO(e->detail);
     CHECK(e->detail.find("role magnetics not bound") != std::string::npos);
+  }
+}
+
+TEST_CASE("USB shield grounding and VBUS capacitor proximity (USB2-12/13, USBC-13/14)", "[crules]") {
+  const Catalogue& cat = builtin_catalogue();
+  {  // Floating shield pad fails USB2-12; VBUS capacitor binds vbus_cap and creates placement affinity for USB2-13.
+    Builder B;
+    B.add("J1", "Connector_USB:USB_Micro-B_Molex_47346-0001", "USB_Micro", {5 * MM, 40 * MM},
+          {{"1", "VBUS", "VBUS"}, {"2", "/D-", "D-"}, {"3", "/D+", "D+"}, {"5", "GND", "GND"}, {"S1", "", "Shield"}, {"S2", "GND", "Shield"}});
+    B.add("C10", "Capacitor_SMD:C_0603_1608Metric", "10uF", {18 * MM, 40 * MM}, {{"1", "VBUS", ""}, {"2", "GND", ""}});
+    const Detection d = detect(B.b, cat);
+    const Instance* usb = find(d, B.b, "usb2", "J1");
+    REQUIRE(usb);
+    CHECK(usb->role("shield"));
+    CHECK(role_refs(B.b, *usb, "vbus_cap") == "C10");
+
+    const Evaluation ev = evaluate(B.b, nullptr, cat, d, Mode::Soft);
+    const EffectiveRule* sh = rule_of(ev, d, B.b, "USB2-12", "J1");
+    REQUIRE(sh);
+    REQUIRE(sh->measure);
+    CHECK_FALSE(sh->measure->met);
+    CHECK(sh->status == Status::NotApplied);
+
+    const EffectiveRule* vc = rule_of(ev, d, B.b, "USB2-13", "J1");
+    REQUIRE(vc);
+    REQUIRE(vc->measure);
+    CHECK_FALSE(vc->measure->met);
+    CHECK(vc->status == Status::Applied);
+
+    bool has_vbus_aff = false;
+    for (const auto& a : placement_affinities(B.b, cat, d, Mode::Soft))
+      if (a.rule == "USB2-13") has_vbus_aff = true;
+    CHECK(has_vbus_aff);
+  }
+  {  // Grounded SMD shield pads with local GND vias satisfy USB2-12; THT shield tabs satisfy USBC-13.
+    Builder B;
+    const auto gnd = B.net("GND");
+    B.add("J1", "Connector_USB:USB_Micro-B_Molex_47346-0001", "USB_Micro", {5 * MM, 40 * MM},
+          {{"1", "VBUS", "VBUS"}, {"2", "/D-", "D-"}, {"3", "/D+", "D+"}, {"5", "GND", "GND"}, {"S1", "GND", "Shield"}, {"S2", "GND", "Shield"}});
+    B.b.vias.push_back(model::Via{{9 * MM, 40 * MM}, 600'000, 300'000, 0, 1, model::ViaType::Through, gnd});
+    B.b.vias.push_back(model::Via{{10 * MM, 41 * MM}, 600'000, 300'000, 0, 1, model::ViaType::Through, gnd});
+    B.add("C10", "Capacitor_SMD:C_0603_1608Metric", "10uF", {6 * MM, 40 * MM}, {{"1", "VBUS", ""}, {"2", "GND", ""}});
+
+    const Detection d = detect(B.b, cat);
+    const Evaluation ev = evaluate(B.b, nullptr, cat, d, Mode::Soft);
+    const EffectiveRule* sh = rule_of(ev, d, B.b, "USB2-12", "J1");
+    REQUIRE(sh);
+    REQUIRE(sh->measure);
+    CHECK(sh->measure->met);
+    CHECK(sh->status == Status::SatisfiedByBoard);
+  }
+  {  // USB-C receptacle with THT shield tabs and VBUS cap binds USBC-13 / USBC-14.
+    Builder B;
+    B.add("J2", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", "USB_C", {5 * MM, 20 * MM},
+          {{"A4", "VBUS", "VBUS"}, {"A5", "/CC1", "CC1"}, {"A6", "/D+", "D+"}, {"A7", "/D-", "D-"}, {"S1", "GND", "Shield"}, {"S2", "GND", "Shield"}}, false);
+    B.add("C11", "Capacitor_SMD:C_0603_1608Metric", "10uF", {20 * MM, 20 * MM}, {{"1", "VBUS", ""}, {"2", "GND", ""}});
+    const Detection d = detect(B.b, cat);
+    const Instance* usbc = find(d, B.b, "usb3_typec", "J2");
+    REQUIRE(usbc);
+    CHECK(role_refs(B.b, *usbc, "vbus_cap") == "C11");
+    const Evaluation ev = evaluate(B.b, nullptr, cat, d, Mode::Soft);
+    const EffectiveRule* sh = rule_of(ev, d, B.b, "USBC-13", "J2");
+    REQUIRE(sh);
+    REQUIRE(sh->measure);
+    CHECK(sh->measure->met);
+    CHECK(sh->status == Status::SatisfiedByBoard);
+    const EffectiveRule* vc = rule_of(ev, d, B.b, "USBC-14", "J2");
+    REQUIRE(vc);
+    REQUIRE(vc->measure);
+    CHECK_FALSE(vc->measure->met);
+    CHECK(vc->status == Status::Applied);
+  }
+}
+
+TEST_CASE("power-entry protection chain order and fuse proximity (PWR-05, FUSE-02)", "[crules]") {
+  const Catalogue& cat = builtin_catalogue();
+  auto build_chain = [&](double x_fuse, double x_tvs, double x_rev, double x_cap) {
+    Builder B;
+    B.add("J1", "Connector_BarrelJack:BarrelJack_Horizontal", "12V_IN", {10 * MM, 30 * MM},
+          {{"1", "+12V_RAW", "VIN"}, {"2", "GND", "GND"}}, false);
+    B.add("F1", "Fuse:Fuse_1206_3216Metric", "2A", {static_cast<Coord>(x_fuse * MM), 30 * MM},
+          {{"1", "+12V_RAW", "1"}, {"2", "+12V_FUSED", "2"}});
+    B.add("D1", "Diode_SMD:D_SMB", "SMBJ15A", {static_cast<Coord>(x_tvs * MM), 30 * MM},
+          {{"1", "+12V_FUSED", "K"}, {"2", "GND", "A"}});
+    B.add("D2", "Diode_SMD:D_SMA", "SS34", {static_cast<Coord>(x_rev * MM), 30 * MM},
+          {{"1", "+12V_FUSED", "A"}, {"2", "+12V", "K"}});
+    B.add("C1", "Capacitor_SMD:C_1206_3216Metric", "47uF", {static_cast<Coord>(x_cap * MM), 30 * MM},
+          {{"1", "+12V", "1"}, {"2", "GND", "2"}});
+    return B;
+  };
+
+  {  // Monotonic order: J1 (10) -> F1 (16) -> D1 TVS (22) -> D2 rev_pol (28) -> C1 bulk (34).
+    Builder B = build_chain(16.0, 22.0, 28.0, 34.0);
+    const Detection d = detect(B.b, cat);
+    const Instance* pwr = find(d, B.b, "power_path", "J1");
+    REQUIRE(pwr);
+    CHECK(role_refs(B.b, *pwr, "connector") == "J1");
+    CHECK(role_refs(B.b, *pwr, "fuse") == "F1");
+    CHECK(role_refs(B.b, *pwr, "tvs") == "D1");
+    CHECK(role_refs(B.b, *pwr, "rev_pol") == "D2");
+    CHECK(role_refs(B.b, *pwr, "bulk_cap") == "C1");
+
+    const Instance* fuse = find(d, B.b, "fuse", "F1");
+    REQUIRE(fuse);
+    CHECK(role_refs(B.b, *fuse, "input") == "J1");
+
+    const Evaluation ev = evaluate(B.b, nullptr, cat, d, Mode::Soft);
+    const EffectiveRule* p5 = rule_of(ev, d, B.b, "PWR-05", "J1");
+    REQUIRE(p5);
+    REQUIRE(p5->measure);
+    CHECK(p5->measure->met);
+    CHECK(p5->status == Status::SatisfiedByBoard);
+
+    const EffectiveRule* f2 = rule_of(ev, d, B.b, "FUSE-02", "F1");
+    REQUIRE(f2);
+    REQUIRE(f2->measure);
+    CHECK(f2->measure->met);
+    CHECK(f2->status == Status::Applied);
+  }
+  {  // Inverted order: TVS placed closer to J1 (14) than Fuse F1 (25) violates PWR-05 and FUSE-02.
+    Builder B = build_chain(25.0, 14.0, 30.0, 36.0);
+    const Detection d = detect(B.b, cat);
+    const Evaluation ev = evaluate(B.b, nullptr, cat, d, Mode::Soft);
+    const EffectiveRule* p5 = rule_of(ev, d, B.b, "PWR-05", "J1");
+    REQUIRE(p5);
+    REQUIRE(p5->measure);
+    CHECK_FALSE(p5->measure->met);
+    CHECK(p5->status == Status::NotApplied);
+    CHECK(p5->detail.find("tvs closer to connector than fuse") != std::string::npos);
+
+    const EffectiveRule* f2 = rule_of(ev, d, B.b, "FUSE-02", "F1");
+    REQUIRE(f2);
+    REQUIRE(f2->measure);
+    CHECK_FALSE(f2->measure->met);
   }
 }

@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <set>
 #include <stdexcept>
 
 #include "crules/engine.hpp"
@@ -290,6 +291,100 @@ Evaluation evaluate(const model::Board& b, const model::DesignRules* rules, cons
           e.detail = "report mode (tracemaker route --component-rules soft routes the pair coupled first)";
         } else {
           e.detail = not_built_reason(r);
+        }
+      } else if (r.id == "USB2-12" || r.id == "USBC-13") {
+        int min_vias = 2;
+        double max_via_dist_mm = 3.0;
+        if (rp.params.contains("min_vias") && rp.params["min_vias"].is_number_integer()) min_vias = rp.params["min_vias"].get<int>();
+        if (rp.params.contains("max_via_dist_mm") && rp.params["max_via_dist_mm"].is_number())
+          max_via_dist_mm = rp.params["max_via_dist_mm"].get<double>();
+        const Role* sh = in.role("shield");
+        if (!sh || sh->pads.empty()) {
+          e.detail = "role shield not bound (no shield/shell pads detected on receptacle)";
+        } else {
+          const model::LayerMask all_copper = b.copper_count() > 0 ? (model::LayerMask{1} << b.copper_count()) - 1 : 0;
+          int floating = 0, local_ties = 0;
+          std::set<std::size_t> seen_vias;
+          const double max_d2 = max_via_dist_mm * max_via_dist_mm;
+          for (int pi : sh->pads) {
+            const auto& p = b.pads[static_cast<std::size_t>(pi)];
+            if (p.net <= 0) {
+              ++floating;
+              continue;
+            }
+            if ((p.type == model::PadType::ThruHole || p.drill_x > 0) && b.copper_count() > 1 && (p.copper & all_copper) == all_copper)
+              ++local_ties;
+            for (std::size_t vi = 0; vi < b.vias.size(); ++vi) {
+              const auto& v = b.vias[vi];
+              if (v.net != p.net) continue;
+              const double dx = nm_to_mm(v.pos.x - p.pos.x), dy = nm_to_mm(v.pos.y - p.pos.y);
+              if (dx * dx + dy * dy <= max_d2 + 1e-9 && seen_vias.insert(vi).second) ++local_ties;
+            }
+          }
+          Measure m;
+          m.value_mm = static_cast<double>(local_ties);
+          m.limit_mm = static_cast<double>(min_vias);
+          m.met = (floating == 0 && local_ties >= min_vias);
+          m.what = "local shield via/THT ties (floating pads: " + std::to_string(floating) + ")";
+          e.measure = m;
+          if (m.met) {
+            e.status = Status::SatisfiedByBoard;
+            e.detail = "shield tabs grounded with " + std::to_string(local_ties) + " local tie(s)";
+          } else if (floating > 0) {
+            e.detail = std::to_string(floating) + " floating shield pad(s) on receptacle";
+          } else {
+            e.detail = "insufficient local shield vias (" + std::to_string(local_ties) + " < " + std::to_string(min_vias) + ")";
+          }
+        }
+      } else if (r.id == "PWR-05") {
+        const Role* conn = in.role("connector");
+        struct StageDist {
+          const char* name;
+          double dist_mm;
+        };
+        std::vector<StageDist> stages;
+        if (conn && !conn->parts.empty()) {
+          const Point cpos = b.footprints[static_cast<std::size_t>(conn->parts.front())].pos;
+          for (const char* st : {"fuse", "tvs", "rev_pol", "bulk_cap"}) {
+            const Role* sr = in.role(st);
+            if (!sr || sr->parts.empty()) continue;
+            double best = 1e300;
+            for (int f : sr->parts) {
+              const Point fp = b.footprints[static_cast<std::size_t>(f)].pos;
+              best = std::min(best, std::hypot(nm_to_mm(fp.x - cpos.x), nm_to_mm(fp.y - cpos.y)));
+            }
+            stages.push_back({st, best});
+          }
+        }
+        if (!conn || conn->parts.empty() || stages.size() < 2) {
+          e.detail = "fewer than 2 power-entry protection stages bound";
+        } else {
+          double max_inv_mm = 0.0;
+          std::string bad_early, bad_late;
+          for (std::size_t i = 0; i < stages.size(); ++i) {
+            for (std::size_t j = i + 1; j < stages.size(); ++j) {
+              if (stages[i].dist_mm > stages[j].dist_mm + 1.0) {
+                const double inv = stages[i].dist_mm - stages[j].dist_mm;
+                if (inv > max_inv_mm) max_inv_mm = inv;
+                if (bad_early.empty()) {
+                  bad_early = stages[j].name;
+                  bad_late = stages[i].name;
+                }
+              }
+            }
+          }
+          Measure m;
+          m.value_mm = max_inv_mm;
+          m.limit_mm = 0.0;
+          m.met = bad_early.empty();
+          m.what = "power-entry protection stage order from connector";
+          e.measure = m;
+          if (m.met) {
+            e.status = Status::SatisfiedByBoard;
+            e.detail = "power-entry protection stages ordered monotonically from connector";
+          } else {
+            e.detail = "power-entry order violation: " + bad_early + " closer to connector than " + bad_late;
+          }
         }
       } else if (r.kind == "order" && (r.id == "USB2-08")) {
         e.detail = "connector-ESD leg placed by USB2-07; the routing order itself is not built yet (doc 15 P3)";
