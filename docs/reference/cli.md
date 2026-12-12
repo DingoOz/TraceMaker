@@ -73,6 +73,7 @@ SUBCOMMANDS:
                               schematic (.kicad_sch) files losslessly
   dfm                         Audit a board against a fab-house DFM capability preset (JLCPCB,
                               PCBWay, OSH Park, Eurocircuits)
+  layout-audit                Audit a KiCad PCB against all 11 PCB layout rules (#101-#111)
 ```
 
 ### `tracemaker version`
@@ -650,6 +651,17 @@ OPTIONS:
           --fab-preset TEXT   Apply a fab-house DFM capability floor before routing (e.g.
                               jlcpcb-2l, jlcpcb-4l, pcbway-std, oshpark-4l; see `tracemaker dfm
                               --list`)
+          --layout-audit      After routing: audit the board against the 11 PCB layout rules
+                              (#101-#111) and include findings in the summary/log
+          --decap-vias        After routing: place DRC-clean GND vias + stubs immediately
+                              adjacent to decoupling capacitor GND pads
+          --edge-via-fence    After routing: place a DRC-clean ground stitching via fence along
+                              Edge.Cuts (skipping antenna/keep-out areas)
+          --edge-fence-pitch-mm FLOAT:POSITIVE
+                              Spacing between perimeter GND fence vias in mm (default 5.0) with
+                              --edge-via-fence
+          --thermal-vias      After routing: populate DRC-clean thermal via arrays inside
+                              exposed QFN/DFN/regulator thermal pads
           --widen-net TEXT ...
                               With --widen-power: target width for nets as PATTERN=WIDTH_MM,
                               e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)
@@ -1248,6 +1260,24 @@ OPTIONS:
           --list              List all built-in fab-house presets and their minimum
                               capabilities
           --json              Print report as JSON
+```
+
+### `tracemaker layout-audit`
+
+```text
+Audit a KiCad PCB against all 11 PCB layout rules (#101-#111)
+
+
+tracemaker layout-audit [OPTIONS] board
+
+
+POSITIONALS:
+  board TEXT REQUIRED         Input .kicad_pcb file
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+          --json              Print full findings as JSON
+          --strict            Exit with status 2 if any error-severity finding is reported
 ```
 
 ## `tracemaker-place`

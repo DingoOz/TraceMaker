@@ -26,6 +26,7 @@
 #include "advice/advice.hpp"
 #include "analysis/crosstalk.hpp"
 #include "analysis/escape_proof.hpp"
+#include "analysis/layout_rules.hpp"
 #include "analysis/return_path.hpp"
 #include "advice/advisor.hpp"
 #include "advice/stuck_report.hpp"
@@ -57,6 +58,7 @@
 #include "passes/style.hpp"
 #include "passes/octilinear.hpp"
 #include "passes/gloss.hpp"
+#include "passes/layout_fixes.hpp"
 #include "passes/multichannel.hpp"
 #include "passes/power_integrity.hpp"
 #include "passes/widen.hpp"
@@ -1708,7 +1710,8 @@ RouteJobResult run_route_job(RouteJob job) {
   // After-route passes (doc 05 §39). Each works on the routed copper as a transaction: its result is judged by
   // the number of unconnected items (after a refill when fills are soft or vias were added) and dropped if that
   // number went up.
-  nlohmann::json widen_summary, stitch_summary, octilinear_summary, gloss_summary, power_via_summary, crosstalk_summary;
+  nlohmann::json widen_summary, stitch_summary, octilinear_summary, gloss_summary, power_via_summary, crosstalk_summary,
+      decap_via_summary, edge_fence_summary, thermal_via_summary, layout_audit_summary;
   if (!pre_tracks.empty() || !pre_vias.empty()) {
     // Restore original route_board and include pre-route copper in res.tracks/res.vias for post-route passes and output.
     route_board = orig_route_board;
@@ -1850,6 +1853,70 @@ RouteJobResult run_route_job(RouteJob job) {
                 lb.board.nets[static_cast<std::size_t>(f.net_b)].name.c_str(),
                 lb.board.copper_name(f.layer).c_str(),
                 nm_to_mm(f.parallel_length), nm_to_mm(f.min_edge_gap), nm_to_mm(f.threshold_gap)));
+      }
+    }
+    if (job.decap_vias) {
+      passes::DecapViaOptions dvo;
+      dvo.soft_zones = opt.soft_zones;
+      auto dtracks = res.tracks;
+      auto dvias = res.vias;
+      const auto dvr = passes::add_decap_gnd_vias(*route_board, rules, dtracks, dvias, dvo);
+      bool kept = dvr.vias_added > 0;
+      if (kept) kept = no_worse(judge(res.tracks, res.vias, opt.soft_zones), judge(dtracks, dvias, opt.soft_zones));
+      log(fmt("decap GND vias: %d decaps (%d already served), +%d vias (+%d stubs)%s",
+              dvr.decaps_found, dvr.already_served, dvr.vias_added, dvr.stubs_added,
+              dvr.vias_added > 0 && !kept ? "; discarded: a net has more unconnected items with it" : ""));
+      decap_via_summary = {{"decaps_found", dvr.decaps_found}, {"already_served", dvr.already_served},
+                           {"vias_added", kept ? dvr.vias_added : 0}, {"stubs_added", kept ? dvr.stubs_added : 0}, {"kept", kept}};
+      if (kept) {
+        res.tracks = std::move(dtracks);
+        res.vias = std::move(dvias);
+      }
+    }
+    if (job.thermal_vias) {
+      passes::ThermalViaOptions tvo;
+      tvo.soft_zones = opt.soft_zones;
+      auto tvias = res.vias;
+      const auto tvr = passes::add_thermal_via_arrays(*route_board, rules, res.tracks, tvias, tvo);
+      bool kept = tvr.vias_added > 0;
+      if (kept) kept = no_worse(judge(res.tracks, res.vias, opt.soft_zones), judge(res.tracks, tvias, opt.soft_zones));
+      log(fmt("thermal vias: %d thermal pads (%d augmented), +%d vias%s",
+              tvr.pads_found, tvr.pads_augmented, tvr.vias_added,
+              tvr.vias_added > 0 && !kept ? "; discarded: a net has more unconnected items with it" : ""));
+      thermal_via_summary = {{"pads_found", tvr.pads_found}, {"pads_augmented", kept ? tvr.pads_augmented : 0},
+                             {"vias_added", kept ? tvr.vias_added : 0}, {"kept", kept}};
+      if (kept) res.vias = std::move(tvias);
+    }
+    if (job.edge_via_fence) {
+      passes::EdgeFenceOptions efo;
+      efo.pitch = mm_to_nm(job.edge_fence_pitch_mm);
+      efo.soft_zones = opt.soft_zones;
+      auto evias = res.vias;
+      const auto efr = passes::add_edge_via_fence(*route_board, rules, res.tracks, evias, efo);
+      bool kept = efr.vias_added > 0;
+      if (kept) kept = no_worse(judge(res.tracks, res.vias, opt.soft_zones), judge(res.tracks, evias, opt.soft_zones));
+      log(fmt("edge via fence: %d sites tried, +%d GND vias (%d skipped DRC, %d keepout)%s",
+              efr.sites_tried, efr.vias_added, efr.skipped_drc, efr.skipped_keepout,
+              efr.vias_added > 0 && !kept ? "; discarded: a net has more unconnected items with it" : ""));
+      edge_fence_summary = {{"sites_tried", efr.sites_tried}, {"vias_added", kept ? efr.vias_added : 0},
+                            {"skipped_drc", efr.skipped_drc}, {"skipped_keepout", efr.skipped_keepout}, {"kept", kept}};
+      if (kept) res.vias = std::move(evias);
+    }
+    if (job.layout_audit) {
+      model::Board ab = *route_board;
+      ab.tracks.insert(ab.tracks.end(), res.tracks.begin(), res.tracks.end());
+      ab.vias.insert(ab.vias.end(), res.vias.begin(), res.vias.end());
+      analysis::LayoutAuditOptions lao;
+      lao.net_currents = net_current_map;
+      lao.via_current_a = job.via_current_a;
+      const auto lar = analysis::audit_layout_rules(ab, rules, lao);
+      layout_audit_summary = analysis::layout_audit_json(lar);
+      log(fmt("layout audit (11 rules): %zu finding%s (VIPPO vias %d, test points %d/%d, thermal pads %d/%d)",
+              lar.findings.size(), lar.findings.size() == 1 ? "" : "s", lar.vippo_count,
+              lar.test_point_nets_covered, lar.test_point_nets_checked, lar.thermal_pads_with_vias, lar.thermal_pads_found));
+      for (std::size_t fi = 0; fi < std::min<std::size_t>(lar.findings.size(), 10); ++fi) {
+        const auto& f = lar.findings[fi];
+        log(fmt("  rule #%d [%s] %s: %s", f.rule_number, f.severity.c_str(), f.target.c_str(), f.message.c_str()));
       }
     }
     if (job.widen_power) {
@@ -2360,6 +2427,10 @@ RouteJobResult run_route_job(RouteJob job) {
   if (!gloss_summary.is_null()) out.summary["gloss"] = gloss_summary;
   if (!power_via_summary.is_null()) out.summary["power_vias"] = power_via_summary;
   if (!crosstalk_summary.is_null()) out.summary["crosstalk"] = crosstalk_summary;
+  if (!decap_via_summary.is_null()) out.summary["decap_vias"] = decap_via_summary;
+  if (!thermal_via_summary.is_null()) out.summary["thermal_vias"] = thermal_via_summary;
+  if (!edge_fence_summary.is_null()) out.summary["edge_via_fence"] = edge_fence_summary;
+  if (!layout_audit_summary.is_null()) out.summary["layout_audit"] = layout_audit_summary;
   if (!stitch_summary.is_null()) out.summary["stitch"] = stitch_summary;
   if (!pour_summary.is_null()) out.summary["pours"] = pour_summary;
   out.summary["copper_layers"] = lb.board.copper_count();

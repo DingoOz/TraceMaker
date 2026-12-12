@@ -24,6 +24,7 @@
 #include "app/inspect.hpp"
 #include "advice/advice.hpp"
 #include "analysis/escape_proof.hpp"
+#include "analysis/layout_rules.hpp"
 #include "analysis/return_path.hpp"
 #include "app/route_job.hpp"
 #include "app/tui.hpp"
@@ -1572,6 +1573,17 @@ static int run_main(int argc, char** argv) {
       ->check(CLI::PositiveNumber);
   route->add_option("--fab-preset", r_job.fab_preset,
                     "Apply a fab-house DFM capability floor before routing (e.g. jlcpcb-2l, jlcpcb-4l, pcbway-std, oshpark-4l; see `tracemaker dfm --list`)");
+  route->add_flag("--layout-audit", r_job.layout_audit,
+                  "After routing: audit the board against the 11 PCB layout rules (#101-#111) and include findings in the summary/log");
+  route->add_flag("--decap-vias", r_job.decap_vias,
+                  "After routing: place DRC-clean GND vias + stubs immediately adjacent to decoupling capacitor GND pads");
+  route->add_flag("--edge-via-fence", r_job.edge_via_fence,
+                  "After routing: place a DRC-clean ground stitching via fence along Edge.Cuts (skipping antenna/keep-out areas)");
+  route->add_option("--edge-fence-pitch-mm", r_job.edge_fence_pitch_mm,
+                    "Spacing between perimeter GND fence vias in mm (default 5.0) with --edge-via-fence")
+      ->check(CLI::PositiveNumber);
+  route->add_flag("--thermal-vias", r_job.thermal_vias,
+                  "After routing: populate DRC-clean thermal via arrays inside exposed QFN/DFN/regulator thermal pads");
   route->add_option("--widen-net", r_job.widen_nets, "With --widen-power: target width for nets as PATTERN=WIDTH_MM, e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)");
   route->add_option("--stitch-vias", r_job.stitch_vias,
                     "After routing: add stitching vias. planes: vias of a plane's net on a grid where its fills overlap on two or more layers; "
@@ -1834,6 +1846,13 @@ static int run_main(int argc, char** argv) {
   dfm_cmd->add_flag("--list", dfm_list, "List all built-in fab-house presets and their minimum capabilities");
   dfm_cmd->add_flag("--json", dfm_json, "Print report as JSON");
 
+  auto* layout_cmd = app.add_subcommand("layout-audit", "Audit a KiCad PCB against all 11 PCB layout rules (#101-#111)");
+  std::string la_board;
+  bool la_json = false, la_strict = false;
+  layout_cmd->add_option("board", la_board, "Input .kicad_pcb file")->required();
+  layout_cmd->add_flag("--json", la_json, "Print full findings as JSON");
+  layout_cmd->add_flag("--strict", la_strict, "Exit with status 2 if any error-severity finding is reported");
+
   CLI11_PARSE(app, argc, argv);
   if (*tui) {
     // The screen ends in a `route` run, a printed command or nothing. A run goes through the parser again, exactly
@@ -1993,6 +2012,25 @@ static int run_main(int argc, char** argv) {
         for (const auto& [t, c] : dfm_rep.by_type) std::printf("  %s: %d\n", t.c_str(), c);
       }
       return dfm_rep.violations == 0 ? 0 : 2;
+    }
+    if (*layout_cmd) {
+      const auto lb = tmk::io::read_board_file(la_board);
+      const auto rules = tmk::io::read_design_rules(la_board);
+      const auto lar = tmk::analysis::audit_layout_rules(lb.board, rules);
+      if (la_json) {
+        std::printf("%s\n", tmk::analysis::layout_audit_json(lar).dump(2).c_str());
+      } else {
+        std::printf("layout-audit: %zu finding%s (VIPPO vias %d, test points %d/%d, thermal pads %d/%d)\n",
+                    lar.findings.size(), lar.findings.size() == 1 ? "" : "s", lar.vippo_count,
+                    lar.test_point_nets_covered, lar.test_point_nets_checked, lar.thermal_pads_with_vias, lar.thermal_pads_found);
+        for (const auto& f : lar.findings) {
+          std::printf("  #%d [%s] %s: %s\n", f.rule_number, f.severity.c_str(), f.target.c_str(), f.message.c_str());
+        }
+      }
+      int errs = 0;
+      for (const auto& f : lar.findings)
+        if (f.severity == "error") ++errs;
+      return (la_strict && errs > 0) ? 2 : 0;
     }
     if (*dbg) return cmd_debug_pad(d_board, d_ref, d_num, d_pitch, d_radius, d_width, d_via);
     if (*drc) return cmd_drc(drc_path, drc_json, static_cast<tmk::Coord>(drc_eps_um * 1000.0), drc_linear_zones, drc_refill);

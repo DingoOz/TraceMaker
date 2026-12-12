@@ -185,6 +185,12 @@ struct RouteJob {
   double temp_rise_c = 10.0;
   bool power_vias = false;
   double via_current_a = 1.0;
+  // 11 PCB layout rules (#101-#111): unified audit & automated passes.
+  bool layout_audit = false;
+  bool decap_vias = false;
+  bool edge_via_fence = false;
+  double edge_fence_pitch_mm = 5.0;
+  bool thermal_vias = false;
   // --stitch-vias: "planes" (vias of a plane's net on a grid where its fills overlap on two or more layers),
   // "return" (a plane via near each via of the signals that need a reference plane: component rules of kind
   // reference_plane, and --stitch-return "PATTERN=PLANE_NET"), or "all". Empty = off.
