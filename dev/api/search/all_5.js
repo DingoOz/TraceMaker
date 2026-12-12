@@ -57,7 +57,7 @@ var searchData=
   ['find_5fdevice_54',['find_device',['../namespacetmk_1_1gpu.html#a39d30fb39fd98f2c3856f77687777e24',1,'tmk::gpu']]],
   ['find_5ffab_5fpreset_55',['find_fab_preset',['../namespacetmk_1_1drc.html#a086d453af61bd399aeec18ed29259ab8',1,'tmk::drc']]],
   ['find_5fpair_5fstubs_56',['find_pair_stubs',['../namespacetmk_1_1route.html#a5fdebbb32881813c08caacd1a4f026fe',1,'tmk::route']]],
-  ['findings_57',['findings',['../structtmk_1_1analysis_1_1CrosstalkReport.html#a31f881110df896f9010ed123f26fbf5c',1,'tmk::analysis::CrosstalkReport']]],
+  ['findings_57',['findings',['../structtmk_1_1analysis_1_1CrosstalkReport.html#a31f881110df896f9010ed123f26fbf5c',1,'tmk::analysis::CrosstalkReport::findings'],['../structtmk_1_1analysis_1_1LayoutAuditReport.html#a499779428a52ac2f1e2b9a69c51d0393',1,'tmk::analysis::LayoutAuditReport::findings']]],
   ['fine_5fvariant_58',['fine_variant',['../structtmk_1_1route_1_1RouterOptions.html#a3acfb76566d07a86f2e52b971e66af7f',1,'tmk::route::RouterOptions']]],
   ['finish_59',['finish',['../namespacetmk_1_1live.html#a54dea4fc05805dae6e17b61a5f5b6af5',1,'tmk::live']]],
   ['finish_5fresult_60',['finish_result',['../namespacetmk_1_1place_1_1detail.html#a0ace8e173e6b1f7267cba0eeca71d8ab',1,'tmk::place::detail']]],

@@ -28,7 +28,7 @@ var searchData=
   ['fills_25',['fills',['../structtmk_1_1model_1_1Zone.html#ae862994ad85823d1382c8d090a78daf2',1,'tmk::model::Zone']]],
   ['final_5frouted_26',['final_routed',['../structtmk_1_1route_1_1RouteResult.html#aa4a5a6f7b3cef71bdf0a19c02877d40e',1,'tmk::route::RouteResult']]],
   ['final_5froutes_27',['final_routes',['../structtmk_1_1route_1_1RouteResult.html#ab7921e29e6add7087f6cb11634f23447',1,'tmk::route::RouteResult']]],
-  ['findings_28',['findings',['../structtmk_1_1analysis_1_1CrosstalkReport.html#a31f881110df896f9010ed123f26fbf5c',1,'tmk::analysis::CrosstalkReport']]],
+  ['findings_28',['findings',['../structtmk_1_1analysis_1_1CrosstalkReport.html#a31f881110df896f9010ed123f26fbf5c',1,'tmk::analysis::CrosstalkReport::findings'],['../structtmk_1_1analysis_1_1LayoutAuditReport.html#a499779428a52ac2f1e2b9a69c51d0393',1,'tmk::analysis::LayoutAuditReport::findings']]],
   ['fine_5fvariant_29',['fine_variant',['../structtmk_1_1route_1_1RouterOptions.html#a3acfb76566d07a86f2e52b971e66af7f',1,'tmk::route::RouterOptions']]],
   ['first_5fchild_30',['first_child',['../structtmk_1_1sexpr_1_1Node.html#a8e97bc1aef5f9240bcde564bf708fba1',1,'tmk::sexpr::Node']]],
   ['first_5fnets_31',['first_nets',['../structtmk_1_1advice_1_1Advice.html#a3892f26140a20829236b571bc21fd088',1,'tmk::advice::Advice::first_nets'],['../structtmk_1_1route_1_1RouterOptions.html#aded1d3086d285574aca79c0b4a4d2ebc',1,'tmk::route::RouterOptions::first_nets'],['../structtmk_1_1route_1_1RouterOptions_1_1AdviceSet.html#afb5ee5daf922be9f39d75dd72ff7b19c',1,'tmk::route::RouterOptions::AdviceSet::first_nets']]],

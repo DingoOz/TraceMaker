@@ -275,6 +275,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a73a55178494345467c2030ebcac07d54" id="r_a73a55178494345467c2030ebcac07d54"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73a55178494345467c2030ebcac07d54">temp_rise_c</a> = 10.0</td></tr>
 <tr class="memitem:ad1ebff70732f2ce97027e564b24149f1" id="r_ad1ebff70732f2ce97027e564b24149f1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1ebff70732f2ce97027e564b24149f1">power_vias</a> = false</td></tr>
 <tr class="memitem:a815c0e9a183ebab4f1b0e81417f55dbd" id="r_a815c0e9a183ebab4f1b0e81417f55dbd"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a815c0e9a183ebab4f1b0e81417f55dbd">via_current_a</a> = 1.0</td></tr>
+<tr class="memitem:af4e6ac0c9f83c2228ad694c508153c01" id="r_af4e6ac0c9f83c2228ad694c508153c01"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4e6ac0c9f83c2228ad694c508153c01">layout_audit</a> = false</td></tr>
+<tr class="memdesc:af4e6ac0c9f83c2228ad694c508153c01"><td class="mdescLeft">&#160;</td><td class="mdescRight">11 PCB layout rules (#101-#111): unified audit &amp; automated passes.  <br /></td></tr>
+<tr class="memitem:a07935a2e1dba3324ec54b858772ba58e" id="r_a07935a2e1dba3324ec54b858772ba58e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07935a2e1dba3324ec54b858772ba58e">decap_vias</a> = false</td></tr>
+<tr class="memitem:afc61b6f3e5aee39746e4771bde160766" id="r_afc61b6f3e5aee39746e4771bde160766"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc61b6f3e5aee39746e4771bde160766">edge_via_fence</a> = false</td></tr>
+<tr class="memitem:a7744c9fd155b04ae7e01ade2fba09626" id="r_a7744c9fd155b04ae7e01ade2fba09626"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7744c9fd155b04ae7e01ade2fba09626">edge_fence_pitch_mm</a> = 5.0</td></tr>
+<tr class="memitem:a30307d2ca90408ba8b6f2eab29fff0e6" id="r_a30307d2ca90408ba8b6f2eab29fff0e6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30307d2ca90408ba8b6f2eab29fff0e6">thermal_vias</a> = false</td></tr>
 <tr class="memitem:a2a2394b6fe0d70d594d2831368468468" id="r_a2a2394b6fe0d70d594d2831368468468"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a2394b6fe0d70d594d2831368468468">stitch_vias</a></td></tr>
 <tr class="memdesc:a2a2394b6fe0d70d594d2831368468468"><td class="mdescLeft">&#160;</td><td class="mdescRight">&ndash;stitch-vias: "planes" (vias of a plane's net on a grid where its fills overlap on two or more layers), "return" (a plane via near each via of the signals that need a reference plane: component rules of kind reference_plane, and &ndash;stitch-return "PATTERN=PLANE_NET"), or "all".  <br /></td></tr>
 <tr class="memitem:a339ca242d43d84573fc590e5abd3b077" id="r_a339ca242d43d84573fc590e5abd3b077"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a339ca242d43d84573fc590e5abd3b077">stitch_pitch_mm</a> = 0</td></tr>
@@ -688,6 +694,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a07935a2e1dba3324ec54b858772ba58e" name="a07935a2e1dba3324ec54b858772ba58e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07935a2e1dba3324ec54b858772ba58e">&#9670;&#160;</a></span>decap_vias</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::decap_vias = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00190">190</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aea26262838a3f71623c5644cec23f551" name="aea26262838a3f71623c5644cec23f551"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aea26262838a3f71623c5644cec23f551">&#9670;&#160;</a></span>detect_buses</h2>
 
@@ -701,6 +723,38 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00139">139</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7744c9fd155b04ae7e01ade2fba09626" name="a7744c9fd155b04ae7e01ade2fba09626"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7744c9fd155b04ae7e01ade2fba09626">&#9670;&#160;</a></span>edge_fence_pitch_mm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double tmk::app::RouteJob::edge_fence_pitch_mm = 5.0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00192">192</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="afc61b6f3e5aee39746e4771bde160766" name="afc61b6f3e5aee39746e4771bde160766"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc61b6f3e5aee39746e4771bde160766">&#9670;&#160;</a></span>edge_via_fence</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::edge_via_fence = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00191">191</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1069,6 +1123,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="af4e6ac0c9f83c2228ad694c508153c01" name="af4e6ac0c9f83c2228ad694c508153c01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4e6ac0c9f83c2228ad694c508153c01">&#9670;&#160;</a></span>layout_audit</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::layout_audit = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>11 PCB layout rules (#101-#111): unified audit &amp; automated passes. </p>
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00189">189</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a4f1f7623752261e17d2c60f039cdbf34" name="a4f1f7623752261e17d2c60f039cdbf34"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4f1f7623752261e17d2c60f039cdbf34">&#9670;&#160;</a></span>log</h2>
 
@@ -1083,7 +1155,7 @@ Public Attributes</h2></td></tr>
 
 <p>Progress lines (the CLI's stdout text, one line per call, no trailing newline). Empty = silent. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00197">197</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00203">203</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1266,7 +1338,7 @@ Public Attributes</h2></td></tr>
 
 <p>work budget of each pass, in exact checks (rule 5) </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00195">195</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00201">201</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1694,7 +1766,7 @@ Public Attributes</h2></td></tr>
 
 <p>0 = the rule's stitch_via_mm, else the catalogue value </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00193">193</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00199">199</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1712,7 +1784,7 @@ Public Attributes</h2></td></tr>
 
 <p>0 = the catalogue's stitch_via_within_mm </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00192">192</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00198">198</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1728,7 +1800,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00194">194</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00200">200</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1747,7 +1819,7 @@ Public Attributes</h2></td></tr>
 <p>&ndash;stitch-vias: "planes" (vias of a plane's net on a grid where its fills overlap on two or more layers), "return" (a plane via near each via of the signals that need a reference plane: component rules of kind reference_plane, and &ndash;stitch-return "PATTERN=PLANE_NET"), or "all". </p>
 <p>Empty = off. </p>
 
-<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00191">191</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00197">197</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>
@@ -1837,6 +1909,22 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00185">185</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a30307d2ca90408ba8b6f2eab29fff0e6" name="a30307d2ca90408ba8b6f2eab29fff0e6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30307d2ca90408ba8b6f2eab29fff0e6">&#9670;&#160;</a></span>thermal_vias</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::app::RouteJob::thermal_vias = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="route__job_8hpp_source.html#l00193">193</a> of file <a class="el" href="route__job_8hpp_source.html">route_job.hpp</a>.</p>
 
 </div>
 </div>

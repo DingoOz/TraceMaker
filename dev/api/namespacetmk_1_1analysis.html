@@ -115,6 +115,9 @@ Classes</h2></td></tr>
 <tr class="memitem:TrustedBrands" id="r_TrustedBrands"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1TrustedBrands.html">TrustedBrands</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Brands whose datasheets are trusted.  <a href="structtmk_1_1analysis_1_1TrustedBrands.html#details">More...</a><br /></td></tr>
 <tr class="memitem:RefLibrary" id="r_RefLibrary"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1RefLibrary.html">RefLibrary</a></td></tr>
+<tr class="memitem:LayoutAuditOptions" id="r_LayoutAuditOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1LayoutAuditOptions.html">LayoutAuditOptions</a></td></tr>
+<tr class="memitem:LayoutFinding" id="r_LayoutFinding"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1LayoutFinding.html">LayoutFinding</a></td></tr>
+<tr class="memitem:LayoutAuditReport" id="r_LayoutAuditReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1LayoutAuditReport.html">LayoutAuditReport</a></td></tr>
 <tr class="memitem:ReturnPathOptions" id="r_ReturnPathOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1ReturnPathOptions.html">ReturnPathOptions</a></td></tr>
 <tr class="memitem:ReturnVoid" id="r_ReturnVoid"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1ReturnVoid.html">ReturnVoid</a></td></tr>
 <tr class="memitem:ReturnLayerChange" id="r_ReturnLayerChange"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1ReturnLayerChange.html">ReturnLayerChange</a></td></tr>
@@ -160,6 +163,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:abf8076956efa7cc03b092208ebb50d6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The pads of a footprint file (.kicad_mod, or the text of one) in its own frame.  <br /></td></tr>
 <tr class="memitem:aa41f6ec1037cea4326cc7283f115589c" id="r_aa41f6ec1037cea4326cc7283f115589c"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa41f6ec1037cea4326cc7283f115589c">normalise_brand</a> (const std::string &amp;brand)</td></tr>
 <tr class="memdesc:aa41f6ec1037cea4326cc7283f115589c"><td class="mdescLeft">&#160;</td><td class="mdescRight">"Texas Instruments Inc." -&gt; "texas instruments"  <br /></td></tr>
+<tr class="memitem:a2ac2dd480959a1114243a69408a25ee0" id="r_a2ac2dd480959a1114243a69408a25ee0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1analysis_1_1LayoutAuditReport.html">LayoutAuditReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ac2dd480959a1114243a69408a25ee0">audit_layout_rules</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1analysis_1_1LayoutAuditOptions.html">LayoutAuditOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:a2ac2dd480959a1114243a69408a25ee0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Audits <span class="tt">board</span> against all 11 PCB layout rules. Deterministic.  <br /></td></tr>
+<tr class="memitem:a4341664d33b3b6c25393bac7e698619d" id="r_a4341664d33b3b6c25393bac7e698619d"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4341664d33b3b6c25393bac7e698619d">layout_audit_json</a> (const <a class="el" href="structtmk_1_1analysis_1_1LayoutAuditReport.html">LayoutAuditReport</a> &amp;rep)</td></tr>
+<tr class="memdesc:a4341664d33b3b6c25393bac7e698619d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serializes <span class="tt">rep</span> as JSON.  <br /></td></tr>
 <tr class="memitem:a2fe43d6557350c5aacca8b8c6357d7ec" id="r_a2fe43d6557350c5aacca8b8c6357d7ec"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1analysis_1_1ReturnPathReport.html">ReturnPathReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2fe43d6557350c5aacca8b8c6357d7ec">analyse_return_paths</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1analysis_1_1ReturnPathOptions.html">ReturnPathOptions</a> &amp;opt)</td></tr>
 <tr class="memdesc:a2fe43d6557350c5aacca8b8c6357d7ec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Analyses the nets the options select on <span class="tt">b</span> as it stands (routed copper included). Deterministic.  <br /></td></tr>
 <tr class="memitem:a157100a0591e69455987ae08b340ad9f" id="r_a157100a0591e69455987ae08b340ad9f"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a157100a0591e69455987ae08b340ad9f">return_path_json</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1analysis_1_1ReturnPathReport.html">ReturnPathReport</a> &amp;r)</td></tr>
@@ -291,6 +298,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a2ac2dd480959a1114243a69408a25ee0" name="a2ac2dd480959a1114243a69408a25ee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ac2dd480959a1114243a69408a25ee0">&#9670;&#160;</a></span>audit_layout_rules()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1analysis_1_1LayoutAuditReport.html">LayoutAuditReport</a> tmk::analysis::audit_layout_rules </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1analysis_1_1LayoutAuditOptions.html">LayoutAuditOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Audits <span class="tt">board</span> against all 11 PCB layout rules. Deterministic. </p>
+
+</div>
+</div>
 <a id="af7a17c4ee2ed59da556567784f6d9a4e" name="af7a17c4ee2ed59da556567784f6d9a4e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af7a17c4ee2ed59da556567784f6d9a4e">&#9670;&#160;</a></span>check_footprints()</h2>
 
@@ -400,6 +435,25 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4341664d33b3b6c25393bac7e698619d" name="a4341664d33b3b6c25393bac7e698619d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4341664d33b3b6c25393bac7e698619d">&#9670;&#160;</a></span>layout_audit_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json tmk::analysis::layout_audit_json </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1analysis_1_1LayoutAuditReport.html">LayoutAuditReport</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rep</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serializes <span class="tt">rep</span> as JSON. </p>
 
 </div>
 </div>
