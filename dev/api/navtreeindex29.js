@@ -1,5 +1,7 @@
 var NAVTREEINDEX29 =
 {
+"structtmk_1_1route_1_1RouterOptions.html#ae0f220b9f2663fe3d6f162ef4a4db3e2":[0,0,0,18,44,170],
+"structtmk_1_1route_1_1RouterOptions.html#ae0f220b9f2663fe3d6f162ef4a4db3e2":[1,0,0,15,44,170],
 "structtmk_1_1route_1_1RouterOptions.html#ae1484c1f92041068a1ec34aec22b9ab2":[0,0,0,18,44,62],
 "structtmk_1_1route_1_1RouterOptions.html#ae1484c1f92041068a1ec34aec22b9ab2":[1,0,0,15,44,62],
 "structtmk_1_1route_1_1RouterOptions.html#ae28ec66b165b9b2a54abfdedc118108f":[0,0,0,18,44,63],
@@ -247,7 +249,5 @@ var NAVTREEINDEX29 =
 "structtmk_1_1server_1_1Failure.html#ab7af203383bdd492e0027d2366032ff7":[0,0,0,19,2,9],
 "structtmk_1_1server_1_1Failure.html#ab7af203383bdd492e0027d2366032ff7":[1,0,0,16,2,9],
 "structtmk_1_1server_1_1Failure.html#ab837ca3fa03b4c7bb1f769d91196871e":[0,0,0,19,2,3],
-"structtmk_1_1server_1_1Failure.html#ab837ca3fa03b4c7bb1f769d91196871e":[1,0,0,16,2,3],
-"structtmk_1_1server_1_1Failure.html#ac0e5090cabcef89ac1897fcc423606c8":[0,0,0,19,2,7],
-"structtmk_1_1server_1_1Failure.html#ac0e5090cabcef89ac1897fcc423606c8":[1,0,0,16,2,7]
+"structtmk_1_1server_1_1Failure.html#ab837ca3fa03b4c7bb1f769d91196871e":[1,0,0,16,2,3]
 };

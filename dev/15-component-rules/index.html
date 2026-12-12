@@ -5224,7 +5224,7 @@ win over global ones; among equals the later entry wins.</p>
 value), <code>crules.keepout</code> (polygon, layers). The viewer highlights bound parts and nets per instance and draws
 keep-outs hatched.</p>
 <h2 id="8-catalogue">8. Catalogue<a class="headerlink" href="#8-catalogue" title="Permanent link">&para;</a></h2>
-<p>The tables below are generated from <a href="../component_rules.yaml"><code>component_rules.yaml</code></a> (42 categories, 193 rules);
+<p>The tables below are generated from <a href="../component_rules.yaml"><code>component_rules.yaml</code></a> (42 categories, 199 rules);
 edit the YAML and regenerate, do not edit the tables by hand. Columns:</p>
 <ul>
 <li><strong>Parameters</strong> are the defaults the engine would use, with units in the key (<code>_mm</code>, <code>_ohm</code>, <code>_ps</code>, <code>_nF</code>).
@@ -5340,7 +5340,7 @@ datasheet"). The catalogue carries a few part-family conditions (<code>applies_w
 part table is an open question (§11.2).</p>
 <h3 id="81-interfaces">8.1 Interfaces<a class="headerlink" href="#81-interfaces" title="Permanent link">&para;</a></h3>
 <h4 id="usb2-usb-20-fullhigh-speed-port"><code>usb2</code> — USB 2.0 (Full/High Speed) port<a class="headerlink" href="#usb2-usb-20-fullhigh-speed-port" title="Permanent link">&para;</a></h4>
-<p>Detected by: lib_id (up to 60), pin_name (up to 30), net_name (up to 20), ref_prefix (up to 10). Roles: <code>connector</code>, <code>dp</code>, <code>dm</code>, <code>esd</code>, <code>cmc</code>, <code>transceiver</code>.</p>
+<p>Detected by: lib_id (up to 60), pin_name (up to 30), net_name (up to 20), ref_prefix (up to 10). Roles: <code>connector</code>, <code>dp</code>, <code>dm</code>, <code>vbus</code>, <code>shield</code>, <code>vbus_cap</code>, <code>esd</code>, <code>cmc</code>, <code>transceiver</code>.</p>
 <table>
 <thead>
 <tr>
@@ -5453,6 +5453,24 @@ part table is an open question (§11.2).</p>
 <td>R</td>
 <td>TMK-PRACTICE</td>
 </tr>
+<tr>
+<td>USB2-12</td>
+<td>USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace</td>
+<td>min_vias=2; max_via_dist_mm=3.0</td>
+<td>soft</td>
+<td>route, report</td>
+<td>D</td>
+<td>TI-SPRAAR7J, TMK-PRACTICE</td>
+</tr>
+<tr>
+<td>USB2-13</td>
+<td>Place VBUS bulk/filter capacitor(s) close to the USB receptacle (&lt;= 5 mm) with a short ground return</td>
+<td>to=connector; max_mm=5</td>
+<td>soft</td>
+<td>place, report</td>
+<td>D</td>
+<td>TI-TPS65987D, TI-SPRAAR7J</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -5460,9 +5478,11 @@ part table is an open question (§11.2).</p>
 <li>USB2-02: TI 50 mil; Raspberry Pi CM5 asks 0.15 mm. Default is TI's value.</li>
 <li>USB2-07: 5 mm is TraceMaker's default for 'as close as possible'; sources give no number.</li>
 <li>USB2-11: General connector practice (CONN-01); kept here so the USB report is self-contained.</li>
+<li>USB2-12: Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default.</li>
+<li>USB2-13: 5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load.</li>
 </ul>
 <h4 id="usb3_typec-usb-3x-superspeed-and-usb-type-c-receptacle"><code>usb3_typec</code> — USB 3.x SuperSpeed and USB Type-C receptacle<a class="headerlink" href="#usb3_typec-usb-3x-superspeed-and-usb-type-c-receptacle" title="Permanent link">&para;</a></h4>
-<p>Detected by: lib_id (up to 60), pin_name (up to 40), value (up to 30). Roles: <code>connector</code>, <code>cc</code>, <code>sbu</code>, <code>vbus</code>, <code>sstx</code>, <code>ssrx</code>, <code>dp_tie</code>, <code>ac_cap</code>, <code>esd</code>.</p>
+<p>Detected by: lib_id (up to 60), pin_name (up to 40), value (up to 30). Roles: <code>connector</code>, <code>cc</code>, <code>sbu</code>, <code>vbus</code>, <code>sstx</code>, <code>ssrx</code>, <code>dp_tie</code>, <code>shield</code>, <code>vbus_cap</code>, <code>ac_cap</code>, <code>esd</code>.</p>
 <table>
 <thead>
 <tr>
@@ -5584,6 +5604,24 @@ part table is an open question (§11.2).</p>
 <td>V</td>
 <td>TI-SPRAAR7J</td>
 </tr>
+<tr>
+<td>USBC-13</td>
+<td>USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace</td>
+<td>min_vias=2; max_via_dist_mm=3.0</td>
+<td>soft</td>
+<td>route, report</td>
+<td>D</td>
+<td>TI-SPRAAR7J, TMK-PRACTICE</td>
+</tr>
+<tr>
+<td>USBC-14</td>
+<td>Place VBUS bulk/filter capacitor(s) close to the USB receptacle (&lt;= 5 mm) with a short ground return</td>
+<td>to=connector; max_mm=5</td>
+<td>soft</td>
+<td>place, report</td>
+<td>D</td>
+<td>TI-TPS65987D, TI-SPRAAR7J</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -5591,6 +5629,8 @@ part table is an open question (§11.2).</p>
 <li>USBC-06: Spec range 75-265 nF (recalled, not re-read).</li>
 <li>USBC-07: Changes plane geometry; reported, not generated, until P4.</li>
 <li>USBC-09: Default current 3 A (Type-C default max without PD 5 A cable). See PWR-01.</li>
+<li>USBC-13: Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default.</li>
+<li>USBC-14: 5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load.</li>
 </ul>
 <h4 id="ethernet-ethernet-101001000base-t-phy-magnetics-rj45"><code>ethernet</code> — Ethernet 10/100/1000BASE-T (PHY, magnetics, RJ45)<a class="headerlink" href="#ethernet-ethernet-101001000base-t-phy-magnetics-rj45" title="Permanent link">&para;</a></h4>
 <p>Detected by: lib_id (up to 60), value (up to 50), keywords (up to 30), pin_name (up to 30), net_name (up to 20). Roles: <code>rj45</code>, <code>phy</code>, <code>magnetics</code>, <code>mdi_pairs</code>, <code>line_pairs</code>, <code>centre_tap</code>, <code>chassis</code>, <code>mac_bus</code>, <code>phy_xtal</code>.</p>
@@ -6797,7 +6837,7 @@ part table is an open question (§11.2).</p>
 <li>LDO-03: Needs VIN/IOUT from the user; otherwise reported only.</li>
 </ul>
 <h4 id="power_path-high-current-power-path-power-input-regulator-inout-motorled-supply"><code>power_path</code> — High-current power path (power input, regulator in/out, motor/LED supply)<a class="headerlink" href="#power_path-high-current-power-path-power-input-regulator-inout-motorled-supply" title="Permanent link">&para;</a></h4>
-<p>Detected by: lib_id (up to 40), net_name (up to 20), topology (up to 30). Roles: <code>net</code>, <code>pads</code>.</p>
+<p>Detected by: lib_id (up to 40), net_name (up to 20), topology (up to 30). Roles: <code>net</code>, <code>pads</code>, <code>connector</code>, <code>fuse</code>, <code>tvs</code>, <code>rev_pol</code>, <code>bulk_cap</code>.</p>
 <table>
 <thead>
 <tr>
@@ -6847,11 +6887,21 @@ part table is an open question (§11.2).</p>
 <td>V</td>
 <td>TI-SLVA959B</td>
 </tr>
+<tr>
+<td>PWR-05</td>
+<td>Power-entry protection order along the rail: connector -&gt; fuse/PTC -&gt; TVS -&gt; reverse-polarity diode/PFET -&gt; bulk cap -&gt; downstream</td>
+<td>sequence=[connector, fuse, tvs, rev_pol, bulk_cap]</td>
+<td>soft</td>
+<td>place, route, report</td>
+<td>R</td>
+<td>TI-SLVA680A, TMK-PRACTICE</td>
+</tr>
 </tbody>
 </table>
 <ul>
 <li>PWR-01: Needs the current (user override or net-name convention). IPC-2221 internal values are very conservative vs IPC-2152.</li>
 <li>PWR-02: TI table is not monotonic per mm; treat as approximate.</li>
+<li>PWR-05: Physical placement should follow electrical flow from the power connector inward so surge/fault energy is clamped before downstream circuitry.</li>
 </ul>
 <h4 id="motor_driver-motor-driver-h-bridge-mosfet-power-stage-gate-driver"><code>motor_driver</code> — Motor driver / H-bridge / MOSFET power stage / gate driver<a class="headerlink" href="#motor_driver-motor-driver-h-bridge-mosfet-power-stage-gate-driver" title="Permanent link">&para;</a></h4>
 <p>Detected by: value (up to 40), pin_name (up to 30), keywords (up to 30). Roles: <code>ic</code>, <code>fet</code>, <code>gate</code>, <code>gate_r</code>, <code>shunt</code>, <code>sense</code>, <code>bulk</code>, <code>bypass</code>, <code>boot</code>.</p>
@@ -7884,10 +7934,20 @@ part table is an open question (§11.2).</p>
 <td>R</td>
 <td>TMK-PRACTICE</td>
 </tr>
+<tr>
+<td>FUSE-02</td>
+<td>Place input fuse/PTC close to the power-entry connector (&lt;= 10 mm) before any shunt protection or downstream branch</td>
+<td>to=input; max_mm=10</td>
+<td>soft</td>
+<td>place, report</td>
+<td>D</td>
+<td>TMK-PRACTICE</td>
+</tr>
 </tbody>
 </table>
 <ul>
 <li>FUSE-01: Practice; thin primary evidence.</li>
+<li>FUSE-02: 10 mm is TraceMaker's default to keep the unprotected pre-fuse trace short.</li>
 </ul>
 <h4 id="test_point-test-point-bed-of-nails-probe"><code>test_point</code> — Test point (bed-of-nails / probe)<a class="headerlink" href="#test_point-test-point-bed-of-nails-probe" title="Permanent link">&para;</a></h4>
 <p>Detected by: lib_id (up to 60), ref_prefix (up to 30). Roles: <code>tp</code>.</p>

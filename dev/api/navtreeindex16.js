@@ -1,5 +1,7 @@
 var NAVTREEINDEX16 =
 {
+"structtmk_1_1learn_1_1BoardFeatures.html#acd91862d3582367b3dfde502c4d45216":[0,0,0,13,0,5],
+"structtmk_1_1learn_1_1BoardFeatures.html#acd91862d3582367b3dfde502c4d45216":[1,0,0,11,0,5],
 "structtmk_1_1learn_1_1FailedConnection.html":[0,0,0,13,1],
 "structtmk_1_1learn_1_1FailedConnection.html":[1,0,0,11,1],
 "structtmk_1_1learn_1_1FailedConnection.html#a1b4c589f3d3d76aa80c20ee68e26e446":[0,0,0,13,1,1],
@@ -247,7 +249,5 @@ var NAVTREEINDEX16 =
 "structtmk_1_1model_1_1Footprint.html#a54131cfbcea3d168fd4ec82aced6e494":[0,0,0,14,5,4],
 "structtmk_1_1model_1_1Footprint.html#a54131cfbcea3d168fd4ec82aced6e494":[1,0,0,12,5,4],
 "structtmk_1_1model_1_1Footprint.html#a54effd2a09ee43d3c6b55e91d2acbed0":[0,0,0,14,5,2],
-"structtmk_1_1model_1_1Footprint.html#a54effd2a09ee43d3c6b55e91d2acbed0":[1,0,0,12,5,2],
-"structtmk_1_1model_1_1Footprint.html#a56f4f3cde28003c73d13a1673a483d4a":[0,0,0,14,5,19],
-"structtmk_1_1model_1_1Footprint.html#a56f4f3cde28003c73d13a1673a483d4a":[1,0,0,12,5,19]
+"structtmk_1_1model_1_1Footprint.html#a54effd2a09ee43d3c6b55e91d2acbed0":[1,0,0,12,5,2]
 };

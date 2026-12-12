@@ -111,6 +111,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:af67c1a143e5e402daaa5c72d28906ee9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rule 5: minimum fraction of pair length coupled.  <br /></td></tr>
 <tr class="memitem:a11b46560d22cb526da11a3ab82b2a129" id="r_a11b46560d22cb526da11a3ab82b2a129"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11b46560d22cb526da11a3ab82b2a129">diff_max_skew_mm</a> = 0.5</td></tr>
 <tr class="memdesc:a11b46560d22cb526da11a3ab82b2a129"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rule 5: maximum intra-pair skew (mm).  <br /></td></tr>
+<tr class="memitem:ad11b6601ed09e0ed7425a24cbccf7128" id="r_ad11b6601ed09e0ed7425a24cbccf7128"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad11b6601ed09e0ed7425a24cbccf7128">diff_return_via_max_mm</a> = 5.08</td></tr>
+<tr class="memdesc:ad11b6601ed09e0ed7425a24cbccf7128"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rule 5: max distance from diff-pair via to GND return via (TI SPRAAR7J 200 mil).  <br /></td></tr>
 <tr class="memitem:abf87b1b79686dcee0c2e35939bf2b9e8" id="r_abf87b1b79686dcee0c2e35939bf2b9e8"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf87b1b79686dcee0c2e35939bf2b9e8">hot_loop_max_area_mm2</a> = 100.0</td></tr>
 <tr class="memdesc:abf87b1b79686dcee0c2e35939bf2b9e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rule 6: max IC+L+Cin hot-loop bounding area.  <br /></td></tr>
 <tr class="memitem:a205a3ff8d74582c0f8e72aaea735eeca" id="r_a205a3ff8d74582c0f8e72aaea735eeca"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a205a3ff8d74582c0f8e72aaea735eeca">max_stitch_pitch_mm</a> = 15.0</td></tr>
@@ -142,7 +144,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 1: run return-path split/detour audit on signal nets. </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00041">41</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00042">42</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>
@@ -218,6 +220,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ad11b6601ed09e0ed7425a24cbccf7128" name="ad11b6601ed09e0ed7425a24cbccf7128"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad11b6601ed09e0ed7425a24cbccf7128">&#9670;&#160;</a></span>diff_return_via_max_mm</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double tmk::analysis::LayoutAuditOptions::diff_return_via_max_mm = 5.08</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Rule 5: max distance from diff-pair via to GND return via (TI SPRAAR7J 200 mil). </p>
+
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00036">36</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+
+</div>
+</div>
 <a id="abf87b1b79686dcee0c2e35939bf2b9e8" name="abf87b1b79686dcee0c2e35939bf2b9e8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abf87b1b79686dcee0c2e35939bf2b9e8">&#9670;&#160;</a></span>hot_loop_max_area_mm2</h2>
 
@@ -232,7 +252,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 6: max IC+L+Cin hot-loop bounding area. </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00036">36</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00037">37</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>
@@ -250,7 +270,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 8: floor edge setback when stackup 5H is absent. </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00038">38</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00039">39</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>
@@ -268,7 +288,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 7: max average perimeter spacing between GND stitching vias. </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00037">37</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00038">38</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>
@@ -322,7 +342,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 9: minimum thermal vias required per exposed thermal pad. </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00040">40</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00041">41</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>
@@ -340,7 +360,7 @@ Public Attributes</h2></td></tr>
 
 <p>Rule 9: minimum SMD pad W and H to treat as exposed thermal pad (1.5 mm). </p>
 
-<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00039">39</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="layout__rules_8hpp_source.html#l00040">40</a> of file <a class="el" href="layout__rules_8hpp_source.html">layout_rules.hpp</a>.</p>
 
 </div>
 </div>

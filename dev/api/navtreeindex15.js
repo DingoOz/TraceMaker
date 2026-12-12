@@ -1,5 +1,7 @@
 var NAVTREEINDEX15 =
 {
+"structtmk_1_1gpu_1_1FieldProblem.html":[0,0,0,10,3],
+"structtmk_1_1gpu_1_1FieldProblem.html":[1,0,0,8,2],
 "structtmk_1_1gpu_1_1FieldProblem.html#a05fa73a4ce4fa995c8bd074df24a161f":[0,0,0,10,3,7],
 "structtmk_1_1gpu_1_1FieldProblem.html#a05fa73a4ce4fa995c8bd074df24a161f":[1,0,0,8,2,7],
 "structtmk_1_1gpu_1_1FieldProblem.html#a5ec78d9f9a78e50c512e4213facc6697":[0,0,0,10,3,0],
@@ -247,7 +249,5 @@ var NAVTREEINDEX15 =
 "structtmk_1_1learn_1_1BoardFeatures.html#a8edcb2f7cc7a7ae61720b0dc8436e217":[0,0,0,13,0,0],
 "structtmk_1_1learn_1_1BoardFeatures.html#a8edcb2f7cc7a7ae61720b0dc8436e217":[1,0,0,11,0,0],
 "structtmk_1_1learn_1_1BoardFeatures.html#aa713ab519d81b96bc2b708d07d577270":[0,0,0,13,0,2],
-"structtmk_1_1learn_1_1BoardFeatures.html#aa713ab519d81b96bc2b708d07d577270":[1,0,0,11,0,2],
-"structtmk_1_1learn_1_1BoardFeatures.html#acd91862d3582367b3dfde502c4d45216":[0,0,0,13,0,5],
-"structtmk_1_1learn_1_1BoardFeatures.html#acd91862d3582367b3dfde502c4d45216":[1,0,0,11,0,5]
+"structtmk_1_1learn_1_1BoardFeatures.html#aa713ab519d81b96bc2b708d07d577270":[1,0,0,11,0,2]
 };

@@ -1,5 +1,7 @@
 var NAVTREEINDEX30 =
 {
+"structtmk_1_1server_1_1Failure.html#ac0e5090cabcef89ac1897fcc423606c8":[0,0,0,19,2,7],
+"structtmk_1_1server_1_1Failure.html#ac0e5090cabcef89ac1897fcc423606c8":[1,0,0,16,2,7],
 "structtmk_1_1server_1_1Failure.html#ac8fb19c533051ef1cb3185071a3e83e0":[0,0,0,19,2,0],
 "structtmk_1_1server_1_1Failure.html#ac8fb19c533051ef1cb3185071a3e83e0":[1,0,0,16,2,0],
 "structtmk_1_1server_1_1Failure.html#acb8ac16cb6741993968672902757e7e1":[0,0,0,19,2,12],

@@ -1,5 +1,7 @@
 var NAVTREEINDEX27 =
 {
+"structtmk_1_1route_1_1RouteGuide.html#ad0b79ebecfc3ae1cf0710f2c69b0e8d9":[0,0,0,18,42,4],
+"structtmk_1_1route_1_1RouteGuide.html#ad0b79ebecfc3ae1cf0710f2c69b0e8d9":[1,0,0,15,42,4],
 "structtmk_1_1route_1_1RouteGuide.html#ad75deaddd62a9f35d661df88ee7e3326":[0,0,0,18,42,8],
 "structtmk_1_1route_1_1RouteGuide.html#ad75deaddd62a9f35d661df88ee7e3326":[1,0,0,15,42,8],
 "structtmk_1_1route_1_1RouteResult.html":[0,0,0,18,48],
@@ -247,7 +249,5 @@ var NAVTREEINDEX27 =
 "structtmk_1_1route_1_1RouterOptions.html#a386d80d84a1515299dee8953195a97f9":[0,0,0,18,44,131],
 "structtmk_1_1route_1_1RouterOptions.html#a386d80d84a1515299dee8953195a97f9":[1,0,0,15,44,131],
 "structtmk_1_1route_1_1RouterOptions.html#a38d3c9c458d5dd22b18ab75d33a7e9d8":[0,0,0,18,44,186],
-"structtmk_1_1route_1_1RouterOptions.html#a38d3c9c458d5dd22b18ab75d33a7e9d8":[1,0,0,15,44,186],
-"structtmk_1_1route_1_1RouterOptions.html#a3acfb76566d07a86f2e52b971e66af7f":[0,0,0,18,44,45],
-"structtmk_1_1route_1_1RouterOptions.html#a3acfb76566d07a86f2e52b971e66af7f":[1,0,0,15,44,45]
+"structtmk_1_1route_1_1RouterOptions.html#a38d3c9c458d5dd22b18ab75d33a7e9d8":[1,0,0,15,44,186]
 };

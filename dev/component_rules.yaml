@@ -121,6 +121,9 @@ categories:
       connector: anchor
       dp: "net on anchor pin named D+/DP (USB-C: A6 and B6)"
       dm: "net on anchor pin named D-/DM (USB-C: A7 and B7)"
+      vbus: "net on VBUS pins"
+      shield: "shell/shield mounting pins of the USB receptacle"
+      vbus_cap: "bulk/decoupling capacitor(s) on VBUS to GND"
       esd: "part with >= 2 pins on {dp, dm} and one on GND"
       cmc: "4-pin part in series on dp and dm"
       transceiver: "IC whose pins named D+/D-/USB_DP/USB_DM end dp/dm"
@@ -136,6 +139,8 @@ categories:
       - {id: USB2-09, kind: reference_plane, applies_to: [dp, dm], rule: "Route over solid GND on the adjacent layer; never cross a plane split", params: {plane_net: GND, no_split_crossing: true}, severity: soft, enforce: [route, report], sources: [TI-SPRAAR7J], evidence: V}
       - {id: USB2-10, kind: advisory, applies_to: [dp, dm], rule: "No AC coupling capacitors on D+/D-; P/N swap only if the PHY supports it", params: {}, severity: advisory, enforce: [report], sources: [TI-SLLA414, RPI-CM5], evidence: V}
       - {id: USB2-11, kind: edge, applies_to: [connector], rule: "Receptacle at the board edge, mating face at or just past the edge", params: {max_mm: 0.5}, severity: soft, enforce: [place, report], sources: [TMK-PRACTICE], evidence: R, note: "General connector practice (CONN-01); kept here so the USB report is self-contained.", checked: "2026-10-05 unverified: practice rule (TMK-PRACTICE); no primary source gives a number, the receptacle datasheet sets the overhang"}
+      - {id: USB2-12, kind: connection, applies_to: [shield], rule: "USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace", params: {min_vias: 2, max_via_dist_mm: 3.0}, severity: soft, enforce: [route, report], sources: [TI-SPRAAR7J, TMK-PRACTICE], evidence: D, note: "Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default."}
+      - {id: USB2-13, kind: proximity, applies_to: [vbus_cap], rule: "Place VBUS bulk/filter capacitor(s) close to the USB receptacle (<= 5 mm) with a short ground return", params: {to: connector, max_mm: 5}, severity: soft, enforce: [place, report], sources: [TI-TPS65987D, TI-SPRAAR7J], evidence: D, note: "5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load."}
 
   - id: usb3_typec
     name: USB 3.x SuperSpeed and USB Type-C receptacle
@@ -153,6 +158,8 @@ categories:
       sstx: "TX+/TX- pairs (A2/A3, B2/B3)"
       ssrx: "RX+/RX- pairs (A10/A11, B10/B11)"
       dp_tie: "D+ (A6, B6) and D- (A7, B7) joins on the receptacle"
+      shield: "shell/shield mounting pins of the USB receptacle"
+      vbus_cap: "bulk/decoupling capacitor(s) on VBUS to GND"
       ac_cap: "series capacitors on sstx"
       esd: "TVS parts on any connector signal"
     rules:
@@ -168,6 +175,8 @@ categories:
       - {id: USBC-10, kind: proximity, applies_to: [esd], rule: "ESD/TVS on CC, SBU, D+/D-, VBUS as close to the receptacle as possible", params: {to: connector, max_mm: 5}, severity: soft, enforce: [place, report], sources: [TI-SPRAAR7J, TI-SLVA680A], evidence: V}
       - {id: USBC-11, kind: advisory, applies_to: [cc], rule: "Sink (UFP) needs Rd = 5.1 kohm (+/-20 %, +/-10 % if the sink reads the source's current advertisement) on each CC unless the controller integrates it", params: {rd_kohm: 5.1}, severity: advisory, enforce: [report], sources: [USB-TYPEC-SPEC, TI-TUSB320], evidence: V, checked: "2026-10-05 confirmed: USB Type-C Cable and Connector Specification R2.0 §4.11.1 Table 4-25 p.236 (Rd 5.1 kOhm, +/-20 % or +/-10 %); TI TUSB320 SLLSEN9F §6.5 p.6 (RCC_D 4.6/5.1/5.6 kOhm)"}
       - {id: USBC-12, kind: advisory, applies_to: [sbu], rule: "SBU: no numeric layout rule found; treat as low-speed signal with ESD at the connector", params: {}, severity: advisory, enforce: [report], sources: [TI-SPRAAR7J], evidence: V}
+      - {id: USBC-13, kind: connection, applies_to: [shield], rule: "USB receptacle shield tabs tied to GND/chassis locally with multiple vias (or single-point RC network); never floating or via a long thin trace", params: {min_vias: 2, max_via_dist_mm: 3.0}, severity: soft, enforce: [route, report], sources: [TI-SPRAAR7J, TMK-PRACTICE], evidence: D, note: "Shield tabs must not float; tie locally to GND with vias or to chassis ground via single-point RC (e.g. 1 MOhm || 100 nF) per EMC testing. 2 vias / 3 mm is a TraceMaker default."}
+      - {id: USBC-14, kind: proximity, applies_to: [vbus_cap], rule: "Place VBUS bulk/filter capacitor(s) close to the USB receptacle (<= 5 mm) with a short ground return", params: {to: connector, max_mm: 5}, severity: soft, enforce: [place, report], sources: [TI-TPS65987D, TI-SPRAAR7J], evidence: D, note: "5 mm is TraceMaker's default for right next to the connector; keep capacitor between connector and downstream load."}
 
   - id: ethernet
     name: Ethernet 10/100/1000BASE-T (PHY, magnetics, RJ45)
@@ -520,12 +529,13 @@ categories:
       - {signal: lib_id, pattern: "barrel|dc_jack|terminal_?block|xt60|xt30|molex_mini_fit|banana|screw_terminal", weight: 40}
       - {signal: net_name, pattern: "^\\+?(vin|vbat|vmot|vm|12v|24v|48v|vbus)$|\\d+a$", weight: 20}
       - {signal: topology, pattern: net_feeds_power_stage, weight: 30}
-    roles: {net: "power net(s)", pads: "pads of the net"}
+    roles: {net: "power net(s)", pads: "pads of the net", connector: "power-entry connector", fuse: "series fuse/PTC on power entry", tvs: "TVS/ESD clamp on power entry", rev_pol: "reverse-polarity diode or PFET on power entry", bulk_cap: "bulk capacitor on power entry"}
     rules:
       - {id: PWR-01, kind: width_for_current, applies_to: [net], rule: "Width from current: IPC-2221 I = k*dT^0.44*A^0.725 (k 0.048 ext, 0.024 int; A in mil2), IPC-2152 charts when available; default dT 10 C, 1 oz", params: {delta_t_c: 10, copper_oz: 1, k_external: 0.048, k_internal: 0.024}, severity: soft, enforce: [route, drc, report], sources: [IPC-2221B, IPC-2152], evidence: C, note: "Needs the current (user override or net-name convention). IPC-2221 internal values are very conservative vs IPC-2152."}
       - {id: PWR-02, kind: via_limit, applies_to: [net], rule: "Via count at layer changes >= ceil(I / I_via); I_via ~0.8 A for 0.25-0.3 mm drill, 1 oz, 10 C rise", params: {amps_per_via: {d0_20: 0.55, d0_25: 0.81, d0_30: 0.84, d0_41: 1.1}}, severity: soft, enforce: [route, report], sources: [TI-SLVA959B, IPC-2152], evidence: V, note: "TI table is not monotonic per mm; treat as approximate."}
       - {id: PWR-03, kind: connection, applies_to: [pads], rule: "High-current and thermal pads connect solid to zones (no spoke relief)", params: {style: solid}, severity: soft, enforce: [route, report], sources: [TI-SLVA959B], evidence: V}
       - {id: PWR-04, kind: advisory, applies_to: [net], rule: "Via rows must not slice the return plane; keep copper webs between antipads", params: {min_web_mm: 0.25}, severity: advisory, enforce: [report], sources: [TI-SLVA959B], evidence: V}
+      - {id: PWR-05, kind: order, applies_to: [connector, fuse, tvs, rev_pol, bulk_cap], rule: "Power-entry protection order along the rail: connector -> fuse/PTC -> TVS -> reverse-polarity diode/PFET -> bulk cap -> downstream", params: {sequence: [connector, fuse, tvs, rev_pol, bulk_cap]}, severity: soft, enforce: [place, route, report], sources: [TI-SLVA680A, TMK-PRACTICE], evidence: R, note: "Physical placement should follow electrical flow from the power connector inward so surge/fault energy is clamped before downstream circuitry."}
 
   - id: motor_driver
     name: Motor driver / H-bridge / MOSFET power stage / gate driver
@@ -722,6 +732,7 @@ categories:
     roles: {fuse: anchor, input: "connector feeding the fuse"}
     rules:
       - {id: FUSE-01, kind: order, applies_to: [fuse], rule: "Fuse at the power-entry point before any other branch; traces sized for the fuse rating (PWR-01)", params: {sequence: [input, fuse]}, severity: soft, enforce: [place, route, report], sources: [TMK-PRACTICE], evidence: R, note: "Practice; thin primary evidence.", checked: "2026-10-05 unverified: practice rule (TMK-PRACTICE); no primary source"}
+      - {id: FUSE-02, kind: proximity, applies_to: [fuse], rule: "Place input fuse/PTC close to the power-entry connector (<= 10 mm) before any shunt protection or downstream branch", params: {to: input, max_mm: 10}, severity: soft, enforce: [place, report], sources: [TMK-PRACTICE], evidence: D, note: "10 mm is TraceMaker's default to keep the unprotected pre-fuse trace short."}
 
   - id: test_point
     name: Test point (bed-of-nails / probe)
