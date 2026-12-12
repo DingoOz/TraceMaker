@@ -2,12 +2,22 @@
 // Running an advisor process and reading its advice (doc 17 §5).
 #include "advice/advisor.hpp"
 
-#include <fcntl.h>
-#include <poll.h>
-#include <signal.h>
-#include <sys/types.h>
-#include <sys/wait.h>
-#include <unistd.h>
+#if defined(_WIN32)
+#  ifndef WIN32_LEAN_AND_MEAN
+#    define WIN32_LEAN_AND_MEAN
+#  endif
+#  ifndef NOMINMAX
+#    define NOMINMAX
+#  endif
+#  include <windows.h>
+#else
+#  include <fcntl.h>
+#  include <poll.h>
+#  include <signal.h>
+#  include <sys/types.h>
+#  include <sys/wait.h>
+#  include <unistd.h>
+#endif
 
 #include <algorithm>
 #include <cerrno>
@@ -21,6 +31,7 @@ namespace {
 
 double since(std::chrono::steady_clock::time_point t0) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); }
 
+#if !defined(_WIN32)
 void close_fd(int& fd) {
   if (fd >= 0) ::close(fd);
   fd = -1;
@@ -32,10 +43,78 @@ int make_pipe(int fds[2]) {
   for (int i = 0; i < 2; ++i) ::fcntl(fds[i], F_SETFD, ::fcntl(fds[i], F_GETFD) | FD_CLOEXEC);
   return 0;
 }
+#endif
 
 }  // namespace
 
 ProcessResult run_process(const std::string& command, const std::string& input, double timeout_s, std::size_t max_out, std::size_t max_err) {
+#if defined(_WIN32)
+  ProcessResult r;
+  const auto t0 = std::chrono::steady_clock::now();
+  SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
+  HANDLE in_r = nullptr, in_w = nullptr, out_r = nullptr, out_w = nullptr, err_r = nullptr, err_w = nullptr;
+  auto close_h = [](HANDLE& h) {
+    if (h) ::CloseHandle(h);
+    h = nullptr;
+  };
+  if (!::CreatePipe(&in_r, &in_w, &sa, 0) || !::CreatePipe(&out_r, &out_w, &sa, 0) || !::CreatePipe(&err_r, &err_w, &sa, 0)) {
+    close_h(in_r), close_h(in_w), close_h(out_r), close_h(out_w), close_h(err_r), close_h(err_w);
+    r.err = "CreatePipe failed";
+    return r;
+  }
+  ::SetHandleInformation(in_w, HANDLE_FLAG_INHERIT, 0);
+  ::SetHandleInformation(out_r, HANDLE_FLAG_INHERIT, 0);
+  ::SetHandleInformation(err_r, HANDLE_FLAG_INHERIT, 0);
+  STARTUPINFOA si{};
+  si.cb = sizeof si;
+  si.dwFlags = STARTF_USESTDHANDLES;
+  si.hStdInput = in_r;
+  si.hStdOutput = out_w;
+  si.hStdError = err_w;
+  PROCESS_INFORMATION pi{};
+  std::string cmd = "cmd.exe /c " + command;
+  if (!::CreateProcessA(nullptr, cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+    close_h(in_r), close_h(in_w), close_h(out_r), close_h(out_w), close_h(err_r), close_h(err_w);
+    r.err = "CreateProcess failed";
+    return r;
+  }
+  r.started = true;
+  close_h(in_r), close_h(out_w), close_h(err_w);
+  if (!input.empty()) {
+    DWORD written = 0;
+    ::WriteFile(in_w, input.data(), static_cast<DWORD>(input.size()), &written, nullptr);
+  }
+  close_h(in_w);
+  auto drain = [](HANDLE h, std::string& dst, std::size_t cap, bool* trunc) {
+    char buf[16384];
+    DWORD avail = 0, got = 0;
+    while (::PeekNamedPipe(h, nullptr, 0, nullptr, &avail, nullptr) && avail > 0) {
+      if (!::ReadFile(h, buf, static_cast<DWORD>(std::min<DWORD>(avail, sizeof buf)), &got, nullptr) || got == 0) break;
+      const std::size_t room = dst.size() < cap ? cap - dst.size() : 0;
+      dst.append(buf, std::min<std::size_t>(got, room));
+      if (got > room && trunc) *trunc = true;
+    }
+  };
+  for (;;) {
+    drain(out_r, r.out, max_out, &r.out_truncated);
+    drain(err_r, r.err, max_err, nullptr);
+    const DWORD wr = ::WaitForSingleObject(pi.hProcess, 10);
+    if (wr == WAIT_OBJECT_0) break;
+    if (since(t0) > timeout_s) {
+      r.timed_out = true;
+      ::TerminateProcess(pi.hProcess, 1);
+      ::WaitForSingleObject(pi.hProcess, 1000);
+      break;
+    }
+  }
+  drain(out_r, r.out, max_out, &r.out_truncated);
+  drain(err_r, r.err, max_err, nullptr);
+  DWORD code = 0;
+  if (::GetExitCodeProcess(pi.hProcess, &code)) r.exit_code = static_cast<int>(code);
+  close_h(out_r), close_h(err_r), close_h(pi.hThread), close_h(pi.hProcess);
+  r.seconds = since(t0);
+  return r;
+#else
   ProcessResult r;
   const auto t0 = std::chrono::steady_clock::now();
   int in_p[2] = {-1, -1}, out_p[2] = {-1, -1}, err_p[2] = {-1, -1};
@@ -142,6 +221,7 @@ ProcessResult run_process(const std::string& command, const std::string& input, 
   ::sigaction(SIGPIPE, &old, nullptr);
   r.seconds = since(t0);
   return r;
+#endif
 }
 
 Consulted consult_advisor(const AdvisorOptions& opt, const nlohmann::json& report, const AliasMap& aliases, const std::string& advice_name) {

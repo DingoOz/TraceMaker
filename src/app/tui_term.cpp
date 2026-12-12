@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The terminal side of `tracemaker tui`: raw keys in, painted lines out, with plain termios and ANSI escape
 // sequences (no curses dependency). It talks to /dev/tty, so the screen works when standard output is a pipe.
+#include <stdexcept>
+
+#include "app/tui.hpp"
+#include "app/tui_jobs.hpp"
+
+#if defined(_WIN32)
+namespace tmk::app::tui {
+Action run_terminal(Model&) { throw std::runtime_error("tui is not yet supported on Windows; use `tracemaker route --help` for the options"); }
+Action run_terminal(JobsModel&) { throw std::runtime_error("tui is not yet supported on Windows; use `tracemaker route --help` for the options"); }
+}  // namespace tmk::app::tui
+#else
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/ioctl.h>
@@ -11,10 +22,6 @@
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
-#include <stdexcept>
-
-#include "app/tui.hpp"
-#include "app/tui_jobs.hpp"
 
 namespace tmk::app::tui {
 
@@ -206,3 +213,4 @@ Action run_terminal(JobsModel& m) {
 }
 
 }  // namespace tmk::app::tui
+#endif

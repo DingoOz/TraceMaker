@@ -3,7 +3,7 @@
 // adds a pour and writes it filled.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <cmath>
 #include <filesystem>
@@ -91,7 +91,7 @@ io::LoadedBoard reparse(const io::LoadedBoard& lb) { return load(lb.doc.write())
 struct Dir {
   fs::path dir;
   explicit Dir(const std::string& name) {
-    dir = fs::temp_directory_path() / ("tmk_pour_" + name + "_" + std::to_string(::getpid()));
+    dir = fs::temp_directory_path() / ("tmk_pour_" + name + "_" + std::to_string(tmk::platform::current_pid()));
     fs::remove_all(dir);
     fs::create_directories(dir);
   }

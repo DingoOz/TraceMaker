@@ -138,6 +138,25 @@ def load(project_dir: str | None, environ: dict | None = None) -> tuple[dict, st
     return s, source
 
 
+def save(project_dir: str, settings: dict) -> str:
+    """Validates `settings` and writes `<project_dir>/tracemaker.json` (version 1). Returns the file path."""
+    if not project_dir:
+        raise SettingsError("cannot save tracemaker.json: board has no project directory")
+    out: dict = {"version": 1}
+    for k in DEFAULTS:
+        if k not in settings:
+            raise SettingsError(f"missing setting \"{k}\"")
+        out[k] = _check(k, settings[k], FILE_NAME)
+    unknown = set(settings) - set(DEFAULTS) - {"version"}
+    if unknown:
+        raise SettingsError(f"unknown settings: {', '.join(sorted(unknown))}")
+    path = os.path.join(project_dir, FILE_NAME)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2)
+        f.write("\n")
+    return path
+
+
 def route_args(s: dict) -> list[str]:
     """The `tracemaker route` options the settings ask for, besides the plugin's own (--emit-items, --reroute, --report)."""
     import shlex

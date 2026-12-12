@@ -151,5 +151,29 @@ with tempfile.TemporaryDirectory() as d:
     except ts.SettingsError as e:
         assert "not valid JSON" in str(e)
 assert ts.load(None, {})[0] == ts.DEFAULTS  # no project: defaults
-print("OK: per-project settings")
+with tempfile.TemporaryDirectory() as d:
+    custom = dict(ts.DEFAULTS, power_width_mm=0.75, octilinear=False, place="refine", net_work=500000)
+    saved_path = ts.save(d, custom)
+    assert saved_path.endswith("tracemaker.json")
+    loaded, _ = ts.load(d, {})
+    assert loaded == custom, (loaded, custom)
+print("OK: per-project settings (load + save)")
+
+# Region routing (tracemaker_route_region.py): bounding box from selection and nets inside it.
+from tracemaker_route_region import nets_in_region, region_from_selection  # noqa: E402
+
+rect = NS(top_left=pt(0, 0), bottom_right=pt(10_000_000, 10_000_000))
+fp_in = NS(position=pt(5_000_000, 5_000_000), definition=NS(pads=[
+    NS(position=pt(2_000_000, 2_000_000), net=NS(name="SIG1")),
+    NS(position=pt(20_000_000, 2_000_000), net=NS(name="OUTSIDE")),
+]))
+tr_in = Track(start=pt(8_000_000, 8_000_000), end=pt(15_000_000, 8_000_000), net=NS(name="SIG2"))
+via_in = NS(position=pt(1_000_000, 9_000_000), net=NS(name="GND"))
+via_out = NS(position=pt(15_000_000, 15_000_000), net=NS(name="FAR"))
+rboard = SelBoard([rect], tracks=[tr_in], vias=[via_in, via_out], fps=[fp_in])
+bb = region_from_selection(rboard)
+assert bb == (0, 0, 10_000_000, 10_000_000), bb
+assert nets_in_region(rboard, bb) == ["GND", "SIG1", "SIG2"], nets_in_region(rboard, bb)
+assert region_from_selection(SelBoard([])) is None
+print("OK: region routing selection & net lookup")
 

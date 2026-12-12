@@ -3,7 +3,7 @@
 // routing both again; locked copper is never lifted; the result is deterministic and has no DRC errors.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -54,7 +54,7 @@ struct Loaded {
 // The problem with net b's ring already on the board (as a routed board's copper), locked or not.
 Loaded load(bool locked) {
   const auto files = io::srj_to_kicad(io::read_srj(problem()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_repair_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_repair_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << files.pcb;

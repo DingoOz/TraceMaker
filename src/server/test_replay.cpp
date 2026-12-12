@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <nlohmann/json.hpp>
@@ -26,7 +26,7 @@ using namespace tmk;
 namespace {
 
 std::filesystem::path scratch(const std::string& name) {
-  const auto dir = std::filesystem::temp_directory_path() / ("tm_replay_test_" + std::to_string(::getpid()));
+  const auto dir = std::filesystem::temp_directory_path() / ("tm_replay_test_" + std::to_string(tmk::platform::current_pid()));
   std::filesystem::create_directories(dir);
   return dir / name;
 }

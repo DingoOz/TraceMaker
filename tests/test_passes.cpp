@@ -3,7 +3,7 @@
 // junctions, stitching vias on small boards with planes.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -37,7 +37,7 @@ struct Loaded {
 };
 
 Loaded load(const std::string& name, const std::string& text) {
-  const fs::path dir = fs::temp_directory_path() / ("tmk_passes_" + name + "_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tmk_passes_" + name + "_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << text;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "server/viewer_server.hpp"
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -783,8 +784,8 @@ std::string default_web_root() {
   std::vector<fs::path> candidates;
   if (const char* e = std::getenv("TM_VIEW_DIR"); e != nullptr && *e != '\0') candidates.emplace_back(e);
   std::error_code ec;
-  const fs::path exe = fs::read_symlink("/proc/self/exe", ec);  // Linux; elsewhere the release layout is not looked for
-  if (!ec && exe.has_parent_path()) candidates.push_back(exe.parent_path().parent_path() / "share" / "tracemaker" / "viewer");
+  const fs::path exe = tmk::platform::executable_path();
+  if (!exe.empty() && exe.has_parent_path()) candidates.push_back(exe.parent_path().parent_path() / "share" / "tracemaker" / "viewer");
   candidates.push_back(fs::path(TM_SOURCE_DIR) / "viewer" / "dist");
   for (const auto& c : candidates)
     if (fs::exists(c / "index.html", ec)) return c.string();

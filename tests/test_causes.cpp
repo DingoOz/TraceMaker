@@ -2,7 +2,7 @@
 // Why connections stay open (doc 05 §55, M20 C5): `tracemaker causes` names the copper that has to move.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -58,7 +58,7 @@ std::string board(bool own) {
 
 struct TempDir {
   fs::path dir;
-  TempDir() : dir(fs::temp_directory_path() / ("tm_causes_" + std::to_string(::getpid()))) { fs::create_directories(dir); }
+  TempDir() : dir(fs::temp_directory_path() / ("tm_causes_" + std::to_string(tmk::platform::current_pid()))) { fs::create_directories(dir); }
   ~TempDir() { fs::remove_all(dir); }
 };
 

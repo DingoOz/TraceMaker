@@ -12,6 +12,7 @@
 #include <CLI/CLI.hpp>
 #include <nlohmann/json.hpp>
 
+#include "core/platform.hpp"
 #include "crules/engine.hpp"
 #include "io/kicad/board_editor.hpp"
 #include "io/kicad/board_reader.hpp"
@@ -358,10 +359,14 @@ place::RouteFn make_product_route_fn(const std::string& in, const std::string& o
 // The `tracemaker` binary beside this one (installed: same directory; build tree: ../app/).
 std::string find_router() {
   namespace fs = std::filesystem;
-  std::error_code ec;
-  const fs::path self = fs::read_symlink("/proc/self/exe", ec);
-  if (!ec)
-    for (const fs::path& c : {self.parent_path() / "tracemaker", self.parent_path().parent_path() / "app" / "tracemaker"})
+  const fs::path self = tmk::platform::executable_path();
+#if defined(_WIN32)
+  constexpr const char* kName = "tracemaker.exe";
+#else
+  constexpr const char* kName = "tracemaker";
+#endif
+  if (!self.empty())
+    for (const fs::path& c : {self.parent_path() / kName, self.parent_path().parent_path() / "app" / kName})
       if (fs::exists(c)) return c.string();
   return "";
 }

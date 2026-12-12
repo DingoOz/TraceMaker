@@ -2,7 +2,7 @@
 // Escape planning (M9): corridor geometry on a synthetic BGA and the feasibility analysis on a fixture board.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -296,7 +296,7 @@ struct RuleBoard {
   model::Board board;
   model::DesignRules rules;
   RuleBoard(const std::string& name, const std::string& extra, const std::string& dru) {
-    dir = std::filesystem::temp_directory_path() / ("tmk_escape_" + name + "_" + std::to_string(::getpid()));
+    dir = std::filesystem::temp_directory_path() / ("tmk_escape_" + name + "_" + std::to_string(tmk::platform::current_pid()));
     std::filesystem::remove_all(dir);
     std::filesystem::create_directories(dir);
     std::string nets = "(net 0 \"\")";

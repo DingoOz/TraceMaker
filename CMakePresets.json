@@ -53,6 +53,47 @@
       }
     },
     {
+      "name": "macos-dist",
+      "inherits": "macos-metal",
+      "displayName": "macOS Release binaries (Metal, no tests/Python)",
+      "cacheVariables": {
+        "TM_BUILD_TESTS": "OFF",
+        "TM_BUILD_PYTHON": "OFF"
+      }
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "TM_ENABLE_CUDA": "OFF",
+        "TM_ENABLE_METAL": "OFF",
+        "TM_WERROR": "ON"
+      }
+    },
+    {
+      "name": "windows-cpu",
+      "inherits": "windows-base",
+      "displayName": "Native Windows (CPU)"
+    },
+    {
+      "name": "windows-dist",
+      "inherits": "windows-cpu",
+      "displayName": "Windows Release binaries (CPU, static runtime, no tests/Python)",
+      "cacheVariables": {
+        "TM_STATIC_RELEASE": "ON",
+        "TM_BUILD_TESTS": "OFF",
+        "TM_BUILD_PYTHON": "OFF"
+      }
+    },
+    {
       "name": "debug",
       "inherits": "base",
       "displayName": "Debug (CUDA)",
@@ -118,6 +159,18 @@
       "configurePreset": "macos-metal"
     },
     {
+      "name": "macos-dist",
+      "configurePreset": "macos-dist"
+    },
+    {
+      "name": "windows-cpu",
+      "configurePreset": "windows-cpu"
+    },
+    {
+      "name": "windows-dist",
+      "configurePreset": "windows-dist"
+    },
+    {
       "name": "debug",
       "configurePreset": "debug"
     },
@@ -153,6 +206,13 @@
     {
       "name": "macos-metal",
       "configurePreset": "macos-metal",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "windows-cpu",
+      "configurePreset": "windows-cpu",
       "output": {
         "outputOnFailure": true
       }

@@ -24,6 +24,7 @@
 #include <thread>
 
 #include "advice/advice.hpp"
+#include "analysis/crosstalk.hpp"
 #include "analysis/escape_proof.hpp"
 #include "analysis/return_path.hpp"
 #include "advice/advisor.hpp"
@@ -35,6 +36,7 @@
 #include "crules/names.hpp"
 #include "drc/copper.hpp"
 #include "drc/drc.hpp"
+#include "drc/fab_presets.hpp"
 #include "drc/fit_rules.hpp"
 #include "route/obstacles.hpp"
 #include "drc/refill.hpp"
@@ -54,7 +56,11 @@
 #include "passes/stitch.hpp"
 #include "passes/style.hpp"
 #include "passes/octilinear.hpp"
+#include "passes/gloss.hpp"
+#include "passes/multichannel.hpp"
+#include "passes/power_integrity.hpp"
 #include "passes/widen.hpp"
+#include "route/centerline_stub.hpp"
 #include "report/render.hpp"
 #include "report/run_report.hpp"
 #include "server/messages.hpp"
@@ -338,6 +344,18 @@ RouteJobResult run_route_job(RouteJob job) {
       if (ld.diag_pen[static_cast<std::size_t>(l)] > 0) log(fmt("45-degree steps on %s: +%.3g pitches each", bd.copper_name(l).c_str(), ld.diag_pen[static_cast<std::size_t>(l)]));
   }
   auto rules = io::read_design_rules(job.in);  // component rules may add net classes (in memory only)
+  if (!job.fab_preset.empty()) {
+    const auto* fp = drc::find_fab_preset(job.fab_preset);
+    if (!fp) {
+      std::string valid;
+      for (const auto& p : drc::all_fab_presets()) valid += (valid.empty() ? "" : ", ") + p.id;
+      throw std::invalid_argument("--fab-preset: unknown preset '" + job.fab_preset + "' (valid: " + valid + ")");
+    }
+    rules = drc::apply_fab_preset(rules, *fp);
+    log(fmt("fab preset: %s (%s) -> track >= %.3f mm, clear >= %.3f mm, via >= %.3f/%.3f mm",
+            fp->id.c_str(), fp->name.c_str(), nm_to_mm(fp->min_track_width), nm_to_mm(fp->min_clearance),
+            nm_to_mm(fp->min_via_diameter), nm_to_mm(fp->min_via_drill)));
+  }
   nlohmann::json fit_summary;
   if (job.fit_rules || !job.fit_rules_from.empty()) {
     drc::FitOptions fo;
@@ -536,6 +554,32 @@ RouteJobResult run_route_job(RouteJob job) {
     if (end == v.c_str() || *end != '\0' || !(mm > 0) || mm > 100) throw std::invalid_argument("--widen-net: bad width in '" + e + "' (millimetres)");
     for (const auto n : nets) widen_targets.push_back({n, static_cast<Coord>(std::llround(mm * 1e6)), "option"});
   }
+  if (job.temp_rise_c <= 0 || job.temp_rise_c > 100) throw std::invalid_argument("--temp-rise-c: expected 0 < C <= 100");
+  if (job.via_current_a <= 0) throw std::invalid_argument("--via-current-a: expected > 0");
+  if (job.crosstalk_max_mm < 0) throw std::invalid_argument("--crosstalk-max-mm: expected >= 0");
+  std::map<model::NetId, double> net_current_map;
+  if (!job.net_currents.empty()) {
+    const double oz = passes::board_copper_oz(lb.board, 0);
+    const bool inner_only = lb.board.copper_count() > 2;
+    for (const auto& e : job.net_currents) {
+      const auto spec = passes::parse_net_current_spec(e);
+      bool any = false;
+      for (const auto& n : lb.board.nets) {
+        if (n.id <= 0 || !model::pattern_match(spec.pattern, n.name)) continue;
+        any = true;
+        auto& cur = net_current_map[n.id];
+        if (spec.amps > cur) cur = spec.amps;
+      }
+      if (!any) throw std::invalid_argument("--net-current: no net on the board matches '" + spec.pattern + "'");
+    }
+    for (const auto& [nid, amps] : net_current_map) {
+      const Coord w = passes::ipc2221_trace_width(amps, oz, job.temp_rise_c, inner_only);
+      widen_targets.push_back({nid, w, fmt("IPC-2221 (%.2g A)", amps)});
+      log(fmt("power sizing: %s (%.2g A, %.2g oz, +%.0f C) -> %.3f mm",
+              lb.board.nets[static_cast<std::size_t>(nid)].name.c_str(), amps, oz, job.temp_rise_c, nm_to_mm(w)));
+    }
+    job.widen_power = true;
+  }
   if (stitch_return)
     for (const auto& e : job.stitch_returns) {
       std::string v;
@@ -675,7 +719,7 @@ RouteJobResult run_route_job(RouteJob job) {
   }
   // --power-width (D184): supply nets get the width unless a target is stated, and every net with a target is routed at it first.
   std::vector<Coord> wide_floor;  // by net: the class width a wide net is necked to at its pads
-  if (job.power_width_mm > 0) {
+  if (job.power_width_mm > 0 || !net_current_map.empty()) {
     const Coord pw = static_cast<Coord>(std::llround(job.power_width_mm * 1e6));
     std::vector<Coord> best(lb.board.nets.size(), 0);
     for (const auto& t : widen_targets)
@@ -683,12 +727,14 @@ RouteJobResult run_route_job(RouteJob job) {
     std::vector<std::uint8_t> paired(lb.board.nets.size(), 0);
     for (const auto& [a, b2] : opt.pair_nets) paired[static_cast<std::size_t>(a)] = paired[static_cast<std::size_t>(b2)] = 1;
     int supply = 0;
-    for (const auto& n : lb.board.nets)
-      if (n.id > 0 && !paired[static_cast<std::size_t>(n.id)] && best[static_cast<std::size_t>(n.id)] == 0 && supply_net_name(n.name)) {
-        widen_targets.push_back({n.id, pw, "power"});
-        best[static_cast<std::size_t>(n.id)] = pw;
-        ++supply;
-      }
+    if (pw > 0) {
+      for (const auto& n : lb.board.nets)
+        if (n.id > 0 && !paired[static_cast<std::size_t>(n.id)] && best[static_cast<std::size_t>(n.id)] == 0 && supply_net_name(n.name)) {
+          widen_targets.push_back({n.id, pw, "power"});
+          best[static_cast<std::size_t>(n.id)] = pw;
+          ++supply;
+        }
+    }
     wide_floor.assign(lb.board.nets.size(), 0);
     std::string names;
     int wide = 0;
@@ -741,6 +787,56 @@ RouteJobResult run_route_job(RouteJob job) {
       if (!sf) throw std::runtime_error("cannot write --swap-report file: " + job.swap_report_out);
       sf << pin_swap_summary.dump(2) << '\n';
     }
+  }
+  // Pre-route generated copper (--centerline-stubs, --replicate-channels): added to a mutable copy of
+  // route_board so the router treats it as connected copper, and merged into res.tracks/res.vias afterwards.
+  const model::Board* orig_route_board = route_board;
+  model::Board with_pre;
+  std::vector<model::Track> pre_tracks;
+  std::vector<model::Via> pre_vias;
+  if (job.centerline_stubs || job.replicate_channels) {
+    with_pre = *route_board;
+    if (job.centerline_stubs) {
+      route::CenterlineStubOptions cso;
+      cso.pitch = opt.pitch;
+      cso.soft_zones = opt.soft_zones;
+      const auto csr = route::plan_centerline_stubs(with_pre, rules, cso);
+      for (const auto& t : csr.stubs) {
+        with_pre.tracks.push_back(t);
+        pre_tracks.push_back(t);
+      }
+      log(fmt("centerline stubs: %d placed (%d tight of %d SMD pads checked)", csr.stubs_placed, csr.tight_pads, csr.pads_checked));
+    }
+    if (job.replicate_channels) {
+      passes::MultiChannelOptions mco;
+      mco.soft_zones = opt.soft_zones;
+      const auto groups = passes::detect_repeated_channels(with_pre, mco);
+      if (!groups.empty()) {
+        std::set<model::NetId> tmpl_nets;
+        for (const auto& g : groups) tmpl_nets.insert(g.template_local_nets.begin(), g.template_local_nets.end());
+        route::RouterOptions topt = opt;
+        topt.sink = nullptr;
+        topt.skip_nets.clear();
+        for (std::size_t ni = 1; ni < with_pre.nets.size(); ++ni) {
+          if (!tmpl_nets.count(static_cast<model::NetId>(ni))) topt.skip_nets.push_back(with_pre.nets[ni].name);
+        }
+        route::Router tr(with_pre, rules, topt);
+        const auto tres = tr.run();
+        std::vector<model::Track> rep_t;
+        std::vector<model::Via> rep_v;
+        const auto rres = passes::replicate_channel_copper(with_pre, rules, groups, tres.tracks, tres.vias, rep_t, rep_v, opt.soft_zones);
+        for (const auto& t : tres.tracks) with_pre.tracks.push_back(t), pre_tracks.push_back(t);
+        for (const auto& v : tres.vias) with_pre.vias.push_back(v), pre_vias.push_back(v);
+        for (const auto& t : rep_t) with_pre.tracks.push_back(t), pre_tracks.push_back(t);
+        for (const auto& v : rep_v) with_pre.vias.push_back(v), pre_vias.push_back(v);
+        log(fmt("multi-channel replication: %d group%s, %d replica%s; %d nets replicated (%d tracks, %d vias), %d skipped by DRC",
+                rres.groups_found, rres.groups_found == 1 ? "" : "s", rres.replicas_found, rres.replicas_found == 1 ? "" : "s",
+                rres.nets_replicated, rres.tracks_added, rres.vias_added, rres.nets_skipped_drc));
+      } else {
+        log("multi-channel replication: no repeated isomorphic sub-circuits detected");
+      }
+    }
+    if (!pre_tracks.empty() || !pre_vias.empty()) route_board = &with_pre;
   }
   // Buses (doc 05 §38): the groups asked for, with the nets found for each, so a wrong pattern shows before routing.
   std::vector<route::BusGroup> bus_groups;
@@ -1612,7 +1708,13 @@ RouteJobResult run_route_job(RouteJob job) {
   // After-route passes (doc 05 §39). Each works on the routed copper as a transaction: its result is judged by
   // the number of unconnected items (after a refill when fills are soft or vias were added) and dropped if that
   // number went up.
-  nlohmann::json widen_summary, stitch_summary, octilinear_summary;
+  nlohmann::json widen_summary, stitch_summary, octilinear_summary, gloss_summary, power_via_summary, crosstalk_summary;
+  if (!pre_tracks.empty() || !pre_vias.empty()) {
+    // Restore original route_board and include pre-route copper in res.tracks/res.vias for post-route passes and output.
+    route_board = orig_route_board;
+    res.tracks.insert(res.tracks.begin(), pre_tracks.begin(), pre_tracks.end());
+    res.vias.insert(res.vias.begin(), pre_vias.begin(), pre_vias.end());
+  }
   bool plane_zones = false;
   for (const auto& z : route_board->zones) plane_zones = plane_zones || (!z.rule_area && z.net > 0);
   const bool si_stitch = job.si_rules && job.si_stitch && !critical.empty() && plane_zones && route_board->copper_count() > 1;
@@ -1654,11 +1756,32 @@ RouteJobResult run_route_job(RouteJob job) {
         wide_tracks += static_cast<std::size_t>(t.net) < wide_floor.size() && wide_floor[static_cast<std::size_t>(t.net)] > 0 && t.width > wide_floor[static_cast<std::size_t>(t.net)];
       log(fmt("power widths: %d tracks wider than their class, %d necks at pads", wide_tracks, necks));
     }
+    // Nets whose exact tuned geometry must not be altered by post-route cleanup passes (#60).
+    std::vector<model::NetId> protected_tuned_nets;
+    {
+      std::set<model::NetId> pset;
+      const drc::RuleEngine re(lb.board, rules);
+      auto pairs = opt.diff_pairs ? route::named_pairs(lb.board, re) : std::vector<std::pair<model::NetId, model::NetId>>{};
+      pairs.insert(pairs.end(), opt.pair_nets.begin(), opt.pair_nets.end());
+      for (const auto& [a, b2] : pairs) pset.insert(a), pset.insert(b2);
+      for (const auto& bg : bus_groups)
+        if (bg.skew_limit > 0) pset.insert(bg.members.begin(), bg.members.end());
+      for (const auto& xg : opt.xsignal_groups)
+        if (xg.skew_limit > 0) {
+          for (const auto& path : xg.members) pset.insert(path.nets.begin(), path.nets.end());
+        }
+      for (std::size_t ni = 1; ni < lb.board.nets.size(); ++ni) {
+        const auto nid = static_cast<model::NetId>(ni);
+        if (re.net_constraint(nid, "length") || re.net_constraint(nid, "skew")) pset.insert(nid);
+      }
+      protected_tuned_nets.assign(pset.begin(), pset.end());
+    }
     if (job.octilinear) {  // before widening: the doglegs are checked at the widths they were routed at, then widened like any track
       passes::OctilinearOptions oo;
       oo.soft_zones = opt.soft_zones;
       oo.work_limit = job.pass_work;
       oo.min_leg_widths = job.octilinear_min_leg;
+      oo.skip_nets = protected_tuned_nets;
       auto straight = res.tracks;
       const auto orr = passes::octilinear_tracks(*route_board, rules, straight, res.vias, oo);
       bool kept = orr.replaced > 0;
@@ -1669,6 +1792,65 @@ RouteJobResult run_route_job(RouteJob job) {
       octilinear_summary = {{"off_angle", orr.off_angle}, {"replaced", kept ? orr.replaced : 0}, {"no_room", orr.no_room}, {"short_leg", orr.short_leg},
                             {"acute", orr.acute}, {"checks", orr.checks}, {"kept", kept}};
       if (kept) res.tracks = std::move(straight);
+    }
+    if (job.gloss) {
+      passes::GlossOptions go;
+      go.soft_zones = opt.soft_zones;
+      go.work_limit = job.pass_work;
+      go.skip_nets = protected_tuned_nets;
+      auto gtracks = res.tracks;
+      auto gvias = res.vias;
+      const auto gr = passes::gloss_routes(*route_board, rules, gtracks, gvias, go);
+      const bool any_change = gr.vias_removed > 0 || gr.segments_merged > 0 || gr.jogs_straightened > 0 || gr.tracks_centered > 0;
+      bool kept = any_change;
+      if (kept) kept = no_worse(judge(res.tracks, res.vias, opt.soft_zones), judge(gtracks, gvias, opt.soft_zones));
+      log(fmt("gloss: %d vias removed (%d tracks moved layer), %d collinear merged, %d jogs straightened, %d tracks centered (%ld checks)%s%s",
+              gr.vias_removed, gr.tracks_moved_layer, gr.segments_merged, gr.jogs_straightened, gr.tracks_centered, gr.checks,
+              gr.out_of_work ? " (work budget used up)" : "",
+              any_change && !kept ? "; discarded: a net has more unconnected items with it" : ""));
+      gloss_summary = {{"vias_removed", kept ? gr.vias_removed : 0}, {"tracks_moved_layer", kept ? gr.tracks_moved_layer : 0},
+                       {"segments_merged", kept ? gr.segments_merged : 0}, {"jogs_straightened", kept ? gr.jogs_straightened : 0},
+                       {"tracks_centered", kept ? gr.tracks_centered : 0}, {"checks", gr.checks}, {"kept", kept}};
+      if (kept) {
+        res.tracks = std::move(gtracks);
+        res.vias = std::move(gvias);
+      }
+    }
+    if (job.power_vias && !net_current_map.empty()) {
+      passes::PowerViaOptions pvo;
+      pvo.via_current_a = job.via_current_a;
+      pvo.soft_zones = opt.soft_zones;
+      auto ptracks = res.tracks;
+      auto pvias = res.vias;
+      const auto pvr = passes::add_power_via_arrays(*route_board, rules, net_current_map, ptracks, pvias, pvo);
+      bool kept = pvr.vias_added > 0;
+      if (kept) kept = no_worse(judge(res.tracks, res.vias, opt.soft_zones), judge(ptracks, pvias, opt.soft_zones));
+      log(fmt("power vias: %d sites checked, %d augmented, +%d vias (+%d stubs), %d sites short%s",
+              pvr.sites_checked, pvr.sites_augmented, pvr.vias_added, pvr.stubs_added, pvr.sites_short,
+              pvr.vias_added > 0 && !kept ? "; discarded: a net has more unconnected items with it" : ""));
+      power_via_summary = {{"sites_checked", pvr.sites_checked}, {"sites_augmented", kept ? pvr.sites_augmented : 0},
+                           {"vias_added", kept ? pvr.vias_added : 0}, {"stubs_added", kept ? pvr.stubs_added : 0},
+                           {"sites_short", pvr.sites_short}, {"kept", kept}};
+      if (kept) {
+        res.tracks = std::move(ptracks);
+        res.vias = std::move(pvias);
+      }
+    }
+    if (job.crosstalk_audit) {
+      analysis::CrosstalkOptions xo;
+      xo.max_parallel_length = mm_to_nm(job.crosstalk_max_mm);
+      const auto cr = analysis::audit_crosstalk(*route_board, rules, res.tracks, xo);
+      crosstalk_summary = analysis::crosstalk_json(*route_board, cr);
+      log(fmt("crosstalk audit (3W, > %.2f mm): %zu finding%s across %d segment pairs",
+              job.crosstalk_max_mm, cr.findings.size(), cr.findings.size() == 1 ? "" : "s", cr.pairs_checked));
+      for (std::size_t fi = 0; fi < std::min<std::size_t>(cr.findings.size(), 5); ++fi) {
+        const auto& f = cr.findings[fi];
+        log(fmt("  3W violation: %s <-> %s on %s: %.2f mm parallel, min gap %.3f mm (< %.3f mm)",
+                lb.board.nets[static_cast<std::size_t>(f.net_a)].name.c_str(),
+                lb.board.nets[static_cast<std::size_t>(f.net_b)].name.c_str(),
+                lb.board.copper_name(f.layer).c_str(),
+                nm_to_mm(f.parallel_length), nm_to_mm(f.min_edge_gap), nm_to_mm(f.threshold_gap)));
+      }
     }
     if (job.widen_power) {
       if (opt.sink) opt.sink->publish(server::stage("widen", "begin", "power track widening"));
@@ -2175,6 +2357,9 @@ RouteJobResult run_route_job(RouteJob job) {
                                {"groups", std::move(xs_groups)}};
   }
   if (!octilinear_summary.is_null()) out.summary["octilinear"] = octilinear_summary;
+  if (!gloss_summary.is_null()) out.summary["gloss"] = gloss_summary;
+  if (!power_via_summary.is_null()) out.summary["power_vias"] = power_via_summary;
+  if (!crosstalk_summary.is_null()) out.summary["crosstalk"] = crosstalk_summary;
   if (!stitch_summary.is_null()) out.summary["stitch"] = stitch_summary;
   if (!pour_summary.is_null()) out.summary["pours"] = pour_summary;
   out.summary["copper_layers"] = lb.board.copper_count();

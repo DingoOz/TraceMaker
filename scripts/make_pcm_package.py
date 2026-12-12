@@ -32,7 +32,8 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN_DIR = os.path.join(ROOT, "kicad_plugin")
-PLUGIN_FILES = ["plugin.json", "tracemaker_route.py", "tracemaker_route_nets.py", "tracemaker_settings.py", "requirements.txt", "README.md",
+PLUGIN_FILES = ["plugin.json", "tracemaker_route.py", "tracemaker_route_nets.py", "tracemaker_route_region.py",
+                "tracemaker_dialog.py", "tracemaker_settings.py", "requirements.txt", "README.md",
                 "icons/tracemaker-24.png", "icons/tracemaker-48.png"]
 IDENTIFIER = "org.tracemaker.autoroute"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -60,10 +61,20 @@ def icon_png() -> bytes:
         return fh.read()
 
 
+def default_platform() -> str:
+    if sys.platform.startswith("linux"):
+        return "linux"
+    if sys.platform == "darwin":
+        return "macos"
+    if sys.platform in ("win32", "cygwin", "msys"):
+        return "windows"
+    return sys.platform
+
+
 def metadata(version: str, args) -> dict:
     v = {"version": version, "status": args.status, "kicad_version": "10.0", "runtime": "ipc"}
     if args.binary or args.module or args.place_binary:
-        v["platforms"] = ["linux"]  # bundled native code
+        v["platforms"] = [args.platform]  # bundled native code
     return {
         "$schema": "https://go.kicad.org/pcm/schemas/v2",
         "name": "TraceMaker",
@@ -110,8 +121,10 @@ def main() -> int:
     ap.add_argument("--status", default="testing", choices=["stable", "testing", "development", "deprecated"])
     ap.add_argument("--license", default="GPL-3.0-or-later", help="SPDX licence identifier (default GPL-3.0-or-later)")
     ap.add_argument("--author", help="author name (default: git user.name)")
-    ap.add_argument("--binary", help="bundle this tracemaker binary as plugins/bin/tracemaker (Linux only)")
-    ap.add_argument("--place-binary", help="bundle this tracemaker-place binary as plugins/bin/tracemaker-place (Linux only)")
+    ap.add_argument("--platform", default=default_platform(), choices=["linux", "macos", "windows"],
+                    help="target KiCad PCM platform when bundling native binaries (default: current OS)")
+    ap.add_argument("--binary", help="bundle this tracemaker binary as plugins/bin/tracemaker[.exe]")
+    ap.add_argument("--place-binary", help="bundle this tracemaker-place binary as plugins/bin/tracemaker-place[.exe]")
     ap.add_argument("--module", help="bundle this tracemaker Python module (.so) under plugins/lib/")
     ap.add_argument("--viewer", help="bundle this built viewer directory (viewer/dist) as plugins/share/tracemaker/viewer/")
     ap.add_argument("--strip", action="store_true", help="strip debug information from bundled binaries (needs `strip`)")
@@ -122,10 +135,11 @@ def main() -> int:
     for f in PLUGIN_FILES:
         with open(os.path.join(PLUGIN_DIR, f), "rb") as fh:
             entries[f"plugins/{f}"] = (fh.read(), 0o644)
+    exe_ext = ".exe" if args.platform == "windows" else ""
     if args.binary:
-        entries["plugins/bin/tracemaker"] = (read_native(args.binary, args.strip), 0o755)
+        entries[f"plugins/bin/tracemaker{exe_ext}"] = (read_native(args.binary, args.strip), 0o755)
     if args.place_binary:
-        entries["plugins/bin/tracemaker-place"] = (read_native(args.place_binary, args.strip), 0o755)
+        entries[f"plugins/bin/tracemaker-place{exe_ext}"] = (read_native(args.place_binary, args.strip), 0o755)
     if args.module:
         entries[f"plugins/lib/{os.path.basename(args.module)}"] = (read_native(args.module, args.strip), 0o755)
     if args.viewer:

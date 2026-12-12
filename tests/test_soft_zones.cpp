@@ -3,7 +3,7 @@
 // no target.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -49,7 +49,7 @@ const std::string kPlane = zone("In1.Cu", "(xy 2 2) (xy 28 2) (xy 28 18) (xy 2 1
 struct Files {
   fs::path dir, pcb;
   Files(const std::string& name, const std::string& board, const std::string& dru) {
-    dir = fs::temp_directory_path() / ("tmk_soft_zones_" + name + "_" + std::to_string(::getpid()));
+    dir = fs::temp_directory_path() / ("tmk_soft_zones_" + name + "_" + std::to_string(tmk::platform::current_pid()));
     fs::remove_all(dir);
     fs::create_directories(dir);
     pcb = dir / "b.kicad_pcb";

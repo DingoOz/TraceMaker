@@ -3,7 +3,7 @@
 // layer's profile width.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -65,7 +65,7 @@ std::string project(const std::string& severity) {
 
 struct Dir {
   fs::path dir;
-  explicit Dir(const std::string& name) : dir(fs::temp_directory_path() / ("tmk_tuning_" + name + "_" + std::to_string(::getpid()))) {
+  explicit Dir(const std::string& name) : dir(fs::temp_directory_path() / ("tmk_tuning_" + name + "_" + std::to_string(tmk::platform::current_pid()))) {
     fs::remove_all(dir);
     fs::create_directories(dir);
   }

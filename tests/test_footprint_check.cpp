@@ -5,7 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -129,7 +129,7 @@ bool has(const analysis::FootprintResult& r, const std::string& kind, const std:
 struct TempDir {
   fs::path path;
   TempDir() {
-    path = fs::temp_directory_path() / ("tm_fpcheck_" + std::to_string(::getpid()));
+    path = fs::temp_directory_path() / ("tm_fpcheck_" + std::to_string(tmk::platform::current_pid()));
     fs::remove_all(path);
     fs::create_directories(path);
   }

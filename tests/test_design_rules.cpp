@@ -3,7 +3,7 @@
 #include <catch2/catch_message.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -57,7 +57,7 @@ struct Files {
   fs::path dir, pcb;
   Files(const std::string& name, const std::string& board, const std::string& dru) {
     // Per process: several builds may run their tests at the same time.
-    dir = fs::temp_directory_path() / ("tmk_design_rules_" + name + "_" + std::to_string(::getpid()));
+    dir = fs::temp_directory_path() / ("tmk_design_rules_" + name + "_" + std::to_string(tmk::platform::current_pid()));
     fs::remove_all(dir);
     fs::create_directories(dir);
     pcb = dir / "b.kicad_pcb";

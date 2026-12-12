@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
 #include <tuple>
 
 #include "geom/shape.hpp"
@@ -81,9 +82,10 @@ OctilinearResult octilinear_tracks(const model::Board& board, const model::Desig
     return false;
   };
 
+  const std::set<model::NetId> skip(opt.skip_nets.begin(), opt.skip_nets.end());
   for (std::size_t i = 0; i < tracks.size(); ++i) {
     const auto t = tracks[i];
-    if (t.locked || t.a == t.b || !off_octilinear_segment(t.a, t.b)) continue;
+    if (t.locked || t.a == t.b || skip.count(t.net) > 0 || !off_octilinear_segment(t.a, t.b)) continue;
     ++res.off_angle;
     if (res.out_of_work) continue;
     const Coord dx = t.b.x - t.a.x, dy = t.b.y - t.a.y;

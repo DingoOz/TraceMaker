@@ -170,3 +170,18 @@ button { font: inherit; color: inherit; }
 .stall-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid #ff5d6c; }
 .stall-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5d6c; box-shadow: 0 0 10px #ff5d6c; }
 .stall-title { font-weight: 700; }
+
+/* Playback bar, minimap & click-a-net inspector */
+.playback-bar { position: absolute; left: 50%; bottom: calc(var(--gap) + 42px); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 12px; max-width: calc(100vw - 380px); }
+.pb-slider { width: 180px; accent-color: #5b9cf5; cursor: pointer; }
+.pb-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.pb-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 999px; }
+.pb-badge.live { background: rgba(95, 211, 141, 0.2); color: #5fd38d; }
+.pb-badge.paused { background: rgba(242, 184, 75, 0.22); color: #f2b84b; }
+.minimap { position: absolute; left: var(--gap); bottom: calc(var(--gap) + 42px); width: 190px; height: 128px; cursor: crosshair; }
+.net-inspect { border-left: 3px solid #5b9cf5; }
+.net-title { font-weight: 700; font-size: 13.5px; margin: 4px 0 6px; color: #dbe8ff; }
+.net-btns { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 760px) {
+  .playback-bar, .minimap { display: none; }
+}

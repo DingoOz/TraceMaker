@@ -2,7 +2,7 @@
 // tracks, 0.1 mm clearance, 0.3 mm vias. A via alone fits in the cell; a via with a track squeezed between it and a pad does not, wherever
 // it goes in the cell (diagonal 0.622 mm < 0.3 + 0.12 + 3 x 0.1); two tracks do not fit between two pads (0.44 mm < 2 x 0.12 + 3 x 0.1).
 #include <catch2/catch_test_macros.hpp>
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <cmath>
 #include <filesystem>
@@ -52,7 +52,7 @@ Cell make_cell() {
   p["obstacles"] = obstacles;
   p["connections"] = connections;
   const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_cut_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_cut_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   std::ofstream(dir / "b.kicad_pcb") << files.pcb;
   std::ofstream(dir / "b.kicad_pro") << files.pro;

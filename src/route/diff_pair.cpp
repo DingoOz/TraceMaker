@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
+#include <tuple>
+#include <map>
 
 #include "geom/shape.hpp"
 
@@ -152,6 +155,48 @@ std::vector<std::pair<NetId, NetId>> named_pairs(const model::Board& b, const dr
   for (std::size_t i = 1; i < b.nets.size(); ++i) {
     const auto n = static_cast<NetId>(i);
     if (const NetId q = re.dp_partner(n); q > 0 && re.dp_positive(n)) out.emplace_back(n, q);
+  }
+  return out;
+}
+
+std::vector<PairStub> find_pair_stubs(const model::Board& b, const std::vector<model::Track>& tracks,
+                                      const std::vector<model::Via>& vias, NetId a, NetId c) {
+  using Key = std::tuple<NetId, int, Coord, Coord>;
+  std::map<Key, int> deg;
+  std::map<Key, Coord> seg_len;
+  auto add_tr = [&](const model::Track& t) {
+    if (t.net != a && t.net != c) return;
+    const Coord L = static_cast<Coord>(std::llround(std::hypot(static_cast<double>(t.b.x - t.a.x), static_cast<double>(t.b.y - t.a.y))));
+    const Key ka{t.net, t.layer, t.a.x, t.a.y};
+    const Key kb{t.net, t.layer, t.b.x, t.b.y};
+    ++deg[ka];
+    ++deg[kb];
+    seg_len[ka] = L;
+    seg_len[kb] = L;
+  };
+  for (const auto& t : b.tracks) add_tr(t);
+  for (const auto& t : tracks) add_tr(t);
+
+  std::set<Key> anchored;
+  for (const auto& p : b.pads) {
+    if (p.net != a && p.net != c) continue;
+    for (int l = 0; l < b.copper_count(); ++l) {
+      if (p.copper & model::layer_bit(l)) anchored.insert({p.net, l, p.pos.x, p.pos.y});
+    }
+  }
+  auto add_via = [&](const model::Via& v) {
+    if (v.net != a && v.net != c) return;
+    for (int l = v.layer_top; l <= v.layer_bottom; ++l) anchored.insert({v.net, l, v.pos.x, v.pos.y});
+  };
+  for (const auto& v : b.vias) add_via(v);
+  for (const auto& v : vias) add_via(v);
+
+  std::vector<PairStub> out;
+  for (const auto& [k, d] : deg) {
+    if (d == 1 && !anchored.count(k)) {
+      const auto [net, layer, x, y] = k;
+      out.push_back({net, layer, {x, y}, seg_len[k]});
+    }
   }
   return out;
 }

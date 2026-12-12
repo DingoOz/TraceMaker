@@ -2,7 +2,7 @@
 // Rule fit (doc 20 §2.8, D194) and the chain measurement (doc 20 §2.9).
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -26,7 +26,7 @@ namespace {
 
 struct TempDir {
   fs::path dir;
-  TempDir() : dir(fs::temp_directory_path() / ("tm_fit_" + std::to_string(::getpid()))) { fs::create_directories(dir); }
+  TempDir() : dir(fs::temp_directory_path() / ("tm_fit_" + std::to_string(tmk::platform::current_pid()))) { fs::create_directories(dir); }
   ~TempDir() { fs::remove_all(dir); }
 };
 

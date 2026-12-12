@@ -169,6 +169,22 @@ struct RouteJob {
   // judged like the other passes (kept only if no net has more unconnected items). Off by default.
   bool octilinear = false;
   double octilinear_min_leg = 0.5;  // --octilinear-min-leg: shortest leg, in track widths (0 = any); 0.5 measured (bench/records/m23-e3)
+  // --gloss: post-route via reduction (redundant via pairs & THT-pad vias), jog straightening, and lateral channel centering.
+  bool gloss = false;
+  // --centerline-stubs (doc 18 G5): before routing, emit DRC-clean exact centerline escape stubs for tight fine-pitch SMD pads.
+  bool centerline_stubs = false;
+  // --replicate-channels (doc 18 C4): detect isomorphic repeated sub-circuits, route one template channel first, and replicate DRC-clean copper.
+  bool replicate_channels = false;
+  // --crosstalk-audit (doc 18 B4): report non-pair parallel runs closer than 3W for longer than crosstalk_max_mm.
+  bool crosstalk_audit = false;
+  double crosstalk_max_mm = 5.0;
+  // --fab-preset NAME: raise design rules to at least this fab house's DFM capability floor (e.g. jlcpcb-2l, pcbway-std, oshpark-4l).
+  std::string fab_preset;
+  // Current-aware power integrity: --net-current "PATTERN=AMPS", IPC-2221 sizing at temp_rise_c, and parallel power via arrays.
+  std::vector<std::string> net_currents;
+  double temp_rise_c = 10.0;
+  bool power_vias = false;
+  double via_current_a = 1.0;
   // --stitch-vias: "planes" (vias of a plane's net on a grid where its fills overlap on two or more layers),
   // "return" (a plane via near each via of the signals that need a reference plane: component rules of kind
   // reference_plane, and --stitch-return "PATTERN=PLANE_NET"), or "all". Empty = off.

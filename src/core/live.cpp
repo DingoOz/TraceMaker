@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/live.hpp"
+#include "core/platform.hpp"
 
-#include <sys/resource.h>
-#include <unistd.h>
+#if defined(_WIN32)
+#  include <psapi.h>
+#else
+#  include <sys/resource.h>
+#  include <unistd.h>
+#endif
 
 #include <chrono>
 #include <condition_variable>
@@ -80,16 +85,32 @@ std::string esc(const std::string& s) {
 double unix_now() { return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count(); }
 
 double cpu_seconds() {
+#if defined(_WIN32)
+  FILETIME create_t{}, exit_t{}, kernel_t{}, user_t{};
+  if (!::GetProcessTimes(::GetCurrentProcess(), &create_t, &exit_t, &kernel_t, &user_t)) return 0.0;
+  auto to_sec = [](const FILETIME& ft) {
+    const std::uint64_t ticks = (static_cast<std::uint64_t>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime;
+    return static_cast<double>(ticks) * 1e-7;
+  };
+  return to_sec(kernel_t) + to_sec(user_t);
+#else
   rusage u{};
   getrusage(RUSAGE_SELF, &u);
   return static_cast<double>(u.ru_utime.tv_sec + u.ru_stime.tv_sec) + 1e-6 * static_cast<double>(u.ru_utime.tv_usec + u.ru_stime.tv_usec);
+#endif
 }
 
 long rss_kb() {
+#if defined(_WIN32)
+  PROCESS_MEMORY_COUNTERS pmc{};
+  if (::K32GetProcessMemoryInfo(::GetCurrentProcess(), &pmc, sizeof pmc)) return static_cast<long>(pmc.WorkingSetSize / 1024);
+  return 0;
+#else
   std::ifstream f("/proc/self/statm");
   long pages = 0, resident = 0;
   f >> pages >> resident;
   return resident * (sysconf(_SC_PAGESIZE) / 1024);
+#endif
 }
 
 // Field 22 of /proc/self/stat: when the process started (clock ticks since boot). The page uses it to tell this process from a
@@ -201,6 +222,7 @@ fs::path live_dir() {
   if (const char* d = std::getenv("TM_LIVE_DIR"); d && *d) return d;
   if (const char* x = std::getenv("XDG_CACHE_HOME"); x && *x) return fs::path(x) / "tracemaker" / "live";
   if (const char* h = std::getenv("HOME"); h && *h) return fs::path(h) / ".cache" / "tracemaker" / "live";
+  if (const char* l = std::getenv("LOCALAPPDATA"); l && *l) return fs::path(l) / "tracemaker" / "live";
   return {};
 }
 
@@ -232,14 +254,14 @@ void start(int argc, char** argv) {
   if (dir.empty() || (fs::create_directories(dir, ec), ec)) return;
   prune(dir);
   g = new State;
-  g->pid = static_cast<int>(::getpid());
+  g->pid = tmk::platform::current_pid();
   g->path = (dir / (std::to_string(g->pid) + ".json")).string();
   g->tmp = g->path + ".tmp";
   g->proc_start = proc_start_ticks();
   g->started = unix_now();
   g->t0 = std::chrono::steady_clock::now();
   g->cwd = fs::current_path(ec).string();
-  g->exe = fs::read_symlink("/proc/self/exe", ec).string();
+  g->exe = tmk::platform::executable_path().string();
   g->argv_json = "[";
   for (int i = 0; i < argc; ++i) g->argv_json += (i ? "," : "") + esc(argv[i]);
   g->argv_json += "]";

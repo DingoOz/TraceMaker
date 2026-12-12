@@ -3,7 +3,7 @@
 // refilled around as its zone filler does. KiCad's verdicts on such vias are in the rule parity corpus (via_unused_layers).
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <cmath>
 #include <filesystem>
@@ -46,7 +46,7 @@ struct Loaded {
 };
 
 Loaded load(const std::string& name, const std::string& text) {
-  const fs::path dir = fs::temp_directory_path() / ("tmk_flash_" + name + "_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tmk_flash_" + name + "_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << text;

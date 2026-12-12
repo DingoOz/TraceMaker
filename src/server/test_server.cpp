@@ -13,7 +13,7 @@
 #include <set>
 #include <thread>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <boost/asio.hpp>
 #include <boost/beast.hpp>
@@ -175,7 +175,7 @@ TEST_CASE("board snapshot of pic_programmer has the board's objects", "[server]"
 }
 
 TEST_CASE("viewer server serves files, streams snapshot then deltas, shuts down", "[server]") {
-  const auto dir = std::filesystem::temp_directory_path() / ("tm_server_test_" + std::to_string(::getpid()));
+  const auto dir = std::filesystem::temp_directory_path() / ("tm_server_test_" + std::to_string(tmk::platform::current_pid()));
   std::filesystem::create_directories(dir / "assets");
   std::ofstream(dir / "index.html") << "<!doctype html><title>viewer</title>";
   std::ofstream(dir / "assets" / "app.js") << "console.log(1)";
@@ -316,7 +316,7 @@ server::ServerOptions test_options(const std::filesystem::path& dir, const std::
 }
 
 struct WebDir {
-  std::filesystem::path dir = std::filesystem::temp_directory_path() / ("tm_server_auth_" + std::to_string(::getpid()));
+  std::filesystem::path dir = std::filesystem::temp_directory_path() / ("tm_server_auth_" + std::to_string(tmk::platform::current_pid()));
   WebDir() {
     std::filesystem::create_directories(dir / "assets");
     std::ofstream(dir / "index.html") << "<!doctype html><title>viewer</title>";
@@ -329,16 +329,16 @@ struct WebDir {
 
 TEST_CASE("the viewer is found through TM_VIEW_DIR when it holds an index.html, and the variable is ignored when it does not", "[server]") {
   WebDir w;  // a directory with an index.html
-  const auto empty = std::filesystem::temp_directory_path() / ("tm_view_empty_" + std::to_string(::getpid()));
+  const auto empty = std::filesystem::temp_directory_path() / ("tm_view_empty_" + std::to_string(tmk::platform::current_pid()));
   std::filesystem::create_directories(empty);
   const char* before = std::getenv("TM_VIEW_DIR");
   const std::string saved = before != nullptr ? before : "";
-  ::setenv("TM_VIEW_DIR", w.dir.c_str(), 1);
+  tmk::platform::set_env("TM_VIEW_DIR", w.dir.string().c_str());
   CHECK(server::default_web_root() == w.dir.string());
-  ::setenv("TM_VIEW_DIR", empty.c_str(), 1);
+  tmk::platform::set_env("TM_VIEW_DIR", empty.string().c_str());
   CHECK(server::default_web_root() != empty.string());  // no index.html there: the next candidate is used
-  if (before != nullptr) ::setenv("TM_VIEW_DIR", saved.c_str(), 1);
-  else ::unsetenv("TM_VIEW_DIR");
+  if (before != nullptr) tmk::platform::set_env("TM_VIEW_DIR", saved.c_str());
+  else tmk::platform::unset_env("TM_VIEW_DIR");
   std::filesystem::remove_all(empty);
 }
 
@@ -525,14 +525,14 @@ TEST_CASE("viewer server: what the review of the first version found", "[server]
   }
   // The default host follows TM_VIEW_HOST.
   {
-    ::setenv("TM_VIEW_HOST", "0.0.0.0", 1);
+    tmk::platform::set_env("TM_VIEW_HOST", "0.0.0.0");
     CHECK(server::default_host() == "0.0.0.0");
     CHECK(server::ServerOptions{}.host == "0.0.0.0");
-    ::unsetenv("TM_VIEW_HOST");
+    tmk::platform::unset_env("TM_VIEW_HOST");
     CHECK(server::default_host() == "127.0.0.1");
-    ::setenv("TM_VIEW_HOST", "", 1);
+    tmk::platform::set_env("TM_VIEW_HOST", "");
     CHECK(server::default_host() == "127.0.0.1");  // an empty value is no value
-    ::unsetenv("TM_VIEW_HOST");
+    tmk::platform::unset_env("TM_VIEW_HOST");
   }
 }
 

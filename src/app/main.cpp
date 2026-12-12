@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // tracemaker: command-line front end. Subcommands grow with the roadmap (route, place, bench, serve, replay).
 #include <CLI/CLI.hpp>
-#include <fcntl.h>
-#include <sys/wait.h>
-#include <unistd.h>
+#if !defined(_WIN32)
+#  include <fcntl.h>
+#  include <sys/wait.h>
+#  include <unistd.h>
+#endif
+#include "core/platform.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -29,8 +32,10 @@
 #include "core/rng.hpp"
 #include "crules/engine.hpp"
 #include "drc/drc.hpp"
+#include "drc/fab_presets.hpp"
 #include "drc/refill.hpp"
 #include "io/kicad/project_reader.hpp"
+#include "io/kicad/sch_backannotate.hpp"
 #include "io/srj/srj.hpp"
 #include "route/layer_limits.hpp"
 #include "route/router.hpp"
@@ -756,6 +761,11 @@ std::vector<tmk::app::tui::Field> tui_fields(CLI::App& cmd) {
 // What the command-line parser says about `args` (subcommand first), without touching this process: the variables
 // the options are bound to keep their defaults for the run that may follow. Empty if the arguments parse.
 std::string cli_check(CLI::App& app, const std::vector<std::string>& args) {
+#if defined(_WIN32)
+  (void)app;
+  (void)args;
+  return {};
+#else
   int fd[2];
   if (::pipe(fd) != 0) return {};
   std::fflush(nullptr);
@@ -789,6 +799,7 @@ std::string cli_check(CLI::App& app, const std::vector<std::string>& args) {
   for (char& c : msg)
     if (c == '\n') c = ' ';
   return msg;
+#endif
 }
 
 // The arguments an options file stands for (`route --config`, doc 02 §2.1): one `name = value` per line. An option
@@ -829,7 +840,13 @@ std::vector<std::string> config_args(CLI::App& cmd, const std::string& path) {
 // user asked for, if any.
 // Starts `tracemaker route ARGS` in a process of its own (two forks: it is no child of the screen, which may end first),
 // in `dir` when given, with its output going to `log`. Returns the pid of the route process, or -1.
-pid_t start_route_in_background(const std::vector<std::string>& args, const std::string& dir, const std::string& log) {
+int start_route_in_background(const std::vector<std::string>& args, const std::string& dir, const std::string& log) {
+#if defined(_WIN32)
+  (void)args;
+  (void)dir;
+  (void)log;
+  return -1;
+#else
   int fd[2];
   if (::pipe(fd) != 0) return -1;
   const pid_t first = ::fork();
@@ -852,7 +869,8 @@ pid_t start_route_in_background(const std::vector<std::string>& args, const std:
     std::vector<char*> av;
     for (auto& a : all) av.push_back(a.data());
     av.push_back(nullptr);
-    ::execv("/proc/self/exe", av.data());
+    const std::string self = tmk::platform::executable_path().string();
+    ::execv(self.empty() ? "/proc/self/exe" : self.c_str(), av.data());
     ::_exit(127);
   }
   ::close(fd[1]);
@@ -861,7 +879,8 @@ pid_t start_route_in_background(const std::vector<std::string>& args, const std:
   ::close(fd[0]);
   int st = 0;
   ::waitpid(first, &st, 0);
-  return pid;
+  return static_cast<int>(pid);
+#endif
 }
 
 int cmd_tui(CLI::App& app, CLI::App& route, const std::string& board, const std::string& out, const std::string& config,
@@ -985,7 +1004,7 @@ int cmd_tui(CLI::App& app, CLI::App& route, const std::string& board, const std:
       for (const auto& f : m.fields())
         if (f.arg == "--output") output = f.value;
       const std::string log = (output.empty() ? std::string("tracemaker-route") : output) + ".log";
-      const pid_t pid = start_route_in_background(m.args(), dir, log);
+      const int pid = start_route_in_background(m.args(), dir, log);
       jobs_status = pid > 0 ? "started route as pid " + std::to_string(pid) + ", its output in " + (dir.empty() ? log : (fs::path(dir) / log).string())
                             : std::string("cannot start the route process");
       std::fprintf(stderr, "%s\n%s\n", m.command_line().c_str(), jobs_status.c_str());
@@ -1529,6 +1548,30 @@ static int run_main(int argc, char** argv) {
                   "allows and no corner turns acute (doc 05 §80)");
   route->add_option("--octilinear-min-leg", r_job.octilinear_min_leg, "With --octilinear: the shortest leg a dogleg may have, in track widths (default 0.5; 0 = any)")
       ->check(CLI::Range(0.0, 20.0));
+  route->add_flag("--gloss", r_job.gloss,
+                  "After routing: eliminate redundant via pairs and THT-pad vias by layer pushing, merge collinear segments, straighten octilinear jogs, "
+                  "and center axis-aligned tracks in their channels (exact DRC checked)");
+  route->add_flag("--centerline-stubs", r_job.centerline_stubs,
+                  "Before routing: emit DRC-clean exact centerline escape stubs out of tight fine-pitch SMD pads with zero lateral slack");
+  route->add_flag("--replicate-channels", r_job.replicate_channels,
+                  "Before routing: detect repeated isomorphic sub-circuits, route the template channel first, and replicate DRC-clean copper onto replicas");
+  route->add_flag("--crosstalk-audit", r_job.crosstalk_audit,
+                  "After routing: run a geometric 3W parallel-run crosstalk audit and include findings in the summary/log");
+  route->add_option("--crosstalk-max-mm", r_job.crosstalk_max_mm,
+                    "With --crosstalk-audit: flag accumulated parallel runs closer than 3W longer than this (mm, default 5.0)")
+      ->check(CLI::NonNegativeNumber);
+  route->add_option("--net-current", r_job.net_currents,
+                    "Current-aware power sizing as PATTERN=AMPS (e.g. '+5V=3.0'); computes IPC-2221 trace width from stackup copper weight (repeatable)");
+  route->add_option("--temp-rise-c", r_job.temp_rise_c,
+                    "Allowed temperature rise (deg C, default 10) used with --net-current IPC-2221 trace sizing")
+      ->check(CLI::Range(0.5, 100.0));
+  route->add_flag("--power-vias", r_job.power_vias,
+                  "With --net-current: add DRC-clean parallel via arrays at high-current layer transitions exceeding --via-current-a");
+  route->add_option("--via-current-a", r_job.via_current_a,
+                    "Rated current per via in Amps (default 1.0) for --power-vias parallel via arrays")
+      ->check(CLI::PositiveNumber);
+  route->add_option("--fab-preset", r_job.fab_preset,
+                    "Apply a fab-house DFM capability floor before routing (e.g. jlcpcb-2l, jlcpcb-4l, pcbway-std, oshpark-4l; see `tracemaker dfm --list`)");
   route->add_option("--widen-net", r_job.widen_nets, "With --widen-power: target width for nets as PATTERN=WIDTH_MM, e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)");
   route->add_option("--stitch-vias", r_job.stitch_vias,
                     "After routing: add stitching vias. planes: vias of a plane's net on a grid where its fills overlap on two or more layers; "
@@ -1773,6 +1816,24 @@ static int run_main(int argc, char** argv) {
   bool t_jobs = false;
   tui->add_flag("--jobs", t_jobs, "Open on the jobs screen: this user's route runs, what each has left, its options and what to change on a rerun");
 
+  auto* backann_cmd = app.add_subcommand("backannotate", "Back-annotate pin swaps from --swap-report JSON into KiCad schematic (.kicad_sch) files losslessly");
+  std::string ba_report;
+  std::vector<std::string> ba_schs;
+  bool ba_dry_run = false, ba_json = false;
+  backann_cmd->add_option("swap_report", ba_report, "Swap report JSON written by `route --swap-report`")->required();
+  backann_cmd->add_option("schematics", ba_schs, "One or more .kicad_sch files to update in place")->required();
+  backann_cmd->add_flag("--dry-run", ba_dry_run, "Compute and print what would change without modifying any file");
+  backann_cmd->add_flag("--json", ba_json, "Print summary as JSON");
+
+  auto* dfm_cmd = app.add_subcommand("dfm", "Audit a board against a fab-house DFM capability preset (JLCPCB, PCBWay, OSH Park, Eurocircuits)");
+  std::string dfm_board;
+  std::string dfm_preset = "jlcpcb-2l";
+  bool dfm_list = false, dfm_json = false;
+  dfm_cmd->add_option("board", dfm_board, "Input .kicad_pcb file");
+  dfm_cmd->add_option("--preset", dfm_preset, "Fab preset id (default jlcpcb-2l; see --list)");
+  dfm_cmd->add_flag("--list", dfm_list, "List all built-in fab-house presets and their minimum capabilities");
+  dfm_cmd->add_flag("--json", dfm_json, "Print report as JSON");
+
   CLI11_PARSE(app, argc, argv);
   if (*tui) {
     // The screen ends in a `route` run, a printed command or nothing. A run goes through the parser again, exactly
@@ -1869,6 +1930,69 @@ static int run_main(int argc, char** argv) {
       const auto j = tmk::app::classify_open_connections(ca_board, ca_opt, true);
       if (!ca_json.empty()) std::ofstream(ca_json) << j.dump(1) << "\n";
       return 0;
+    }
+    if (*backann_cmd) {
+      const auto swaps = tmk::io::kicad::read_swap_report(ba_report);
+      const auto r = tmk::io::kicad::backannotate_schematics(ba_schs, swaps, ba_dry_run);
+      if (ba_json) {
+        nlohmann::json j = {{"applied_label_swaps", r.applied_label_swaps},
+                            {"applied_passive_flips", r.applied_passive_flips},
+                            {"applied", r.applied},
+                            {"skipped", r.skipped},
+                            {"modified_files", r.modified_files},
+                            {"dry_run", ba_dry_run}};
+        std::printf("%s\n", j.dump(2).c_str());
+      } else {
+        std::printf("backannotate%s: %d label swap(s), %d passive flip(s), %zu skipped, %zu file(s) %s\n",
+                    ba_dry_run ? " (dry-run)" : "", r.applied_label_swaps, r.applied_passive_flips, r.skipped.size(),
+                    r.modified_files.size(), ba_dry_run ? "would be modified" : "modified");
+        for (const auto& s : r.applied) std::printf("  applied: %s\n", s.c_str());
+        for (const auto& s : r.skipped) std::printf("  skipped: %s\n", s.c_str());
+      }
+      return 0;
+    }
+    if (*dfm_cmd) {
+      if (dfm_list) {
+        if (dfm_json) {
+          nlohmann::json arr = nlohmann::json::array();
+          for (const auto& p : tmk::drc::all_fab_presets()) {
+            arr.push_back({{"id", p.id}, {"name", p.name}, {"description", p.description},
+                           {"min_track_mm", tmk::nm_to_mm(p.min_track_width)}, {"min_clearance_mm", tmk::nm_to_mm(p.min_clearance)},
+                           {"min_via_mm", tmk::nm_to_mm(p.min_via_diameter)}, {"min_drill_mm", tmk::nm_to_mm(p.min_via_drill)},
+                           {"min_annular_mm", tmk::nm_to_mm(p.min_annular_width)}, {"min_hole_clearance_mm", tmk::nm_to_mm(p.min_hole_clearance)},
+                           {"min_edge_mm", tmk::nm_to_mm(p.min_edge_clearance)}});
+          }
+          std::printf("%s\n", arr.dump(2).c_str());
+        } else {
+          std::printf("%-16s  %-28s  track   clear   via/drill   annular  edge\n", "Preset", "Fab / Tier");
+          for (const auto& p : tmk::drc::all_fab_presets()) {
+            std::printf("%-16s  %-28s  %.3f   %.3f   %.3f/%.3f  %.3f    %.3f mm\n",
+                        p.id.c_str(), p.name.c_str(), tmk::nm_to_mm(p.min_track_width), tmk::nm_to_mm(p.min_clearance),
+                        tmk::nm_to_mm(p.min_via_diameter), tmk::nm_to_mm(p.min_via_drill),
+                        tmk::nm_to_mm(p.min_annular_width), tmk::nm_to_mm(p.min_edge_clearance));
+          }
+        }
+        return 0;
+      }
+      if (dfm_board.empty()) throw std::invalid_argument("dfm: give a .kicad_pcb file, or pass --list");
+      const auto* fp = tmk::drc::find_fab_preset(dfm_preset);
+      if (!fp) {
+        std::string valid;
+        for (const auto& p : tmk::drc::all_fab_presets()) valid += (valid.empty() ? "" : ", ") + p.id;
+        throw std::invalid_argument("dfm: unknown preset '" + dfm_preset + "' (valid: " + valid + ")");
+      }
+      const auto lb = tmk::io::read_board_file(dfm_board);
+      const auto rules = tmk::io::read_design_rules(dfm_board);
+      const auto dfm_rep = tmk::drc::check_fab_dfm(lb.board, rules, *fp);
+      if (dfm_json) {
+        std::printf("%s\n", tmk::drc::fab_dfm_json(dfm_rep, *fp).dump(2).c_str());
+      } else {
+        std::printf("dfm (%s — %s): %s (%d violation%s, %d unconnected)\n",
+                    fp->id.c_str(), fp->name.c_str(), dfm_rep.violations == 0 ? "PASS" : "FAIL",
+                    dfm_rep.violations, dfm_rep.violations == 1 ? "" : "s", dfm_rep.unconnected);
+        for (const auto& [t, c] : dfm_rep.by_type) std::printf("  %s: %d\n", t.c_str(), c);
+      }
+      return dfm_rep.violations == 0 ? 0 : 2;
     }
     if (*dbg) return cmd_debug_pad(d_board, d_ref, d_num, d_pitch, d_radius, d_width, d_via);
     if (*drc) return cmd_drc(drc_path, drc_json, static_cast<tmk::Coord>(drc_eps_um * 1000.0), drc_linear_zones, drc_refill);

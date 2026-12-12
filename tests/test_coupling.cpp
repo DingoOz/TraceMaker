@@ -3,7 +3,7 @@
 // the board. The DRC's verdicts on whole boards are in the rule parity corpus (tests/integration/rule_parity, cases diff_pair_*).
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <cstdlib>
 #include <filesystem>
@@ -110,7 +110,7 @@ int gap_errors(const model::Board& b, const model::DesignRules& r) {
 }  // namespace
 
 TEST_CASE("route: a pair under a gap rule is not left coupled out of range", "[coupling][route]") {
-  const fs::path dir = fs::temp_directory_path() / ("tmk_coupling_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tmk_coupling_" + std::to_string(tmk::platform::current_pid()));
   fs::remove_all(dir);
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb", out = dir / "out.kicad_pcb";
@@ -141,7 +141,7 @@ TEST_CASE("route: a pair under a gap rule is not left coupled out of range", "[c
 TEST_CASE("coupling: tracks of a tuning pattern are not coupled", "[drc][coupling]") {
   // D_P and D_N run parallel 1.75 mm apart, out of a 0.15-0.25 mm gap rule. Made members of a tuning pattern, KiCad leaves the tracks
   // out of the coupling test (isInTuningPattern); members of a plain group are still tested.
-  const fs::path dir = fs::temp_directory_path() / ("tmk_tuning_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tmk_tuning_" + std::to_string(tmk::platform::current_pid()));
   fs::remove_all(dir);
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";

@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXED_TIME = 1767225600  # 2026-01-01T00:00:00Z
@@ -55,11 +56,30 @@ def glibc_floor(binary: str) -> str:
 
 
 def install_text(version: str, glibc: str, os_name: str, arch: str) -> str:
+    if os_name == "linux":
+        runtime_note = (
+            f"Nothing else is needed: the programs carry their own C++ runtime, SQLite and zstd. "
+            f"They need glibc {glibc} or newer; `ldd --version` shows yours.\n"
+            f"Tried: Ubuntu 24.04, Debian 13 and the current Fedora run them; Debian 12 (glibc 2.36) does not."
+        )
+        path_cmd = '  export PATH="$PWD/bin:$PATH"'
+        out_path = "/tmp/routed.kicad_pcb"
+    elif os_name == "macos":
+        runtime_note = (
+            "Built for Apple Silicon macOS with Metal GPU acceleration for cost-to-go fields (CPU fallback included)."
+        )
+        path_cmd = '  export PATH="$PWD/bin:$PATH"'
+        out_path = "/tmp/routed.kicad_pcb"
+    else:
+        runtime_note = (
+            "Built natively for Windows x86_64 (CPU-only, static runtime)."
+        )
+        path_cmd = r'  set PATH=%CD%\bin;%PATH%'
+        out_path = r"%TEMP%\routed.kicad_pcb"
     return f"""TraceMaker {version} ({os_name} {arch})
 
-This archive holds the command line tools, the live viewer, an example board and the agent skills. Nothing else is needed:
-the programs carry their own C++ runtime, SQLite and zstd. They need glibc {glibc} or newer; `ldd --version` shows yours.
-Tried: Ubuntu 24.04, Debian 13 and the current Fedora run them; Debian 12 (glibc 2.36) does not, and older systems have older glibc still.
+This archive holds the command line tools, the live viewer, an example board and the agent skills.
+{runtime_note}
 
   bin/tracemaker          route, check (DRC), inspect, session (for agents) ... : `tracemaker --help`
   bin/tracemaker-place    placement
@@ -70,11 +90,11 @@ Tried: Ubuntu 24.04, Debian 13 and the current Fedora run them; Debian 12 (glibc
 
 Try it:
 
-  export PATH="$PWD/bin:$PATH"
+{path_cmd}
   tracemaker version
-  tracemaker route share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb -o /tmp/routed.kicad_pcb \\
+  tracemaker route share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb -o {out_path} \\
       --soft-zones --via-in-pad --keep-vias-off-pads --first-nets XIN,XOUT --work 3000000 --variants 4 --no-gpu
-  tracemaker drc /tmp/routed.kicad_pcb
+  tracemaker drc {out_path}
 
 (A board's .kicad_pro, next to the .kicad_pcb, gives the design rules: copy it beside the output.)
 
@@ -84,6 +104,27 @@ carries its own copy of bin/tracemaker.
 
 Licence: GPL-3.0-or-later (share/doc/tracemaker/LICENSE; third-party notices in NOTICE).
 """
+
+
+def make_zip(stage: str, top: str, path: str, extra: dict[str, bytes]) -> None:
+    entries: list[tuple[str, str]] = []
+    for dirpath, _, files in os.walk(stage):
+        for f in files:
+            full = os.path.join(dirpath, f)
+            entries.append((os.path.relpath(full, stage).replace(os.sep, "/"), full))
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        for rel, full in sorted(entries):
+            info = zipfile.ZipInfo(f"{top}/{rel}", (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            mode = 0o755 if os.access(full, os.X_OK) else 0o644
+            info.external_attr = (0o100000 | mode) << 16
+            with open(full, "rb") as fh:
+                z.writestr(info, fh.read())
+        for rel, data in sorted(extra.items()):
+            info = zipfile.ZipInfo(f"{top}/{rel}", (2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = (0o100000 | 0o644) << 16
+            z.writestr(info, data)
 
 
 def add_file(tar: tarfile.TarFile, name: str, data: bytes, mode: int) -> None:
@@ -122,42 +163,53 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "release-files"))
     ap.add_argument("--version", help="release version (default: the CMake project version)")
-    ap.add_argument("--skip-build", action="store_true", help="use the existing build/dist")
+    ap.add_argument("--preset", help="CMake configure/build preset (default: dist on Linux, macos-dist on macOS, windows-dist on Windows)")
+    ap.add_argument("--skip-build", action="store_true", help="use the existing build/<preset>")
     ap.add_argument("--build-viewer", action="store_true", help="npm ci && npm run build in viewer/ first")
     args = ap.parse_args()
     version = args.version or project_version()
-    os_name = {"linux": "linux", "darwin": "macos"}.get(sys.platform, sys.platform)
+    os_name = {"linux": "linux", "darwin": "macos", "win32": "windows", "msys": "windows", "cygwin": "windows"}.get(sys.platform, sys.platform)
     arch = {"x86_64": "x86_64", "AMD64": "x86_64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine(), platform.machine())
+    preset = args.preset or {"linux": "dist", "macos": "macos-dist", "windows": "windows-dist"}.get(os_name, "dist")
+    exe_ext = ".exe" if os_name == "windows" else ""
 
     viewer = os.path.join(ROOT, "viewer")
     if args.build_viewer:
-        run(["npm", "ci", "--no-audit", "--no-fund"], cwd=viewer)
-        run(["npm", "run", "build"], cwd=viewer)
+        npm = "npm.cmd" if os_name == "windows" else "npm"
+        run([npm, "ci", "--no-audit", "--no-fund"], cwd=viewer)
+        run([npm, "run", "build"], cwd=viewer)
     if not os.path.isfile(os.path.join(viewer, "dist", "index.html")):
         sys.exit("viewer/dist/index.html is missing: run with --build-viewer (needs node and npm)")
     if not args.skip_build:
-        run(["cmake", "--preset", "dist"], cwd=ROOT)
-        run(["cmake", "--build", "--preset", "dist"], cwd=ROOT)
+        run(["cmake", "--preset", preset], cwd=ROOT)
+        run(["cmake", "--build", "--preset", preset], cwd=ROOT)
 
     os.makedirs(args.out, exist_ok=True)
     top = f"tracemaker-{version}-{os_name}-{arch}"
     with tempfile.TemporaryDirectory(dir=os.path.join(ROOT, "build")) as tmp:
         stage = os.path.join(tmp, top)
-        run(["cmake", "--install", os.path.join(ROOT, "build", "dist"), "--prefix", stage, "--strip"], cwd=ROOT)
-        binary = os.path.join(stage, "bin", "tracemaker")
+        run(["cmake", "--install", os.path.join(ROOT, "build", preset), "--prefix", stage, "--strip"], cwd=ROOT)
+        binary = os.path.join(stage, "bin", f"tracemaker{exe_ext}")
+        place_binary = os.path.join(stage, "bin", f"tracemaker-place{exe_ext}")
         glibc = glibc_floor(binary) if os_name == "linux" else "n/a"
-        tarball = os.path.join(args.out, f"{top}.tar.gz")
-        make_tarball(stage, top, tarball, {"INSTALL.txt": install_text(version, glibc, os_name, arch).encode()})
+        extra = {"INSTALL.txt": install_text(version, glibc, os_name, arch).encode()}
+        if os_name == "windows":
+            archive = os.path.join(args.out, f"{top}.zip")
+            make_zip(stage, top, archive, extra)
+        else:
+            archive = os.path.join(args.out, f"{top}.tar.gz")
+            make_tarball(stage, top, archive, extra)
         pcm_dir = os.path.join(tmp, "pcm")
-        run([sys.executable, os.path.join(ROOT, "scripts", "make_pcm_package.py"), "--out", pcm_dir, "--version", version, "--binary", binary, "--place-binary", os.path.join(stage, "bin", "tracemaker-place"),
+        run([sys.executable, os.path.join(ROOT, "scripts", "make_pcm_package.py"), "--out", pcm_dir, "--version", version,
+             "--platform", os_name, "--binary", binary, "--place-binary", place_binary,
              "--viewer", os.path.join(stage, "share", "tracemaker", "viewer")], cwd=ROOT)
         pcm = os.path.join(args.out, f"tracemaker-{version}-pcm-{os_name}-{arch}.zip")
         shutil.copy(os.path.join(pcm_dir, f"tracemaker-{version}.zip"), pcm)
     with open(os.path.join(args.out, "SHA256SUMS"), "w") as f:
-        for p in (tarball, pcm):
+        for p in (archive, pcm):
             f.write(f"{sha256(p)}  {os.path.basename(p)}\n")
     print(f"glibc floor of the binary: {glibc}")
-    for p in (tarball, pcm):
+    for p in (archive, pcm):
         print(f"{p}  {os.path.getsize(p) / 1e6:.1f} MB")
     return 0
 

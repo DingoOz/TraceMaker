@@ -4,7 +4,7 @@
 // with, and both transports answer a bad request instead of failing.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -57,7 +57,7 @@ struct TestBoard {
     p["obstacles"] = obstacles;
     p["connections"] = connections;
     const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-    dir = fs::temp_directory_path() / ("tm_session_test_" + std::to_string(::getpid()) + "_" + std::to_string(counter++));
+    dir = fs::temp_directory_path() / ("tm_session_test_" + std::to_string(tmk::platform::current_pid()) + "_" + std::to_string(counter++));
     fs::create_directories(dir);
     pcb = (dir / "b.kicad_pcb").string();
     std::ofstream(pcb) << files.pcb;

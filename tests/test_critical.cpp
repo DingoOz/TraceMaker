@@ -3,7 +3,7 @@
 // it off when it is not asked for. The boards are built here: an SRJ problem for the pads and rules, a zone with a split in it written on top.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -94,7 +94,7 @@ Loaded make_board(const std::vector<Pad>& pads, const std::vector<std::vector<st
     z << ")\n";
     pcb.insert(pcb.rfind(')'), z.str());
   }
-  const fs::path dir = fs::temp_directory_path() / ("tm_critical_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_critical_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path f = dir / "b.kicad_pcb";
   std::ofstream(f) << pcb;
@@ -336,7 +336,7 @@ TEST_CASE("critical: critical nets are routed before the others, tier by tier", 
   p["obstacles"] = ob;
   p["connections"] = cn;
   const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_critical_order_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_critical_order_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   std::ofstream(dir / "b.kicad_pcb") << files.pcb;
   std::ofstream(dir / "b.kicad_pro") << files.pro;

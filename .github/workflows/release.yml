@@ -52,8 +52,81 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: release-files
+          name: release-files-linux
           path: release-files/*
+          if-no-files-found: error
+
+  package-macos:
+    name: Build the release files (macOS arm64, Metal)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Install build dependencies
+        run: brew install cmake ninja eigen cli11 nlohmann-json zstd boost sqlite node
+
+      - uses: actions/checkout@v4
+
+      - name: Configure and build
+        run: |
+          cmake --preset macos-dist -DCMAKE_PREFIX_PATH="$(brew --prefix)"
+          cmake --build --preset macos-dist
+          python3 scripts/make_release.py --build-viewer --preset macos-dist --skip-build --out release-files-macos
+
+      - name: Smoke test bundled binary
+        run: |
+          tar -xzf release-files-macos/tracemaker-*-macos-arm64.tar.gz -C /tmp
+          DIR=$(ls -d /tmp/tracemaker-*-macos-arm64)
+          "$DIR/bin/tracemaker" version
+          "$DIR/bin/tracemaker" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o /tmp/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files-macos
+          path: release-files-macos/*
+          if-no-files-found: error
+
+  package-windows:
+    name: Build the release files (Windows x86_64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-eigen3
+            mingw-w64-ucrt-x86_64-nlohmann-json
+            mingw-w64-ucrt-x86_64-cli11
+            mingw-w64-ucrt-x86_64-sqlite3
+            mingw-w64-ucrt-x86_64-zstd
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-nodejs
+            git
+
+      - uses: actions/checkout@v4
+
+      - name: Build and package
+        run: python3 scripts/make_release.py --build-viewer --preset windows-dist --out release-files-windows
+
+      - name: Smoke test bundled binary
+        run: |
+          python3 -c "import zipfile, glob; zipfile.ZipFile(glob.glob('release-files-windows/tracemaker-*-windows-*.zip')[0]).extractall('build/win-smoke')"
+          DIR=$(ls -d build/win-smoke/tracemaker-*-windows-*)
+          "$DIR/bin/tracemaker.exe" version
+          "$DIR/bin/tracemaker.exe" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o build/win-smoke/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files-windows
+          path: release-files-windows/*
           if-no-files-found: error
 
   install-test:
@@ -66,7 +139,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: release-files
+          name: release-files-linux
           path: release-files
 
       - name: Ubuntu 24.04, no compiler, no Python
@@ -77,15 +150,35 @@ jobs:
   publish:
     name: Attach the files to the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: install-test
+    needs: [install-test, package-macos, package-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: release-files
-          path: release-files
+          name: release-files-linux
+          path: release-linux
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files-macos
+          path: release-macos
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files-windows
+          path: release-windows
+
+      - name: Combine release files and checksums
+        run: |
+          mkdir -p release-files
+          for d in release-linux release-macos release-windows; do
+            for f in "$d"/*; do
+              [ "$(basename "$f")" = "SHA256SUMS" ] || cp "$f" release-files/
+            done
+          done
+          cat release-linux/SHA256SUMS release-macos/SHA256SUMS release-windows/SHA256SUMS > release-files/SHA256SUMS
 
       - name: Upload
         env:
@@ -97,5 +190,5 @@ jobs:
             gh release upload "$TAG" release-files/* --repo "$REPO" --clobber
           else
             gh release create "$TAG" release-files/* --repo "$REPO" --draft --verify-tag --title "TraceMaker ${TAG#v}" \
-              --notes "Linux x86_64 tarball and KiCad 10 plugin package. See INSTALL.txt in the tarball; SHA256SUMS lists the checksums."
+              --notes "Prebuilt archives and KiCad 10 PCM plugin packages for Linux x86_64, macOS arm64 (Metal) and Windows x86_64. See INSTALL.txt in each archive; SHA256SUMS lists the checksums."
           fi

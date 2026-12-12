@@ -33,6 +33,17 @@ export interface StallView {
   rule: string;
 }
 
+export interface NetInspectInfo {
+  net: number;
+  name: string;
+  tracks: number;
+  lengthMm: number;
+  vias: number;
+  pads: number;
+  layers: string[];
+  returnSummary?: string;
+}
+
 export interface Toggles {
   activeOnTop: boolean;
   zones: boolean;
@@ -43,6 +54,7 @@ export interface Toggles {
   follow: boolean;
   returnPaths: boolean;
   footprintCheck: boolean;
+  minimap: boolean;
 }
 
 const LOGO = `<svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#101a2e"/><g fill="none" stroke-linejoin="round"><polyline points="15,42 17,42 27,32 28.2,32" stroke="#ef5b5b" stroke-width="5"/><polyline points="35.8,32 37,32 47,42 49,42" stroke="#5b9cf5" stroke-width="5"/><circle cx="11" cy="42" r="4.5" stroke="#ef5b5b" stroke-width="3.2"/><circle cx="53" cy="42" r="4.5" stroke="#5b9cf5" stroke-width="3.2"/><circle cx="32" cy="32" r="3.8" stroke="#e8ecf2" stroke-width="3.4"/></g></svg>`;
@@ -72,8 +84,15 @@ export class Hud {
   private rpBox = h('section', 'section hidden');
   private fcBox = h('section', 'section hidden');
   private cnBox = h('section', 'section hidden');
+  private netBox = h('section', 'section net-inspect hidden');
   private stallBox = h('section', 'section stall hidden');
   private banner = h('div', 'panel stall-banner hidden');
+  private pbBar = h('div', 'panel playback-bar');
+  private pbPlayBtn = h('button', 'btn', 'Pause');
+  private pbSlider = document.createElement('input');
+  private pbCount = h('span', 'mono pb-count', '0 / 0');
+  private pbState = h('span', 'pb-badge live', 'LIVE');
+  private pbScrubbing = false;
   private fatalBox: HTMLElement | null = null;
 
   onLayerVisible: (layer: number, visible: boolean) => void = () => {};
@@ -86,6 +105,11 @@ export class Hud {
   onReturnPath: (name: string | null) => void = () => {};
   onFootprintCheck: (ref: string | null) => void = () => {};
   onCriticalNet: (name: string) => void = () => {};
+  onPauseToggle: () => void = () => {};
+  onStep: (count: number) => void = () => {};
+  onSeek: (index: number) => void = () => {};
+  onZoomNet: () => void = () => {};
+  onClearNet: () => void = () => {};
 
   constructor(parent: HTMLElement) {
     this.root = h('div', 'hud');
@@ -142,18 +166,76 @@ export class Hud {
     logHead.append(h('div', 'label', 'Events'), clear);
     logSec.append(logHead, this.log);
 
-    side.append(this.stallBox, prog, this.cnBox, this.fcBox, this.rpBox, layers, logSec);
+    side.append(this.stallBox, this.netBox, prog, this.cnBox, this.fcBox, this.rpBox, layers, logSec);
     this.root.appendChild(side);
+
+    // Playback bar (pause, step, seek).
+    this.pbPlayBtn.title = 'Pause / Resume stream (Space)';
+    this.pbPlayBtn.onclick = () => this.onPauseToggle();
+    const step1 = h('button', 'btn', '+1');
+    step1.title = 'Step forward 1 event (.)';
+    step1.onclick = () => this.onStep(1);
+    const step50 = h('button', 'btn', '+50');
+    step50.title = 'Step forward 50 events';
+    step50.onclick = () => this.onStep(50);
+    this.pbSlider.type = 'range';
+    this.pbSlider.className = 'pb-slider';
+    this.pbSlider.min = '1';
+    this.pbSlider.max = '1';
+    this.pbSlider.value = '1';
+    this.pbSlider.onpointerdown = () => { this.pbScrubbing = true; };
+    this.pbSlider.onpointerup = () => { this.pbScrubbing = false; };
+    this.pbSlider.oninput = () => this.onSeek(Number(this.pbSlider.value));
+    this.pbBar.append(this.pbPlayBtn, step1, step50, this.pbSlider, this.pbCount, this.pbState);
+    this.root.appendChild(this.pbBar);
 
     // Status bar.
     const sb = h('footer', 'panel statusbar');
     const fit = h('button', 'btn', 'Fit');
     fit.title = 'Fit board (F)';
     fit.onclick = () => this.onFit();
-    sb.append(fit, this.coords, this.zoom, h('span', 'hint', 'drag to pan · wheel to zoom · F fit · H high contrast · M heatmap'));
+    sb.append(fit, this.coords, this.zoom, h('span', 'hint', 'click net to inspect · drag pan · F fit · N minimap · Space pause'));
     this.root.appendChild(sb);
     this.root.appendChild(this.tooltip);
     this.root.appendChild(this.banner);
+  }
+
+  setPlayback(paused: boolean, cursor: number, total: number) {
+    this.pbPlayBtn.textContent = paused ? 'Play' : 'Pause';
+    this.pbState.textContent = paused ? 'PAUSED' : 'LIVE';
+    this.pbState.className = `pb-badge ${paused ? 'paused' : 'live'}`;
+    this.pbCount.textContent = `${num(cursor)} / ${num(total)}`;
+    this.pbSlider.max = String(Math.max(1, total));
+    if (!this.pbScrubbing) this.pbSlider.value = String(Math.max(1, cursor));
+  }
+
+  setSelectedNet(info: NetInspectInfo | null) {
+    this.netBox.textContent = '';
+    this.netBox.classList.toggle('hidden', !info);
+    if (!info) return;
+    const head = h('div', 'section-head');
+    const btns = h('div', 'net-btns');
+    const zoom = h('button', 'btn', 'Zoom');
+    zoom.title = 'Fit selected net in view';
+    zoom.onclick = () => this.onZoomNet();
+    const clear = h('button', 'link', 'Clear');
+    clear.title = 'Clear selection (Esc)';
+    clear.onclick = () => this.onClearNet();
+    btns.append(zoom, clear);
+    head.append(h('div', 'label', 'Selected net'), btns);
+    const title = h('div', 'net-title', info.name);
+    const rows: [string, string][] = [
+      ['Tracks / Length', `${num(info.tracks)} seg · ${info.lengthMm.toFixed(2)} mm`],
+      ['Vias / Pads', `${num(info.vias)} vias · ${num(info.pads)} pads`],
+      ['Layers', info.layers.length ? info.layers.join(', ') : '—'],
+    ];
+    if (info.returnSummary) rows.push(['Return path', info.returnSummary]);
+    this.netBox.append(head, title);
+    for (const [k, v] of rows) {
+      const r = h('div', 'kv');
+      r.append(h('span', 'muted', k), h('span', 'mono', v));
+      this.netBox.appendChild(r);
+    }
   }
 
   /** The return-path list (issue #7): one row per audited net, worst detour first; a click selects it (and again deselects). */
@@ -326,7 +408,7 @@ export class Hud {
   setToggles(t: Toggles) {
     const labels: [keyof Toggles, string, string][] = [
       ['activeOnTop', 'Active on top', 'H'], ['zones', 'Zones', 'Z'], ['ratsnest', 'Ratsnest', 'R'], ['escape', 'Escape plan', 'X'],
-      ['footprints', 'Footprints', ''], ['effects', 'Effects', 'E'], ['follow', 'Follow activity', 'L'], ['returnPaths', 'Return paths', 'P'], ['footprintCheck', 'Footprint check', 'D'],
+      ['footprints', 'Footprints', ''], ['effects', 'Effects', 'E'], ['follow', 'Follow activity', 'L'], ['returnPaths', 'Return paths', 'P'], ['footprintCheck', 'Footprint check', 'D'], ['minimap', 'Minimap', 'N'],
     ];
     this.chips.textContent = '';
     for (const [key, label, k] of labels) {

@@ -17,6 +17,8 @@ struct OctilinearOptions {
   // A leg shorter than this many track widths would be a jog of its own (the style metric's short segment): such a dogleg is not
   // used. 0 allows any length.
   double min_leg_widths = 0.5;
+  // Nets left untouched (e.g. length-, delay-, or skew-tuned nets whose exact geometry must not change, issue #60).
+  std::vector<model::NetId> skip_nets;
 };
 
 struct OctilinearResult {

@@ -115,20 +115,25 @@ def find_bindings():
     return tracemaker if hasattr(tracemaker, "route") else None
 
 
+def _exe_name(base: str) -> str:
+    return f"{base}.exe" if sys.platform == "win32" else base
+
+
 def find_binary():
     exe = os.environ.get("TRACEMAKER")
     if exe:
         return exe
-    bundled = os.path.join(HERE, "bin", "tracemaker")
+    name = _exe_name("tracemaker")
+    bundled = os.path.join(HERE, "bin", name)
     if os.path.isfile(bundled):
-        if not os.access(bundled, os.X_OK):  # the package manager may not keep the executable bit
+        if sys.platform != "win32" and not os.access(bundled, os.X_OK):  # the package manager may not keep the executable bit
             try:
                 os.chmod(bundled, 0o755)
             except OSError:
                 pass
-        if os.access(bundled, os.X_OK):
+        if sys.platform == "win32" or os.access(bundled, os.X_OK):
             return bundled
-    return shutil.which("tracemaker")
+    return shutil.which(name) or shutil.which("tracemaker")
 
 
 def route_kwargs(args: list) -> tuple[dict, list]:
@@ -159,15 +164,16 @@ def find_placer():
     exe = os.environ.get("TRACEMAKER_PLACE_BIN")
     if exe:
         return exe
+    name = _exe_name("tracemaker-place")
     router = find_binary()
-    cands = [os.path.join(HERE, "bin", "tracemaker-place")]
+    cands = [os.path.join(HERE, "bin", name)]
     if router:
         d = os.path.dirname(os.path.abspath(router))
-        cands += [os.path.join(d, "tracemaker-place"), os.path.join(d, "..", "place", "tracemaker-place")]  # install dir, build tree
+        cands += [os.path.join(d, name), os.path.join(d, "..", "place", name)]  # install dir, build tree
     for c in cands:
-        if os.path.isfile(c) and os.access(c, os.X_OK):
+        if os.path.isfile(c) and (sys.platform == "win32" or os.access(c, os.X_OK)):
             return c
-    return shutil.which("tracemaker-place")
+    return shutil.which(name) or shutil.which("tracemaker-place")
 
 
 def run_placer(src: str, out: str, report: str, mode: str, extra: str = "") -> dict:

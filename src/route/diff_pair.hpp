@@ -65,4 +65,15 @@ PairStats measure_pair(const std::vector<model::Track>& tracks, const std::vecto
 // Net pairs KiCad treats as differential pairs (names ending in P/N or +/-), in net order.
 std::vector<std::pair<model::NetId, model::NetId>> named_pairs(const model::Board& b, const drc::RuleEngine& re);
 
+// High-speed differential-pair stub audit: counts dangling track stubs (degree-1 track endpoints
+// that do not sit on a pad or via of the net) on either half of a differential pair.
+struct PairStub {
+  model::NetId net = 0;
+  int layer = -1;
+  geom::Point tip{};
+  Coord length = 0;
+};
+std::vector<PairStub> find_pair_stubs(const model::Board& b, const std::vector<model::Track>& tracks,
+                                      const std::vector<model::Via>& vias, model::NetId a, model::NetId c);
+
 }  // namespace tmk::route

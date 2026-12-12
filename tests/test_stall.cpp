@@ -4,7 +4,7 @@
 // rule it came from. Measuring them never changes the routing: a run with a sink attached gives the same copper as one without.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -80,7 +80,7 @@ Loaded wall_board(double gap, double width, double clearance, double min_width, 
   p["obstacles"] = obstacles;
   p["connections"] = connections;
   const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_stall_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_stall_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << files.pcb;
@@ -257,7 +257,7 @@ Loaded escape_board(double wall_x, bool tunnel = false) {
   p["obstacles"] = obstacles;
   p["connections"] = connections;
   const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_escfeat_test_" + std::to_string(::getpid()) + "_" + std::to_string(static_cast<int>(wall_x)) + (tunnel ? "t" : ""));
+  const fs::path dir = fs::temp_directory_path() / ("tm_escfeat_test_" + std::to_string(tmk::platform::current_pid()) + "_" + std::to_string(static_cast<int>(wall_x)) + (tunnel ? "t" : ""));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << files.pcb;
@@ -362,7 +362,7 @@ TEST_CASE("soft mask graphics: a pin inside a net-less mask opening routes only 
       "    (pad 2 smd rect (at 0 3) (size 0.8 0.8) (layers F.Cu F.Paste F.Mask) (net 2 B)))\n"
       "  (gr_line (start 0 0) (end 20 0) (layer Edge.Cuts) (width 0.1))\n  (gr_line (start 20 0) (end 20 10) (layer Edge.Cuts) (width 0.1))\n"
       "  (gr_line (start 20 10) (end 0 10) (layer Edge.Cuts) (width 0.1))\n  (gr_line (start 0 10) (end 0 0) (layer Edge.Cuts) (width 0.1))\n)\n";
-  const fs::path dir = fs::temp_directory_path() / ("tm_mask_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_mask_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path file = dir / "b.kicad_pcb";
   std::ofstream(file) << pcb;
@@ -402,7 +402,7 @@ TEST_CASE("soft copper graphics: a pin inside a net-less copper polygon routes o
       "  (gr_poly (pts (xy 3 2) (xy 8 2) (xy 8 8) (xy 3 8)) (layer B.Cu) (width 0))\n"
       "  (gr_line (start 0 0) (end 20 0) (layer Edge.Cuts) (width 0.1))\n  (gr_line (start 20 0) (end 20 10) (layer Edge.Cuts) (width 0.1))\n"
       "  (gr_line (start 20 10) (end 0 10) (layer Edge.Cuts) (width 0.1))\n  (gr_line (start 0 10) (end 0 0) (layer Edge.Cuts) (width 0.1))\n)\n";
-  const fs::path dir = fs::temp_directory_path() / ("tm_cugfx_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_cugfx_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path file = dir / "b.kicad_pcb";
   std::ofstream(file) << pcb;

@@ -43,6 +43,42 @@
         "icons/tracemaker-48.png"
       ],
       "entrypoint": "tracemaker_route_nets.py"
+    },
+    {
+      "identifier": "org.tracemaker.autoroute.route_region",
+      "name": "Route selected region with TraceMaker",
+      "description": "Route all nets touching the bounding box of the selected graphic rectangle or items",
+      "show-button": true,
+      "scopes": [
+        "pcb"
+      ],
+      "icons-light": [
+        "icons/tracemaker-24.png",
+        "icons/tracemaker-48.png"
+      ],
+      "icons-dark": [
+        "icons/tracemaker-24.png",
+        "icons/tracemaker-48.png"
+      ],
+      "entrypoint": "tracemaker_route_region.py"
+    },
+    {
+      "identifier": "org.tracemaker.autoroute.settings",
+      "name": "TraceMaker Settings",
+      "description": "Edit per-project TraceMaker routing settings (tracemaker.json)",
+      "show-button": false,
+      "scopes": [
+        "pcb"
+      ],
+      "icons-light": [
+        "icons/tracemaker-24.png",
+        "icons/tracemaker-48.png"
+      ],
+      "icons-dark": [
+        "icons/tracemaker-24.png",
+        "icons/tracemaker-48.png"
+      ],
+      "entrypoint": "tracemaker_dialog.py"
     }
   ]
 }

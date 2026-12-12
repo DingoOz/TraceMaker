@@ -4,8 +4,10 @@ import './style.css';
 import { Camera } from './camera';
 import { css, layerColor, theme } from './colors';
 import { Connection } from './connection';
-import { Hud, num, type Toggles } from './hud';
+import { Hud, num, type NetInspectInfo, type Toggles } from './hud';
+import { Minimap } from './minimap';
 import { Picker, type Hit } from './picking';
+import { PlaybackBuffer } from './playback';
 import { Renderer, type ViewOptions } from './renderer';
 import { Scene } from './scene';
 import { StallTracker, stallLines } from './stall';
@@ -20,6 +22,8 @@ const labels = document.createElement('canvas');
 labels.id = 'labels';
 document.body.appendChild(labels);
 const hud = new Hud(document.getElementById('app')!);
+const minimap = new Minimap(document.getElementById('app')!);
+const playback = new PlaybackBuffer();
 const scene = new Scene();
 const cam = new Camera();
 const picker = new Picker();
@@ -43,7 +47,7 @@ try {
 canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => location.reload());
 
-const toggles: Toggles = { activeOnTop: true, zones: true, ratsnest: true, escape: true, footprints: true, effects: true, follow: false, returnPaths: true, footprintCheck: true };
+const toggles: Toggles = { activeOnTop: true, zones: true, ratsnest: true, escape: true, footprints: true, effects: true, follow: false, returnPaths: true, footprintCheck: true, minimap: true };
 const view: ViewOptions = { visible: [], active: 0, activeOnTop: true, zones: true, ratsnest: true, escape: true, footprints: true, effects: true, hoverNet: 0, heatmap: '' };
 
 const conn = new Connection(Connection.defaultUrl());
@@ -68,9 +72,94 @@ function applyToggles() {
   view.footprints = toggles.footprints;
   view.effects = toggles.effects;
   scene.glowEnabled = toggles.effects;
+  minimap.setVisible(toggles.minimap);
   hud.setToggles(toggles);
   dirty = labelsDirty = true;
 }
+
+let selectedNet = 0;
+
+function computeNetInspect(net: number): { info: NetInspectInfo; bbox: [number, number, number, number] | null } | null {
+  if (!net || !scene.loaded) return null;
+  let tracks = 0, lengthMm = 0, vias = 0, pads = 0;
+  const layerSet = new Set<number>();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const expand = (x: number, y: number, r = 0) => {
+    x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r);
+    x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r);
+  };
+  for (const t of scene.tracks.values()) {
+    if (t.net !== net) continue;
+    tracks++;
+    lengthMm += Math.hypot(t.bx - t.ax, t.by - t.ay);
+    layerSet.add(t.layer);
+    expand(t.ax, t.ay, t.r);
+    expand(t.bx, t.by, t.r);
+  }
+  for (const v of scene.vias.values()) {
+    if (v.net !== net) continue;
+    vias++;
+    expand(v.x, v.y, v.r);
+  }
+  for (const p of scene.pads) {
+    if (p.net !== net) continue;
+    pads++;
+    for (const l of p.layers) layerSet.add(l);
+    for (let i = 0; i < p.pts.length; i += 2) expand(p.pts[i], p.pts[i + 1], p.r);
+  }
+  const name = scene.netName(net);
+  const rp = scene.returnPaths.get(name);
+  const returnSummary = rp ? (rp.splits > 0 ? `${rp.splits} split(s)` : rp.detourMm > 0 ? `+${rp.detourMm.toFixed(2)} mm detour` : 'ok') : undefined;
+  const layers = [...layerSet].sort((a, b) => a - b).map((l) => scene.layerNames[l] ?? String(l));
+  const bbox: [number, number, number, number] | null = x0 <= x1 ? [x0, y0, x1, y1] : null;
+  return { info: { net, name, tracks, lengthMm, vias, pads, layers, returnSummary }, bbox };
+}
+
+function refreshNetInspect() {
+  const res = computeNetInspect(selectedNet);
+  hud.setSelectedNet(res ? res.info : null);
+  dirty = true;
+}
+
+hud.onZoomNet = () => {
+  const res = computeNetInspect(selectedNet);
+  if (res?.bbox) {
+    const [x0, y0, x1, y1] = res.bbox;
+    cam.fit([x0 - 2, y0 - 2, x1 + 2, y1 + 2], 0.1, PANEL_PX);
+    dirty = labelsDirty = true;
+  }
+};
+hud.onClearNet = () => { selectedNet = 0; refreshNetInspect(); };
+
+minimap.onPan = (wx, wy) => {
+  cam.cx = wx + PANEL_PX / 2 / cam.zoom;
+  cam.cy = wy;
+  dirty = labelsDirty = true;
+};
+
+hud.onPauseToggle = () => {
+  const catchup = playback.togglePause();
+  if (catchup.length) applyMessages(catchup, performance.now() / 1000);
+  hud.setPlayback(playback.paused, playback.cursor, playback.total);
+};
+hud.onStep = (n) => {
+  const delta = playback.step(n);
+  if (delta.length) applyMessages(delta, performance.now() / 1000);
+  hud.setPlayback(playback.paused, playback.cursor, playback.total);
+};
+hud.onSeek = (idx) => {
+  const slice = playback.seek(idx);
+  if (slice.length) {
+    const now = performance.now() / 1000;
+    scene.quietUntil = now + 1.0;
+    applyMessages(slice, now);
+    if (returnPathsDirty) refreshReturnPaths();
+    if (footprintCheckDirty) refreshFootprintCheck();
+    if (criticalNetsDirty) refreshCriticalNets();
+    refreshNetInspect();
+  }
+  hud.setPlayback(playback.paused, playback.cursor, playback.total);
+};
 
 hud.onToggle = (k, v) => { toggles[k] = v; applyToggles(); };
 hud.onLayerVisible = (l, v) => { view.visible[l] = v; hud.updateLayers(view.visible, view.active); dirty = true; };
@@ -132,16 +221,21 @@ canvas.addEventListener('dblclick', () => hud.onFit());
 let downAt: { x: number; y: number } | null = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('click', (e) => {
-  if (!stall.latched || !downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4) return;
+  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 4) return;
   const [wx, wy] = cam.toWorld(e.clientX, e.clientY);
   const hit = picker.pick(scene, wx, wy, 3 / cam.zoom, view.visible, view.active);
-  if (hit && stall.selectNet(hit.item.net)) { refreshStall(); focusStall(); }
+  if (stall.latched && hit && stall.selectNet(hit.item.net)) { refreshStall(); focusStall(); return; }
+  selectedNet = hit ? hit.item.net : 0;
+  refreshNetInspect();
 });
 window.addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (stall.latched && (k === ' ' || k === 'escape')) { e.preventDefault(); dismissStall(); return; }
   if (stall.latched && (k === '[' || k === ']')) { stall.select(k === ']' ? 1 : -1); refreshStall(); focusStall(); return; }
+  if (k === ' ') { e.preventDefault(); hud.onPauseToggle(); return; }
+  if (k === '.') { hud.onStep(1); return; }
+  if (k === 'escape' && selectedNet) { selectedNet = 0; refreshNetInspect(); return; }
   if (k === 'f') hud.onFit();
   else if (k === 'h') hud.onToggle('activeOnTop', !toggles.activeOnTop);
   else if (k === 'z') hud.onToggle('zones', !toggles.zones);
@@ -151,6 +245,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'l') hud.onToggle('follow', !toggles.follow);
   else if (k === 'p') hud.onToggle('returnPaths', !toggles.returnPaths);
   else if (k === 'd') hud.onToggle('footprintCheck', !toggles.footprintCheck);
+  else if (k === 'n') hud.onToggle('minimap', !toggles.minimap);
   else if (k === 'm') cycleHeatmap();
   else if (/^[1-9]$/.test(k) && Number(k) <= scene.layerNames.length) hud.onActiveLayer(Number(k) - 1);
 });
@@ -189,12 +284,16 @@ function processMessages(now: number) {
   const raw = conn.drain();
   if (!raw.length) return;
   msgCount += raw.length;
-  // The stall latch (issue #8) decides what the scene gets: everything, or, while the scene is held, only what the HUD needs.
+  // Route through PlaybackBuffer (pause/step/seek) and StallTracker (stall freeze).
+  const active = playback.push(raw);
+  hud.setPlayback(playback.paused, playback.cursor, playback.total);
+  if (!active.length) return;
   const wasLatched = stall.latched;
-  applyMessages(stall.consume(raw, now >= scene.quietUntil), now);
+  applyMessages(stall.consume(active, now >= scene.quietUntil), now);
   if (returnPathsDirty) refreshReturnPaths();
   if (footprintCheckDirty) refreshFootprintCheck();
   if (criticalNetsDirty) refreshCriticalNets();
+  if (selectedNet) refreshNetInspect();
   if (stall.latched && !wasLatched) onStallLatched();
   else if (stall.latched) refreshStall();
 }
@@ -397,7 +496,7 @@ function describe(hit: Hit): { title: string; rows: [string, string][]; color: s
 }
 
 function updateHover() {
-  const pinned = stall.selected?.net ?? 0; // while the scene is held, the stalled net stays highlighted
+  const pinned = stall.selected?.net || selectedNet || 0; // stalled or clicked net stays highlighted
   if (!mouse || drag) {
     hud.hideTooltip();
     if (view.hoverNet !== pinned) { view.hoverNet = pinned; dirty = true; }
@@ -409,7 +508,7 @@ function updateHover() {
   let hit = picker.pick(scene, wx, wy, 3 / cam.zoom, view.visible, view.active);
   if (hit?.kind === 'track' && scene.tracks.get(hit.item.id) !== hit.item) hit = null;
   if (hit?.kind === 'via' && scene.vias.get(hit.item.id) !== hit.item) hit = null;
-  const net = pinned || (hit ? hit.item.net : 0);
+  const net = (hit ? hit.item.net : 0) || pinned;
   if (net !== view.hoverNet) { view.hoverNet = net; dirty = true; }
   if (hit) {
     const d = describe(hit);
@@ -506,6 +605,7 @@ function step(tms: number) {
   if (labelsDirty) {
     labelsDirty = false;
     drawLabels();
+    if (toggles.minimap) minimap.render(scene, cam, view.visible);
   }
   if (tms - rateT >= 1000) {
     const s = (tms - rateT) / 1000;

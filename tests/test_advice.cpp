@@ -3,7 +3,7 @@
 // variants can only make the result better, the stuck report says what failed and can be redacted, and a broken advisor is a warning.
 #include <catch2/catch_test_macros.hpp>
 
-#include <unistd.h>
+#include "core/platform.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -60,7 +60,7 @@ Loaded load_cross() {
   p["obstacles"] = obstacles;
   p["connections"] = connections;
   const auto files = io::srj_to_kicad(io::read_srj(p.dump()));
-  const fs::path dir = fs::temp_directory_path() / ("tm_advice_test_" + std::to_string(::getpid()));
+  const fs::path dir = fs::temp_directory_path() / ("tm_advice_test_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
   std::ofstream(pcb) << files.pcb;
