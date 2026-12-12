@@ -1,6 +1,9 @@
 var namespacetmk_1_1analysis =
 [
     [ "detail", "namespacetmk_1_1analysis_1_1detail.html", "namespacetmk_1_1analysis_1_1detail" ],
+    [ "CrosstalkOptions", "structtmk_1_1analysis_1_1CrosstalkOptions.html", "structtmk_1_1analysis_1_1CrosstalkOptions" ],
+    [ "CrosstalkFinding", "structtmk_1_1analysis_1_1CrosstalkFinding.html", "structtmk_1_1analysis_1_1CrosstalkFinding" ],
+    [ "CrosstalkReport", "structtmk_1_1analysis_1_1CrosstalkReport.html", "structtmk_1_1analysis_1_1CrosstalkReport" ],
     [ "EscapeOptions", "structtmk_1_1analysis_1_1EscapeOptions.html", "structtmk_1_1analysis_1_1EscapeOptions" ],
     [ "PinEscape", "structtmk_1_1analysis_1_1PinEscape.html", "structtmk_1_1analysis_1_1PinEscape" ],
     [ "EscapeAnalyser", "classtmk_1_1analysis_1_1EscapeAnalyser.html", "classtmk_1_1analysis_1_1EscapeAnalyser" ],
@@ -31,7 +34,9 @@ var namespacetmk_1_1analysis =
       [ "Error", "namespacetmk_1_1analysis.html#acb1a57e93d3c447e2a7f3299dc39b05ba902b0d55fddef6f8d651fe1035b7d4bd", null ]
     ] ],
     [ "analyse_return_paths", "namespacetmk_1_1analysis.html#a2fe43d6557350c5aacca8b8c6357d7ec", null ],
+    [ "audit_crosstalk", "namespacetmk_1_1analysis.html#ad0e2d040e242b0dab23258d9cccabb54", null ],
     [ "check_footprints", "namespacetmk_1_1analysis.html#af7a17c4ee2ed59da556567784f6d9a4e", null ],
+    [ "crosstalk_json", "namespacetmk_1_1analysis.html#ac59d6dad966379e9906c7558e1206371", null ],
     [ "footprint_check_json", "namespacetmk_1_1analysis.html#acf85a2b673f1c61b159ceef3ad026a1c", null ],
     [ "footprint_check_lines", "namespacetmk_1_1analysis.html#a8ee6355d116ed8c3946d8099c2e78e26", null ],
     [ "footprint_check_message", "namespacetmk_1_1analysis.html#aac1b1b4436507c69a57fdb75826b9981", null ],

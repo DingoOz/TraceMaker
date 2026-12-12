@@ -1,5 +1,6 @@
 var namespacetmk_1_1io =
 [
+    [ "kicad", "namespacetmk_1_1io_1_1kicad.html", "namespacetmk_1_1io_1_1kicad" ],
     [ "BoardEditor", "classtmk_1_1io_1_1BoardEditor.html", "classtmk_1_1io_1_1BoardEditor" ],
     [ "LoadedBoard", "structtmk_1_1io_1_1LoadedBoard.html", "structtmk_1_1io_1_1LoadedBoard" ],
     [ "SrjPoint", "structtmk_1_1io_1_1SrjPoint.html", "structtmk_1_1io_1_1SrjPoint" ],

@@ -111,6 +111,8 @@ Classes</h2></td></tr>
 <tr class="memitem:Violation" id="r_Violation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1Violation.html">Violation</a></td></tr>
 <tr class="memitem:DrcOptions" id="r_DrcOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1DrcOptions.html">DrcOptions</a></td></tr>
 <tr class="memitem:DrcReport" id="r_DrcReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1DrcReport.html">DrcReport</a></td></tr>
+<tr class="memitem:FabPreset" id="r_FabPreset"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a></td></tr>
+<tr class="memitem:FabDfmReport" id="r_FabDfmReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1FabDfmReport.html">FabDfmReport</a></td></tr>
 <tr class="memitem:FitOptions" id="r_FitOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1FitOptions.html">FitOptions</a></td></tr>
 <tr class="memitem:FittedRule" id="r_FittedRule"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1FittedRule.html">FittedRule</a></td></tr>
 <tr class="memitem:FitReport" id="r_FitReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1drc_1_1FitReport.html">FitReport</a></td></tr>
@@ -177,6 +179,16 @@ Functions</h2></td></tr>
 <tr class="memdesc:a1cd164d038f156e7590c2dce56bf3d35"><td class="mdescLeft">&#160;</td><td class="mdescRight">True when no net is further outside its length or skew window in <span class="tt">with</span> than in <span class="tt">without</span> (a net not in a map is in range).  <br /></td></tr>
 <tr class="memitem:a4550789200edec8ef61885cb80b481f5" id="r_a4550789200edec8ef61885cb80b481f5"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4550789200edec8ef61885cb80b481f5">write_drc_json</a> (const <a class="el" href="structtmk_1_1drc_1_1DrcReport.html">DrcReport</a> &amp;rep, const std::string &amp;path)</td></tr>
 <tr class="memdesc:a4550789200edec8ef61885cb80b481f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the report in kicad-cli's JSON layout (violations, unconnected_items; positions in mm).  <br /></td></tr>
+<tr class="memitem:a6d01a41080a2177f287e54e810950414" id="r_a6d01a41080a2177f287e54e810950414"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d01a41080a2177f287e54e810950414">all_fab_presets</a> ()</td></tr>
+<tr class="memdesc:a6d01a41080a2177f287e54e810950414"><td class="mdescLeft">&#160;</td><td class="mdescRight">All built-in fab presets in deterministic order.  <br /></td></tr>
+<tr class="memitem:a086d453af61bd399aeec18ed29259ab8" id="r_a086d453af61bd399aeec18ed29259ab8"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a086d453af61bd399aeec18ed29259ab8">find_fab_preset</a> (std::string_view id)</td></tr>
+<tr class="memdesc:a086d453af61bd399aeec18ed29259ab8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Case-insensitive lookup by preset ID (returns nullptr if unknown).  <br /></td></tr>
+<tr class="memitem:a4da543b14ddb38193ce7e605a1c4d6ca" id="r_a4da543b14ddb38193ce7e605a1c4d6ca"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4da543b14ddb38193ce7e605a1c4d6ca">apply_fab_preset</a> (const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;base, const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;preset)</td></tr>
+<tr class="memdesc:a4da543b14ddb38193ce7e605a1c4d6ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Raises <span class="tt">base</span>'s minimums and net classes to at least <span class="tt">preset</span>'s capability floors (never relaxes stricter rules).  <br /></td></tr>
+<tr class="memitem:a3860c7ab0a49dd455810134bd0f93088" id="r_a3860c7ab0a49dd455810134bd0f93088"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1FabDfmReport.html">FabDfmReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3860c7ab0a49dd455810134bd0f93088">check_fab_dfm</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;base_rules, const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;preset)</td></tr>
+<tr class="memdesc:a3860c7ab0a49dd455810134bd0f93088"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs TraceMaker's DRC on <span class="tt">board</span> after applying <span class="tt">preset</span> to <span class="tt">base_rules</span>.  <br /></td></tr>
+<tr class="memitem:a1ec949511b2f2ed90a4a9cd42c9ba43b" id="r_a1ec949511b2f2ed90a4a9cd42c9ba43b"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ec949511b2f2ed90a4a9cd42c9ba43b">fab_dfm_json</a> (const <a class="el" href="structtmk_1_1drc_1_1FabDfmReport.html">FabDfmReport</a> &amp;rep, const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;preset)</td></tr>
+<tr class="memdesc:a1ec949511b2f2ed90a4a9cd42c9ba43b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serializes <span class="tt">rep</span> and <span class="tt">preset</span> as JSON.  <br /></td></tr>
 <tr class="memitem:ac1240c536ecf912e4e2fe9fce32e2763" id="r_ac1240c536ecf912e4e2fe9fce32e2763"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1FitReport.html">FitReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1240c536ecf912e4e2fe9fce32e2763">fit_rules</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;reference, <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1drc_1_1FitOptions.html">FitOptions</a> &amp;opt={})</td></tr>
 <tr class="memdesc:ac1240c536ecf912e4e2fe9fce32e2763"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fits <span class="tt">rules</span> to <span class="tt">reference</span> (see above). Deterministic: the changes are in a fixed order (minimums, then classes in file order).  <br /></td></tr>
 <tr class="memitem:a1a7db7bba9f75137230a69fa3a34307f" id="r_a1a7db7bba9f75137230a69fa3a34307f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1ViaHeights.html">ViaHeights</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a7db7bba9f75137230a69fa3a34307f">via_heights</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules)</td></tr>
@@ -255,6 +267,48 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a6d01a41080a2177f287e54e810950414" name="a6d01a41080a2177f287e54e810950414"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d01a41080a2177f287e54e810950414">&#9670;&#160;</a></span>all_fab_presets()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &gt; &amp; tmk::drc::all_fab_presets </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>All built-in fab presets in deterministic order. </p>
+
+</div>
+</div>
+<a id="a4da543b14ddb38193ce7e605a1c4d6ca" name="a4da543b14ddb38193ce7e605a1c4d6ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4da543b14ddb38193ce7e605a1c4d6ca">&#9670;&#160;</a></span>apply_fab_preset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> tmk::drc::apply_fab_preset </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>preset</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Raises <span class="tt">base</span>'s minimums and net classes to at least <span class="tt">preset</span>'s capability floors (never relaxes stricter rules). </p>
+
+</div>
+</div>
 <a id="a1b5415acd3683760e7e74dc3129b30bd" name="a1b5415acd3683760e7e74dc3129b30bd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1b5415acd3683760e7e74dc3129b30bd">&#9670;&#160;</a></span>area_matches()</h2>
 
@@ -334,6 +388,34 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3860c7ab0a49dd455810134bd0f93088" name="a3860c7ab0a49dd455810134bd0f93088"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3860c7ab0a49dd455810134bd0f93088">&#9670;&#160;</a></span>check_fab_dfm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1drc_1_1FabDfmReport.html">FabDfmReport</a> tmk::drc::check_fab_dfm </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>base_rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>preset</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Runs TraceMaker's DRC on <span class="tt">board</span> after applying <span class="tt">preset</span> to <span class="tt">base_rules</span>. </p>
 
 </div>
 </div>
@@ -570,6 +652,48 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Closed loops chained from Edge.Cuts pieces whose ends meet within <span class="tt">tol</span>; pieces that close no loop are dropped (<span class="tt">all_closed</span>, if given, tells whether any was). </p>
+
+</div>
+</div>
+<a id="a1ec949511b2f2ed90a4a9cd42c9ba43b" name="a1ec949511b2f2ed90a4a9cd42c9ba43b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ec949511b2f2ed90a4a9cd42c9ba43b">&#9670;&#160;</a></span>fab_dfm_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json tmk::drc::fab_dfm_json </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1FabDfmReport.html">FabDfmReport</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>preset</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serializes <span class="tt">rep</span> and <span class="tt">preset</span> as JSON. </p>
+
+</div>
+</div>
+<a id="a086d453af61bd399aeec18ed29259ab8" name="a086d453af61bd399aeec18ed29259ab8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a086d453af61bd399aeec18ed29259ab8">&#9670;&#160;</a></span>find_fab_preset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structtmk_1_1drc_1_1FabPreset.html">FabPreset</a> * tmk::drc::find_fab_preset </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Case-insensitive lookup by preset ID (returns nullptr if unknown). </p>
 
 </div>
 </div>

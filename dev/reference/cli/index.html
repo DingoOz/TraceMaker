@@ -1493,6 +1493,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tracemaker-backannotate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker backannotate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tracemaker-dfm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker dfm
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2849,6 +2871,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#tracemaker-backannotate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker backannotate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tracemaker-dfm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker dfm
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2968,6 +3012,10 @@ SUBCOMMANDS:
                               JSON problem
   tui                         Choose the route options on a terminal screen, then run, print or
                               save them
+  backannotate                Back-annotate pin swaps from --swap-report JSON into KiCad
+                              schematic (.kicad_sch) files losslessly
+  dfm                         Audit a board against a fab-house DFM capability preset (JLCPCB,
+                              PCBWay, OSH Park, Eurocircuits)
 </code></pre></div>
 <h3 id="tracemaker-version"><code>tracemaker version</code><a class="headerlink" href="#tracemaker-version" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Print the version
@@ -3255,6 +3303,32 @@ OPTIONS:
           --bus-skew-mm FLOAT Length-match the --bus groups: meanders until their lengths
                               (tracks and via height, as KiCad's skew check) differ by at most
                               this (0 = only the board's custom skew rules)
+          --xsignals          Stitch signal paths across two-pin series passives (R/C/L/FB) for
+                              end-to-end bus skew matching and return-path audits
+          --xsignal-group TEXT ...
+                              Cross-passive xSignal group as NAME=PATTERN (repeatable, e.g.
+                              'DQ=DQ[0-7]')
+          --xsignal-skew-mm FLOAT
+                              Skew limit in mm for --xsignal-group / stitched --xsignals (0 =
+                              bus skew or report only)
+          --route-guides      Read corridor route guides from KiCad user layers (text labels
+                              starting with 'guide:&lt;PATTERN&gt;')
+          --route-guide TEXT ...
+                              Corridor route guide as
+                              PATTERN:x1,y1;x2,y2[:width=MM][:hard][:layer=L] (repeatable)
+          --swap-pins TEXT ...
+                              Pre-route swappable pin group as REF:P1,P2[,P3...] (repeatable,
+                              e.g. 'U1:1,2,3,4')
+          --swap-pins-file TEXT
+                              JSON or CSV file of swappable pin groups for pre-route ratsnest
+                              untangling
+          --auto-swap-passives
+                              Automatically flip symmetric two-pin non-polarized passives
+                              (R/C/L/FB) when it reduces crossings/wirelength
+          --swap-report TEXT  Write JSON pin-swap back-annotation report to FILE
+          --max-neck-mm FLOAT Maximum neck-down length in mm: splits long narrowed tracks so
+                              their body widens to class width and flags runs exceeding this (0
+                              = off)
           --no-field{false}   Use the octile heuristic only (no cost-to-go fields)
           --kb TEXT           Knowledge base file (failure memory across runs)
           --no-kb             Do not read or update the knowledge base
@@ -3297,9 +3371,9 @@ OPTIONS:
           --fit-edge-floor FLOAT:FLOAT in [0 - 10]
                               With a rule fit: the copper-to-edge clearance is not fitted below
                               this, mm (default 0)
-          --no-fill-planes    Leave zones that have no fill unfilled while routing (default:
-                              fill them in memory and route with --soft-zones, so plane nets
-                              drop vias into their planes)
+          --no-fill-planes    Keep saved zone fills as fixed copper and leave unfilled zones
+                              unfilled (default: fill unfilled zones in memory, route all pour
+                              zones with --soft-zones, and refill saved fills afterwards)
           --pour TEXT ...     Add a copper pour before routing: auto (the ground net on the
                               first inner layer, else the back layer, when the board has no
                               zone) or NET@LAYER; repeatable. Turns on --soft-zones; the pour
@@ -3471,6 +3545,36 @@ OPTIONS:
           --octilinear-min-leg FLOAT:FLOAT in [0 - 20]
                               With --octilinear: the shortest leg a dogleg may have, in track
                               widths (default 0.5; 0 = any)
+          --gloss             After routing: eliminate redundant via pairs and THT-pad vias by
+                              layer pushing, merge collinear segments, straighten octilinear
+                              jogs, and center axis-aligned tracks in their channels (exact DRC
+                              checked)
+          --centerline-stubs  Before routing: emit DRC-clean exact centerline escape stubs out
+                              of tight fine-pitch SMD pads with zero lateral slack
+          --replicate-channels
+                              Before routing: detect repeated isomorphic sub-circuits, route
+                              the template channel first, and replicate DRC-clean copper onto
+                              replicas
+          --crosstalk-audit   After routing: run a geometric 3W parallel-run crosstalk audit
+                              and include findings in the summary/log
+          --crosstalk-max-mm FLOAT:NONNEGATIVE
+                              With --crosstalk-audit: flag accumulated parallel runs closer
+                              than 3W longer than this (mm, default 5.0)
+          --net-current TEXT ...
+                              Current-aware power sizing as PATTERN=AMPS (e.g. '+5V=3.0');
+                              computes IPC-2221 trace width from stackup copper weight
+                              (repeatable)
+          --temp-rise-c FLOAT:FLOAT in [0.5 - 100]
+                              Allowed temperature rise (deg C, default 10) used with
+                              --net-current IPC-2221 trace sizing
+          --power-vias        With --net-current: add DRC-clean parallel via arrays at
+                              high-current layer transitions exceeding --via-current-a
+          --via-current-a FLOAT:POSITIVE
+                              Rated current per via in Amps (default 1.0) for --power-vias
+                              parallel via arrays
+          --fab-preset TEXT   Apply a fab-house DFM capability floor before routing (e.g.
+                              jlcpcb-2l, jlcpcb-4l, pcbway-std, oshpark-4l; see `tracemaker dfm
+                              --list`)
           --widen-net TEXT ...
                               With --widen-power: target width for nets as PATTERN=WIDTH_MM,
                               e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)
@@ -3587,6 +3691,7 @@ OPTIONS:
           --netclass TEXT ... Also the nets of these net classes
           --diff-pairs        Also the nets that are halves of a differential pair (names
                               ending in P/N or +/-)
+          --xsignals          Follow selected nets across two-pin series passives (R/C/L/FB)
           --reference-layer TEXT ...
                               PATTERN=LAYER: the reference layer of the nets that match,
                               instead of the adjacent layer with the most copper under the
@@ -3969,6 +4074,42 @@ OPTIONS:
           --config TEXT       Options file to start from (if it exists) and to save to
           --jobs              Open on the jobs screen: this user's route runs, what each has
                               left, its options and what to change on a rerun
+</code></pre></div>
+<h3 id="tracemaker-backannotate"><code>tracemaker backannotate</code><a class="headerlink" href="#tracemaker-backannotate" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Back-annotate pin swaps from --swap-report JSON into KiCad schematic
+(.kicad_sch) files losslessly
+
+
+tracemaker backannotate [OPTIONS] swap_report schematics...
+
+
+POSITIONALS:
+  swap_report TEXT REQUIRED   Swap report JSON written by `route --swap-report`
+  schematics TEXT ... REQUIRED
+                              One or more .kicad_sch files to update in place
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+          --dry-run           Compute and print what would change without modifying any file
+          --json              Print summary as JSON
+</code></pre></div>
+<h3 id="tracemaker-dfm"><code>tracemaker dfm</code><a class="headerlink" href="#tracemaker-dfm" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Audit a board against a fab-house DFM capability preset (JLCPCB, PCBWay, OSH
+Park, Eurocircuits)
+
+
+tracemaker dfm [OPTIONS] [board]
+
+
+POSITIONALS:
+  board TEXT                  Input .kicad_pcb file
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+          --preset TEXT       Fab preset id (default jlcpcb-2l; see --list)
+          --list              List all built-in fab-house presets and their minimum
+                              capabilities
+          --json              Print report as JSON
 </code></pre></div>
 <h2 id="tracemaker-place"><code>tracemaker-place</code><a class="headerlink" href="#tracemaker-place" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>TraceMaker placer: quadratic + SimPL global placement, legalisation and

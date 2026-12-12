@@ -18,6 +18,9 @@ var annotated_dup =
           [ "Region", "classtmk_1_1analysis_1_1detail_1_1Region.html", "classtmk_1_1analysis_1_1detail_1_1Region" ],
           [ "Point", "structtmk_1_1analysis_1_1detail_1_1Point.html", "structtmk_1_1analysis_1_1detail_1_1Point" ]
         ] ],
+        [ "CrosstalkOptions", "structtmk_1_1analysis_1_1CrosstalkOptions.html", "structtmk_1_1analysis_1_1CrosstalkOptions" ],
+        [ "CrosstalkFinding", "structtmk_1_1analysis_1_1CrosstalkFinding.html", "structtmk_1_1analysis_1_1CrosstalkFinding" ],
+        [ "CrosstalkReport", "structtmk_1_1analysis_1_1CrosstalkReport.html", "structtmk_1_1analysis_1_1CrosstalkReport" ],
         [ "EscapeOptions", "structtmk_1_1analysis_1_1EscapeOptions.html", "structtmk_1_1analysis_1_1EscapeOptions" ],
         [ "PinEscape", "structtmk_1_1analysis_1_1PinEscape.html", "structtmk_1_1analysis_1_1PinEscape" ],
         [ "EscapeAnalyser", "classtmk_1_1analysis_1_1EscapeAnalyser.html", "classtmk_1_1analysis_1_1EscapeAnalyser" ],
@@ -109,6 +112,8 @@ var annotated_dup =
         [ "Violation", "structtmk_1_1drc_1_1Violation.html", "structtmk_1_1drc_1_1Violation" ],
         [ "DrcOptions", "structtmk_1_1drc_1_1DrcOptions.html", "structtmk_1_1drc_1_1DrcOptions" ],
         [ "DrcReport", "structtmk_1_1drc_1_1DrcReport.html", "structtmk_1_1drc_1_1DrcReport" ],
+        [ "FabPreset", "structtmk_1_1drc_1_1FabPreset.html", "structtmk_1_1drc_1_1FabPreset" ],
+        [ "FabDfmReport", "structtmk_1_1drc_1_1FabDfmReport.html", "structtmk_1_1drc_1_1FabDfmReport" ],
         [ "FitOptions", "structtmk_1_1drc_1_1FitOptions.html", "structtmk_1_1drc_1_1FitOptions" ],
         [ "FittedRule", "structtmk_1_1drc_1_1FittedRule.html", "structtmk_1_1drc_1_1FittedRule" ],
         [ "FitReport", "structtmk_1_1drc_1_1FitReport.html", "structtmk_1_1drc_1_1FitReport" ],
@@ -140,6 +145,10 @@ var annotated_dup =
         [ "UniformGrid", "classtmk_1_1index_1_1UniformGrid.html", "classtmk_1_1index_1_1UniformGrid" ]
       ] ],
       [ "io", "namespacetmk_1_1io.html", [
+        [ "kicad", "namespacetmk_1_1io_1_1kicad.html", [
+          [ "SchSwapEntry", "structtmk_1_1io_1_1kicad_1_1SchSwapEntry.html", "structtmk_1_1io_1_1kicad_1_1SchSwapEntry" ],
+          [ "SchBackAnnotateResult", "structtmk_1_1io_1_1kicad_1_1SchBackAnnotateResult.html", "structtmk_1_1io_1_1kicad_1_1SchBackAnnotateResult" ]
+        ] ],
         [ "BoardEditor", "classtmk_1_1io_1_1BoardEditor.html", "classtmk_1_1io_1_1BoardEditor" ],
         [ "LoadedBoard", "structtmk_1_1io_1_1LoadedBoard.html", "structtmk_1_1io_1_1LoadedBoard" ],
         [ "SrjPoint", "structtmk_1_1io_1_1SrjPoint.html", "structtmk_1_1io_1_1SrjPoint" ],
@@ -189,6 +198,12 @@ var annotated_dup =
         [ "Point", "structtmk_1_1model_1_1Point.html", "structtmk_1_1model_1_1Point" ]
       ] ],
       [ "passes", "namespacetmk_1_1passes.html", [
+        [ "GlossOptions", "structtmk_1_1passes_1_1GlossOptions.html", "structtmk_1_1passes_1_1GlossOptions" ],
+        [ "GlossResult", "structtmk_1_1passes_1_1GlossResult.html", "structtmk_1_1passes_1_1GlossResult" ],
+        [ "MultiChannelOptions", "structtmk_1_1passes_1_1MultiChannelOptions.html", "structtmk_1_1passes_1_1MultiChannelOptions" ],
+        [ "ChannelReplica", "structtmk_1_1passes_1_1ChannelReplica.html", "structtmk_1_1passes_1_1ChannelReplica" ],
+        [ "ChannelGroup", "structtmk_1_1passes_1_1ChannelGroup.html", "structtmk_1_1passes_1_1ChannelGroup" ],
+        [ "ReplicateResult", "structtmk_1_1passes_1_1ReplicateResult.html", "structtmk_1_1passes_1_1ReplicateResult" ],
         [ "OctilinearOptions", "structtmk_1_1passes_1_1OctilinearOptions.html", "structtmk_1_1passes_1_1OctilinearOptions" ],
         [ "OctilinearResult", "structtmk_1_1passes_1_1OctilinearResult.html", "structtmk_1_1passes_1_1OctilinearResult" ],
         [ "SwapGroup", "structtmk_1_1passes_1_1SwapGroup.html", "structtmk_1_1passes_1_1SwapGroup" ],
@@ -196,6 +211,9 @@ var annotated_dup =
         [ "PinSwap", "structtmk_1_1passes_1_1PinSwap.html", "structtmk_1_1passes_1_1PinSwap" ],
         [ "PinSwapResult", "structtmk_1_1passes_1_1PinSwapResult.html", "structtmk_1_1passes_1_1PinSwapResult" ],
         [ "PourPlan", "structtmk_1_1passes_1_1PourPlan.html", "structtmk_1_1passes_1_1PourPlan" ],
+        [ "NetCurrentSpec", "structtmk_1_1passes_1_1NetCurrentSpec.html", "structtmk_1_1passes_1_1NetCurrentSpec" ],
+        [ "PowerViaOptions", "structtmk_1_1passes_1_1PowerViaOptions.html", "structtmk_1_1passes_1_1PowerViaOptions" ],
+        [ "PowerViaResult", "structtmk_1_1passes_1_1PowerViaResult.html", "structtmk_1_1passes_1_1PowerViaResult" ],
         [ "RepairOptions", "structtmk_1_1passes_1_1RepairOptions.html", "structtmk_1_1passes_1_1RepairOptions" ],
         [ "RepairStep", "structtmk_1_1passes_1_1RepairStep.html", "structtmk_1_1passes_1_1RepairStep" ],
         [ "RepairResult", "structtmk_1_1passes_1_1RepairResult.html", "structtmk_1_1passes_1_1RepairResult" ],
@@ -272,6 +290,8 @@ var annotated_dup =
         [ "BusGroup", "structtmk_1_1route_1_1BusGroup.html", "structtmk_1_1route_1_1BusGroup" ],
         [ "BusMember", "structtmk_1_1route_1_1BusMember.html", "structtmk_1_1route_1_1BusMember" ],
         [ "BusStats", "structtmk_1_1route_1_1BusStats.html", "structtmk_1_1route_1_1BusStats" ],
+        [ "CenterlineStubOptions", "structtmk_1_1route_1_1CenterlineStubOptions.html", "structtmk_1_1route_1_1CenterlineStubOptions" ],
+        [ "CenterlineStubResult", "structtmk_1_1route_1_1CenterlineStubResult.html", "structtmk_1_1route_1_1CenterlineStubResult" ],
         [ "CutTestOptions", "structtmk_1_1route_1_1CutTestOptions.html", "structtmk_1_1route_1_1CutTestOptions" ],
         [ "CutFeature", "structtmk_1_1route_1_1CutFeature.html", "structtmk_1_1route_1_1CutFeature" ],
         [ "OverfullCut", "structtmk_1_1route_1_1OverfullCut.html", "structtmk_1_1route_1_1OverfullCut" ],
@@ -279,6 +299,7 @@ var annotated_dup =
         [ "PairRule", "structtmk_1_1route_1_1PairRule.html", "structtmk_1_1route_1_1PairRule" ],
         [ "Dir2", "structtmk_1_1route_1_1Dir2.html", "structtmk_1_1route_1_1Dir2" ],
         [ "PairStats", "structtmk_1_1route_1_1PairStats.html", "structtmk_1_1route_1_1PairStats" ],
+        [ "PairStub", "structtmk_1_1route_1_1PairStub.html", "structtmk_1_1route_1_1PairStub" ],
         [ "EscapeCorridor", "structtmk_1_1route_1_1EscapeCorridor.html", "structtmk_1_1route_1_1EscapeCorridor" ],
         [ "EscapeOptions", "structtmk_1_1route_1_1EscapeOptions.html", "structtmk_1_1route_1_1EscapeOptions" ],
         [ "EscapeStats", "structtmk_1_1route_1_1EscapeStats.html", "structtmk_1_1route_1_1EscapeStats" ],

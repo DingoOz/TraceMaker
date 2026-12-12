@@ -103,6 +103,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a384e96487c48e7385811127994043eb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">as RouterOptions::soft_zones  <br /></td></tr>
 <tr class="memitem:a7307c99175dbb68b5c6991e47dbf1ee9" id="r_a7307c99175dbb68b5c6991e47dbf1ee9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7307c99175dbb68b5c6991e47dbf1ee9">min_leg_widths</a> = 0.5</td></tr>
 <tr class="memdesc:a7307c99175dbb68b5c6991e47dbf1ee9"><td class="mdescLeft">&#160;</td><td class="mdescRight">A leg shorter than this many track widths would be a jog of its own (the style metric's short segment): such a dogleg is not used.  <br /></td></tr>
+<tr class="memitem:a3feadbefa9d4cd71949a83087b590ef2" id="r_a3feadbefa9d4cd71949a83087b590ef2"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3feadbefa9d4cd71949a83087b590ef2">skip_nets</a></td></tr>
+<tr class="memdesc:a3feadbefa9d4cd71949a83087b590ef2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Nets left untouched (e.g. length-, delay-, or skew-tuned nets whose exact geometry must not change, issue #60).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -124,6 +126,24 @@ Public Attributes</h2></td></tr>
 <p>0 allows any length. </p>
 
 <p class="definition">Definition at line <a class="el" href="octilinear_8hpp_source.html#l00019">19</a> of file <a class="el" href="octilinear_8hpp_source.html">octilinear.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a3feadbefa9d4cd71949a83087b590ef2" name="a3feadbefa9d4cd71949a83087b590ef2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3feadbefa9d4cd71949a83087b590ef2">&#9670;&#160;</a></span>skip_nets</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a>&gt; tmk::passes::OctilinearOptions::skip_nets</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Nets left untouched (e.g. length-, delay-, or skew-tuned nets whose exact geometry must not change, issue #60). </p>
+
+<p class="definition">Definition at line <a class="el" href="octilinear_8hpp_source.html#l00021">21</a> of file <a class="el" href="octilinear_8hpp_source.html">octilinear.hpp</a>.</p>
 
 </div>
 </div>

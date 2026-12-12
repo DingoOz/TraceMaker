@@ -105,6 +105,8 @@ Classes</h2></td></tr>
 <tr class="memitem:BusMember" id="r_BusMember"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1BusMember.html">BusMember</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A group as routed, measured on copper.  <a href="structtmk_1_1route_1_1BusMember.html#details">More...</a><br /></td></tr>
 <tr class="memitem:BusStats" id="r_BusStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1BusStats.html">BusStats</a></td></tr>
+<tr class="memitem:CenterlineStubOptions" id="r_CenterlineStubOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1CenterlineStubOptions.html">CenterlineStubOptions</a></td></tr>
+<tr class="memitem:CenterlineStubResult" id="r_CenterlineStubResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1CenterlineStubResult.html">CenterlineStubResult</a></td></tr>
 <tr class="memitem:CutTestOptions" id="r_CutTestOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1CutTestOptions.html">CutTestOptions</a></td></tr>
 <tr class="memitem:CutFeature" id="r_CutFeature"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1CutFeature.html">CutFeature</a></td></tr>
 <tr class="memitem:OverfullCut" id="r_OverfullCut"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1OverfullCut.html">OverfullCut</a></td></tr>
@@ -115,6 +117,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Octilinear unit direction d (0..7, E, NE, N, NW, W, SW, S, SE with y down) and its left normal, as doubles.  <a href="structtmk_1_1route_1_1Dir2.html#details">More...</a><br /></td></tr>
 <tr class="memitem:PairStats" id="r_PairStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1PairStats.html">PairStats</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A routed pair, measured on its tracks: a sample of one half counts as coupled where a parallel track of the other half on the same layer lies within <span class="tt">coupled_gap</span> edge to edge.  <a href="structtmk_1_1route_1_1PairStats.html#details">More...</a><br /></td></tr>
+<tr class="memitem:PairStub" id="r_PairStub"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1PairStub.html">PairStub</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">High-speed differential-pair stub audit: counts dangling track stubs (degree-1 track endpoints that do not sit on a pad or via of the net) on either half of a differential pair.  <a href="structtmk_1_1route_1_1PairStub.html#details">More...</a><br /></td></tr>
 <tr class="memitem:EscapeCorridor" id="r_EscapeCorridor"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1EscapeCorridor.html">EscapeCorridor</a></td></tr>
 <tr class="memitem:EscapeOptions" id="r_EscapeOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1EscapeOptions.html">EscapeOptions</a></td></tr>
 <tr class="memitem:EscapeStats" id="r_EscapeStats"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1EscapeStats.html">EscapeStats</a></td></tr>
@@ -200,6 +204,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a478cde627ebb7e97b682422ea50048f1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">net_routed[net]</span>: <a class="el" href="#aae11d853bcf1effbdbdd0e421a0b6a72" title="Per net: 1 when all its pads are joined by copper (the router&#39;s own connectivity; nets without pads c...">nets_joined()</a> of the board the copper belongs to; <span class="tt">b</span> gives the pads, <span class="tt">vh</span> its via heights.  <br /></td></tr>
 <tr class="memitem:aae11d853bcf1effbdbdd0e421a0b6a72" id="r_aae11d853bcf1effbdbdd0e421a0b6a72"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae11d853bcf1effbdbdd0e421a0b6a72">nets_joined</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules)</td></tr>
 <tr class="memdesc:aae11d853bcf1effbdbdd0e421a0b6a72"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per net: 1 when all its pads are joined by copper (the router's own connectivity; nets without pads count as joined).  <br /></td></tr>
+<tr class="memitem:ab0a573cb03c96725e3c1168a0206c4c3" id="r_ab0a573cb03c96725e3c1168a0206c4c3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1CenterlineStubResult.html">CenterlineStubResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0a573cb03c96725e3c1168a0206c4c3">plan_centerline_stubs</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1route_1_1CenterlineStubOptions.html">CenterlineStubOptions</a> &amp;opt)</td></tr>
+<tr class="memdesc:ab0a573cb03c96725e3c1168a0206c4c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates DRC-clean exact centerline escape stubs for tight SMD pads on <span class="tt">board</span>.  <br /></td></tr>
 <tr class="memitem:a6738f735ef8f0fe72a5242f79c9a42c0" id="r_a6738f735ef8f0fe72a5242f79c9a42c0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1CutReport.html">CutReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6738f735ef8f0fe72a5242f79c9a42c0">cut_test</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1route_1_1CutTestOptions.html">CutTestOptions</a> &amp;opt={})</td></tr>
 <tr class="memitem:a1713d7202f73ee0f2d2d867e88e3d430" id="r_a1713d7202f73ee0f2d2d867e88e3d430"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1PairRule.html">PairRule</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1713d7202f73ee0f2d2d867e88e3d430">pair_rule</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="classtmk_1_1drc_1_1RuleEngine.html">drc::RuleEngine</a> &amp;re, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> a, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> c, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> via_mask=0)</td></tr>
 <tr class="memdesc:a1713d7202f73ee0f2d2d867e88e3d430"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">via_mask</span>: solder-mask expansion of untented vias (<a class="el" href="classtmk_1_1route_1_1Obstacles.html#abbc4f460a26b46e9735d15bd2c81adbd" title="Solder-mask expansion the checks give untented vias (0 when the board tents them).">route::Obstacles::via_mask()</a>); two vias then need their mask openings apart as well.  <br /></td></tr>
@@ -214,6 +220,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a059c41cb55028cf75fb3847e5b609993" id="r_a059c41cb55028cf75fb3847e5b609993"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1PairStats.html">PairStats</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a059c41cb55028cf75fb3847e5b609993">measure_pair</a> (const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;vias, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> a, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> c, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> coupled_gap)</td></tr>
 <tr class="memitem:ab95dac11e866369f65ca38af2b48ac24" id="r_ab95dac11e866369f65ca38af2b48ac24"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::pair&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a>, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt; &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab95dac11e866369f65ca38af2b48ac24">named_pairs</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="classtmk_1_1drc_1_1RuleEngine.html">drc::RuleEngine</a> &amp;re)</td></tr>
 <tr class="memdesc:ab95dac11e866369f65ca38af2b48ac24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Net pairs KiCad treats as differential pairs (names ending in P/N or +/-), in net order.  <br /></td></tr>
+<tr class="memitem:a5fdebbb32881813c08caacd1a4f026fe" id="r_a5fdebbb32881813c08caacd1a4f026fe"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1PairStub.html">PairStub</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fdebbb32881813c08caacd1a4f026fe">find_pair_stubs</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;vias, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> a, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> c)</td></tr>
 <tr class="memitem:af30d51a1f421a49a8cdb71930898dc78" id="r_af30d51a1f421a49a8cdb71930898dc78"><td class="memItemLeft" align="right" valign="top">std::pair&lt; <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af30d51a1f421a49a8cdb71930898dc78">pad_half_extents</a> (const <a class="el" href="structtmk_1_1model_1_1Pad.html">model::Pad</a> &amp;p)</td></tr>
 <tr class="memdesc:af30d51a1f421a49a8cdb71930898dc78"><td class="mdescLeft">&#160;</td><td class="mdescRight">Half extents of a pad's bounding box along x and y (rotation applied).  <br /></td></tr>
 <tr class="memitem:a3e59a80ae51702b3b47857ec06d27d9d" id="r_a3e59a80ae51702b3b47857ec06d27d9d"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1EscapeCorridor.html">EscapeCorridor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e59a80ae51702b3b47857ec06d27d9d">plan_escapes</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::vector&lt; char &gt; &amp;needs, const std::function&lt; <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>(<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a>)&gt; &amp;keep, const <a class="el" href="structtmk_1_1route_1_1EscapeOptions.html">EscapeOptions</a> &amp;o={}, <a class="el" href="structtmk_1_1route_1_1EscapeStats.html">EscapeStats</a> *stats=nullptr, const std::function&lt; <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>(<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a>)&gt; &amp;channel={})</td></tr>
@@ -685,6 +692,42 @@ Variables</h2></td></tr>
 
 <p>The reason code of a failure explanation (<a class="el" href="structtmk_1_1route_1_1RouteResult_1_1Unrouted.html#a615816611e4795eaee52c9ce745b56b9" title="code: boxed_in, exact_check, rip_limit, ripped_not_rerouted, layer_limit, out_of_budget,...">RouteResult::Unrouted::reason</a>). </p>
 <p>The text is matched, not parsed: the router's explanations are sentences, and the code is only the class of the cause. </p>
+
+</div>
+</div>
+<a id="a5fdebbb32881813c08caacd1a4f026fe" name="a5fdebbb32881813c08caacd1a4f026fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fdebbb32881813c08caacd1a4f026fe">&#9670;&#160;</a></span>find_pair_stubs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1route_1_1PairStub.html">PairStub</a> &gt; tmk::route::find_pair_stubs </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>tracks</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>vias</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1323,6 +1366,34 @@ Variables</h2></td></tr>
 
 <p>Pins on the perimeter of a dense package and the direction they leave in (index into the 8 octilinear directions: 0 +x, 2 +y, 4 -x, 6 -y). </p>
 <p>Corner pins (within the ring of two sides) and thermal pads are not perimeter pins. by pad index; -1 = not a perimeter pin </p>
+
+</div>
+</div>
+<a id="ab0a573cb03c96725e3c1168a0206c4c3" name="ab0a573cb03c96725e3c1168a0206c4c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0a573cb03c96725e3c1168a0206c4c3">&#9670;&#160;</a></span>plan_centerline_stubs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1route_1_1CenterlineStubResult.html">CenterlineStubResult</a> tmk::route::plan_centerline_stubs </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1route_1_1CenterlineStubOptions.html">CenterlineStubOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Generates DRC-clean exact centerline escape stubs for tight SMD pads on <span class="tt">board</span>. </p>
 
 </div>
 </div>

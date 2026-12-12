@@ -23,7 +23,8 @@ var searchData=
   ['track_5fremove_20',['track_remove',['../namespacetmk_1_1server.html#a3cbd37ee32c3079aec24c9a86d183529',1,'tmk::server']]],
   ['track_5fwidth_21',['track_width',['../classtmk_1_1drc_1_1RuleEngine.html#a5dcee5588df0b98c97f0594d82f8c5d4',1,'tmk::drc::RuleEngine']]],
   ['track_5fwidth_5fseverity_22',['track_width_severity',['../classtmk_1_1drc_1_1RuleEngine.html#ad675992ff2629e8b3810cbc8eabeacfc',1,'tmk::drc::RuleEngine']]],
-  ['translated_23',['translated',['../namespacetmk_1_1place.html#a7be85aea93873575e95551d0c1ef190a',1,'tmk::place']]],
-  ['trusts_24',['trusts',['../structtmk_1_1analysis_1_1TrustedBrands.html#a656e21e67fc12c9065796afce968ddf6',1,'tmk::analysis::TrustedBrands']]],
-  ['truth_25',['truth',['../namespacetmk_1_1app_1_1tui.html#ab0e8cf2b7b4c06cf7d8a5a58e6ee5575',1,'tmk::app::tui']]]
+  ['transform_5fchannel_5fpoint_23',['transform_channel_point',['../namespacetmk_1_1passes.html#a48efb7ea83f7d98071a3120b8259cae6',1,'tmk::passes']]],
+  ['translated_24',['translated',['../namespacetmk_1_1place.html#a7be85aea93873575e95551d0c1ef190a',1,'tmk::place']]],
+  ['trusts_25',['trusts',['../structtmk_1_1analysis_1_1TrustedBrands.html#a656e21e67fc12c9065796afce968ddf6',1,'tmk::analysis::TrustedBrands']]],
+  ['truth_26',['truth',['../namespacetmk_1_1app_1_1tui.html#ab0e8cf2b7b4c06cf7d8a5a58e6ee5575',1,'tmk::app::tui']]]
 ];

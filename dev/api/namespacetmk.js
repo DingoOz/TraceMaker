@@ -10,6 +10,12 @@ var namespacetmk =
       [ "parse_double_from_chars", "namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546", null ],
       [ "parse_double_strtod", "namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb", null ]
     ] ],
+    [ "platform", "namespacetmk_1_1platform.html", [
+      [ "current_pid", "namespacetmk_1_1platform.html#aa25438106e8ebf1bd58d95e000711885", null ],
+      [ "executable_path", "namespacetmk_1_1platform.html#abe2f823d29b4b9d32c6c35a962c0c5e7", null ],
+      [ "set_env", "namespacetmk_1_1platform.html#a8811d0e6fef1eb13996836cdc34bf720", null ],
+      [ "unset_env", "namespacetmk_1_1platform.html#a38bb7ca4125dc0b33a80d6d0611a52a7", null ]
+    ] ],
     [ "crules", "namespacetmk_1_1crules.html", "namespacetmk_1_1crules" ],
     [ "drc", "namespacetmk_1_1drc.html", "namespacetmk_1_1drc" ],
     [ "geom", "namespacetmk_1_1geom.html", "namespacetmk_1_1geom" ],

@@ -99,6 +99,9 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:CrosstalkOptions" id="r_CrosstalkOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1CrosstalkOptions.html">CrosstalkOptions</a></td></tr>
+<tr class="memitem:CrosstalkFinding" id="r_CrosstalkFinding"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1CrosstalkFinding.html">CrosstalkFinding</a></td></tr>
+<tr class="memitem:CrosstalkReport" id="r_CrosstalkReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1CrosstalkReport.html">CrosstalkReport</a></td></tr>
 <tr class="memitem:EscapeOptions" id="r_EscapeOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1EscapeOptions.html">EscapeOptions</a></td></tr>
 <tr class="memitem:PinEscape" id="r_PinEscape"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1analysis_1_1PinEscape.html">PinEscape</a></td></tr>
 <tr class="memitem:EscapeAnalyser" id="r_EscapeAnalyser"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1analysis_1_1EscapeAnalyser.html">EscapeAnalyser</a></td></tr>
@@ -137,6 +140,10 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ad0e2d040e242b0dab23258d9cccabb54" id="r_ad0e2d040e242b0dab23258d9cccabb54"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1analysis_1_1CrosstalkReport.html">CrosstalkReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0e2d040e242b0dab23258d9cccabb54">audit_crosstalk</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;extra_tracks={}, const <a class="el" href="structtmk_1_1analysis_1_1CrosstalkOptions.html">CrosstalkOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:ad0e2d040e242b0dab23258d9cccabb54"><td class="mdescLeft">&#160;</td><td class="mdescRight">Audits <span class="tt">board.tracks</span> plus any <span class="tt">extra_tracks</span> for 3W parallel-run violations. Deterministic.  <br /></td></tr>
+<tr class="memitem:ac59d6dad966379e9906c7558e1206371" id="r_ac59d6dad966379e9906c7558e1206371"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac59d6dad966379e9906c7558e1206371">crosstalk_json</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1analysis_1_1CrosstalkReport.html">CrosstalkReport</a> &amp;<a class="el" href="namespacetmk_1_1report.html">report</a>)</td></tr>
+<tr class="memdesc:ac59d6dad966379e9906c7558e1206371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serializes the crosstalk report as JSON.  <br /></td></tr>
 <tr class="memitem:a27eebeddd803ae653ae529f09ba66d86" id="r_a27eebeddd803ae653ae529f09ba66d86"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27eebeddd803ae653ae529f09ba66d86">pad_label</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, int pad)</td></tr>
 <tr class="memdesc:a27eebeddd803ae653ae529f09ba66d86"><td class="mdescLeft">&#160;</td><td class="mdescRight">"REF.NUM" of a board pad.  <br /></td></tr>
 <tr class="memitem:af7a17c4ee2ed59da556567784f6d9a4e" id="r_af7a17c4ee2ed59da556567784f6d9a4e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1analysis_1_1FootprintCheckReport.html">FootprintCheckReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7a17c4ee2ed59da556567784f6d9a4e">check_footprints</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1analysis_1_1RefLibrary.html">RefLibrary</a> &amp;lib, const <a class="el" href="structtmk_1_1analysis_1_1FootprintCheckOptions.html">FootprintCheckOptions</a> &amp;opt)</td></tr>
@@ -251,6 +258,39 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad0e2d040e242b0dab23258d9cccabb54" name="ad0e2d040e242b0dab23258d9cccabb54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad0e2d040e242b0dab23258d9cccabb54">&#9670;&#160;</a></span>audit_crosstalk()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1analysis_1_1CrosstalkReport.html">CrosstalkReport</a> tmk::analysis::audit_crosstalk </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>extra_tracks</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1analysis_1_1CrosstalkOptions.html">CrosstalkOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Audits <span class="tt">board.tracks</span> plus any <span class="tt">extra_tracks</span> for 3W parallel-run violations. Deterministic. </p>
+
+</div>
+</div>
 <a id="af7a17c4ee2ed59da556567784f6d9a4e" name="af7a17c4ee2ed59da556567784f6d9a4e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af7a17c4ee2ed59da556567784f6d9a4e">&#9670;&#160;</a></span>check_footprints()</h2>
 
@@ -276,6 +316,29 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Deterministic: board order, reference order, no hash iteration. </p>
+
+</div>
+</div>
+<a id="ac59d6dad966379e9906c7558e1206371" name="ac59d6dad966379e9906c7558e1206371"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac59d6dad966379e9906c7558e1206371">&#9670;&#160;</a></span>crosstalk_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json tmk::analysis::crosstalk_json </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1analysis_1_1CrosstalkReport.html">CrosstalkReport</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>report</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serializes the crosstalk report as JSON. </p>
 
 </div>
 </div>
