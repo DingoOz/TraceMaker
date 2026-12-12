@@ -36,7 +36,7 @@ trustworthy. Anything marked *(opt-in)* is off by default.
 
 - **Part recognition:** spots common parts (USB, Ethernet, crystals, regulators, ESD protection, BGAs and more) from
   footprints and nets, with a confidence level.
-- **Layout rules:** a catalogue of 193 rules drawn from manufacturers' application notes and datasheets: decoupling caps
+- **Layout rules:** a catalogue of 199 rules drawn from manufacturers' application notes and datasheets: decoupling caps
   near their ICs, crystals near the MCU, ESD parts near connectors, keep-outs under magnetics.
 - **On by default for placement:** placement pulls crystals and their load caps closer.
 - **For routing:** the rules can produce a KiCad rules file and keep-outs *(opt-in)*.

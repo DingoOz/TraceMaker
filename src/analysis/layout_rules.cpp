@@ -301,24 +301,76 @@ LayoutAuditReport audit_layout_rules(const model::Board& board, const model::Des
   }
 
   // ---- Rule 5 (#105): Differential Pairs ----
-  for (const auto& [na, nb] : pairs) {
-    const auto pr = route::pair_rule(board, rules, re, na, nb);
-    const auto st = route::measure_pair(board.tracks, board.vias, na, nb, route::coupled_threshold(pr));
-    const auto stubs = route::find_pair_stubs(board, {}, {}, na, nb);
-    const std::string label = board.nets[static_cast<std::size_t>(na)].name + "/" + board.nets[static_cast<std::size_t>(nb)].name;
-    if (!stubs.empty()) {
-      add(5, "Never Route Differential Pairs Like Ordinary Traces", "error", label,
-          std::to_string(stubs.size()) + " dangling stub(s) detected on differential pair", stubs.front().tip, true);
-    }
-    if (st.length_a + st.length_b > 0) {
-      if (st.skew() > static_cast<double>(mm_to_nm(opt.diff_max_skew_mm))) {
-        add(5, "Never Route Differential Pairs Like Ordinary Traces", "warning", label,
-            "intra-pair skew " + std::to_string(st.skew() / 1e6) + " mm exceeds " + std::to_string(opt.diff_max_skew_mm) + " mm");
+  {
+    bool has_gnd_net = false;
+    for (std::size_t ni = 1; ni < board.nets.size(); ++ni)
+      if (crules::ground_like_name(board.nets[ni].name)) {
+        has_gnd_net = true;
+        break;
       }
-      if (st.coupled_share() < opt.diff_min_coupled_share) {
+    std::vector<geom::Point> gnd_ties;
+    if (has_gnd_net && opt.diff_return_via_max_mm > 0.0) {
+      for (const auto& v : board.vias)
+        if (v.net > 0 && crules::ground_like_name(board.nets[static_cast<std::size_t>(v.net)].name)) gnd_ties.push_back(v.pos);
+      if (board.copper_count() > 1) {
+        for (const auto& p : board.pads)
+          if (p.net > 0 && (p.type == model::PadType::ThruHole || p.drill_x > 0) && (p.copper & all_copper) == all_copper &&
+              crules::ground_like_name(board.nets[static_cast<std::size_t>(p.net)].name))
+            gnd_ties.push_back(p.pos);
+      }
+    }
+    const double max_ret_nm = static_cast<double>(mm_to_nm(opt.diff_return_via_max_mm));
+
+    for (const auto& [na, nb] : pairs) {
+      const auto pr = route::pair_rule(board, rules, re, na, nb);
+      const auto st = route::measure_pair(board.tracks, board.vias, na, nb, route::coupled_threshold(pr));
+      const auto stubs = route::find_pair_stubs(board, {}, {}, na, nb);
+      const std::string label = board.nets[static_cast<std::size_t>(na)].name + "/" + board.nets[static_cast<std::size_t>(nb)].name;
+      if (!stubs.empty()) {
+        add(5, "Never Route Differential Pairs Like Ordinary Traces", "error", label,
+            std::to_string(stubs.size()) + " dangling stub(s) detected on differential pair", stubs.front().tip, true);
+      }
+      if (st.length_a + st.length_b > 0) {
+        if (st.skew() > static_cast<double>(mm_to_nm(opt.diff_max_skew_mm))) {
+          add(5, "Never Route Differential Pairs Like Ordinary Traces", "warning", label,
+              "intra-pair skew " + std::to_string(st.skew() / 1e6) + " mm exceeds " + std::to_string(opt.diff_max_skew_mm) + " mm");
+        }
+        if (st.coupled_share() < opt.diff_min_coupled_share) {
+          add(5, "Never Route Differential Pairs Like Ordinary Traces", "warning", label,
+              "differential pair coupled share is " + std::to_string(static_cast<int>(std::llround(st.coupled_share() * 100.0))) + "% (< " +
+                  std::to_string(static_cast<int>(std::llround(opt.diff_min_coupled_share * 100.0))) + "%)");
+        }
+      }
+      std::vector<model::Via> vias_a, vias_b;
+      for (const auto& v : board.vias) {
+        if (v.net == na) vias_a.push_back(v);
+        else if (v.net == nb) vias_b.push_back(v);
+      }
+      if (vias_a.size() != vias_b.size()) {
         add(5, "Never Route Differential Pairs Like Ordinary Traces", "warning", label,
-            "differential pair coupled share is " + std::to_string(static_cast<int>(std::llround(st.coupled_share() * 100.0))) + "% (< " +
-                std::to_string(static_cast<int>(std::llround(opt.diff_min_coupled_share * 100.0))) + "%)");
+            "differential pair has asymmetric layer transitions (" + std::to_string(vias_a.size()) + " vs " +
+                std::to_string(vias_b.size()) + " vias)");
+      }
+      if (has_gnd_net && opt.diff_return_via_max_mm > 0.0) {
+        auto check_ret = [&](const std::vector<model::Via>& vs) {
+          for (const auto& v : vs) {
+            bool near = false;
+            for (const auto& gp : gnd_ties) {
+              if (dist_nm(v.pos, gp) <= max_ret_nm) {
+                near = true;
+                break;
+              }
+            }
+            if (!near) {
+              add(5, "Never Route Differential Pairs Like Ordinary Traces", "warning", label,
+                  "differential pair layer-transition via has no GND return via within " +
+                      std::to_string(opt.diff_return_via_max_mm) + " mm",
+                  v.pos, true);
+            }
+          }
+        };
+        check_ret(vias_a);
+        check_ret(vias_b);
       }
     }
   }

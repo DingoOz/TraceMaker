@@ -33,6 +33,7 @@ struct LayoutAuditOptions {
   std::map<model::NetId, double> net_currents;  // Rule 4: optional per-net current (A) for IPC-2221 sizing & via checks
   double diff_min_coupled_share = 0.80;   // Rule 5: minimum fraction of pair length coupled
   double diff_max_skew_mm = 0.5;          // Rule 5: maximum intra-pair skew (mm)
+  double diff_return_via_max_mm = 5.08;   // Rule 5: max distance from diff-pair via to GND return via (TI SPRAAR7J 200 mil)
   double hot_loop_max_area_mm2 = 100.0;   // Rule 6: max IC+L+Cin hot-loop bounding area
   double max_stitch_pitch_mm = 15.0;      // Rule 7: max average perimeter spacing between GND stitching vias
   double hs_edge_setback_mm = 1.0;        // Rule 8: floor edge setback when stackup 5H is absent

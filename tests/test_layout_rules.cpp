@@ -261,3 +261,41 @@ TEST_CASE("automated decap vias, edge via fence, and thermal via arrays are DRC-
   const auto drc_res = drc::run_drc(check_b, rules, dopt);
   CHECK(drc_res.violations.empty());
 }
+
+TEST_CASE("layout_rules Rule 5 checks diff-pair via symmetry and GND return vias", "[analysis][layout_rules]") {
+  model::Board b = make_2layer_board(40, 30);
+  const auto rules = default_rules();
+  const auto gnd = add_net(b, "GND");
+  const auto usb_p = add_net(b, "USB_P");
+  const auto usb_n = add_net(b, "USB_N");
+
+  const int u1 = add_fp(b, "U1", "Package_SO:SOIC-8", 5, 15);
+  add_smd_pad(b, u1, "1", 5, 15.0, 0.4, 0.4, usb_p, 0);
+  add_smd_pad(b, u1, "2", 5, 15.35, 0.4, 0.4, usb_n, 0);
+  const int j1 = add_fp(b, "J1", "Conn:USB", 25, 15);
+  add_smd_pad(b, j1, "1", 25, 15.0, 0.4, 0.4, usb_p, 1);
+  add_smd_pad(b, j1, "2", 25, 15.35, 0.4, 0.4, usb_n, 1);
+
+  b.tracks.push_back(make_track(5, 15.0, 15, 15.0, 0.2, 0, usb_p));
+  b.tracks.push_back(make_track(15, 15.0, 25, 15.0, 0.2, 1, usb_p));
+  b.tracks.push_back(make_track(5, 15.35, 15, 15.35, 0.2, 0, usb_n));
+  b.tracks.push_back(make_track(15, 15.35, 25, 15.35, 0.2, 1, usb_n));
+
+  // Asymmetric via count (1 vs 0), missing GND return via, plus unconnected layer-change stub on usb_n -> 3 Rule 5 findings.
+  b.vias.push_back(make_via(15, 15.0, 0.5, 0.25, usb_p));
+
+  analysis::LayoutAuditOptions lao;
+  lao.check_plane_splits = false;
+  auto rep1 = analysis::audit_layout_rules(b, rules, lao);
+  CHECK(rep1.counts_by_rule[5] == 3);
+
+  // Add symmetric via on usb_n -> 0 asymmetry warnings, 2 missing GND return-via warnings.
+  b.vias.push_back(make_via(15, 15.35, 0.5, 0.25, usb_n));
+  auto rep2 = analysis::audit_layout_rules(b, rules, lao);
+  CHECK(rep2.counts_by_rule[5] == 2);
+
+  // Add a GND return via within 5.08 mm -> clears all Rule 5 warnings.
+  b.vias.push_back(make_via(15, 16.5, 0.5, 0.25, gnd));
+  auto rep3 = analysis::audit_layout_rules(b, rules, lao);
+  CHECK(rep3.counts_by_rule.count(5) == 0);
+}
