@@ -8,6 +8,9 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#if !defined(_WIN32)
+#  include <sys/wait.h>
+#endif
 
 #include <nlohmann/json.hpp>
 
@@ -49,7 +52,11 @@ int run(const std::string& cmd, const fs::path& log) {
   std::printf("  $ %s\n", cmd.c_str());
   std::fflush(stdout);
   const int rc = std::system((cmd + " > " + q(log.string()) + " 2>&1").c_str());
+#if defined(_WIN32)
+  return rc;  // the command's exit code (POSIX quoting above, like the other commands that run a shell)
+#else
   return rc == -1 ? -1 : WEXITSTATUS(rc);
+#endif
 }
 
 }  // namespace
