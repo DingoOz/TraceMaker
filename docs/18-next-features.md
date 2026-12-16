@@ -638,7 +638,7 @@ This is one board, so every gate below is set on SOM-C1 and on a placement set t
 | H10 | **Silkscreen tidy pass.** After placement: move reference designators off pads and other text, or hide them where no place fits, within the courtyard's margin | 63 silk warnings [R] | S | SOM-C1: 0 `silk_overlap` and 0 `silk_over_copper`; no reference text removed without a note in the report |
 | H11 | **Report the benchmark.** `bench/som_c1.py` runs H9 on the archive's input, judges with `verify.py`'s DRC and measures with the archive's `measure()`. It writes `bench/results/<run>/summary.json`, so the run shows on the progress site and the table above is regenerated | measure calibrated on the winner (160 / 733.4 / 1.88) [R] | S | Reproduces this record's table from one command; the winner's numbers within 0.1 % |
 
-[R]: `bench/records/som-c1-2026-12`.
+In this table, **[R]** refers to `bench/records/som-c1-2026-12`.
 
 **Order and gate.** H1 first: it is a correctness fix, and nothing else can be measured without it. Then H5 and H6, which remove the
 second pass and most of the vias. Then H2 and H3 (placement quality), H4 and H8 (RF), H7, H9, H10, with H11 alongside from the start.

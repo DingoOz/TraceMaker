@@ -108,8 +108,8 @@ struct PNet {
   // them all, re-chosen at every evaluation. They are registered on their parts (so moving one re-costs the net) but
   // are not in `pins`. `hinge_pct` > 0: every nm past `hinge_target` costs that many percent more.
   std::vector<int> alt_pins;
-  Coord hinge_target = 0;
-  int hinge_pct = 0;
+  Coord hinge_target = 0;  // length the hinge starts at (nm)
+  int hinge_pct = 0;       // extra cost per nm past hinge_target, percent (0: no hinge)
 };
 
 struct Keepout {
@@ -177,9 +177,9 @@ struct ExtractOptions {
   // Doc 18 §23 H4 (D202): RF nets (named here; tracemaker-place --rf-nets resolves auto or patterns) get this net weight, so the
   // connector, its matching parts and the radio pin are pulled into one short chain. Empty: no change.
   std::vector<std::string> rf_nets;
-  int rf_weight = 8 * kSignalWeight;
-  Coord decap_hold_target = 1'500'000;
-  int decap_hold_pct = 400;
+  int rf_weight = 8 * kSignalWeight;     // net weight of the RF nets
+  Coord decap_hold_target = 1'500'000;  // with decap_hold: a held tie costs extra past this length (nm)
+  int decap_hold_pct = 400;             // with decap_hold: the extra cost per nm past decap_hold_target, percent
   // With decap_hold: a held tie to an IC of kDecapStandoffPins pads or more aims at a point this far outside the IC's body,
   // straight out from each candidate pin (as D171's standoff), so the caps leave a band beside the pin rows for escapes. 0 = onto the pin.
   Coord decap_hold_standoff = 0;

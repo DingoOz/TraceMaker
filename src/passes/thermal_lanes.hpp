@@ -12,11 +12,12 @@
 
 namespace tmk::passes {
 
+// The corridors kept free, as rule areas and the rules that close them to other nets.
 struct ThermalLanes {
   std::vector<model::Zone> zones;         // rule areas named tm_thermal_lane_<net>, one per corridor piece
   std::vector<model::CustomRule> rules;   // per net: other nets' tracks and vias may not intersect its corridors
   int pads = 0;                           // pads in a thermal-relief pour of their net, per layer
-  int corridors = 0;
+  int corridors = 0;                      // corridors kept, over all pads
   int per_pad = 0;                        // corridors kept per pad (the board's min_resolved_spokes, at least 1)
 };
 
