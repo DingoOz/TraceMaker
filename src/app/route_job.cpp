@@ -31,6 +31,7 @@
 #include "advice/advisor.hpp"
 #include "advice/stuck_report.hpp"
 #include "core/live.hpp"
+#include "core/printf_format.hpp"
 #include "core/version.hpp"
 #include "crules/critical.hpp"
 #include "crules/engine.hpp"
@@ -89,7 +90,7 @@ bool supply_net_name(std::string_view name) {
   return std::regex_match(leaf, word) || std::regex_match(leaf, volts);
 }
 
-__attribute__((format(printf, 1, 2))) std::string fmt(const char* f, ...) {
+TM_PRINTF_FORMAT(1, 2) std::string fmt(const char* f, ...) {
   char buf[1024];
   va_list ap;
   va_start(ap, f);

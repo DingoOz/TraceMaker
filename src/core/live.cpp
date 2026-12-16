@@ -170,7 +170,7 @@ std::string render(State& s, const char* state, const int* exit_code) {
   std::snprintf(head, sizeof head,
                 "{\"pid\":%d,\"ppid\":%d,\"proc_start\":%s,\"started\":%.3f,\"updated\":%.3f,\"elapsed_s\":%.1f,\"state\":\"%s\",\"exit\":%s,"
                 "\"cpu_s\":%.1f,\"rss_kb\":%ld,",
-                s.pid, static_cast<int>(::getppid()), s.proc_start.empty() ? "null" : s.proc_start.c_str(), s.started, unix_now(), elapsed, state,
+                s.pid, tmk::platform::parent_pid(), s.proc_start.empty() ? "null" : s.proc_start.c_str(), s.started, unix_now(), elapsed, state,
                 exit_code ? std::to_string(*exit_code).c_str() : "null", cpu_seconds(), rss_kb());
   std::string o = head;
   o += "\"version\":" + esc(std::string(version())) + ",\"argv\":" + s.argv_json + ",\"cwd\":" + esc(s.cwd) + ",\"exe\":" + esc(s.exe) +

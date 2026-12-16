@@ -2,6 +2,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <cmath>
+#include <numbers>
 
 #include "core/rng.hpp"
 #include "geom/poly_index.hpp"
@@ -91,7 +92,7 @@ TEST_CASE("polygon edge index answers disk tests exactly like closer_than", "[ge
   std::vector<Point> poly;
   const int n = 400;
   for (int i = 0; i < n; ++i) {
-    const double a = 2.0 * M_PI * i / n;
+    const double a = 2.0 * std::numbers::pi * i / n;
     const double rad = (i % 2 ? 20e6 : 35e6) + static_cast<double>(rng.u64(static_cast<std::uint64_t>(i)) % 5'000'000);
     poly.push_back({static_cast<tmk::Coord>(rad * std::cos(a)), static_cast<tmk::Coord>(rad * std::sin(a))});
   }
@@ -120,7 +121,7 @@ TEST_CASE("polygon edge index answers shape tests and gaps exactly like the line
   std::vector<Point> poly;
   const int n = 600;
   for (int i = 0; i < n; ++i) {
-    const double a = 2.0 * M_PI * i / n;
+    const double a = 2.0 * std::numbers::pi * i / n;
     const double rad = (i % 2 ? 20e6 : 35e6) + static_cast<double>(rng.u64(static_cast<std::uint64_t>(i)) % 5'000'000);
     poly.push_back({static_cast<tmk::Coord>(rad * std::cos(a)), static_cast<tmk::Coord>(rad * std::sin(a))});
   }
@@ -157,7 +158,7 @@ TEST_CASE("polygon edge index edges_in returns every edge intersecting a query b
   std::vector<Point> poly;
   const int n = 400;
   for (int i = 0; i < n; ++i) {
-    const double a = 2.0 * M_PI * i / n;
+    const double a = 2.0 * std::numbers::pi * i / n;
     const double rad = (i % 2 ? 15e6 : 30e6) + static_cast<double>(rng.u64(static_cast<std::uint64_t>(i)) % 4'000'000);
     poly.push_back({static_cast<tmk::Coord>(rad * std::cos(a)), static_cast<tmk::Coord>(rad * std::sin(a))});
   }
