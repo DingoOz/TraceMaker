@@ -13,6 +13,7 @@
 #include "io/kicad/board_editor.hpp"
 #include "io/kicad/board_reader.hpp"
 #include "io/kicad/project_reader.hpp"
+#include "model/rules.hpp"
 #include "place/anneal.hpp"
 #include "place/closure.hpp"
 #include "place/global.hpp"
@@ -413,6 +414,108 @@ TEST_CASE("parts dropped beside the board are placed; parts overhanging the edge
   }
 }
 
+TEST_CASE("D202: a part that owns a keepout is placed; a fixed part off the board makes the result not legal", "[place][m28]") {
+  // R1 on a 20 x 10 mm board. K1 parked beside it with its own track keepout (footprints allowed: movable).
+  // K2 with a keepout that excludes footprints stays fixed. L1 is locked beside the board.
+  auto fp = [](const char* ref, double x, double y, const std::string& extra) {
+    return std::string("  (footprint \"R\" (layer \"F.Cu\") (at ") + std::to_string(x) + " " + std::to_string(y) + ")" + extra + "\n" +
+           "    (property \"Reference\" \"" + ref + "\" (at 0 0) (layer \"F.SilkS\"))\n" +
+           "    (pad \"1\" smd rect (at -1 0) (size 1 1) (layers \"F.Cu\") (net 1 \"A\"))\n" +
+           "    (pad \"2\" smd rect (at 1 0) (size 1 1) (layers \"F.Cu\") (net 2 \"B\"))\n";
+  };
+  auto zone = [](double x, double y, const char* footprints) {
+    return std::string("    (zone (layer \"F.Cu\") (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) "
+                       "(copperpour not_allowed) (footprints ") + footprints + "))\n      (polygon (pts (xy " + std::to_string(x - 0.5) + " " +
+           std::to_string(y - 0.5) + ") (xy " + std::to_string(x + 0.5) + " " + std::to_string(y - 0.5) + ") (xy " + std::to_string(x + 0.5) +
+           " " + std::to_string(y + 0.5) + "))))\n";
+  };
+  const std::string text = "(kicad_pcb (version 20240108) (generator \"pcbnew\")\n"
+                           "  (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal) (37 \"F.SilkS\" user) (44 \"Edge.Cuts\" user))\n"
+                           "  (net 0 \"\") (net 1 \"A\") (net 2 \"B\")\n" +
+                           fp("R1", 5, 5, "") + "  )\n" + fp("K1", 40, 5, "") + zone(40, 5, "allowed") + "  )\n" +
+                           fp("K2", 50, 5, "") + zone(50, 5, "not_allowed") + "  )\n" + fp("L1", 60, 20, " (locked yes)") + "  )\n" +
+                           "  (gr_rect (start 0 0) (end 20 10) (layer \"Edge.Cuts\") (stroke (width 0.1) (type solid)))\n)\n";
+  const auto dir = std::filesystem::temp_directory_path() / ("tmk_place_keepout_" + std::to_string(tmk::platform::current_pid()));
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir);
+  const std::string path = (dir / "b.kicad_pcb").string();
+  {
+    std::ofstream(path) << text;
+  }
+  const auto lb = io::read_board_file(path);
+  PlaceOptions o;
+  o.mode = "full";
+  o.runs = 2;
+  o.threads = 2;
+  o.effort = 0.5;
+  ExtractOptions eo;
+  eo.scratch = true;
+  const Problem p = extract(lb.board, io::read_design_rules(path), path, eo);
+  std::filesystem::remove_all(dir);
+  auto idx = [&](const char* ref) {
+    for (std::size_t i = 0; i < p.parts.size(); ++i)
+      if (p.parts[i].ref == ref) return i;
+    FAIL("no part " << ref);
+    return std::size_t{0};
+  };
+  CHECK(p.parts[idx("K1")].movable);
+  CHECK_FALSE(p.parts[idx("K2")].movable);
+  CHECK(p.parts[idx("K2")].fixed_reason == "has a keepout that excludes footprints");
+  CHECK_FALSE(p.parts[idx("L1")].movable);
+  Placement pl = Placement::initial(p);
+  const PlaceReport r = tmk::place::place(p, pl, o);
+  // K1 is on the board now.
+  const std::size_t k = idx("K1");
+  const Box& body = p.parts[k].geom[pl.rot[k]].body;
+  CHECK(pl.pos[k].x + body.x0 >= 0);
+  CHECK(pl.pos[k].x + body.x1 <= 20 * MM);
+  // K2 and L1 are fixed beside the board: named, and the result is not legal.
+  CHECK_FALSE(r.legal);
+  CHECK(r.fixed_off_board == std::vector<std::string>{"K2", "L1"});
+}
+
+TEST_CASE("D202: RF nets are weighted in placement; the RF class names are matched", "[place][m28]") {
+  CHECK(model::rf_class_name("RF50"));
+  CHECK(model::rf_class_name("host_rf"));
+  CHECK(model::rf_class_name("ANT1"));
+  CHECK(model::rf_class_name("Z50R"));
+  CHECK(model::rf_class_name("CPW_50_Ohm"));
+  CHECK_FALSE(model::rf_class_name("Default"));
+  CHECK_FALSE(model::rf_class_name("PWR"));
+  CHECK_FALSE(model::rf_class_name("SURF"));  // "RF" inside a word is not a class name
+  const std::string text = "(kicad_pcb (version 20240108) (generator \"pcbnew\")\n"
+                           "  (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal) (44 \"Edge.Cuts\" user))\n"
+                           "  (net 0 \"\") (net 1 \"ANT_FEED\") (net 2 \"SIG\")\n"
+                           "  (footprint \"R\" (layer \"F.Cu\") (at 5 5) (property \"Reference\" \"R1\" (at 0 0) (layer \"F.Cu\"))\n"
+                           "    (pad \"1\" smd rect (at -1 0) (size 1 1) (layers \"F.Cu\") (net 1 \"ANT_FEED\"))\n"
+                           "    (pad \"2\" smd rect (at 1 0) (size 1 1) (layers \"F.Cu\") (net 2 \"SIG\")))\n"
+                           "  (footprint \"R\" (layer \"F.Cu\") (at 15 5) (property \"Reference\" \"R2\" (at 0 0) (layer \"F.Cu\"))\n"
+                           "    (pad \"1\" smd rect (at -1 0) (size 1 1) (layers \"F.Cu\") (net 1 \"ANT_FEED\"))\n"
+                           "    (pad \"2\" smd rect (at 1 0) (size 1 1) (layers \"F.Cu\") (net 2 \"SIG\")))\n"
+                           "  (gr_rect (start 0 0) (end 20 10) (layer \"Edge.Cuts\") (stroke (width 0.1) (type solid)))\n)\n";
+  const auto dir = std::filesystem::temp_directory_path() / ("tmk_place_rf_" + std::to_string(tmk::platform::current_pid()));
+  std::filesystem::remove_all(dir);
+  std::filesystem::create_directories(dir);
+  const std::string path = (dir / "b.kicad_pcb").string();
+  std::ofstream(path) << text;
+  const auto lb = io::read_board_file(path);
+  const auto rules = io::read_design_rules(path);
+  std::filesystem::remove_all(dir);
+  auto weight = [](const Problem& p, const char* name) {
+    for (const auto& n : p.nets)
+      if (n.name == name) return n.weight;
+    FAIL("no net " << name);
+    return 0;
+  };
+  const Problem plain = extract(lb.board, rules, path);
+  ExtractOptions eo;
+  eo.rf_nets = {"ANT_FEED"};
+  const Problem rf = extract(lb.board, rules, path, eo);
+  CHECK(weight(rf, "ANT_FEED") == eo.rf_weight);
+  CHECK(weight(rf, "ANT_FEED") > weight(plain, "ANT_FEED"));
+  CHECK(weight(rf, "SIG") == weight(plain, "SIG"));
+}
+
 TEST_CASE("decoupling capacitors are tied to an IC supply pin, objective only", "[place][fixture]") {
   const std::string path = std::string(TM_SOURCE_DIR) + "/bench/data/freerouting/scripts/benchmark/fixtures/PCBench/ChirpHardware_chirp/unrouted.kicad_pcb";
   if (!std::filesystem::exists(path)) SKIP("fixture missing: " + path);
@@ -440,6 +543,90 @@ TEST_CASE("decoupling capacitors are tied to an IC supply pin, objective only", 
   CHECK(total_hpwl(on, a) == total_hpwl(off, b));
   CHECK(weighted_hpwl(on, a) > weighted_hpwl(off, b));
   CHECK(count_crossings(on, a) == count_crossings(off, b));
+}
+
+TEST_CASE("D202: held decoupling ties: nearest candidate, hinge, exact incremental cost, valid bound", "[place][fixture][m28]") {
+  const std::string path = std::string(TM_SOURCE_DIR) + "/bench/data/freerouting/scripts/benchmark/fixtures/PCBench/ice40_stm32_fsmc_test_pcb_fsmc_ice40/unrouted.kicad_pcb";
+  if (!std::filesystem::exists(path)) SKIP("fixture missing: " + path);
+  const auto lb = io::read_board_file(path);
+  const auto rules = io::read_design_rules(path);
+  ExtractOptions eo;
+  eo.decap_hold = true;
+  eo.decap_hold_target = 1'000'000;
+  eo.decap_hold_pct = 300;
+  const Problem p = extract(lb.board, rules, path, eo);
+  const Problem plain = extract(lb.board, rules, path);
+  int held = 0;
+  const Placement pl = Placement::initial(p);
+  for (std::size_t n = 0; n < p.nets.size(); ++n) {
+    const PNet& net = p.nets[n];
+    if (net.alt_pins.empty()) continue;
+    ++held;
+    REQUIRE(net.pins.size() == 2);
+    // The cost is the distance to the nearest candidate, with the hinge.
+    const Point a = pl.pin(p, net.pins[0]);
+    auto d = [&](int pi) { const Point q = pl.pin(p, pi); return std::llabs(q.x - a.x) + std::llabs(q.y - a.y); };
+    Coord best = d(net.pins[1]);
+    for (int pi : net.alt_pins) best = std::min<Coord>(best, d(pi));
+    const Coord want = best > 1'000'000 ? best + (best - 1'000'000) / 100 * 300 : best;
+    CHECK(net_hpwl(p, pl, static_cast<int>(n)) == want);
+    for (int pi : net.alt_pins) {  // registered on its part, so moving the part re-costs the tie
+      const auto& pins = p.parts[z(p.pins[z(pi)].part)].pins;
+      CHECK(std::find(pins.begin(), pins.end(), pi) != pins.end());
+    }
+  }
+  CHECK(held > 0);
+  // Reported wirelength is unchanged; the annealer's tracked cost is exact; the HPWL bound still bounds.
+  CHECK(total_hpwl(p, pl) == total_hpwl(plain, Placement::initial(plain)));
+  PlaceOptions o;
+  o.mode = "full";
+  o.threads = 2;
+  o.runs = 2;
+  o.effort = 0.3;
+  Placement a = Placement::initial(p);
+  const PlaceReport r = tmk::place::place(p, a, o);
+  CHECK(r.anneal.cost == anneal_cost(p, a, o.alpha_cross_mm));
+  CHECK(r.after.whpwl >= r.lb_any_rot);
+}
+
+TEST_CASE("D202: held ties to a large IC aim outside its body with --decap-hold-standoff-mm", "[place][fixture][m28]") {
+  const std::string path = std::string(TM_SOURCE_DIR) + "/bench/data/freerouting/scripts/benchmark/fixtures/PCBench/ice40_stm32_fsmc_test_pcb_fsmc_ice40/unrouted.kicad_pcb";
+  if (!std::filesystem::exists(path)) SKIP("fixture missing: " + path);
+  const auto lb = io::read_board_file(path);
+  const auto rules = io::read_design_rules(path);
+  ExtractOptions on;
+  on.decap_hold = true;
+  on.decap_hold_standoff = 1'000'000;
+  ExtractOptions off = on;
+  off.decap_hold_standoff = 0;
+  const Problem a = extract(lb.board, rules, path, on), b = extract(lb.board, rules, path, off);
+  REQUIRE(a.nets.size() == b.nets.size());
+  REQUIRE(a.pins.size() == b.pins.size());
+  int large = 0, small = 0;
+  for (std::size_t n = 0; n < a.nets.size(); ++n) {
+    if (a.nets[n].alt_pins.empty()) continue;
+    std::vector<int> ic_pins{a.nets[n].pins[1]};
+    ic_pins.insert(ic_pins.end(), a.nets[n].alt_pins.begin(), a.nets[n].alt_pins.end());
+    for (const int pi : ic_pins) {
+      const Pin& pa = a.pins[z(pi)];
+      const Pin& pb = b.pins[z(pi)];
+      const Part& part = a.parts[z(pa.part)];
+      const Box& body = part.geom[0].body;
+      if (static_cast<int>(lb.board.footprints[z(part.fp)].pads.size()) >= kDecapStandoffPins) {  // the extractor's test
+        // Outside the body by exactly the standoff on one side, the other coordinate the pin's own.
+        const Point o = pa.off[0];
+        const bool x_side = o.x == body.x0 - 1'000'000 || o.x == body.x1 + 1'000'000;
+        const bool y_side = o.y == body.y0 - 1'000'000 || o.y == body.y1 + 1'000'000;
+        CHECK((x_side ? o.y == pb.off[0].y : (y_side && o.x == pb.off[0].x)));
+        ++large;
+      } else {
+        CHECK(pa.off[0] == pb.off[0]);
+        ++small;
+      }
+    }
+  }
+  CHECK(large > 0);  // (this fixture's held ties all go to large ICs; `small` stays 0 here)
+  (void)small;
 }
 
 TEST_CASE("D171: decoupling ties spread only for unplaced caps; the standoff target is outside the IC", "[place][fixture]") {

@@ -105,8 +105,8 @@ std::vector<int> caps_to_ground(const Ctx& c, NetId n) {
   std::vector<int> out;
   for (int f : c.ix.parts_on(n)) {
     if (!c.ix.is_cap(f)) continue;
-    const auto& fp = c.b.footprints[static_cast<std::size_t>(f)];
-    const NetId a = c.b.pads[static_cast<std::size_t>(fp.pads[0])].net, d = c.b.pads[static_cast<std::size_t>(fp.pads[1])].net;
+    const auto term = c.ix.terminals(f);
+    const NetId a = c.b.pads[static_cast<std::size_t>(term[0])].net, d = c.b.pads[static_cast<std::size_t>(term[1])].net;
     if ((a == n && c.ix.ground(d)) || (d == n && c.ix.ground(a))) out.push_back(f);
   }
   return out;

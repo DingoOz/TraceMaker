@@ -115,6 +115,9 @@ struct RouteJob {
   std::string stuck_report_out;   // --stuck-report FILE: write the stuck report (of the run the advisor saw, else the final one)
   // With soft zones: refill the zones after routing and route what the refill left unconnected (doc 05 §36).
   bool refill_repair = true;
+  // With soft zones and the repair windows on: connections still open after the refill repair (pads in pour islands) get the repair
+  // windows on the refilled board in the same run (doc 18 §23 H5, D202). Off by default (--island-repair) until its gate is met.
+  bool island_repair = false;
   // The relax rescue (doc 05 §68, D160): connections left open by the plain run are tried again with --relax on a budget of its own
   // (--time again, and --work again with a work budget); the better result is kept. --no-rescue turns it off.
   bool rescue = true;
@@ -195,6 +198,16 @@ struct RouteJob {
   // "return" (a plane via near each via of the signals that need a reference plane: component rules of kind
   // reference_plane, and --stitch-return "PATTERN=PLANE_NET"), or "all". Empty = off.
   std::string stitch_vias;
+  // --rf-nets auto|PATTERN[,PATTERN] (doc 18 §23 H4/H8, D202): RF nets are routed first, at their class width (no neck-down),
+  // with no vias and no track on an inner layer. auto: the nets of a class whose name says RF (RF*, *RF*, ANT*, *50R, *50OHM).
+  std::string rf_nets;
+  // --thermal-lanes (doc 18 §23 H7, D202): before routing, each pad a pour of its net joins with thermal reliefs keeps
+  // min_resolved_spokes of its spoke corridors free of other nets' tracks and vias (the corridors with the most room).
+  bool thermal_lanes = false;
+  // --pour-after LAYERS (D202): the routing pass sees no fill on these copper layers, so a pad there reaches its net's plane on
+  // another layer by its own via instead of counting as joined through a pour that later tracks may cut into pockets. The board
+  // keeps the zones; the refill, the refill repair and the island repair see them as KiCad will fill them.
+  std::string pour_after;
   double stitch_pitch_mm = 0;      // 0 = the catalogue's stitch_via_within_mm
   double stitch_distance_mm = 0;   // 0 = the rule's stitch_via_mm, else the catalogue value
   std::vector<std::string> stitch_returns;

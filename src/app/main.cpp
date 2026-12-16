@@ -46,6 +46,8 @@
 #include "server/messages.hpp"
 #include "server/viewer_server.hpp"
 #include "learn/knowledge_base.hpp"
+#include "passes/silk.hpp"
+#include "app/build_cmd.hpp"
 #include "passes/style.hpp"
 #include "route/cut_test.hpp"
 #include "route/diff_pair.hpp"
@@ -1338,6 +1340,10 @@ static int run_main(int argc, char** argv) {
   route->add_flag("--soft-zones", ropt.soft_zones, "Zone fills do not block other nets (refill the zones afterwards); unused fills become plane targets");
   bool r_no_repair = false;
   route->add_flag("--no-refill-repair", r_no_repair, "With --soft-zones: only count what the zone refill leaves unconnected, do not route it");
+  bool r_island_repair = false;
+  route->add_flag("--island-repair", r_island_repair,
+                  "With --soft-zones and --repair: run the repair windows on what is still open after the refill repair (pads in pour islands), "
+                  "on a time limit of their own (doc 18 §23 H5)");
   route->add_flag("--via-in-pad", ropt.via_in_pad, "Inner balls / enclosed SMD pads may take a minimum-size via in the pad (needs filled, capped vias)");
   route->add_flag("--keep-vias-off-pads", ropt.vias_off_pads, "Vias keep clear of SMD pads narrower than --vias-off-pads-below (via-in-pad excepted)");
   route->add_option("--vias-off-pads-below", ropt.vias_off_pads_below_mm, "Pad width (mm) below which --keep-vias-off-pads applies (default 2)");
@@ -1586,9 +1592,19 @@ static int run_main(int argc, char** argv) {
                   "After routing: populate DRC-clean thermal via arrays inside exposed QFN/DFN/regulator thermal pads");
   route->add_option("--widen-net", r_job.widen_nets, "With --widen-power: target width for nets as PATTERN=WIDTH_MM, e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)");
   route->add_option("--stitch-vias", r_job.stitch_vias,
-                    "After routing: add stitching vias. planes: vias of a plane's net on a grid where its fills overlap on two or more layers; "
-                    "return: a plane via near each via of the nets that need a reference plane (component rules, --stitch-return); all: both")
-      ->check(CLI::IsMember({"planes", "return", "all"}));
+                    "After routing: add stitching vias, a comma list. planes: vias of a plane's net on a grid where its fills overlap on two or more "
+                    "layers; islands: one via for each piece of a fill that holds a pad but is cut off from its net, where the net's main fill lies "
+                    "under it; return: a plane via near each via of the nets that need a reference plane (component rules, --stitch-return); "
+                    "all: planes,return");
+  route->add_option("--pour-after", r_job.pour_after,
+                    "Copper layers (comma list) whose pours the routing pass does not see: a pad there reaches its net's plane on another "
+                    "layer by a via instead of through a pour that later tracks can cut into pockets; the refill and repairs see them (D202)");
+  route->add_flag("--thermal-lanes", r_job.thermal_lanes,
+                  "Before routing, keep min_resolved_spokes of each thermal-relief pad's spoke corridors free of other nets' tracks and vias "
+                  "(KiCad's starved_thermal; doc 18 §23 H7)");
+  route->add_option("--rf-nets", r_job.rf_nets,
+                    "RF nets, routed first at their class width (no neck-down), with no vias and no track on an inner layer: auto (the nets of a "
+                    "class named RF*, *_RF*, ANT*, *50R or *50OHM) or comma-separated net patterns (doc 18 §23 H4)");
   route->add_option("--stitch-pitch", r_job.stitch_pitch_mm, "Grid pitch of plane stitching vias, mm (default 5.08, the catalogue's value)")->check(CLI::PositiveNumber);
   route->add_option("--stitch-distance", r_job.stitch_distance_mm, "Return-path stitching: largest distance from a signal via to its plane via, mm (default: the rule's, else 5.08)")
       ->check(CLI::PositiveNumber);
@@ -1773,6 +1789,44 @@ static int run_main(int argc, char** argv) {
   layers_cmd->add_option("board", ly_in)->required()->check(CLI::ExistingFile);
   layers_cmd->add_option("--count", ly_count, "Copper layers of the copy (even, 2 to 32)")->required()->check(CLI::Range(2, 32));
   layers_cmd->add_option("-o,--output", ly_out, "Output .kicad_pcb (the board's .kicad_pro and .kicad_dru are copied next to it)")->required();
+  auto* build_cmd = app.add_subcommand("build", "From parked parts to a judged module in one command: board setup (outline, keep-in, planes), "
+                                                  "placement, routing, silkscreen tidy and KiCad's DRC with schematic parity (doc 18 §23 H9)");
+  tmk::app::BuildOptions bo;
+  build_cmd->add_option("board", bo.board, "Input .kicad_pcb (parts parked, as after updating the board from the schematic)")->required()->check(CLI::ExistingFile);
+  build_cmd->add_option("-o,--output", bo.out_dir, "Output folder: <name>.kicad_pcb is the result; each step's files, logs and build.json beside it")->required();
+  build_cmd->add_option("--outline", [&bo](const std::vector<std::string>& v) {
+    const auto x = v.front().find('x');
+    if (x == std::string::npos) return false;
+    bo.outline_w = std::stod(v.front().substr(0, x));
+    bo.outline_h = std::stod(v.front().substr(x + 1));
+    return bo.outline_w > 0 && bo.outline_h > 0;
+  }, "Add an Edge.Cuts rectangle WxH mm centred on --centre (the board must have no outline yet)");
+  build_cmd->add_option("--centre", bo.centre, "With --outline: the footprint whose origin is the board's centre (locked)");
+  build_cmd->add_option("--keep-in-mm", bo.keep_in_mm, "Keep footprints this far inside the outline (rule areas; castellations)")->check(CLI::NonNegativeNumber);
+  build_cmd->add_option("--planes", bo.planes, "Plane zones as LAYER=NET, comma-separated, e.g. F.Cu=GND,In1.Cu=GND,B.Cu=GND (solid pad connection)");
+  build_cmd->add_option("--plane-inset-mm", bo.plane_inset_mm, "Planes: inset from the outline (default 0.25)");
+  build_cmd->add_option("--netlist", bo.netlist, "KiCad netlist for pin types (default: <name>.net next to the board)");
+  build_cmd->add_option("--rf-nets", bo.rf_nets, "RF nets for placement and routing: auto (default), patterns, or '' for none");
+  build_cmd->add_option("--no-tracks-on", bo.no_tracks_on, "Copper layers routing leaves to the planes, e.g. In1.Cu");
+  build_cmd->add_option("--place-time", bo.place_time_s, "Time stop of the placement's routability loop, s (default 1800)");
+  build_cmd->add_option("--route-work", bo.route_work, "Routing work budget (default 50000000)");
+  build_cmd->add_option("--route-time", bo.route_time_s, "Routing time stop, s (default 600)");
+  build_cmd->add_option("--threads", bo.threads, "Threads (default 16)");
+  build_cmd->add_option("--seed", bo.seed, "Seed (default 1)");
+  build_cmd->add_option("--decap-hold-pct", bo.decap_hold_pct, "Placement: extra cost of a decoupling tie past 1.5 mm, percent (default 1500)")
+      ->check(CLI::Range(0, 10000));
+  build_cmd->add_option("--place-args", bo.place_args, "Extra tracemaker-place options for the placement step (one string; later options win)");
+  build_cmd->add_option("--route-args", bo.route_args, "Extra tracemaker route options for the routing step (one string; later options win)");
+  build_cmd->add_flag("!--no-silk", bo.silk, "Skip the silkscreen tidy pass");
+  build_cmd->add_flag("!--no-drc", bo.drc, "Skip KiCad's DRC");
+  auto* silk_cmd = app.add_subcommand("silk", "Move reference designators off pads, other silkscreen and other text after placement; "
+                                                "hide those with no free place and name them (doc 18 §23 H10)");
+  std::string sk_in, sk_out, sk_json;
+  bool sk_keep = false;
+  silk_cmd->add_option("board", sk_in)->required()->check(CLI::ExistingFile);
+  silk_cmd->add_option("-o,--output", sk_out, "Output .kicad_pcb (the board's .kicad_pro and .kicad_dru are copied next to it)")->required();
+  silk_cmd->add_option("--json", sk_json, "Write the changes as JSON");
+  silk_cmd->add_flag("--no-hide", sk_keep, "Leave a reference with no free place where it is instead of hiding it");
   auto* srj_in = app.add_subcommand("srj-import", "Convert a Simple Route JSON problem (tscircuit) to a KiCad board with its project and rules");
   std::string si_in, si_out, si_json;
   double si_clearance = -1, si_hole = -1;
@@ -1937,6 +1991,33 @@ static int run_main(int argc, char** argv) {
     if (*fc_cmd) return cmd_footprint_check(fc_board, fc_refs, fc_trusted, fc_trust_all, fc_opt, fc_all, fc_strict, fc_json, fc_view, fc_port, fc_host, fc_token, fc_insecure);
     if (*style_cmd) return cmd_style(sty_board, sty_json, sty_conn);
     if (*layers_cmd) return cmd_layers(ly_in, ly_count, ly_out);
+    if (*build_cmd) {
+      bo.self = tmk::platform::executable_path().string();
+      return tmk::app::cmd_build(bo);
+    }
+    if (*silk_cmd) {
+      auto lb = tmk::io::read_board_file(sk_in);
+      tmk::passes::SilkOptions so;
+      so.hide_when_stuck = !sk_keep;
+      const auto r = tmk::passes::tidy_references(lb, so);
+      lb.doc.save(sk_out);
+      for (const char* ext : {".kicad_pro", ".kicad_dru"}) {
+        const std::filesystem::path src = std::filesystem::path(sk_in).replace_extension(ext), dst = std::filesystem::path(sk_out).replace_extension(ext);
+        if (std::filesystem::exists(src) && std::filesystem::absolute(src) != std::filesystem::absolute(dst))
+          std::filesystem::copy_file(src, dst, std::filesystem::copy_options::overwrite_existing);
+      }
+      std::printf("silk: %d references checked, %d clear, %d moved, %d hidden, %d left (no place), %d skipped (back side or odd angle)\n", r.checked, r.clear,
+                  r.moved, r.hidden, r.stuck, r.skipped);
+      for (const auto& c : r.changes)
+        if (c.action != "moved") std::printf("  %s: %s\n", c.ref.c_str(), c.action.c_str());
+      if (!sk_json.empty()) {
+        nlohmann::json ch = nlohmann::json::array();
+        for (const auto& c : r.changes) ch.push_back({{"ref", c.ref}, {"action", c.action}, {"x_mm", c.x_mm}, {"y_mm", c.y_mm}, {"angle", c.angle}});
+        std::ofstream(sk_json) << nlohmann::json{{"checked", r.checked}, {"clear", r.clear}, {"moved", r.moved}, {"hidden", r.hidden},
+                                                 {"stuck", r.stuck}, {"skipped", r.skipped}, {"changes", ch}}.dump(1) << "\n";
+      }
+      return 0;
+    }
     if (*walled_cmd) return cmd_walled(wa_board, wa_pins, wa_soft, wa_vip, wa_json);
     if (*cuts_cmd) return cmd_cuts(cu_board, cu_rules, cu_clearance, cu_max_gap, cu_json);
     if (*fit_cmd) return cmd_fit_rules(fi_board, fi_from, fi_json);
@@ -2068,6 +2149,7 @@ static int run_main(int argc, char** argv) {
       job.reroute = r_reroute;
       job.warm_pcb = r_warm_pcb;
       job.refill_repair = !r_no_repair;
+      job.island_repair = r_island_repair;
       job.fill_planes = !r_no_fill_planes;
       job.view_freeze = !r_nofreeze;
       job.critical_via_given = r_crit_via->count() > 0;

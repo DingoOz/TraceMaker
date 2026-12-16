@@ -194,6 +194,20 @@ PlaceReport place(const Problem& p, Placement& pl, const PlaceOptions& o) {
   t = Clock::now();
   r.after = measure(p, pl, &input);
   r.legal = r.after.new_overlaps == 0 && r.after.new_outside == 0;
+  // A fixed part that lies entirely clear of the board (KiCad parks new parts beside it) cannot be a finished placement:
+  // report it by name and make the result not legal, so the exit code says so (D202). Parts that overhang the edge on
+  // purpose touch the board region and stay legal.
+  if (!p.region.empty())
+    for (std::size_t i = 0; i < p.parts.size(); ++i) {
+      const auto& pt = p.parts[i];
+      if (pt.movable) continue;
+      const Box& bd = pt.geom[pl.rot[i]].body;
+      if (bd.empty() || Box{bd.x0 + pl.pos[i].x, bd.y0 + pl.pos[i].y, bd.x1 + pl.pos[i].x, bd.y1 + pl.pos[i].y}.intersects(p.region)) continue;
+      r.fixed_off_board.push_back(pt.ref);
+      r.notes.push_back(pt.ref + " is fixed (" + (pt.fixed_reason.empty() ? std::string("fixed") : pt.fixed_reason) +
+                        ") and lies off the board: the placement is not finished");
+    }
+  if (!r.fixed_off_board.empty()) r.legal = false;
   emit("placed", pl);
   stage("final check", t);
   r.seconds_total = since(t_start);
@@ -241,6 +255,7 @@ nlohmann::json report_json(const Problem& p, const PlaceReport& r) {
   for (const auto& pt : p.parts)
     if (!pt.movable) fixed.push_back({{"ref", pt.ref}, {"reason", pt.fixed_reason}});
   j["fixed_parts"] = fixed;
+  j["fixed_off_board"] = r.fixed_off_board;
   j["claims"] = {
       {"L1", r.quadratic_whpwl < 0 ? "not run (refine mode)"
                                    : "B2B quadratic solved to CG tolerance: the global optimum of the quadratic model at its last "

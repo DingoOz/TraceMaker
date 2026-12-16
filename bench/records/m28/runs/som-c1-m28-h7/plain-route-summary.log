@@ -1,0 +1,18 @@
+rf nets: 6 (/Host and flash/RF_MATCH1, /Host and flash/RF_MATCH2, /GNSS/GNSS_ANT, /Host and flash/BLE_UFL, /Modem and SIM/LTE_ANT, /Host and flash/HOST_RF): routed first, at class width, no vias, outer layers only
+pour after: routing sees no fill on F.Cu (1 fill pieces): pads there reach a plane on another layer by a via
+rescue (warm): 19 of 292 connections are open; routing again with relax (from the plain routes, 3 rounds of 16666666 work)
+rescue (warm): 273 -> 271 routed (no gain: the result before stands)
+rescue (fresh): 19 of 292 connections are open; routing again with relax (from nothing, 3 rounds of 16666666 work)
+rescue (fresh): 273 -> 167 routed (no gain: the result before stands)
+repair: 19 of 292 connections are open; lifting the unlocked copper within 1, 2, 4, 6 mm of each and routing again (3000000 work per attempt)
+repair: 16 attempts, 2 kept: open 13 -> 9; 0 tracks and 0 vias of the input lifted (66.6 s)
+soft zones: after refilling 3 zones, 15 items unconnected
+refill repair: routed 4/15 connections, 9 tracks, 4 vias, 19451707 expansions
+refill repair: 11 items unconnected after refilling again
+thermal reliefs: 2 starved by the new copper (J10.2, J1.2)
+thermal repair: 2 of 2 pads repaired (2 nets routed again); 0 starved and 11 unconnected after refilling
+island repair: 8 of 11 connections open on the refilled board
+island repair: 12 attempts, open 8 -> 8 (178.6 s)
+stitch vias: 0 plane, 0 return-path; 0 grid sites in overlapping fills (0 already tied, 0 blocked), 0 dropped after the refill, 0 checks
+stitch islands: 0 fill pieces with a pad cut off from their net, 0 tied by a via (0 without a site; 0 sites tried: 0 too close to a new via, 0 by text, 0 by the via check, 0 by other fills)
+routed 277/292 connections, 1163 tracks, 239 vias, pitch 0.035 mm, 50605039 expansions, 674.32 s (best variant 74.37 s)

@@ -1,0 +1,8 @@
+so0.5_s1.kicad_pcb 31.7 1.77 13.17 24
+so0.5_s2.kicad_pcb 44.4 1.9 14.28 24
+so0_s1.kicad_pcb 46.3 1.88 18.79 24
+so0_s2.kicad_pcb 64.7 1.87 16.89 24
+so1.5_s1.kicad_pcb 56.8 4.87 15.97 24
+so1.5_s2.kicad_pcb 55.8 5.29 15.81 24
+so1_s1.kicad_pcb 52.9 1.68 21.38 24
+so1_s2.kicad_pcb 42.3 1.61 16.1 24

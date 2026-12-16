@@ -63,6 +63,12 @@ SUBCOMMANDS:
                               layer, with no room for a via (doc 20 §2.4)
   layers                      Write a copy of a board with another copper layer count (inner
                               layers added, or empty ones removed; doc 05 §53)
+  build                       From parked parts to a judged module in one command: board setup
+                              (outline, keep-in, planes), placement, routing, silkscreen tidy
+                              and KiCad's DRC with schematic parity (doc 18 §23 H9)
+  silk                        Move reference designators off pads, other silkscreen and other
+                              text after placement; hide those with no free place and name them
+                              (doc 18 §23 H10)
   srj-import                  Convert a Simple Route JSON problem (tscircuit) to a KiCad board
                               with its project and rules
   srj-export                  Write a routed board's copper as the `traces` of its Simple Route
@@ -280,6 +286,9 @@ OPTIONS:
                               unused fills become plane targets
           --no-refill-repair  With --soft-zones: only count what the zone refill leaves
                               unconnected, do not route it
+          --island-repair     With --soft-zones and --repair: run the repair windows on what is
+                              still open after the refill repair (pads in pour islands), on a
+                              time limit of their own (doc 18 §23 H5)
           --via-in-pad        Inner balls / enclosed SMD pads may take a minimum-size via in
                               the pad (needs filled, capped vias)
           --keep-vias-off-pads
@@ -665,11 +674,24 @@ OPTIONS:
           --widen-net TEXT ...
                               With --widen-power: target width for nets as PATTERN=WIDTH_MM,
                               e.g. '+5V=0.8' or 'VBUS*=1' (repeatable)
-          --stitch-vias TEXT:{planes,return,all}
-                              After routing: add stitching vias. planes: vias of a plane's net
-                              on a grid where its fills overlap on two or more layers; return:
-                              a plane via near each via of the nets that need a reference plane
-                              (component rules, --stitch-return); all: both
+          --stitch-vias TEXT  After routing: add stitching vias, a comma list. planes: vias of
+                              a plane's net on a grid where its fills overlap on two or more
+                              layers; islands: one via for each piece of a fill that holds a
+                              pad but is cut off from its net, where the net's main fill lies
+                              under it; return: a plane via near each via of the nets that need
+                              a reference plane (component rules, --stitch-return); all:
+                              planes,return
+          --pour-after TEXT   Copper layers (comma list) whose pours the routing pass does not
+                              see: a pad there reaches its net's plane on another layer by a
+                              via instead of through a pour that later tracks can cut into
+                              pockets; the refill and repairs see them (D202)
+          --thermal-lanes     Before routing, keep min_resolved_spokes of each thermal-relief
+                              pad's spoke corridors free of other nets' tracks and vias
+                              (KiCad's starved_thermal; doc 18 §23 H7)
+          --rf-nets TEXT      RF nets, routed first at their class width (no neck-down), with
+                              no vias and no track on an inner layer: auto (the nets of a class
+                              named RF*, *_RF*, ANT*, *50R or *50OHM) or comma-separated net
+                              patterns (doc 18 §23 H4)
           --stitch-pitch FLOAT:POSITIVE
                               Grid pitch of plane stitching vias, mm (default 5.08, the
                               catalogue's value)
@@ -1145,6 +1167,81 @@ OPTIONS:
                               copied next to it)
 ```
 
+### `tracemaker build`
+
+```text
+From parked parts to a judged module in one command: board setup (outline,
+keep-in, planes), placement, routing, silkscreen tidy and KiCad's DRC with
+schematic parity (doc 18 §23 H9)
+
+
+tracemaker build [OPTIONS] board
+
+
+POSITIONALS:
+  board TEXT:FILE REQUIRED    Input .kicad_pcb (parts parked, as after updating the board from
+                              the schematic)
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+  -o,     --output TEXT REQUIRED
+                              Output folder: <name>.kicad_pcb is the result; each step's files,
+                              logs and build.json beside it
+          --outline           Add an Edge.Cuts rectangle WxH mm centred on --centre (the board
+                              must have no outline yet)
+          --centre TEXT       With --outline: the footprint whose origin is the board's centre
+                              (locked)
+          --keep-in-mm FLOAT:NONNEGATIVE
+                              Keep footprints this far inside the outline (rule areas;
+                              castellations)
+          --planes TEXT       Plane zones as LAYER=NET, comma-separated, e.g.
+                              F.Cu=GND,In1.Cu=GND,B.Cu=GND (solid pad connection)
+          --plane-inset-mm FLOAT
+                              Planes: inset from the outline (default 0.25)
+          --netlist TEXT      KiCad netlist for pin types (default: <name>.net next to the
+                              board)
+          --rf-nets TEXT      RF nets for placement and routing: auto (default), patterns, or
+                              '' for none
+          --no-tracks-on TEXT Copper layers routing leaves to the planes, e.g. In1.Cu
+          --place-time FLOAT  Time stop of the placement's routability loop, s (default 1800)
+          --route-work INT    Routing work budget (default 50000000)
+          --route-time FLOAT  Routing time stop, s (default 600)
+          --threads INT       Threads (default 16)
+          --seed INT          Seed (default 1)
+          --decap-hold-pct INT:INT in [0 - 10000]
+                              Placement: extra cost of a decoupling tie past 1.5 mm, percent
+                              (default 1500)
+          --place-args TEXT   Extra tracemaker-place options for the placement step (one
+                              string; later options win)
+          --route-args TEXT   Extra tracemaker route options for the routing step (one string;
+                              later options win)
+          --no-silk{false}    Skip the silkscreen tidy pass
+          --no-drc{false}     Skip KiCad's DRC
+```
+
+### `tracemaker silk`
+
+```text
+Move reference designators off pads, other silkscreen and other text after
+placement; hide those with no free place and name them (doc 18 §23 H10)
+
+
+tracemaker silk [OPTIONS] board
+
+
+POSITIONALS:
+  board TEXT:FILE REQUIRED
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+  -o,     --output TEXT REQUIRED
+                              Output .kicad_pcb (the board's .kicad_pro and .kicad_dru are
+                              copied next to it)
+          --json TEXT         Write the changes as JSON
+          --no-hide           Leave a reference with no free place where it is instead of
+                              hiding it
+```
+
 ### `tracemaker srj-import`
 
 ```text
@@ -1295,6 +1392,35 @@ POSITIONALS:
 
 OPTIONS:
   -h,     --help              Print this help message and exit
+          --netlist TEXT:FILE KiCad netlist (.net) whose pin types fill pads that have none
+                              (D202)
+          --route-planes      --route-check and the routability loop: route with the board's
+                              pours refilled for each placement and soft, as `tracemaker route`
+                              does, so a plane net's pads drop a via into their plane instead
+                              of counting as tracks to route (doc 18 §23, D202)
+          --decap-pin-types   A net on an IC's power_in or power_out pin counts as a supply for
+                              the decoupling ties, not only a power-like name (doc 18 §23 H2;
+                              pin types from the board or --netlist)
+          --decap-hold        Hold the decoupling ties (doc 18 §23 H3): each capacitor is
+                              pulled to the nearest supply pin of any IC on its net in the
+                              current placement, and past --decap-hold-mm its pull rises by
+                              --decap-hold-pct percent. Replaces --decap-spread's choice of pin
+          --decap-hold-mm FLOAT:FLOAT in [0 - 50]
+                              With --decap-hold: the distance (Manhattan, pad to pin) after
+                              which the hinge applies (default 1.5)
+          --rf-nets TEXT      RF nets pulled into short chains (doc 18 §23 H4): auto (the nets
+                              of a class named RF*, *_RF*, ANT*, *50R or *50OHM) or
+                              comma-separated net patterns; each gets --rf-weight
+          --rf-weight INT:INT in [1 - 10000]
+                              With --rf-nets: the weight of each RF net (a signal net weighs
+                              10; default 80)
+          --decap-hold-pct INT:INT in [0 - 10000]
+                              With --decap-hold: extra cost past the target, percent (default
+                              400)
+          --decap-hold-standoff-mm FLOAT:FLOAT in [0 - 10]
+                              With --decap-hold: a tie to an IC with 48 or more pads aims this
+                              far outside its body, straight out from the pin, leaving a band
+                              beside the pin rows for escapes (default 0 = onto the pin)
   -o,     --output TEXT REQUIRED
                               Output .kicad_pcb
           --mode TEXT:{full,refine,auto,routable,eco,closure}

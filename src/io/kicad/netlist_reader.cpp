@@ -3,6 +3,8 @@
 
 #include <cstdlib>
 #include <filesystem>
+#include <map>
+#include <utility>
 #include <stdexcept>
 
 #include "sexpr/sexpr.hpp"
@@ -51,6 +53,22 @@ model::Netlist netlist_from_schematic(const std::string& sch_path, const std::st
   const std::string cmd = "kicad-cli sch export netlist --format kicadsexpr -o " + q(out.string()) + " " + q(sch_path) + " >/dev/null 2>&1";
   if (std::system(cmd.c_str()) != 0 || !fs::exists(out)) throw std::runtime_error("kicad-cli netlist export failed for " + sch_path);
   return read_netlist_file(out.string());
+}
+
+int apply_pin_types(model::Board& b, const model::Netlist& nl) {
+  std::map<std::pair<std::string, std::string>, const std::string*> type;
+  for (const auto& n : nl.nets)
+    for (const auto& node : n.nodes)
+      if (!node.pintype.empty()) type.emplace(std::make_pair(node.ref, node.pin), &node.pintype);
+  int filled = 0;
+  for (auto& p : b.pads) {
+    if (!p.pintype.empty() || p.footprint < 0) continue;
+    const auto it = type.find({b.footprints[static_cast<std::size_t>(p.footprint)].reference, p.number});
+    if (it == type.end()) continue;
+    p.pintype = *it->second;
+    ++filled;
+  }
+  return filled;
 }
 
 }  // namespace tmk::io

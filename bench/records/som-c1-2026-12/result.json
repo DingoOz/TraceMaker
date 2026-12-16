@@ -1,0 +1,96 @@
+{
+ "tool": "TraceMaker 0.12.1 (commit c964439, local working tree with uncommitted changes, release build)",
+ "kicad": "10.0.6 (Docker kicad/kicad:10.0.6); archive pinned 10.0.5",
+ "drc": {
+  "unconnected": 0,
+  "errors": 0,
+  "warnings": 126,
+  "parity": 0,
+  "errors_by_type": {},
+  "warnings_by_type": {
+   "track_dangling": 1,
+   "silk_edge_clearance": 1,
+   "lib_footprint_issues": 61,
+   "silk_overlap": 22,
+   "silk_over_copper": 41
+  }
+ },
+ "pass": true,
+ "area_mm2": 1023.0,
+ "footprints_top_bottom": [
+  78,
+  0
+ ],
+ "vias": 351,
+ "gnd_vias": 223,
+ "track_mm": 983.4,
+ "track_mm_per_layer": {
+  "F.Cu": 469.0,
+  "In1.Cu": 180.9,
+  "In2.Cu": 168.0,
+  "In3.Cu": 83.7,
+  "In4.Cu": 60.6,
+  "B.Cu": 21.2
+ },
+ "decap_median_mm": 7.29,
+ "decap_max_mm": 21.17,
+ "rf": {
+  "/GNSS/GNSS_ANT": {
+   "vias": 0,
+   "length_mm": 8.08,
+   "widths_mm": [
+    0.199
+   ],
+   "gnd_ref_centerline_pct": 87.2
+  },
+  "/Host and flash/BLE_UFL": {
+   "vias": 0,
+   "length_mm": 18.01,
+   "widths_mm": [
+    0.199
+   ],
+   "gnd_ref_centerline_pct": 81.4
+  },
+  "/Host and flash/HOST_RF": {
+   "vias": 0,
+   "length_mm": 6.73,
+   "widths_mm": [
+    0.15
+   ],
+   "gnd_ref_centerline_pct": 68.4
+  },
+  "/Host and flash/RF_MATCH1": {
+   "vias": 0,
+   "length_mm": 19.11,
+   "widths_mm": [
+    0.15,
+    0.199
+   ],
+   "gnd_ref_centerline_pct": 68.9
+  },
+  "/Host and flash/RF_MATCH2": {
+   "vias": 0,
+   "length_mm": 2.11,
+   "widths_mm": [
+    0.199
+   ],
+   "gnd_ref_centerline_pct": 100.0
+  },
+  "/Modem and SIM/LTE_ANT": {
+   "vias": 0,
+   "length_mm": 17.57,
+   "widths_mm": [
+    0.199
+   ],
+   "gnd_ref_centerline_pct": 100.0
+  }
+ },
+ "courtyard_overlaps": 0,
+ "within_0_5mm_castellation": 0,
+ "tool_seconds": {
+  "place_routable": 289.7,
+  "route": 122.1,
+  "route_pass2_repair": 22.7
+ },
+ "frames": "none recorded (placer timelapse in work/place-rt.jsonl only)"
+}

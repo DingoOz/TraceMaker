@@ -144,6 +144,15 @@ EcoResult eco_place(const Problem& p, const Placement& start, const RouteEval& s
         t.rot[z(m.b)] = m.rb;
         disp += std::llabs(m.pb.x - res.pl.pos[z(m.b)].x) + std::llabs(m.pb.y - res.pl.pos[z(m.b)].y);
       }
+      // Held decoupling ties (doc 18 §23 H3c, D202): a move that takes a tie past its target, and further than it was, is not tried.
+      for (int which = 0; which < (m.b >= 0 ? 2 : 1); ++which)
+        for (int pi : p.parts[z(which == 0 ? m.a : m.b)].pins) {
+          const int n = p.pins[z(pi)].net;
+          const PNet& net = p.nets[z(n)];
+          if (net.alt_pins.empty()) continue;
+          const Coord after = net_hpwl(p, t, n);
+          if (after > net.hinge_target && after > net_hpwl(p, res.pl, n)) return;
+        }
       m.score = anneal_cost(q, t, o.alpha_cross_mm, o.beta, &cm, o.via_mm) - base + disp_units * disp;
       // Room around the failed pads: the router mostly reports pads it could not escape from ("boxed in"), so
       // moving a neighbour's body away from such a pad (up to o.room) is credited.

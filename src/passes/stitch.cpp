@@ -178,12 +178,17 @@ StitchResult stitch_vias(const model::Board& board, const model::DesignRules& ru
   };
   // The exact check (rule 1) against everything but the fills, the fill test above, then the two-layer test; a via
   // that passes is entered in the model at once.
-  auto try_place = [&](NetId net, Point p, bool return_path, bool* blocked) {
+  auto try_place = [&](NetId net, Point p, bool return_path, bool* blocked, int* why = nullptr) {
     const model::Via v = via_for(net, p);
     if (!obs.rules().via_allowed(net) || !spend()) return false;
-    if (!apart(p, v.size / 2) || text_near(p, v.size / 2) || obs.via_state(p, v.size, v.drill, net, kPlaceMargin, false) != 0 ||
-        !fills_allow(net, p, v.size / 2)) {
+    const int reason = !apart(p, v.size / 2)                                                              ? 0
+                       : text_near(p, v.size / 2)                                                         ? 1
+                       : obs.via_state(p, v.size, v.drill, net, kPlaceMargin, false) != 0                 ? 2
+                       : !fills_allow(net, p, v.size / 2)                                                 ? 3
+                                                                                                          : -1;
+    if (reason >= 0) {
       if (blocked) *blocked = true;
+      if (why) *why = reason;
       return false;
     }
     if (return_path && (!spend() || layers_inside(net, p, v.size / 2) < 2)) return false;
@@ -194,6 +199,83 @@ StitchResult stitch_vias(const model::Board& board, const model::DesignRules& ru
     res.return_path.push_back(return_path);
     return true;
   };
+
+  if (opt.islands) {
+    // KiCad's item graph on the refilled board: a piece of fill is joined to whatever copper of its net it touches.
+    const auto con = drc::compute_connectivity(w, obs.copper(), obs.grid(), true);
+    const auto& items = obs.copper().items;
+    // Per net: the main cluster, the one with the most pads (ties: the lower root, so the choice is stable).
+    std::map<NetId, std::map<int, int>> pads_in;  // net -> root -> pads
+    for (std::size_t i = 0; i < items.size(); ++i)
+      if (items[i].kind == drc::ItemKind::Pad && items[i].net > 0 && items[i].bare_of < 0) ++pads_in[items[i].net][con.root[i]];
+    std::map<NetId, int> main_root;
+    for (const auto& [net, by_root] : pads_in) {
+      int best = -1, n = -1;
+      for (const auto& [root, k] : by_root)
+        if (k > n) best = root, n = k;
+      main_root[net] = best;
+    }
+    std::set<int> done;  // clusters tied by a via of this pass
+    for (const auto& [net, per] : fills) {
+      const auto mr = main_root.find(net);
+      if (mr == main_root.end()) continue;
+      const Coord r = via_for(net, {}).size / 2;
+      for (int l = 0; l < nl; ++l)
+        for (const int id : per[static_cast<std::size_t>(l)]) {
+          const int root = con.root[static_cast<std::size_t>(id)];
+          if (root == mr->second || done.count(root) || !pads_in[net].count(root)) continue;
+          ++res.islands;
+          const auto& piece = items[static_cast<std::size_t>(id)];
+          const auto& pts = piece.shapes[0].pts;
+          const auto& own = zf.index[static_cast<std::size_t>(zf.slot[static_cast<std::size_t>(id)])];
+          // Sites inside the piece, deepest first (the distance to its outline); each must also lie inside a fill of the main cluster
+          // on another layer, so the via joins the island to it.
+          std::vector<std::pair<Coord, Point>> sites;
+          const Coord step = std::max<Coord>(opt.island_step, 50'000);
+          for (Coord y = piece.box.y0 + step / 2; y <= piece.box.y1 && !res.out_of_work; y += step)
+            for (Coord x = piece.box.x0 + step / 2; x <= piece.box.x1; x += step) {
+              const Point p{x - x % 1'000, y - y % 1'000};
+              if (!spend()) break;
+              if (!own.shape_closer(geom::Shape::point(p, 0), 1)) continue;
+              long double d = 1e30L;
+              for (std::size_t k = 0, j = pts.size() - 1; k < pts.size(); j = k++) d = std::min(d, geom::point_seg_dist(p, pts[j], pts[k]));
+              if (d <= static_cast<long double>(r)) continue;
+              bool reaches = false;
+              for (int l2 = 0; l2 < nl && !reaches; ++l2) {
+                if (l2 == l) continue;
+                for (const int id2 : per[static_cast<std::size_t>(l2)]) {
+                  if (con.root[static_cast<std::size_t>(id2)] != mr->second) continue;
+                  const auto& it2 = items[static_cast<std::size_t>(id2)];
+                  if (p.x - r < it2.box.x0 || p.x + r > it2.box.x1 || p.y - r < it2.box.y0 || p.y + r > it2.box.y1) continue;
+                  if (!zf.index[static_cast<std::size_t>(zf.slot[static_cast<std::size_t>(id2)])].shape_closer(geom::Shape::point(p, 0), 1)) continue;
+                  bool edge_near = false;
+                  const auto& q = it2.shapes[0].pts;
+                  for (std::size_t k = 0, j = q.size() - 1; k < q.size() && !edge_near; j = k++) edge_near = geom::point_seg_closer(p, q[j], q[k], r + 1);
+                  if (!edge_near) {
+                    reaches = true;
+                    break;
+                  }
+                }
+              }
+              if (reaches) sites.push_back({static_cast<Coord>(d), p});
+            }
+          std::stable_sort(sites.begin(), sites.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+          if (sites.empty()) ++res.island_no_site;
+          for (const auto& [d, p] : sites) {
+            if (res.out_of_work) break;
+            ++res.island_sites;
+            int why = -1;
+            if (!try_place(net, p, false, nullptr, &why)) {
+              if (why >= 0) ++res.island_rejected[why];
+            } else {
+              ++res.island_vias;
+              done.insert(root);
+              break;
+            }
+          }
+        }
+    }
+  }
 
   if (opt.planes && opt.pitch > 0) {
     geom::Box frame = w.edge_bbox();

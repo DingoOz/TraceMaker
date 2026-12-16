@@ -1,0 +1,94 @@
+planes: zone GND_F_Cu (GND on F.Cu) has no fill: filled in memory for routing, 748 mm2
+planes: zone GND_B_Cu (GND on B.Cu) has no fill: filled in memory for routing, 954 mm2
+planes: zone GND_In1_Cu (GND on In1.Cu) has no fill: filled in memory for routing, 954 mm2
+critical nets: 9 found (component roles and differential pairs), audited after the route only; --critical-auto and the options of doc 05 §44 route them with care, --no-critical-audit skips the audit
+portfolio: 8 variants on 8 threads
+searches: 142 ok (15627525 expansions), 97 failed (33674213 expansions); fields 97 GPU + 124 CPU (15.45 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 12570390; rips 7, passes 2, boxed-in 74, nogood skips 0, history cells 13, transactions 0 kept of 0
+reachability checks: 24, 18 proved unreachable, 5824693 cells visited
+late reachability proofs: 54, 22 proved no path, 341676 cells visited
+failed-search expansions: strict confined 0, strict wide 2245880, negotiated confined 0, negotiated wide 26752279
+searches: 134 ok (17714984 expansions), 105 failed (31219669 expansions); fields 99 GPU + 120 CPU (15.25 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 12402152; rips 10, passes 2, boxed-in 82, nogood skips 0, history cells 29, transactions 0 kept of 0
+reachability checks: 23, 20 proved unreachable, 5804962 cells visited
+late reachability proofs: 56, 28 proved no path, 304613 cells visited
+failed-search expansions: strict confined 0, strict wide 2846008, negotiated confined 0, negotiated wide 23692277
+searches: 243 ok (13222193 expansions), 230 failed (18535134 expansions); fields 219 GPU + 198 CPU (37.04 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 48967372; rips 91, passes 2, boxed-in 194, nogood skips 0, history cells 340, transactions 0 kept of 0
+reachability checks: 79, 56 proved unreachable, 31852168 cells visited
+late reachability proofs: 35, 33 proved no path, 52287 cells visited
+failed-search expansions: strict confined 0, strict wide 3536736, negotiated confined 0, negotiated wide 1540144
+searches: 249 ok (14355553 expansions), 256 failed (25567559 expansions); fields 231 GPU + 202 CPU (38.08 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 121 connections improved
+restarts 0; legality checks 49293813; rips 93, passes 2, boxed-in 210, nogood skips 0, history cells 308, transactions 0 kept of 0
+reachability checks: 92, 72 proved unreachable, 31025356 cells visited
+late reachability proofs: 31, 29 proved no path, 47902 cells visited
+failed-search expansions: strict confined 0, strict wide 3285457, negotiated confined 0, negotiated wide 1540292
+searches: 274 ok (15930826 expansions), 300 failed (24109017 expansions); fields 248 GPU + 252 CPU (40.46 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 49612039; rips 128, passes 2, boxed-in 244, nogood skips 0, history cells 364, transactions 0 kept of 0
+reachability checks: 95, 74 proved unreachable, 28956431 cells visited
+late reachability proofs: 29, 26 proved no path, 50001 cells visited
+failed-search expansions: strict confined 0, strict wide 3863548, negotiated confined 0, negotiated wide 1541177
+searches: 283 ok (15322372 expansions), 286 failed (25224407 expansions); fields 264 GPU + 214 CPU (44.44 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 49523601; rips 124, passes 2, boxed-in 233, nogood skips 0, history cells 389, transactions 0 kept of 0
+reachability checks: 129, 91 proved unreachable, 31468386 cells visited
+late reachability proofs: 37, 26 proved no path, 132563 cells visited
+failed-search expansions: strict confined 0, strict wide 2989168, negotiated confined 0, negotiated wide 363742
+searches: 415 ok (16180563 expansions), 211 failed (20412526 expansions); fields 292 GPU + 274 CPU (44.44 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 153 connections improved
+restarts 0; legality checks 49976179; rips 71, passes 2, boxed-in 165, nogood skips 0, history cells 201, transactions 0 kept of 0
+reachability checks: 111, 60 proved unreachable, 31139619 cells visited
+late reachability proofs: 39, 19 proved no path, 221493 cells visited
+failed-search expansions: strict confined 0, strict wide 2429942, negotiated confined 0, negotiated wide 483859
+searches: 325 ok (22613093 expansions), 404 failed (17822229 expansions); fields 350 GPU + 269 CPU (52.49 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 50346512; rips 170, passes 2, boxed-in 355, nogood skips 0, history cells 359, transactions 0 kept of 0
+reachability checks: 153, 110 proved unreachable, 18174908 cells visited
+late reachability proofs: 84, 69 proved no path, 240178 cells visited
+failed-search expansions: strict confined 0, strict wide 7565534, negotiated confined 0, negotiated wide 1420519
+  variant 0 exact bends, shortest first    routed 126 in 47.5 s
+  variant 1 fast bends, shortest first, crowded source routed 137 in 66.1 s
+  variant 2 fast bends, longest first (2x pitch on large boards) routed 141 in 88.0 s
+  variant 3 fast bends, jittered order, escape plan routed 147 in 75.2 s  <- best
+  variant 4 exact bends, jittered order    routed 129 in 45.0 s
+  variant 5 fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source routed 138 in 70.3 s
+  variant 6 fast bends, cheap crossings, escape plan, crowded source routed 143 in 73.9 s
+  variant 7 fast bends, dear vias, crowded source routed 136 in 65.0 s
+soft zones: after refilling 3 zones, 12 items unconnected
+searches: 495 ok (21598495 expansions), 8 failed (28604 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 3013184; rips 0, passes 1, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 14302, negotiated confined 0, negotiated wide 14302
+refill repair: routed 10/12 connections, 18 tracks, 10 vias, 21627099 expansions
+refill repair: 2 items unconnected after refilling again
+  stitch GND: 211 plane vias, 0 return-path vias
+stitch vias: 211 plane, 0 return-path; 1824 grid sites in overlapping fills (6 already tied, 1607 blocked), 0 dropped after the refill, 4623 checks
+critical nets after the route: 9 nets, 21 vias, 48 plane void crossings, 2 layer changes without a return stitch
+  /Host and flash/HOST_DCC: runs over 4 voids of its reference plane (detour 15.66 mm)
+  /Host and flash/HOST_DCC: detour of 12.63 mm round a void on F.Cu at (86.770, 28.845) mm
+  /Host and flash/HOST_DECD: crosses 1 split of its reference plane
+  /Host and flash/HOST_DECD: detour of 12.95 mm round a void on F.Cu at (86.578, 29.038) mm
+  /Host and flash/HOST_DECD: detour of 2.70 mm round a void on In1.Cu at (89.320, 22.811) mm
+  /Host and flash/HOST_DECA: crosses 2 splits of its reference plane
+  /Host and flash/HOST_DECA: layer change F.Cu to In3.Cu at (89.425, 14.630) mm: no reference copper on one side
+  /Host and flash/HOST_DECA: layer change F.Cu to In3.Cu at (89.565, 25.410) mm: no reference copper on one side
+  /Host and flash/HOST_XC1: runs over 5 voids of its reference plane (detour 6.70 mm)
+  /Host and flash/HOST_XC1: detour of 5.77 mm round a void on In2.Cu at (90.022, 23.868) mm
+  /Host and flash/HOST_XC2: runs over 2 voids of its reference plane (detour 6.04 mm)
+  /Host and flash/HOST_XC2: detour of 6.01 mm round a void on F.Cu at (87.708, 26.357) mm
+  /Host and flash/HOST_XL1: crosses 2 splits of its reference plane
+  /Host and flash/HOST_XL1: detour of 11.26 mm round a void on F.Cu at (87.470, 33.875) mm
+  /Host and flash/HOST_XL2: crosses 2 splits of its reference plane
+  /Host and flash/HOST_XL2: detour of 5.76 mm round a void on F.Cu at (84.438, 34.043) mm
+  /MODEM_USB_DP: runs over 2 voids of its reference plane (detour 0.00 mm)
+  /MODEM_USB_DN: runs over 3 voids of its reference plane (detour 2.30 mm)
+  /MODEM_USB_DN: detour of 2.30 mm round a void on In1.Cu at (81.253, 16.788) mm
+routed 147/147 connections, 740 tracks, 354 vias, pitch 0.035 mm, 50455476 expansions, 122.06 s (best variant 75.22 s)
+work (all variants): 217063671 expansions, 185637236 flood cells, 322574226 cell checks, 42640273 fixed-copper checks, 2556140472 field cells in 3453 fields, 2065 commits, 694 rips
+Command exited with non-zero status 3
+122.81 s wall

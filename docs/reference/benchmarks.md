@@ -392,6 +392,20 @@ comparable (judge version, time limit, machine load).
 | [closure-route10m](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m24-closure/closure-route10m/summary.json) | closure-eval + placement (closure) | 14 | 975cb00 | 21.4% | 96.6% | 14.3% | 1049 |  |
 | [closure-route10m-then40m](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m24-closure/closure-route10m-then40m/summary.json) | closure-eval | 14 | 975cb00 | 28.6% | 96.8% | 14.3% | 3648 |  |
 
+## m28
+
+[Record and README](https://github.com/DingoOz/TraceMaker/tree/main/bench/records/m28)
+
+| Run | Set | Boards | Commit | Clean | Completion | FR 2.5 | Seconds | Route options |
+|---|---|--:|---|--:|--:|--:|--:|---|
+| [som-c1-m28-cc03-pa](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-cc03-pa/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 481 |  |
+| [som-c1-m28-cc04-pa](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-cc04-pa/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 469 |  |
+| [som-c1-m28-hold1500](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-hold1500/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 1084 |  |
+| [som-c1-m28-hold400](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-hold400/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 888 |  |
+| [som-c1-m28-pa](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-pa/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  |  |  |
+| [som-c1-m28-r10](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-r10/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 1502 |  |
+| [som-c1-m28-so1-r10](https://github.com/DingoOz/TraceMaker/blob/main/bench/records/m28/runs/som-c1-m28-so1-r10/summary.json) | som-c1 | 1 |  | 0.0% | 0.0% |  | 1841 |  |
+
 ## macos15
 
 [Record and README](https://github.com/DingoOz/TraceMaker/tree/main/bench/records/macos15)
