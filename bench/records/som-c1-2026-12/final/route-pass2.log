@@ -1,0 +1,319 @@
+planes: zone GND_F_Cu (GND on F.Cu) has a saved fill: treating as soft for routing (will refill afterwards; --no-fill-planes keeps it fixed)
+planes: zone GND_B_Cu (GND on B.Cu) has a saved fill: treating as soft for routing (will refill afterwards; --no-fill-planes keeps it fixed)
+planes: zone GND_In1_Cu (GND on In1.Cu) has a saved fill: treating as soft for routing (will refill afterwards; --no-fill-planes keeps it fixed)
+critical nets: 9 found (component roles and differential pairs), audited after the route only; --critical-auto and the options of doc 05 §44 route them with care, --no-critical-audit skips the audit
+portfolio: 8 variants on 8 threads
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+searches: 0 ok (0 expansions), 8 failed (28604 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 14302, negotiated confined 0, negotiated wide 14302
+searches: 0 ok (0 expansions), 8 failed (28604 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 14302, negotiated confined 0, negotiated wide 14302
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+searches: 0 ok (0 expansions), 8 failed (3680 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 4528; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 1840, negotiated confined 0, negotiated wide 1840
+  variant 0 exact bends, shortest first    routed 0 in 0.6 s  <- best
+  variant 1 fast bends, shortest first, crowded source routed 0 in 0.6 s
+  variant 2 fast bends, longest first (2x pitch on large boards) routed 0 in 0.6 s
+  variant 3 fast bends, jittered order, escape plan routed 0 in 0.9 s
+  variant 4 exact bends, jittered order    routed 0 in 0.6 s
+  variant 5 fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source routed 0 in 0.6 s
+  variant 6 fast bends, cheap crossings, escape plan, crowded source routed 0 in 0.9 s
+  variant 7 fast bends, dear vias, crowded source routed 0 in 0.6 s
+rescue (warm): 2 of 2 connections are open; routing again with relax (from the plain routes, 1 round of 20000000 work)
+portfolio: 8 variants on 8 threads
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (45540 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 22770, negotiated confined 0, negotiated wide 22770
+searches: 0 ok (0 expansions), 8 failed (45540 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 22770, negotiated confined 0, negotiated wide 22770
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+ramp stage 1/2 (clearance -0.0400 mm): 0 of 2 routed
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+  variant 0 exact bends, shortest first    routed 0 in 0.6 s  <- best
+  variant 1 fast bends, shortest first, crowded source routed 0 in 0.6 s
+  variant 2 fast bends, longest first (2x pitch on large boards) routed 0 in 0.6 s
+  variant 3 fast bends, jittered order, escape plan routed 0 in 0.6 s
+  variant 4 exact bends, jittered order    routed 0 in 0.6 s
+  variant 5 fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source routed 0 in 0.6 s
+  variant 6 fast bends, cheap crossings, escape plan, crowded source routed 0 in 0.6 s
+  variant 7 fast bends, dear vias, crowded source routed 0 in 0.6 s
+rescue (warm): 0 -> 0 routed (no gain: the result before stands)
+rescue (fresh): 2 of 2 connections are open; routing again with relax (from nothing, 1 round of 20000000 work)
+portfolio: 8 variants on 8 threads
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (45540 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 22770, negotiated confined 0, negotiated wide 22770
+searches: 0 ok (0 expansions), 8 failed (45540 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 22770, negotiated confined 0, negotiated wide 22770
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+searches: 0 ok (0 expansions), 8 failed (5888 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 46; legality checks 7216; rips 0, passes 2, boxed-in 8, nogood skips 2, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 2944, negotiated confined 0, negotiated wide 2944
+ramp stage 1/2 (clearance -0.0400 mm): 0 of 2 routed
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+warm start: 0 saved routes taken over, 0 not legal under these rules
+searches: 0 ok (0 expansions), 0 failed (0 expansions); fields 0 GPU + 0 CPU (0.00 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 0; rips 0, passes 0, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+  variant 0 exact bends, shortest first    routed 0 in 0.6 s  <- best
+  variant 1 fast bends, shortest first, crowded source routed 0 in 0.6 s
+  variant 2 fast bends, longest first (2x pitch on large boards) routed 0 in 0.6 s
+  variant 3 fast bends, jittered order, escape plan routed 0 in 0.6 s
+  variant 4 exact bends, jittered order    routed 0 in 0.6 s
+  variant 5 fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source routed 0 in 0.6 s
+  variant 6 fast bends, cheap crossings, escape plan, crowded source routed 0 in 0.6 s
+  variant 7 fast bends, dear vias, crowded source routed 0 in 0.6 s
+rescue (fresh): 0 -> 0 routed (no gain: the result before stands)
+repair: 2 of 2 connections are open; lifting the unlocked copper within 1, 2, 4, 6 mm of each and routing again (3000000 work per attempt)
+searches: 6 ok (107770 expansions), 12 failed (3251244 expansions); fields 9 GPU + 0 CPU (0.49 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 4 connections improved
+restarts 0; legality checks 3475437; rips 0, passes 2, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 3046162 cells visited
+late reachability proofs: 2, 2 proved no path, 1226 cells visited
+failed-search expansions: strict confined 0, strict wide 203432, negotiated confined 0, negotiated wide 1650
+searches: 17 ok (737357 expansions), 8 failed (5082 expansions); fields 17 GPU + 0 CPU (0.89 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 2; legality checks 4083429; rips 1, passes 1, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+reachability checks: 3, 0 proved unreachable, 3264491 cells visited
+failed-search expansions: strict confined 0, strict wide 3432, negotiated confined 0, negotiated wide 1650
+searches: 15 ok (1175223 expansions), 8 failed (5082 expansions); fields 15 GPU + 0 CPU (0.78 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 1; legality checks 3420448; rips 1, passes 1, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 2138334 cells visited
+failed-search expansions: strict confined 0, strict wide 3432, negotiated confined 0, negotiated wide 1650
+searches: 15 ok (1169028 expansions), 8 failed (5082 expansions); fields 15 GPU + 0 CPU (0.79 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 1; legality checks 3430246; rips 1, passes 1, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 2138216 cells visited
+failed-search expansions: strict confined 0, strict wide 3432, negotiated confined 0, negotiated wide 1650
+searches: 7 ok (723942 expansions), 9 failed (3238935 expansions); fields 9 GPU + 0 CPU (0.46 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 3 connections improved
+restarts 0; legality checks 621080; rips 1, passes 2, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+late reachability proofs: 3, 2 proved no path, 11227 cells visited
+failed-search expansions: strict confined 0, strict wide 225956, negotiated confined 0, negotiated wide 3012979
+searches: 15 ok (1108654 expansions), 8 failed (5082 expansions); fields 15 GPU + 0 CPU (0.87 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 1; legality checks 3348967; rips 1, passes 1, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 2138334 cells visited
+failed-search expansions: strict confined 0, strict wide 3432, negotiated confined 0, negotiated wide 1650
+searches: 7 ok (728635 expansions), 9 failed (3238935 expansions); fields 9 GPU + 0 CPU (0.45 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 3 connections improved
+restarts 0; legality checks 622052; rips 1, passes 2, boxed-in 8, nogood skips 1, history cells 9, transactions 0 kept of 0
+late reachability proofs: 3, 2 proved no path, 11228 cells visited
+failed-search expansions: strict confined 0, strict wide 225956, negotiated confined 0, negotiated wide 3012979
+searches: 26 ok (716688 expansions), 29 failed (338231 expansions); fields 37 GPU + 0 CPU (1.93 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 3; legality checks 3148517; rips 4, passes 1, boxed-in 22, nogood skips 2, history cells 27, transactions 0 kept of 0
+reachability checks: 12, 5 proved unreachable, 2001625 cells visited
+late reachability proofs: 5, 2 proved no path, 31431 cells visited
+failed-search expansions: strict confined 0, strict wide 270590, negotiated confined 0, negotiated wide 1650
+repair: GND Q1.1-zone: 1 mm window, 9 branches lifted (30 tracks, 10 vias); open 2 -> 1 (kept)
+searches: 45 ok (667823 expansions), 0 failed (0 expansions); fields 33 GPU + 6 CPU (1.95 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 6 connections improved
+restarts 0; legality checks 774525; rips 0, passes 1, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 0, negotiated confined 0, negotiated wide 0
+searches: 46 ok (665681 expansions), 1 failed (592 expansions); fields 35 GPU + 6 CPU (1.99 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 5 connections improved
+restarts 0; legality checks 770450; rips 0, passes 1, boxed-in 1, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 592, negotiated confined 0, negotiated wide 0
+searches: 52 ok (768300 expansions), 2 failed (984 expansions); fields 41 GPU + 6 CPU (2.38 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 4 connections improved
+restarts 0; legality checks 885804; rips 0, passes 1, boxed-in 2, nogood skips 0, history cells 0, transactions 0 kept of 0
+failed-search expansions: strict confined 0, strict wide 984, negotiated confined 0, negotiated wide 0
+searches: 53 ok (2094422 expansions), 1 failed (4765 expansions); fields 41 GPU + 6 CPU (2.27 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 5 connections improved
+restarts 0; legality checks 752829; rips 0, passes 1, boxed-in 1, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 6, 0 proved no path, 60011 cells visited
+failed-search expansions: strict confined 0, strict wide 4765, negotiated confined 0, negotiated wide 0
+searches: 53 ok (2036347 expansions), 1 failed (4765 expansions); fields 41 GPU + 6 CPU (2.28 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 5 connections improved
+restarts 0; legality checks 741291; rips 0, passes 1, boxed-in 1, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 4, 0 proved no path, 40007 cells visited
+failed-search expansions: strict confined 0, strict wide 4765, negotiated confined 0, negotiated wide 0
+searches: 54 ok (625049 expansions), 6 failed (2552 expansions); fields 43 GPU + 7 CPU (2.92 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 4 connections improved
+restarts 0; legality checks 2621779; rips 2, passes 2, boxed-in 6, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 3 proved unreachable, 1945572 cells visited
+failed-search expansions: strict confined 0, strict wide 1376, negotiated confined 0, negotiated wide 0
+searches: 54 ok (624505 expansions), 6 failed (2552 expansions); fields 43 GPU + 7 CPU (2.88 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 4 connections improved
+restarts 0; legality checks 2621028; rips 2, passes 2, boxed-in 6, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 3 proved unreachable, 1945572 cells visited
+failed-search expansions: strict confined 0, strict wide 1376, negotiated confined 0, negotiated wide 0
+searches: 54 ok (623943 expansions), 6 failed (2552 expansions); fields 43 GPU + 7 CPU (2.88 s, 0 GPU fallbacks, 0 cache hits)
+clean-up: 4 connections improved
+restarts 0; legality checks 2620427; rips 2, passes 2, boxed-in 6, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 3 proved unreachable, 1945572 cells visited
+failed-search expansions: strict confined 0, strict wide 1376, negotiated confined 0, negotiated wide 0
+repair: GND R66.2-zone: 1 mm window, 15 branches lifted (38 tracks, 8 vias); open 1 -> 0 (kept)
+repair: 2 attempts, 2 kept: open 2 -> 0; 68 tracks and 18 vias of the input lifted (12.2 s)
+soft zones: after refilling 3 zones, 0 items unconnected
+critical nets after the route: 9 nets, 0 vias, 46 plane void crossings, 2 layer changes without a return stitch
+  /Host and flash/HOST_DCC: runs over 4 voids of its reference plane (detour 15.66 mm)
+  /Host and flash/HOST_DCC: detour of 12.63 mm round a void on F.Cu at (87.234, 28.990) mm
+  /Host and flash/HOST_DECD: crosses 1 split of its reference plane
+  /Host and flash/HOST_DECD: detour of 12.95 mm round a void on F.Cu at (86.578, 29.038) mm
+  /Host and flash/HOST_DECD: detour of 2.70 mm round a void on In1.Cu at (89.182, 21.348) mm
+  /Host and flash/HOST_DECA: crosses 2 splits of its reference plane
+  /Host and flash/HOST_DECA: layer change F.Cu to In3.Cu at (89.565, 25.410) mm: no reference copper on one side
+  /Host and flash/HOST_DECA: layer change F.Cu to In3.Cu at (89.425, 14.630) mm: no reference copper on one side
+  /Host and flash/HOST_XC1: runs over 5 voids of its reference plane (detour 6.70 mm)
+  /Host and flash/HOST_XC1: detour of 5.77 mm round a void on In2.Cu at (89.105, 24.715) mm
+  /Host and flash/HOST_XC2: runs over 2 voids of its reference plane (detour 6.04 mm)
+  /Host and flash/HOST_XC2: detour of 6.01 mm round a void on F.Cu at (87.708, 26.357) mm
+  /Host and flash/HOST_XL1: crosses 2 splits of its reference plane
+  /Host and flash/HOST_XL1: detour of 11.26 mm round a void on F.Cu at (87.082, 34.687) mm
+  /Host and flash/HOST_XL2: crosses 2 splits of its reference plane
+  /Host and flash/HOST_XL2: detour of 5.76 mm round a void on F.Cu at (84.135, 34.690) mm
+  /MODEM_USB_DP: runs over 2 voids of its reference plane (detour 0.00 mm)
+  /MODEM_USB_DN: runs over 3 voids of its reference plane (detour 2.30 mm)
+  /MODEM_USB_DN: detour of 2.30 mm round a void on In1.Cu at (81.253, 16.788) mm
+routed 2/2 connections, 88 tracks, 15 vias, pitch 0.035 mm, 28604 expansions, 22.67 s (best variant 0.64 s)
+work (all variants): 21896225 expansions, 0 flood cells, 151680 cell checks, 111368 fixed-copper checks, 0 field cells in 0 fields, 0 commits, 0 rips

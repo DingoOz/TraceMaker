@@ -580,3 +580,106 @@ The work and its numbers are in doc 20 §1.1 and §2.8-§2.10 and in `bench/reco
   or two short where a repair window lays the neighbour's track back the same way; the from-nothing order as a rung (PCIE, OtterPill);
   the focused repair on all 33 boards and the ladder on the 60 M run, which were stopped unfinished.
 
+
+## 23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)
+
+The SOM-C1 benchmark ([mfiumara/pcb-routing-benchmark](https://github.com/mfiumara/pcb-routing-benchmark)) asks for a 33 × 31 mm
+six-layer castellated module to be placed and routed from 78 parked footprints. KiCad judges it under the input rules: 0 unconnected,
+0 errors, parity 0. The archive holds 28 agent submissions, and 23 pass. TraceMaker passed on 2026-12-16, but only after seven steps
+outside the engine. On the archive's own scorer the board ranks near the bottom of the passing entries (`bench/records/som-c1-2026-12`):
+
+| | TraceMaker | Winner | Passing entries |
+|---|--:|--:|---|
+| Vias (GND) | 351 (223) | 160 | 135–390 |
+| Track mm | 983 | 733 | 733–1202 |
+| Decap median / max mm | 7.29 / 21.2 | 1.88 / 12.8 | median 1.80–4.29 |
+| RF track total mm | 71.6 | 10.8 | per arm 9–32 |
+| Silkscreen warnings | 63 | 0 | mostly 0 |
+
+### 23.1 What the evidence says
+
+- **The placer fixes parts with a keepout.** `problem.cpp:637` fixes every footprint that owns a keepout zone, `--scratch` or not. The
+  three U.FL connectors stayed 200+ mm off the board; the report counted `fixed_outside: 4` and the run still ended "legal". A
+  workaround (strip the keepouts, place, put the placement back with pcbnew) was needed before anything else could be measured.
+- **Placement quality is most of the gap.** The decap distance is worse than every passing entry. Its causes:
+  - 12 ties were made. C22 (`MODEM_IO_1V8`) and C26 (`SIM1_VOUT`) are missed by `power_like_name`.
+  - The tied caps on VIN and VDD_HOST_1V8 still end 5–21 mm away at the default weight.
+  - `--decap-weight` is not a usable control. In full mode the median goes 6.6 → 5.8 → 8.6 → 3.4 → 3.5 mm over weights 10, 40, 80,
+    150 and 300. Routable mode then undid weight 150's 3.4 mm to 6.4 mm and left 15 connections open.
+- **The RF paths are 6–7× the winner's.** `rf_line=3` was detected, yet the connectors landed in three corners, far from their radios.
+- **Soft-zone pads in an outer pour are only connected on paper.** The route counted 147/147. After KiCad's refill the F.Cu pour was 27
+  islands, and two of them held a GND pad with no via (Q1.1, R66.2). Only a second, incremental `route --repair on` run on the refilled
+  board closed them. The repair windows exist (G4) but do not run after the refill repair.
+- **Stitching is a grid, not a fix.** `--stitch-vias planes` reached the stranded islands only at a 0.6 mm pitch: 223 GND vias, most of
+  them not needed.
+- **Thermal spokes.** With thermal reliefs on the F.Cu pour KiCad reported 54 `starved_thermal`, as the route skill warns. Solid pad
+  connections avoided it.
+- **RF class width.** HOST_RF and part of RF_MATCH1 were necked to 0.15 mm, below RF50's 0.199 mm (50 Ω).
+- **No-via RF nets needed a hand-written rule.** The `.kicad_dru` was `disallow via` on `A.NetClass == 'RF50'`.
+- **Seven steps outside the engine** took the board from parked parts to a finished module: outline, keep-in, planes, keepout
+  workaround, place, route, repair pass. The agent entries did all of these with one agent.
+- **No silkscreen handling.** 63 overlap warnings on reference designators.
+
+This is one board, so every gate below is set on SOM-C1 and on a placement set the change was not tuned on.
+
+### 23.2 Candidates, in the order to build them
+
+| # | Feature | Evidence | Size | Gate |
+|---|---|---|---|---|
+| H1 | **Parts that own a keepout are movable.** In `--scratch` (and when the part lies outside the board) a footprint's own keepout zones move and rotate with it in the legality model and in the output. "Fixed outside the board" becomes an error in the report and the exit code, not a count | U.FL connectors left 200+ mm away [R] | S | SOM-C1 from scratch with no workaround: all 78 parts on the board, keepouts moved with their footprints (pcbnew reload equal to `apply_placement.py`'s result), KiCad 0 errors from placement. A test: a keepout-owning part in a pile is placed. A fixed part outside the outline exits non-zero |
+| H2 | **Decoupling detection by pin type, not only net name.** A two-pad capacitor between GND and a net that reaches a `power_in`/`power_out` pin (schematic pin types; the board's `pintype`) is a decoupling cap of the nearest such IC. Names stay the fallback when the pin types are missing | C22 and C26 untied; scorer pairs 17, placer 12 [R] | S | SOM-C1: every capacitor the archive scorer pairs is tied. On the labelled PCBench subset (doc 15 §14): decoupling precision stays ≥ 0.95, recall up |
+| H3 | **Ties that hold.** (a) An unplaced decap's tie goes to the nearest supply pin of its IC in the *current* placement, re-chosen during annealing, not fixed at the input pile. (b) A distance term (a hinge at the target distance, e.g. 1.5 mm pad to pin) replaces HPWL weight scaling, so the effect is monotonic. (c) Routable and ECO rounds may not move a tied cap further than the target: reject the move or count the excess in the score | weights 10-300 non-monotonic; routable undid 3.4 → 6.4 mm [R] | M | SOM-C1: decap median ≤ 3 mm and max ≤ 10 mm, completed by the M28 route. On the placement test set (`derived`): decap median not worse, routed connections at the same route budget not fewer |
+| H4 | **RF placement and routing class.** An RF net (RF50 class pattern, or `rf_line` detection) pulls the connector, its matching parts and the radio pin into one chain at a weight that wins. When routed: no vias, outer layer only, class width (no neck-down; H8) and a reference plane beneath. One option, `--rf-nets auto|PATTERN`, replaces the hand-written `.kicad_dru` | RF 71.6 mm vs 10.8; hand-written rule [R] | M | SOM-C1: RF total ≤ 20 mm, 0 RF vias, every RF segment at 0.199 mm with ≥ 95 % of its centreline over In1 GND (the archive's measure) |
+| H5 | **Pour islands are routing targets.** After the in-memory refill, a pour island that holds a pad of its net and reaches no other copper of the net is an open connection. The router either places a via in it (exact check) or routes the pad another way. The repair windows of D195 run after the refill repair as well. Then one `route` gives KiCad's count | 147/147 by the router, 2 open after refill; closed only by a second run [R] | M | SOM-C1: one `route` run gives 0 unconnected after KiCad's refill. On the plane tier: `unconnected_after_refill` not worse on any board, better in total |
+| H6 | **Stitching where it is needed.** `--stitch-vias islands` places the fewest vias that tie each island of an outer pour to an inner plane of the same net (largest free site per island), then an optional sparse grid | 223 GND vias at 0.6 mm pitch [R] | S | SOM-C1: same 0 unconnected with ≤ 60 GND stitching vias (from 223); total vias ≤ 200 |
+| H7 | **Thermal spokes in the legality model.** For a pad in a pour with thermal reliefs, keep at least `min_resolved_spokes` spoke corridors (width = bridge width, length = thermal gap + bridge) free of other nets' copper, as a soft cost first and a hard check where the pad has no other connection | 54 `starved_thermal` [R] | M | SOM-C1 with thermal reliefs on the F.Cu pour: 0 `starved_thermal`. Plane tier: no added `starved_thermal`, routed connections not fewer |
+| H8 | **Class width for RF and impedance nets.** Nets whose class sets an impedance or matches `--rf-nets` are added to `--no-neck-nets` automatically | HOST_RF at 0.15 mm [R] | S | SOM-C1: all RF50 copper at 0.199 mm; `quick` byte-identical on boards with no such class |
+| H9 | **A module recipe: `tracemaker build`.** One command from a parked board to a judged module: outline from a fixed edge footprint or given size; keep-in from castellations; planes from a stack-up preset (`--planes F:GND,In1:GND,B:GND`); place (H1-H4); route with the settings of this record (H5-H8); refill; KiCad DRC with `--schematic-parity`; report. Each step stays a separate command as well | seven steps by hand [R] | M | SOM-C1 passes from the archive's `input/` in one command within the brief's 3 h on this machine, deterministic with `--work` |
+| H10 | **Silkscreen tidy pass.** After placement: move reference designators off pads and other text, or hide them where no place fits, within the courtyard's margin | 63 silk warnings [R] | S | SOM-C1: 0 `silk_overlap` and 0 `silk_over_copper`; no reference text removed without a note in the report |
+| H11 | **Report the benchmark.** `bench/som_c1.py` runs H9 on the archive's input, judges with `verify.py`'s DRC and measures with the archive's `measure()`. It writes `bench/results/<run>/summary.json`, so the run shows on the progress site and the table above is regenerated | measure calibrated on the winner (160 / 733.4 / 1.88) [R] | S | Reproduces this record's table from one command; the winner's numbers within 0.1 % |
+
+[R]: `bench/records/som-c1-2026-12`.
+
+**Order and gate.** H1 first: it is a correctness fix, and nothing else can be measured without it. Then H5 and H6, which remove the
+second pass and most of the vias. Then H2 and H3 (placement quality), H4 and H8 (RF), H7, H9, H10, with H11 alongside from the start.
+The milestone's gate: SOM-C1 from the archive's input with one `tracemaker build` command passes the archive's KiCad check with
+0 / 0 / 0, and the scorer shows decap median ≤ 3 mm, RF total ≤ 20 mm and ≤ 200 vias. That is inside the range of the passing agent
+entries on every measure. With the options off, `quick` and `mid` are byte-identical, and the placement test set loses no routed
+connection at the same budget. Report on SOM-C1 and on the placement set; tune only on SOM-C1. The first board is a tuning board, so
+the gate also needs a second module-style board the work was not tuned on (to be chosen: a castellated or edge-pad module from
+PCBench).
+
+### 23.3 What was built and what it measured (2026-12-16, D202)
+
+All eleven items exist; D202 names the options and their defaults, and `bench/records/m28` has the runs. The milestone gate is
+**not met**: `tracemaker build` takes the archive's input to a judged board in one command, but no run passes KiCad's check.
+
+| Item | Built as | On SOM-C1 |
+|---|---|---|
+| H1 | keepouts that allow footprints no longer fix a part; footprint zones move with it; a fixed part off the board makes the run fail | met: the U.FL connectors are placed, zones within 0 nm of pcbnew's move |
+| H2 | `--netlist`, `--decap-pin-types`; a capacitor has two *terminals* (paste-only pads ignored) | met: 19 of 19 scorer caps tied (13 before) |
+| H3 | `--decap-hold` (nearest supply pin now, hinge past `--decap-hold-mm`), `--decap-hold-standoff-mm` | median 1.58–3.08 mm (gate ≤ 3), max 11.2–14.4 (gate ≤ 10); these placements do not route |
+| H4 | `--rf-nets auto\|patterns` in the placer (weight) and router (first, no vias, outer layers) | RF 33–47 mm (gate ≤ 20); weight is not the control (grids) |
+| H5 | `--island-repair`, opt-in | met in r2 (21 → 5 → 0 in one run); on the tight placements the pockets cannot be reached |
+| H6 | `--stitch-vias islands` with rejection counts in the log | 10–22 GND vias (gate ≤ 60); ties no pocket at U5: every site is blocked below |
+| H7 | `--thermal-lanes`: spoke corridors as rule areas closed to other nets | not met: 16 `starved_thermal` with or without lanes, 7 more open, 5× the time; 14 of the 16 are castellated J20 pads whose edge spokes reach no fill, which the engine's own check misses |
+| H8 | with `--rf-nets`: no neck-down | met: all RF copper 0.199 mm |
+| H9 | `tracemaker build` (setup, place, route, silk, DRC as child commands; `build.json`) | runs end to end in 15–30 min; 7–16 open |
+| H10 | `tracemaker silk` | 61 → 0 on r2; 1–4 left on the build runs, all footprint outlines 0.005–0.09 mm too close (placement spacing) |
+| H11 | `bench/som_c1.py`, `bench/som_c1_measure.py` | reproduces the archive's judge and scorer |
+
+Two options were added that the plan did not have. **`tracemaker-place --route-planes`** makes the placer's route check route
+with the board's pours refilled and soft, as the route does: without it a scratch placement was checked with every GND pad
+as a track (315 connections where the route has 147), and the check ranked first the placements the route could not finish.
+**`tracemaker route --pour-after LAYERS`** hides a pour from the routing pass, so pads there take their own via to a plane:
+on SOM-C1 it removes every cut-off F.Cu pocket, at the price of a via per GND pad (226 vias).
+
+For thermal reliefs the measurement points elsewhere than the plan: the starved pads on SOM-C1 are castellated edge pads, not
+pads whose spokes other nets cut, and the engine's starved-thermal check does not see them. The next step there is that
+parity gap (spokes clipped by the board-edge clearance), and solid connections for edge pads; `--thermal-lanes` stays opt-in.
+
+What is left is placement. Every open connection of the one-command runs is at U5: the caps held at 1.6–3 mm and the crystal
+leave its signals no way out, while the placement that routes has its caps 6.6 mm away. The next step is an escape-aware
+placement around dense ICs (a channel per pin row, reserved before the caps are held), not a weight; and for RF, a
+constructive step that seats each connector at its radio pin before annealing, since the annealer's result varies by up to
+18 mm between seeds of one setting.

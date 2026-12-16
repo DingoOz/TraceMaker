@@ -435,13 +435,14 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
     p.region = p.region.inflated(5'000'000);
   }
 
-  // Footprints with copper Edge.Cuts or keepout zones of their own stay fixed (moving them would move the
-  // board edge or a keepout).
+  // Footprints with Edge.Cuts of their own stay fixed (moving them would move the board edge). A footprint's own
+  // keepout moves with it (the editor carries the zone along, D202), so it pins the part only when it keeps other
+  // footprints out: the placer would have to move that keepout with the part, which it does not model.
   std::vector<std::uint8_t> owns_edges(b.footprints.size(), 0), owns_keepout(b.footprints.size(), 0);
   for (const auto& g : b.graphics)
     if (g.footprint >= 0 && g.layer == "Edge.Cuts") owns_edges[z(g.footprint)] = 1;
   for (const auto& zn : b.zones)
-    if (zn.footprint >= 0 && zn.rule_area) owns_keepout[z(zn.footprint)] = 1;
+    if (zn.footprint >= 0 && zn.rule_area && zn.keepout_footprints) owns_keepout[z(zn.footprint)] = 1;
 
   // Keepouts that disallow footprints (board-level).
   for (const auto& zn : b.zones) {
@@ -634,7 +635,7 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
     else if (fp.pads.size() == 1) pt.fixed_reason = "single pad (via, test point, fiducial)";
     else if (mounting_hole(b, fp)) pt.fixed_reason = "mounting hole";
     else if (owns_edges[fi]) pt.fixed_reason = "has Edge.Cuts";
-    else if (owns_keepout[fi]) pt.fixed_reason = "has a keepout";
+    else if (owns_keepout[fi]) pt.fixed_reason = "has a keepout that excludes footprints";
     if (pt.fixed_reason.empty() && !track_ends.empty()) {
       for (int pi : fp.pads) {
         Box bx;
@@ -699,6 +700,10 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
     const bool power = power_like_name(net.name) || v.size() > 30;
     net.weight = power ? kPowerWeight : kSignalWeight;
     net.signal = !power;
+    if (!opt.rf_nets.empty() && std::find(opt.rf_nets.begin(), opt.rf_nets.end(), net.name) != opt.rf_nets.end()) {
+      net.weight = opt.rf_weight;  // D202: an RF chain held short
+      net.signal = true;
+    }
     const int ni = static_cast<int>(p.nets.size());
     for (const auto& [part, abs, smd] : v) {
       Pin pin;
@@ -720,6 +725,16 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
   // counted for crossings or congestion), so the reported HPWL is unchanged.
   // `standoff_b` > 0: the second pin is not pad_b itself but the point that far outside its part's body, straight
   // out from pad_b across the nearer body side (D171: a decoupling cap held clear of a large IC's escape band).
+  // A pad's offset in its part moved straight out of the part's body to `standoff` beyond the body's edge (D171).
+  auto stand_off = [&](int part, Point off, Coord standoff) {
+    const Box& body = p.parts[z(part)].geom[0].body;
+    const Coord cx = (body.x0 + body.x1) / 2, cy = (body.y0 + body.y1) / 2;
+    const Coord hw = std::max<Coord>(1, (body.x1 - body.x0) / 2), hh = std::max<Coord>(1, (body.y1 - body.y0) / 2);
+    const geom::i128 ux = static_cast<geom::i128>(off.x - cx) * hh, uy = static_cast<geom::i128>(off.y - cy) * hw;
+    if ((ux < 0 ? -ux : ux) >= (uy < 0 ? -uy : uy)) off.x = off.x >= cx ? body.x1 + standoff : body.x0 - standoff;
+    else off.y = off.y >= cy ? body.y1 + standoff : body.y0 - standoff;
+    return off;
+  };
   auto add_affinity = [&](int pad_a, int pad_b, int weight, std::string name, Coord standoff_b = 0) {
     PNet net;
     net.name = std::move(name);
@@ -733,14 +748,7 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
       pin.part = part_of_fp[z(q.footprint)];
       pin.net = ni;
       Point off = q.pos - p.parts[z(pin.part)].pos0;
-      if (pi == pad_b && standoff_b > 0) {
-        const Box& body = p.parts[z(pin.part)].geom[0].body;
-        const Coord cx = (body.x0 + body.x1) / 2, cy = (body.y0 + body.y1) / 2;
-        const Coord hw = std::max<Coord>(1, (body.x1 - body.x0) / 2), hh = std::max<Coord>(1, (body.y1 - body.y0) / 2);
-        const geom::i128 ux = static_cast<geom::i128>(off.x - cx) * hh, uy = static_cast<geom::i128>(off.y - cy) * hw;
-        if ((ux < 0 ? -ux : ux) >= (uy < 0 ? -uy : uy)) off.x = off.x >= cx ? body.x1 + standoff_b : body.x0 - standoff_b;
-        else off.y = off.y >= cy ? body.y1 + standoff_b : body.y0 - standoff_b;
-      }
+      if (pi == pad_b && standoff_b > 0) off = stand_off(pin.part, off, standoff_b);
       for (int rr = 0; rr < 4; ++rr) pin.off[z(rr)] = rot90(off, rr);
       net.pins.push_back(static_cast<int>(p.pins.size()));
       p.parts[z(pin.part)].pins.push_back(static_cast<int>(p.pins.size()));
@@ -752,7 +760,7 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
   if (opt.decap_affinity) {
     int tied = 0;
     const auto usable = [&](int fi) { return part_of_fp[z(fi)] >= 0; };
-    auto ties = crules::decap_ties(b, usable, false);
+    auto ties = crules::decap_ties(b, usable, false, opt.decap_pin_types);
     // D171 (issue #55; with decap_spread, off by default): a capacitor whose input position carries no intent (from
     // scratch, or dropped beside the board as KiCad does with new parts) is spread over its IC supply pads instead of
     // tied to the pad nearest the pile. A capacitor on the board in a real placement keeps its nearest pad (the
@@ -774,12 +782,43 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
                                      static_cast<int>(b.footprints[z(ic_fp)].pads.size()) >= kDecapStandoffPins
                                  ? opt.decap_standoff
                                  : 0;
+      // Held ties (D202) stand off only by decap_hold_standoff, and only from large ICs.
+      const auto large = [&](int fp) { return static_cast<int>(b.footprints[z(fp)].pads.size()) >= kDecapStandoffPins; };
+      const Coord hold_standoff = opt.decap_hold_standoff > 0 && large(ic_fp) ? opt.decap_hold_standoff : 0;
       add_affinity(t.cap_pad, t.ic_pad, opt.decap_weight,
-                   "~decap " + b.footprints[z(t.cap_fp)].reference + "-" + b.footprints[z(ic_fp)].reference, standoff);
+                   "~decap " + b.footprints[z(t.cap_fp)].reference + "-" + b.footprints[z(ic_fp)].reference, opt.decap_hold ? hold_standoff : standoff);
+      if (opt.decap_hold) {
+        // D202: the tie may go to any supply pin of an IC on the net (power_in/power_out pins when the net has typed pins, as
+        // the SOM-C1 scorer pairs them), the nearest in the current placement; a hinge past the target distance.
+        PNet& net = p.nets.back();
+        net.hinge_target = opt.decap_hold_target;
+        net.hinge_pct = opt.decap_hold_pct;
+        const model::NetId sn = b.pads[z(t.cap_pad)].net;
+        const auto power_pin = [](const model::Pad& q) { return q.pintype.starts_with("power_in") || q.pintype.starts_with("power_out"); };
+        bool typed = false;
+        for (std::size_t k = 0; k < b.pads.size(); ++k)
+          typed = typed || (b.pads[k].net == sn && power_pin(b.pads[k]));
+        const int ni = static_cast<int>(p.nets.size()) - 1;
+        for (std::size_t k = 0; k < b.pads.size(); ++k) {
+          const model::Pad& q = b.pads[k];
+          if (q.net != sn || static_cast<int>(k) == t.ic_pad || q.footprint < 0 || q.footprint == t.cap_fp || part_of_fp[z(q.footprint)] < 0) continue;
+          if (!crules::BoardIndex::ic_reference(b.footprints[z(q.footprint)].reference) || (typed && !power_pin(q))) continue;
+          Pin pin;
+          pin.part = part_of_fp[z(q.footprint)];
+          pin.net = ni;
+          Point off = q.pos - p.parts[z(pin.part)].pos0;
+          if (opt.decap_hold_standoff > 0 && large(q.footprint)) off = stand_off(pin.part, off, opt.decap_hold_standoff);
+          for (int r = 0; r < 4; ++r) pin.off[z(r)] = rot90(off, r);
+          net.alt_pins.push_back(static_cast<int>(p.pins.size()));
+          p.parts[z(pin.part)].pins.push_back(static_cast<int>(p.pins.size()));
+          p.pins.push_back(pin);
+        }
+      }
       tied_fp[z(t.cap_fp)] = 1;
       ++tied;
     }
-    if (tied > 0) p.notes.push_back(std::to_string(tied) + " decoupling capacitor(s) tied to the nearest supply pin of their IC");
+    if (tied > 0) p.notes.push_back(std::to_string(tied) + " decoupling capacitor(s) tied to the nearest supply pin of their IC" +
+                                    (opt.decap_hold ? std::string(" (held: any supply pin of the net, hinge past the target; D202)") : std::string()));
   }
   // Component-rule proximity pseudo-nets (doc 15 P1), the same mechanism as D25. A part D25 already tied keeps
   // only its D25 tie, so the default decoupling behaviour does not change.

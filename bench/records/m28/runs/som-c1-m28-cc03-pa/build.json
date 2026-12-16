@@ -1,0 +1,44 @@
+{
+ "exit": 2,
+ "input": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-cc03-pa/input/c1.kicad_pcb",
+ "seconds": 481.1,
+ "steps": [
+  {
+   "board": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-cc03-pa/build/1-setup/c1.kicad_pcb",
+   "exit": 0,
+   "seconds": 0.0,
+   "setup": {
+    "keep_in_mm": 1.5,
+    "outline": {
+     "centre": "J20",
+     "x0": 66.275,
+     "x1": 99.275,
+     "y0": 11.274999999999999,
+     "y1": 42.275
+    },
+    "planes": [
+     {
+      "layer": "F.Cu",
+      "net": "GND"
+     },
+     {
+      "layer": "In1.Cu",
+      "net": "GND"
+     },
+     {
+      "layer": "B.Cu",
+      "net": "GND"
+     }
+    ]
+   },
+   "step": "setup"
+  },
+  {
+   "board": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-cc03-pa/build/2-place/c1.kicad_pcb",
+   "exit": 2,
+   "log": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-cc03-pa/build/2-place/place.log",
+   "seconds": 481.1,
+   "step": "place"
+  }
+ ]
+}

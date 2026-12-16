@@ -224,3 +224,55 @@ TEST_CASE("pre-routed island copper: vias and alternate pads serve as route star
   CHECK(drc_rep.unconnected.empty());
   for (const auto& v : drc_rep.violations) CHECK(v.type == "items_not_allowed");  // only the pre-existing locked stubs in the keepout
 }
+
+TEST_CASE("D202: --pour-after: pads in a pour on that layer reach the plane below by a via, the zones stay", "[soft-zones][route][m28]") {
+  // Two GND pads on F.Cu under a GND pour on F.Cu, and a GND plane on B.Cu; neither zone has a fill (filled in memory).
+  const std::string pcb = R"((kicad_pcb (version 20240108) (generator "pcbnew")
+  (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (setup (pad_to_mask_clearance 0))
+  (net 0 "") (net 1 "GND")
+  (footprint "T:P" (layer "F.Cu") (at 5 10) (property "Reference" "R1")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "GND") (zone_connect 2)))
+  (footprint "T:P" (layer "F.Cu") (at 25 10) (property "Reference" "R2")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "GND") (zone_connect 2)))
+  (gr_rect (start 0 0) (end 30 20) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts"))
+  (zone (net 1) (net_name "GND") (layer "F.Cu") (hatch edge 0.5) (connect_pads yes (clearance 0.2)) (min_thickness 0.25)
+    (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts (xy 1 1) (xy 29 1) (xy 29 19) (xy 1 19))))
+  (zone (net 1) (net_name "GND") (layer "B.Cu") (hatch edge 0.5) (connect_pads yes (clearance 0.2)) (min_thickness 0.25)
+    (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts (xy 1 1) (xy 29 1) (xy 29 19) (xy 1 19))))
+)
+)";
+  const Files f("pour_after", pcb, "");
+  app::RouteJob job;
+  job.in = f.pcb.string();
+  job.opt.work_budget = 1'000'000;
+  job.opt.gpu_device = -1;
+  job.variants = 1;
+  job.threads = 1;
+  job.opt.soft_zones = true;
+  auto vias_of = [&](const std::string& out, const std::string& pour_after) {
+    app::RouteJob j = job;
+    j.out = (f.dir / out).string();
+    j.pour_after = pour_after;
+    const auto res = app::run_route_job(j);
+    CHECK(res.exit_code() == 0);
+    const auto lb = io::read_board_file(j.out);
+    CHECK(lb.board.zones.size() == 2);  // the board keeps both pours
+    int gnd = 0;
+    for (const auto& v : lb.board.vias) gnd += v.net == 1;
+    return gnd;
+  };
+  // Without it the F.Cu pour joins the two pads, and one via ties the pour to the B.Cu plane.
+  const int plain = vias_of("plain.kicad_pcb", "");
+  // With it the routing pass does not see the F.Cu fill: each pad drops its own via into the B.Cu plane.
+  const int after = vias_of("after.kicad_pcb", "F.Cu");
+  INFO("plain " << plain << ", pour-after " << after);
+  CHECK(plain == 1);
+  CHECK(after == 2);
+  // A layer that does not exist is an error.
+  app::RouteJob bad = job;
+  bad.out = (f.dir / "bad.kicad_pcb").string();
+  bad.pour_after = "In7.Cu";
+  CHECK_THROWS(app::run_route_job(bad));
+}

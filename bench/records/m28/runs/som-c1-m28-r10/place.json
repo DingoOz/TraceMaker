@@ -1,0 +1,328 @@
+{
+  "after": {
+    "conflicts": [],
+    "crossings": 187,
+    "fixed_outside": 1,
+    "fixed_overlaps": 0,
+    "flipped": 0,
+    "hpwl_mm": 1043.1525,
+    "new_outside": 0,
+    "new_overlaps": 0,
+    "new_pairs": 0,
+    "outside": 0,
+    "overlaps": 0,
+    "side_vias": 0,
+    "weighted_hpwl_mm": 1395.001
+  },
+  "anneal": {
+    "accepted": 0,
+    "best_run": -1,
+    "exchanges_accepted": 0,
+    "exchanges_tried": 0,
+    "lns_improved": 0,
+    "lns_tried": 0,
+    "moves": 0,
+    "rejected_illegal": 0,
+    "rudy_overflow_mm": 0.0,
+    "run_costs": [],
+    "time_limited": false
+  },
+  "before": {
+    "conflicts": [
+      "R32/outline",
+      "R21/outline",
+      "C40/outline",
+      "R30/outline",
+      "L5/outline",
+      "C27/outline",
+      "C29/outline",
+      "C31/outline",
+      "L3/outline",
+      "C34/outline",
+      "R31/outline",
+      "R72/outline",
+      "R73/outline",
+      "C80/outline",
+      "R25/outline",
+      "R74/outline",
+      "C8/outline",
+      "R22/outline",
+      "C37/outline",
+      "C41/outline",
+      "R67/outline",
+      "C28/outline",
+      "L1/outline",
+      "C22/outline",
+      "C81/outline",
+      "FB2/outline",
+      "J10/outline",
+      "C6/outline",
+      "C5/outline",
+      "C43/outline",
+      "C45/outline",
+      "C39/outline",
+      "U10/outline",
+      "C9/outline",
+      "Y1/outline",
+      "C4/outline",
+      "C26/outline",
+      "C33/outline",
+      "R71/outline",
+      "J2/outline",
+      "C44/outline",
+      "R70/outline",
+      "C3/outline",
+      "C35/outline",
+      "R80/outline",
+      "U8/outline",
+      "R91/outline",
+      "R34/outline",
+      "R24/outline",
+      "C36/outline",
+      "R27/outline",
+      "C42/outline",
+      "R26/outline",
+      "J1/outline",
+      "R81/outline",
+      "U5/outline",
+      "R33/outline",
+      "C7/outline",
+      "L6/outline",
+      "C32/outline",
+      "R68/outline",
+      "R90/outline",
+      "C25/outline",
+      "C30/outline",
+      "R69/outline",
+      "C23/outline",
+      "Y2/outline",
+      "R23/outline",
+      "C2/outline",
+      "Q1/outline",
+      "R66/outline",
+      "U3/outline",
+      "C1/outline",
+      "R75/outline",
+      "C24/outline",
+      "L4/outline",
+      "U1/outline"
+    ],
+    "crossings": 1316,
+    "fixed_outside": 1,
+    "fixed_overlaps": 0,
+    "flipped": 0,
+    "hpwl_mm": 20133.921644,
+    "new_outside": 77,
+    "new_overlaps": 0,
+    "new_pairs": 0,
+    "outside": 77,
+    "overlaps": 0,
+    "side_vias": 0,
+    "weighted_hpwl_mm": 73614.3372555
+  },
+  "bounds": {
+    "gap_final_over_lb_any": 4.766398791829817,
+    "lb_any_rotation_mm": 292.674,
+    "lb_fixed_rotation_mm": 584.2402500000001,
+    "quadratic_b2b_mm": null
+  },
+  "claims": {
+    "L1": "not run (refine mode)",
+    "L2": "not achieved: legalisation is greedy minimum-displacement per part (spiral search), not the LP",
+    "L3": "rotation of each part is the exact HPWL optimum with its neighbours fixed after stage C (full mode); window CP-SAT and Hungarian slot assignment are not implemented",
+    "L4": "exact: lb_any_rotation is the LP optimum (min-cost flow, integer) of weighted HPWL without overlap/outline constraints, valid for every rotation (and, for parts that may flip, side) of the movable parts; every legal placement has weighted HPWL >= it"
+  },
+  "fixed_off_board": [],
+  "fixed_parts": [
+    {
+      "reason": "locked",
+      "ref": "J20"
+    }
+  ],
+  "global": {
+    "overflow_quadratic": 0.0,
+    "overflow_spread": 0.0,
+    "rotation_changes": 0,
+    "spread_iterations": 0
+  },
+  "input": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-r10/build/1-setup/c1.kicad_pcb",
+  "kept": "round 2 re-place",
+  "legal": true,
+  "legalise": {
+    "failed": 0,
+    "max_disp_mm": 0.0,
+    "mean_disp_mm": 0.0,
+    "placed": 0,
+    "weighted_hpwl_mm": 0.0
+  },
+  "mode": "routable",
+  "movable": 77,
+  "moved": 77,
+  "nets": 115,
+  "notes": [],
+  "output": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-r10/build/2-place/c1.kicad_pcb",
+  "parts": 78,
+  "pins": 549,
+  "rounds": 10,
+  "route_check": {
+    "connections": 147,
+    "connections_input": 292,
+    "connections_output": 147,
+    "kept_input": false,
+    "routed_input": 126,
+    "routed_output": 137,
+    "work": 3000000
+  },
+  "route_input": {
+    "connections": 292,
+    "routed": 126,
+    "seconds": 11.082626794,
+    "unrouted": 166
+  },
+  "route_output": {
+    "connections": 147,
+    "routed": 137,
+    "seconds": 4.426135478,
+    "unrouted": 10
+  },
+  "routes": 63,
+  "seconds": {},
+  "seconds_total": 896.011971801,
+  "tried": [
+    {
+      "hpwl_mm": 1016.83,
+      "label": "full",
+      "route": {
+        "connections": 147,
+        "routed": 120,
+        "seconds": 4.188819624,
+        "unrouted": 27
+      }
+    },
+    {
+      "hpwl_mm": 1037.8375,
+      "label": "full+rudy",
+      "route": {
+        "connections": 147,
+        "routed": 112,
+        "seconds": 3.511676731,
+        "unrouted": 35
+      }
+    },
+    {
+      "hpwl_mm": 1015.3975,
+      "label": "round 1 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 131,
+        "seconds": 4.876862266,
+        "unrouted": 16
+      }
+    },
+    {
+      "hpwl_mm": 1015.7475,
+      "label": "round 1 eco (R90 shift +x 1.00 mm: 16 -> 15 unrouted)",
+      "route": {
+        "connections": 147,
+        "routed": 132,
+        "seconds": 4.840516927,
+        "unrouted": 15
+      }
+    },
+    {
+      "hpwl_mm": 1043.1525,
+      "label": "round 2 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 137,
+        "seconds": 4.426135478,
+        "unrouted": 10
+      }
+    },
+    {
+      "hpwl_mm": 1060.7,
+      "label": "round 3 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 129,
+        "seconds": 4.767146606,
+        "unrouted": 18
+      }
+    },
+    {
+      "hpwl_mm": 1003.725,
+      "label": "round 4 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 116,
+        "seconds": 3.728252157,
+        "unrouted": 31
+      }
+    },
+    {
+      "hpwl_mm": 1018.2425,
+      "label": "round 5 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 136,
+        "seconds": 4.201514516,
+        "unrouted": 11
+      }
+    },
+    {
+      "hpwl_mm": 1065.73,
+      "label": "round 6 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 131,
+        "seconds": 4.566843833,
+        "unrouted": 16
+      }
+    },
+    {
+      "hpwl_mm": 1009.8275,
+      "label": "round 7 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 135,
+        "seconds": 4.84978713,
+        "unrouted": 12
+      }
+    },
+    {
+      "hpwl_mm": 1013.1075,
+      "label": "round 8 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 136,
+        "seconds": 4.576069205,
+        "unrouted": 11
+      }
+    },
+    {
+      "hpwl_mm": 1021.805,
+      "label": "round 9 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 131,
+        "seconds": 4.401251645,
+        "unrouted": 16
+      }
+    },
+    {
+      "hpwl_mm": 1003.5675,
+      "label": "round 10 re-place",
+      "route": {
+        "connections": 147,
+        "routed": 133,
+        "seconds": 4.37804724,
+        "unrouted": 14
+      }
+    }
+  ],
+  "utilisation": [
+    0.0,
+    0.0
+  ],
+  "verify": null
+}

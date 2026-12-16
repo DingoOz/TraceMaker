@@ -103,6 +103,13 @@ struct PNet {
   // has HPWL |pin.x - ax|, the distance to a vertical board edge. Affinity nets only.
   bool has_ax = false, has_ay = false;
   Coord ax = 0, ay = 0;
+  // Held decoupling ties (doc 18 §23 H3, D202; affinity nets of two pins only). `alt_pins`: other IC supply pins the
+  // capacitor (pins[0]) may serve instead of pins[1]; the net's length is the Manhattan distance to the nearest of
+  // them all, re-chosen at every evaluation. They are registered on their parts (so moving one re-costs the net) but
+  // are not in `pins`. `hinge_pct` > 0: every nm past `hinge_target` costs that many percent more.
+  std::vector<int> alt_pins;
+  Coord hinge_target = 0;
+  int hinge_pct = 0;
 };
 
 struct Keepout {
@@ -161,6 +168,21 @@ struct ExtractOptions {
   bool exact_courtyards = true;
   bool decap_affinity = true;       // tie each decoupling capacitor to the nearest supply pin of its IC
   int decap_weight = kSignalWeight; // weight of those ties (D25: signal weight)
+  // Doc 18 §23 H2 (D202, off by default): a net on an IC's power_in/power_out pin counts as a supply for the ties, not only a
+  // power-like name (SOM-C1: MODEM_IO_1V8 and SIM1_VOUT are LDO outputs of U3).
+  bool decap_pin_types = false;
+  // Doc 18 §23 H3 (D202, off by default): hold the decoupling ties. Each tie may go to any IC supply pin of its net (the
+  // nearest in the current placement), and past `decap_hold_target` its cost rises by `decap_hold_pct` percent.
+  bool decap_hold = false;
+  // Doc 18 §23 H4 (D202): RF nets (named here; tracemaker-place --rf-nets resolves auto or patterns) get this net weight, so the
+  // connector, its matching parts and the radio pin are pulled into one short chain. Empty: no change.
+  std::vector<std::string> rf_nets;
+  int rf_weight = 8 * kSignalWeight;
+  Coord decap_hold_target = 1'500'000;
+  int decap_hold_pct = 400;
+  // With decap_hold: a held tie to an IC of kDecapStandoffPins pads or more aims at a point this far outside the IC's body,
+  // straight out from each candidate pin (as D171's standoff), so the caps leave a band beside the pin rows for escapes. 0 = onto the pin.
+  Coord decap_hold_standoff = 0;
   // D171 (off by default: not a clear routing win): capacitors without a real input position (scratch, or beside
   // the board) are spread over their IC's supply pins (crules::spread_unplaced_decaps) instead of tied to the pin
   // nearest the pile.

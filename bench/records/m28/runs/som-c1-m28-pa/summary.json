@@ -1,0 +1,37 @@
+{
+ "set": "som-c1",
+ "boards": 1,
+ "clean_pass": 0,
+ "completion": 0.0,
+ "seconds": 0.0,
+ "judge": {
+  "unconnected": 8,
+  "errors": 0,
+  "parity": 0,
+  "warnings": 65,
+  "pass": false
+ },
+ "metrics": {
+  "vias": 226,
+  "gnd_vias": 136,
+  "track_mm": 1003.4,
+  "decap_median_mm": 1.65,
+  "decap_max_mm": 11.61,
+  "decap_matched": 19,
+  "rf_total_mm": 42.5,
+  "rf_vias": 0,
+  "rf_widths_mm": [
+   0.199
+  ],
+  "silk_warnings": 4,
+  "courtyard_overlaps": 0
+ },
+ "winner": {
+  "vias": 160,
+  "track_mm": 733.4,
+  "decap_median_mm": 1.88,
+  "decap_max_mm": 12.78,
+  "rf_total_mm": 10.8
+ },
+ "build": {}
+}

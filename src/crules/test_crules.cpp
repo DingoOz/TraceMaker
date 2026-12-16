@@ -279,6 +279,24 @@ TEST_CASE("D25 ties are reproduced and the generalised decoupling is a superset"
   CHECK_FALSE(vref_plain);
 }
 
+TEST_CASE("D202: a net on an IC power pin is a supply for the ties with pin types on; ground never is", "[crules][m28]") {
+  Builder B;
+  // SOM-C1's C22: MODEM_IO_1V8 is an LDO output of the modem (power_out), a name power_like_name does not know.
+  const int u3 = B.add("U3", "Package_LGA:LGA-100", "MODEM", {20 * MM, 20 * MM}, {{"24", "MODEM_IO_1V8", "LDO_OUT"}, {"25", "GND", "GND"}});
+  B.add("C22", "Capacitor_SMD:C_0402_1005Metric", "1uF", {30 * MM, 20 * MM}, {{"1", "MODEM_IO_1V8", ""}, {"2", "GND", ""}});
+  for (int pi : B.b.footprints[static_cast<std::size_t>(u3)].pads) B.b.pads[static_cast<std::size_t>(pi)].pintype = "power_out";
+  const auto all = [](int) { return true; };
+  CHECK(decap_ties(B.b, all, false).empty());  // by name only: not a supply
+  const auto t = decap_ties(B.b, all, false, true);
+  REQUIRE(t.size() == 1);
+  CHECK(B.b.footprints[static_cast<std::size_t>(t[0].cap_fp)].reference == "C22");
+  CHECK(B.b.pads[static_cast<std::size_t>(t[0].cap_pad)].number == "1");
+  // GND on a power pin is still ground: a cap between two ground-like nets is never tied.
+  for (auto& p : B.b.pads) p.pintype = "power_in";
+  B.add("C23", "Capacitor_SMD:C_0402_1005Metric", "1uF", {31 * MM, 20 * MM}, {{"1", "GND", ""}, {"2", "AGND", ""}});
+  for (const auto& x : decap_ties(B.b, all, false, true)) CHECK(B.b.footprints[static_cast<std::size_t>(x.cap_fp)].reference != "C23");
+}
+
 TEST_CASE("D171: unplaced decoupling caps spread over the IC's supply pins, placed caps keep theirs", "[crules]") {
   Builder B;
   // An IC with eight +1V2 pins 1 mm apart (pads 0..7 of U1) and a ground pin; eight caps in a pile to the right.

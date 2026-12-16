@@ -91,6 +91,7 @@ std::int64_t axis_bound(const Problem& p, const Placement& pl, RotationModel mod
   std::int64_t total = 0;
   for (int n = 0; n < nn; ++n) {
     const PNet& net = p.nets[z(n)];
+    if (!net.alt_pins.empty()) continue;  // a held tie (D202) may be shorter than its two pins' box: 0 bounds it
     const int U = 2 + n, L = 2 + nn + n;
     g.add_arc(S, U, 0, net.weight);
     g.add_arc(L, T, 0, net.weight);

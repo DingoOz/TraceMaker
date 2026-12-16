@@ -2,9 +2,17 @@
 #include "model/rules.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <regex>
 
 namespace tmk::model {
+
+bool rf_class_name(std::string_view name) {
+  std::string c(name);
+  for (auto& ch : c) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+  return c.starts_with("RF") || c.find("_RF") != std::string::npos || c.starts_with("ANT") || c.ends_with("50R") || c.ends_with("50OHM") ||
+         c.ends_with("50_OHM");
+}
 
 bool wildcard_match(std::string_view p, std::string_view t) {
   std::size_t pi = 0, ti = 0, star = std::string_view::npos, mark = 0;

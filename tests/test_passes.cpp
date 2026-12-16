@@ -17,6 +17,7 @@
 #include "drc/refill.hpp"
 #include "io/kicad/board_reader.hpp"
 #include "io/kicad/project_reader.hpp"
+#include "passes/silk.hpp"
 #include "passes/stitch.hpp"
 #include "passes/style.hpp"
 #include "passes/octilinear.hpp"
@@ -407,6 +408,38 @@ TEST_CASE("stitch: two overlapping fills get the grid", "[passes][stitch]") {
   for (std::size_t i = 0; i < r.vias.size(); ++i) CHECK(again.vias[i].pos == r.vias[i].pos);
 }
 
+TEST_CASE("D202: island stitching ties a pour island that holds a pad, with one via", "[passes][stitch][m28]") {
+  // A GND pad on F.Cu inside a ring of net S: the F.Cu fill inside the ring is an island holding only that pad. The plated
+  // GND pin joins the rest of the F.Cu fill to the B.Cu plane (the main copper).
+  const std::string ring = R"(  (footprint "T:G" (layer "F.Cu") (at 15 10) (property "Reference" "C1")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "GND")))
+  (segment (start 10 4) (end 20 4) (width 0.3) (layer "F.Cu") (net 3))
+  (segment (start 20 4) (end 20 16) (width 0.3) (layer "F.Cu") (net 3))
+  (segment (start 20 16) (end 10 16) (width 0.3) (layer "F.Cu") (net 3))
+  (segment (start 10 16) (end 10 4) (width 0.3) (layer "F.Cu") (net 3))
+)";
+  const auto l = load("islands", board_text(kGndPin + ring + gnd_zone("F.Cu") + gnd_zone("B.Cu")));
+  passes::StitchOptions o;
+  o.islands = true;
+  const auto r = passes::stitch_vias(l.board, l.rules, o);
+  CHECK(r.islands == 1);
+  CHECK(r.island_vias == 1);
+  REQUIRE(r.vias.size() == 1);
+  const auto& v = r.vias.front();
+  CHECK(v.net == 1);
+  CHECK((v.pos.x > 10 * mm && v.pos.x < 20 * mm && v.pos.y > 4 * mm && v.pos.y < 16 * mm));  // inside the ring
+  // The island is joined: fewer unconnected items after a refill, and no error.
+  model::Board b = l.board;
+  b.vias.insert(b.vias.end(), r.vias.begin(), r.vias.end());
+  const auto rf = drc::refill_zones(b, l.rules);
+  CHECK(errors(rf.board, l.rules) == 0);
+  CHECK(unconnected(rf.board, l.rules) < unconnected(drc::refill_zones(l.board, l.rules).board, l.rules));
+  // No grid without planes: the via is the only one, and the result is deterministic.
+  const auto again = passes::stitch_vias(l.board, l.rules, o);
+  REQUIRE(again.vias.size() == 1);
+  CHECK(again.vias.front().pos == v.pos);
+}
+
 TEST_CASE("stitch: nothing is placed without overlapping fills", "[passes][stitch]") {
   const auto l = load("single", board_text(kGndPin + gnd_zone("F.Cu")));
   passes::StitchOptions o;
@@ -697,4 +730,56 @@ TEST_CASE("octilinear: short legs and acute corners are not made", "[passes][oct
   t = {track(pt(5, 10), pt(15, 14), 2), track(pt(5, 10), pt(9, 12), 2)};
   r = passes::octilinear_tracks(l.board, l.rules, t, {}, {});
   CHECK(r.acute >= 1);
+}
+
+// ---------------------------------------------------------------------------------------------- silkscreen tidy
+
+TEST_CASE("D202: silk tidy moves a reference off a pad, keeps a clear one, and changes only those lines", "[passes][silk][m28]") {
+  // R1's reference sits on its own pad 1; R2's is clear above its body. 40 x 20 mm board.
+  const std::string text = R"((kicad_pcb (version 20240108) (generator "pcbnew")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (37 "F.SilkS" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (49 "F.CrtYd" user))
+  (net 0 "") (net 1 "A") (net 2 "B")
+  (footprint "R" (layer "F.Cu") (at 10 10)
+    (property "Reference" "R1" (at -0.8 0 0) (layer "F.SilkS") (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (fp_rect (start -1.5 -0.7) (end 1.5 0.7) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+    (pad "1" smd rect (at -0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask") (net 1 "A"))
+    (pad "2" smd rect (at 0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask") (net 2 "B")))
+  (footprint "R" (layer "F.Cu") (at 25 10)
+    (property "Reference" "R2" (at 0 -1.6 0) (layer "F.SilkS") (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (fp_rect (start -1.5 -0.7) (end 1.5 0.7) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd"))
+    (pad "1" smd rect (at -0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask") (net 1 "A"))
+    (pad "2" smd rect (at 0.8 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask") (net 2 "B")))
+  (gr_rect (start 0 0) (end 40 20) (stroke (width 0.1) (type default)) (fill none) (layer "Edge.Cuts"))
+)
+)";
+  const fs::path dir = fs::temp_directory_path() / ("tmk_silk_" + std::to_string(tmk::platform::current_pid()));
+  fs::create_directories(dir);
+  const fs::path pcb = dir / "b.kicad_pcb";
+  std::ofstream(pcb) << text;
+  auto lb = io::read_board_file(pcb.string());
+  fs::remove_all(dir);
+  const auto r = passes::tidy_references(lb);
+  CHECK(r.checked == 2);
+  CHECK(r.clear == 1);
+  CHECK(r.moved == 1);
+  CHECK(r.hidden == 0);
+  REQUIRE(r.changes.size() == 1);
+  CHECK(r.changes.front().ref == "R1");
+  // R1's text is now clear of both pads: its centre is outside the pad row (x 9.2..10.8 / y 9.55..10.45, with the margin).
+  const double x = r.changes.front().x_mm, y = r.changes.front().y_mm;
+  CHECK((y < 9.55 - 0.3 || y > 10.45 + 0.3 || x < 9.2 - 0.6 || x > 10.8 + 0.6));
+  // Only R1's (at ...) changed: the rest of the document is byte-identical.
+  const std::string out = lb.doc.write();
+  CHECK(out.find(R"((property "Reference" "R2" (at 0 -1.6 0))") != std::string::npos);
+  CHECK(out.find(R"((property "Reference" "R1" (at -0.8 0 0))") == std::string::npos);
+  CHECK(out.size() - out.find("(gr_rect") == text.size() - text.find("(gr_rect"));
+  // Deterministic.
+  auto lb2 = io::read_board_file([&] {
+    fs::create_directories(dir);
+    std::ofstream(pcb) << text;
+    return pcb.string();
+  }());
+  fs::remove_all(dir);
+  passes::tidy_references(lb2);
+  CHECK(lb2.doc.write() == out);
 }

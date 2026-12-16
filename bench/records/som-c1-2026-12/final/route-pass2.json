@@ -1,0 +1,683 @@
+{
+ "bundle_conns": 0,
+ "bundle_groups": 0,
+ "bundle_lanes": 0,
+ "bundle_spines": 0,
+ "completion_pct": 100.0,
+ "connections": 2,
+ "copper_layers": 6,
+ "critical_nets": {
+  "detour_listed_over_mm": 2.0,
+  "mode": "audit",
+  "nets": [
+   {
+    "detour_mm": 15.66,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_DCC",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 1.542,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 4,
+    "warnings": [
+     "runs over 4 voids of its reference plane (detour 15.66 mm)",
+     "detour of 12.63 mm round a void on F.Cu at (87.234, 28.990) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 17.529,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_DECD",
+    "splits": 1,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 8,
+    "warnings": [
+     "crosses 1 split of its reference plane",
+     "detour of 12.95 mm round a void on F.Cu at (86.578, 29.038) mm",
+     "detour of 2.70 mm round a void on In1.Cu at (89.182, 21.348) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 4.834,
+    "length_mm": 0.0,
+    "missing_stitches": 2,
+    "name": "/Host and flash/HOST_DECA",
+    "splits": 2,
+    "tier": 1,
+    "uncovered_mm": 10.954,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 11,
+    "warnings": [
+     "crosses 2 splits of its reference plane",
+     "layer change F.Cu to In3.Cu at (89.565, 25.410) mm: no reference copper on one side",
+     "layer change F.Cu to In3.Cu at (89.425, 14.630) mm: no reference copper on one side"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 6.699,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XC1",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 5,
+    "warnings": [
+     "runs over 5 voids of its reference plane (detour 6.70 mm)",
+     "detour of 5.77 mm round a void on In2.Cu at (89.105, 24.715) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 6.035,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XC2",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 2.1,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 2,
+    "warnings": [
+     "runs over 2 voids of its reference plane (detour 6.04 mm)",
+     "detour of 6.01 mm round a void on F.Cu at (87.708, 26.357) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 12.731,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XL1",
+    "splits": 2,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 6,
+    "warnings": [
+     "crosses 2 splits of its reference plane",
+     "detour of 11.26 mm round a void on F.Cu at (87.082, 34.687) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 5.88,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XL2",
+    "splits": 2,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 5,
+    "warnings": [
+     "crosses 2 splits of its reference plane",
+     "detour of 5.76 mm round a void on F.Cu at (84.135, 34.690) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 0.0,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/MODEM_USB_DP",
+    "splits": 0,
+    "tier": 2,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 2,
+    "warnings": [
+     "runs over 2 voids of its reference plane (detour 0.00 mm)"
+    ],
+    "why": "differential pair"
+   },
+   {
+    "detour_mm": 2.304,
+    "length_mm": 0.0,
+    "missing_stitches": 0,
+    "name": "/MODEM_USB_DN",
+    "splits": 0,
+    "tier": 2,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 3,
+    "warnings": [
+     "runs over 3 voids of its reference plane (detour 2.30 mm)",
+     "detour of 2.30 mm round a void on In1.Cu at (81.253, 16.788) mm"
+    ],
+    "why": "differential pair"
+   }
+  ],
+  "options": {
+   "first": false,
+   "split_cost": 0.0,
+   "split_hard": false,
+   "via_max": 0,
+   "via_mult": 1.0
+  },
+  "totals": {
+   "missing_stitches": 2,
+   "nets": 9,
+   "over_via_limit": 0,
+   "vias": 0,
+   "void_crossings": 46
+  }
+ },
+ "escape_corridor_mm": 0.0,
+ "escape_corridors": 0,
+ "escape_reclaimed": 0,
+ "expansions": 28604,
+ "failures": [],
+ "line_crossings": 0,
+ "open": 0,
+ "package_pin_edges": 0,
+ "pitch_mm": 0.035,
+ "refill": {
+  "starved_thermal_pads": [],
+  "starved_thermals": 0,
+  "unconnected": 0,
+  "warnings": [],
+  "zones": 3
+ },
+ "repair": {
+  "attempts": 2,
+  "kept": 2,
+  "lifted_tracks": 68,
+  "lifted_vias": 18,
+  "open_after": 0,
+  "open_before": 2,
+  "seconds": 12.200007389,
+  "steps": [
+   {
+    "branches": 9,
+    "connection": "GND Q1.1-zone",
+    "kept": true,
+    "open_after": 1,
+    "open_before": 2,
+    "radius_mm": 1.0,
+    "split": false,
+    "tracks": 30,
+    "vias": 10,
+    "work": 13442817
+   },
+   {
+    "branches": 15,
+    "connection": "GND R66.2-zone",
+    "kept": true,
+    "open_after": 0,
+    "open_before": 1,
+    "radius_mm": 1.0,
+    "split": false,
+    "tracks": 38,
+    "vias": 8,
+    "work": 8121304
+   }
+  ],
+  "work": 21564121
+ },
+ "rescue": {
+  "adopted": false,
+  "connections": 2,
+  "mode": "both",
+  "passes": [
+   {
+    "adopted": false,
+    "mode": "warm",
+    "relaxed_stages": [
+     {
+      "clearance_lowered_mm": 0.04,
+      "routed": 0
+     }
+    ],
+    "routed": 0,
+    "seconds": 1.612253038
+   },
+   {
+    "adopted": false,
+    "mode": "fresh",
+    "relaxed_stages": [
+     {
+      "clearance_lowered_mm": 0.04,
+      "routed": 0
+     }
+    ],
+    "routed": 0,
+    "seconds": 1.593907323
+   }
+  ],
+  "routed_after": 0,
+  "routed_before": 0,
+  "seconds": 3.2061603610000002
+ },
+ "routed": 2,
+ "run": {
+  "board": "in.kicad_pcb",
+  "date": "2026-12-16T08:51:16Z",
+  "input": "work/t8-pass2/in.kicad_pcb",
+  "options": [
+   {
+    "name": "--output",
+    "value": "work/t8-pass2/routed.kicad_pcb"
+   },
+   {
+    "name": "--time",
+    "value": "1500"
+   },
+   {
+    "name": "--work",
+    "value": "20000000"
+   },
+   {
+    "name": "--soft-zones",
+    "value": "true"
+   },
+   {
+    "name": "--keep-vias-off-pads",
+    "value": "true"
+   },
+   {
+    "name": "--repair",
+    "value": "on"
+   },
+   {
+    "name": "--repair-window-mm",
+    "value": "1,2,4,6"
+   },
+   {
+    "name": "--repair-variants",
+    "value": "8"
+   },
+   {
+    "name": "--threads",
+    "value": "32"
+   },
+   {
+    "name": "--json",
+    "value": "work/t8-pass2/route.json"
+   }
+  ],
+  "output": "work/t8-pass2/routed.kicad_pcb",
+  "seed": 1,
+  "threads": 32,
+  "time_limit_s": 1500.0,
+  "time_total_s": 0.0,
+  "variants": 8,
+  "version": "0.12.1",
+  "work_budget": 20000000
+ },
+ "seconds": 22.668905884,
+ "style": {
+  "acute_angles": 0,
+  "arcs": 0,
+  "bends": 48,
+  "bends_per_connection": 1.7778,
+  "connections": 27,
+  "detour_length_mm": 108.563912,
+  "detour_octile_mm": 102.265024,
+  "detour_ratio": 1.0616,
+  "length_mm": 108.563912,
+  "long_detours": 2,
+  "off_angle_segments": 13,
+  "segments": 88,
+  "short_segments": 15,
+  "stair_steps": 3,
+  "vias": 15
+ },
+ "time_limited": false,
+ "tracks": 88,
+ "tunnels": 0,
+ "unconnected_after_refill": 0,
+ "variant": 0,
+ "variant_name": "exact bends, shortest first",
+ "variant_seconds": 0.642047848,
+ "variants": [
+  {
+   "best": true,
+   "name": "exact bends, shortest first",
+   "routed": 0,
+   "seconds": 0.642047848,
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "routed": 0,
+   "seconds": 0.615557084,
+   "variant": 1
+  },
+  {
+   "best": false,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "routed": 0,
+   "seconds": 0.615658723,
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "routed": 0,
+   "seconds": 0.879350615,
+   "variant": 3
+  },
+  {
+   "best": false,
+   "name": "exact bends, jittered order",
+   "routed": 0,
+   "seconds": 0.643266247,
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "routed": 0,
+   "seconds": 0.616124797,
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "routed": 0,
+   "seconds": 0.879526194,
+   "variant": 6
+  },
+  {
+   "best": false,
+   "name": "fast bends, dear vias, crowded source",
+   "routed": 0,
+   "seconds": 0.615736652,
+   "variant": 7
+  },
+  {
+   "best": true,
+   "name": "exact bends, shortest first",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.599207753,
+   "stage": "rescue",
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.600479011,
+   "stage": "rescue",
+   "variant": 1
+  },
+  {
+   "best": false,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.59205166,
+   "stage": "rescue",
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.617916512,
+   "stage": "rescue",
+   "variant": 3
+  },
+  {
+   "best": false,
+   "name": "exact bends, jittered order",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.601409816,
+   "stage": "rescue",
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.602719546,
+   "stage": "rescue",
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.626533926,
+   "stage": "rescue",
+   "variant": 6
+  },
+  {
+   "best": false,
+   "name": "fast bends, dear vias, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "warm",
+   "routed": 0,
+   "seconds": 0.601674641,
+   "stage": "rescue",
+   "variant": 7
+  },
+  {
+   "best": true,
+   "name": "exact bends, shortest first",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.592107374,
+   "stage": "rescue",
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.593857593,
+   "stage": "rescue",
+   "variant": 1
+  },
+  {
+   "best": false,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.593769479,
+   "stage": "rescue",
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.619601061,
+   "stage": "rescue",
+   "variant": 3
+  },
+  {
+   "best": false,
+   "name": "exact bends, jittered order",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.593999417,
+   "stage": "rescue",
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.594775359,
+   "stage": "rescue",
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.618953102,
+   "stage": "rescue",
+   "variant": 6
+  },
+  {
+   "best": false,
+   "name": "fast bends, dear vias, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 0,
+   "seconds": 0.594842496,
+   "stage": "rescue",
+   "variant": 7
+  }
+ ],
+ "vias": 15,
+ "work": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 2264,
+   "commits": 0,
+   "expansions": 14302,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 2413,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 4
+  },
+  "negotiation": {
+   "cell_checks": 2264,
+   "commits": 0,
+   "expansions": 14302,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 920,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 4
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 4528,
+   "commits": 0,
+   "expansions": 28604,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 3333,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 8
+  }
+ },
+ "work_all_variants": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 21564121,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 75840,
+   "commits": 0,
+   "expansions": 166052,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 80456,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 96
+  },
+  "negotiation": {
+   "cell_checks": 75840,
+   "commits": 0,
+   "expansions": 166052,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 30912,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 96
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 151680,
+   "commits": 0,
+   "expansions": 21896225,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 111368,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 192
+  }
+ }
+}

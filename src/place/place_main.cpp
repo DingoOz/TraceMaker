@@ -15,6 +15,7 @@
 #include "core/platform.hpp"
 #include "crules/engine.hpp"
 #include "io/kicad/board_editor.hpp"
+#include "io/kicad/netlist_reader.hpp"
 #include "io/kicad/board_reader.hpp"
 #include "sexpr/sexpr.hpp"
 #include "io/kicad/project_reader.hpp"
@@ -25,6 +26,7 @@
 #include "place/closure.hpp"
 #include "place/routable.hpp"
 #include "place/wirelength.hpp"
+#include "drc/refill.hpp"
 #include "route/router.hpp"
 
 namespace {
@@ -287,16 +289,29 @@ place::RouteEval::Failure failure_on(const model::Board& b, const place::Problem
   return f;
 }
 
+// --route-planes (doc 18 §23, D202): the route check sees the board's pours as `tracemaker route` does, refilled for this
+// placement and soft: a plane net's pads drop a via into their plane and other nets route through. Without it a board whose
+// zones have no fill (a board placed from scratch) is checked as if every pad of a plane net needed a track; on SOM-C1 that
+// is 315 connections where the route has 147, and the check preferred placements the route could not finish.
+model::Board planes_for_route(const model::Board& b, const model::DesignRules& rules, route::RouterOptions& ro) {
+  bool any = false;
+  for (const auto& z : b.zones) any = any || (!z.rule_area && !z.teardrop && z.net > 0 && z.copper != 0);
+  if (!any) return b;
+  ro.soft_zones = true;
+  return drc::refill_zones(b, rules).board;
+}
+
 // The router as a placement evaluator: the input document with the placement applied, routed in memory with a
 // deterministic work budget; unrouted connections are mapped back to parts and pad positions.
 place::RouteFn make_route_fn(const std::string& in, const model::DesignRules& rules, const place::Problem& p, long work, int threads,
-                             std::uint64_t seed) {
+                             std::uint64_t seed, bool planes) {
   return [=, &rules, &p](const place::Placement& pl) {
     place::RouteEval e;
     io::LoadedBoard lb = io::read_board_file(in);
     apply(lb, p, pl, seed);
-    const model::Board b = io::read_board(lb.doc);  // applies the pending edits (same board as the saved file)
     route::RouterOptions ro;
+    const model::Board placed = io::read_board(lb.doc);  // applies the pending edits (same board as the saved file)
+    const model::Board b = planes ? planes_for_route(placed, rules, ro) : placed;
     ro.work_budget = work;
     ro.time_limit_s = 600;  // safety net only; the work budget decides
     ro.optimize = false;    // clean-up never changes the routed count, which is all the check reads
@@ -385,6 +400,15 @@ struct LoopCli {
   bool crules_two_stage = true;
   double clearance_mm = -1;
   bool hull_courtyards = false;  // --hull-courtyards: the convex-hull courtyard model before M24
+  std::string netlist;           // --netlist: pin types for pads that have none (D202)
+  bool decap_pin_types = false;  // --decap-pin-types (doc 18 §23 H2)
+  bool route_planes = false;     // --route-planes (D202)
+  bool decap_hold = false;       // --decap-hold (doc 18 §23 H3)
+  std::string rf_nets;           // --rf-nets (doc 18 §23 H4)
+  int rf_weight = 8 * place::kSignalWeight;
+  double decap_hold_mm = 1.5;
+  int decap_hold_pct = 400;
+  double decap_hold_standoff_mm = 0;
   long work = 3'000'000;
   int route_threads = 8;
   int rounds = 3, eco_rounds = 4, eco_candidates = 5;
@@ -462,9 +486,40 @@ nlohmann::json eval_json(const place::RouteEval& e) {
   return {{"connections", e.connections}, {"routed", e.routed}, {"unrouted", e.unrouted()}, {"seconds", e.seconds}};
 }
 
+// --rf-nets (D202): auto = the nets of a class whose name says RF (as route --rf-nets), else comma-separated net patterns.
+std::vector<std::string> resolve_rf_nets(const model::Board& b, const model::DesignRules& rules, const std::string& spec) {
+  std::vector<std::string> out;
+  if (spec.empty()) return out;
+  for (const auto& n : b.nets) {
+    if (n.id <= 0 || n.name.empty()) continue;
+    bool on = false;
+    if (spec == "auto") {
+      on = model::rf_class_name(rules.class_for(n.name).name);
+    } else {
+      std::size_t at = 0;
+      while (!on && at <= spec.size()) {
+        const std::size_t comma = std::min(spec.find(',', at), spec.size());
+        on = model::wildcard_match(spec.substr(at, comma - at), n.name);
+        at = comma + 1;
+      }
+    }
+    if (on) out.push_back(n.name);
+  }
+  std::printf("rf nets: %zu (weight per net as %s)\n", out.size(), spec.c_str());
+  return out;
+}
+
+// --netlist (D202): the schematic's pin types onto pads saved without them.
+void apply_netlist(model::Board& b, const std::string& path) {
+  if (path.empty()) return;
+  const int n = io::apply_pin_types(b, io::read_netlist_file(path));
+  std::printf("netlist: pin types for %d pads from %s\n", n, path.c_str());
+}
+
 // --mode routable (doc 04 §3 G) and --mode eco (doc 04 §4): the router decides which placement is kept.
 int run_loop_mode(const LoopCli& c) {
   auto lb = io::read_board_file(c.in);
+  apply_netlist(lb.board, c.netlist);
   const auto rules = io::read_design_rules(c.in);
   place::ExtractOptions eo;
   eo.fix_edge_connectors = !c.move_connectors;
@@ -473,6 +528,13 @@ int run_loop_mode(const LoopCli& c) {
   eo.decap_spread = c.decap_spread;
   eo.decap_standoff = static_cast<Coord>(std::llround(c.decap_standoff_mm * 1e6));
   eo.decap_weight = c.decap_weight;
+  eo.decap_pin_types = c.decap_pin_types;
+  eo.decap_hold = c.decap_hold;
+  eo.rf_nets = resolve_rf_nets(lb.board, rules, c.rf_nets);
+  eo.rf_weight = c.rf_weight;
+  eo.decap_hold_target = static_cast<Coord>(std::llround(c.decap_hold_mm * 1e6));
+  eo.decap_hold_pct = c.decap_hold_pct;
+  eo.decap_hold_standoff = static_cast<Coord>(std::llround(c.decap_hold_standoff_mm * 1e6));
   eo.crules_weight_pct = c.crules_weight_pct;
   eo.crules_two_stage = c.crules_two_stage;
   apply_component_rules(lb.board, c.component_rules, c.rules_override, c.edge_attraction, eo);
@@ -492,7 +554,7 @@ int run_loop_mode(const LoopCli& c) {
     std::printf("  %s\n", s.c_str());
     std::fflush(stdout);
   };
-  const place::RouteFn route = make_route_fn(c.in, rules, P, c.work, c.route_threads, c.o.seed);
+  const place::RouteFn route = make_route_fn(c.in, rules, P, c.work, c.route_threads, c.o.seed, c.route_planes);
   auto out_of_time = [&] {
     return c.loop_time_s > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > c.loop_time_s;
   };
@@ -750,7 +812,7 @@ int run_loop_mode(const LoopCli& c) {
   // With the route judge (closure) every kept change already improved the product route itself: nothing to verify.
   const bool judged_by_route = c.o.mode == "closure" && c.judge == "route";
   if (const long fw = c.final_work < 0 ? 4 * c.work : c.final_work; fw > 0 && !c.scratch && !best_is_base && !judged_by_route) {
-    const place::RouteFn route_full = make_route_fn(c.in, rules, P, fw, c.route_threads, c.o.seed);
+    const place::RouteFn route_full = make_route_fn(c.in, rules, P, fw, c.route_threads, c.o.seed, c.route_planes);
     if (!c.record.empty()) rec.phase("verification: input and winner routed with a 4x budget");
     const place::RouteEval vi = route_full(base), vb = route_full(best.pl);
     routes += 2;
@@ -838,7 +900,35 @@ int main(int argc, char** argv) {
   bool crules_two_stage = true;
   bool hull_courtyards = false;
   double clearance_mm = -1;
+  std::string netlist;
+  bool decap_pin_types = false, decap_hold = false, route_planes = false;
+  std::string rf_nets;
+  int rf_weight = 8 * place::kSignalWeight;
+  double decap_hold_mm = 1.5;
+  int decap_hold_pct = 400;
+  double decap_hold_standoff_mm = 0;
   app.add_option("board", in, "Input .kicad_pcb")->required()->check(CLI::ExistingFile);
+  app.add_option("--netlist", netlist, "KiCad netlist (.net) whose pin types fill pads that have none (D202)")->check(CLI::ExistingFile);
+  app.add_flag("--route-planes", route_planes,
+               "--route-check and the routability loop: route with the board's pours refilled for each placement and soft, as `tracemaker "
+               "route` does, so a plane net's pads drop a via into their plane instead of counting as tracks to route (doc 18 §23, D202)");
+  app.add_flag("--decap-pin-types", decap_pin_types,
+               "A net on an IC's power_in or power_out pin counts as a supply for the decoupling ties, not only a power-like name "
+               "(doc 18 §23 H2; pin types from the board or --netlist)");
+  app.add_flag("--decap-hold", decap_hold,
+               "Hold the decoupling ties (doc 18 §23 H3): each capacitor is pulled to the nearest supply pin of any IC on its net in the "
+               "current placement, and past --decap-hold-mm its pull rises by --decap-hold-pct percent. Replaces --decap-spread's choice of pin");
+  app.add_option("--decap-hold-mm", decap_hold_mm, "With --decap-hold: the distance (Manhattan, pad to pin) after which the hinge applies (default 1.5)")
+      ->check(CLI::Range(0.0, 50.0));
+  app.add_option("--rf-nets", rf_nets,
+                 "RF nets pulled into short chains (doc 18 §23 H4): auto (the nets of a class named RF*, *_RF*, ANT*, *50R or *50OHM) or "
+                 "comma-separated net patterns; each gets --rf-weight");
+  app.add_option("--rf-weight", rf_weight, "With --rf-nets: the weight of each RF net (a signal net weighs 10; default 80)")->check(CLI::Range(1, 10000));
+  app.add_option("--decap-hold-pct", decap_hold_pct, "With --decap-hold: extra cost past the target, percent (default 400)")->check(CLI::Range(0, 10000));
+  app.add_option("--decap-hold-standoff-mm", decap_hold_standoff_mm,
+                 "With --decap-hold: a tie to an IC with 48 or more pads aims this far outside its body, straight out from the pin, leaving a "
+                 "band beside the pin rows for escapes (default 0 = onto the pin)")
+      ->check(CLI::Range(0.0, 10.0));
   app.add_option("-o,--output", out, "Output .kicad_pcb")->required();
   app.add_option("--mode", o.mode, "full (place from scratch) or refine (improve the current placement)")
       ->check(CLI::IsMember({"full", "refine", "auto", "routable", "eco", "closure"}));
@@ -983,6 +1073,15 @@ int main(int argc, char** argv) {
     lc.crules_two_stage = crules_two_stage;
     lc.clearance_mm = clearance_mm;
     lc.hull_courtyards = hull_courtyards;
+    lc.netlist = netlist;
+    lc.decap_pin_types = decap_pin_types;
+    lc.route_planes = route_planes;
+    lc.decap_hold = decap_hold;
+    lc.rf_nets = rf_nets;
+    lc.rf_weight = rf_weight;
+    lc.decap_hold_mm = decap_hold_mm;
+    lc.decap_hold_pct = decap_hold_pct;
+    lc.decap_hold_standoff_mm = decap_hold_standoff_mm;
     lc.work = route_check > 0 ? route_check : 3'000'000;
     lc.route_threads = route_threads;
     lc.no_fallback = no_fallback;
@@ -1012,6 +1111,12 @@ int main(int argc, char** argv) {
                         (move_connectors ? " --move-connectors" : "") + (scratch ? " --scratch" : "") +
                         (no_decap_affinity ? " --no-decap-affinity" : "") + (decap_spread ? " --decap-spread" : "") + " --decap-standoff-mm " + std::to_string(decap_standoff_mm) + " --component-rules " + component_rules + " --decap-weight " + std::to_string(decap_weight) +
                         " --crules-weight " + std::to_string(crules_weight_pct) + (crules_two_stage ? "" : " --no-crules-two-stage") + (rules_override.empty() ? "" : " --rules-override '" + rules_override + "'") + (edge_attraction ? " --edge-attraction" : "") +
+                        (netlist.empty() ? "" : " --netlist '" + netlist + "'") + (decap_pin_types ? " --decap-pin-types" : "") +
+                        (route_planes ? " --route-planes" : "") +
+                        (rf_nets.empty() ? "" : " --rf-nets '" + rf_nets + "' --rf-weight " + std::to_string(rf_weight)) +
+                        (decap_hold ? " --decap-hold --decap-hold-mm " + std::to_string(decap_hold_mm) + " --decap-hold-pct " + std::to_string(decap_hold_pct) +
+                                          " --decap-hold-standoff-mm " + std::to_string(decap_hold_standoff_mm)
+                                    : "") +
                         (o.flip ? " --flip --flip-via-mm " + std::to_string(o.via_mm) + " --flip-rate " + std::to_string(o.flip_rate) + (keep_side.empty() ? "" : " --keep-side '" + keep_side + "'") : "") +
                         " > /dev/null 2>&1";
       const int rc = std::system(cmd.c_str());
@@ -1051,6 +1156,7 @@ int main(int argc, char** argv) {
 
   try {
     auto lb = io::read_board_file(in);
+    apply_netlist(lb.board, netlist);
     const auto rules = io::read_design_rules(in);
     place::ExtractOptions eo;
     eo.fix_edge_connectors = !move_connectors;
@@ -1059,6 +1165,13 @@ int main(int argc, char** argv) {
     eo.decap_spread = decap_spread;
     eo.decap_standoff = static_cast<Coord>(std::llround(decap_standoff_mm * 1e6));
     eo.decap_weight = decap_weight;
+    eo.decap_pin_types = decap_pin_types;
+    eo.decap_hold = decap_hold;
+    eo.rf_nets = resolve_rf_nets(lb.board, rules, rf_nets);
+    eo.rf_weight = rf_weight;
+    eo.decap_hold_target = static_cast<Coord>(std::llround(decap_hold_mm * 1e6));
+    eo.decap_hold_pct = decap_hold_pct;
+    eo.decap_hold_standoff = static_cast<Coord>(std::llround(decap_hold_standoff_mm * 1e6));
     eo.crules_weight_pct = crules_weight_pct;
     eo.crules_two_stage = crules_two_stage;
     const int crules_ties = apply_component_rules(lb.board, component_rules, rules_override, edge_attraction, eo);
@@ -1111,8 +1224,9 @@ int main(int argc, char** argv) {
       ro.work_budget = route_check;
       ro.time_limit_s = 600;  // safety net only; the work budget decides
       auto routed_of = [&](const std::string& path) {
-        const auto b = io::read_board_file(path).board;
         const auto rr = io::read_design_rules(path);
+        const auto placed = io::read_board_file(path).board;
+        const auto b = route_planes ? planes_for_route(placed, rr, ro) : placed;
         const auto res = route::route_portfolio(b, rr, ro, route_threads).best;
         conns = res.connections;
         return res.routed;
@@ -1167,7 +1281,7 @@ int main(int argc, char** argv) {
             r.notes.push_back(head + (input_legal ? "" : ", no minimal repair"));
           }
         } else {
-          const place::RouteEval re = make_route_fn(in, rules, p_in, route_check, route_threads, o.seed)(*rep);
+          const place::RouteEval re = make_route_fn(in, rules, p_in, route_check, route_threads, o.seed, route_planes)(*rep);
           const std::string what = ", its minimal repair (" + std::to_string(n) + " part(s) moved) routed " +
                                    std::to_string(re.routed) + "/" + std::to_string(re.connections);
           if (conns_out - routed_out > re.unrouted()) {

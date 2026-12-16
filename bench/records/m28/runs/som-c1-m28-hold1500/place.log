@@ -1,0 +1,998 @@
+searches: 93 ok (2865688 expansions), 10 failed (602236 expansions); fields 0 GPU + 103 CPU (0.26 s, 5 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 659673; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 104630 cells visited
+late reachability proofs: 10, 6 proved no path, 51074 cells visited
+failed-search expansions: strict confined 0, strict wide 602236, negotiated confined 0, negotiated wide 0
+searches: 93 ok (2223079 expansions), 10 failed (602236 expansions); fields 0 GPU + 103 CPU (0.28 s, 5 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 984294; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 0 proved unreachable, 527990 cells visited
+late reachability proofs: 10, 6 proved no path, 51074 cells visited
+failed-search expansions: strict confined 0, strict wide 602236, negotiated confined 0, negotiated wide 0
+searches: 128 ok (742558 expansions), 18 failed (204448 expansions); fields 0 GPU + 146 CPU (0.83 s, 47 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3159670; rips 0, passes 1, boxed-in 18, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 5, 0 proved unreachable, 2361147 cells visited
+late reachability proofs: 2, 2 proved no path, 3390 cells visited
+failed-search expansions: strict confined 0, strict wide 204448, negotiated confined 0, negotiated wide 0
+searches: 128 ok (825580 expansions), 18 failed (204448 expansions); fields 0 GPU + 146 CPU (0.87 s, 47 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3251221; rips 0, passes 1, boxed-in 18, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 5, 0 proved unreachable, 2365564 cells visited
+late reachability proofs: 2, 2 proved no path, 3390 cells visited
+failed-search expansions: strict confined 0, strict wide 204448, negotiated confined 0, negotiated wide 0
+searches: 129 ok (941809 expansions), 18 failed (204448 expansions); fields 0 GPU + 147 CPU (0.89 s, 48 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3400594; rips 0, passes 1, boxed-in 18, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 5, 0 proved unreachable, 2351492 cells visited
+late reachability proofs: 2, 2 proved no path, 3390 cells visited
+failed-search expansions: strict confined 0, strict wide 204448, negotiated confined 0, negotiated wide 0
+searches: 127 ok (793373 expansions), 24 failed (604550 expansions); fields 0 GPU + 151 CPU (0.86 s, 47 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3696411; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 2405634 cells visited
+late reachability proofs: 6, 6 proved no path, 6006 cells visited
+failed-search expansions: strict confined 0, strict wide 604550, negotiated confined 0, negotiated wide 0
+searches: 124 ok (1284463 expansions), 29 failed (1602597 expansions); fields 0 GPU + 153 CPU (0.98 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3227040; rips 0, passes 1, boxed-in 29, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 105506 cells visited
+late reachability proofs: 17, 16 proved no path, 30093 cells visited
+failed-search expansions: strict confined 0, strict wide 1602597, negotiated confined 0, negotiated wide 0
+searches: 64 ok (1720116 expansions), 27 failed (704130 expansions); fields 0 GPU + 91 CPU (1.35 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3200417; rips 0, passes 1, boxed-in 27, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 569850 cells visited
+late reachability proofs: 10, 7 proved no path, 39622 cells visited
+failed-search expansions: strict confined 0, strict wide 704130, negotiated confined 0, negotiated wide 0
+netlist: pin types for 441 pads from <home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-hold1500/input/c1.net
+rf nets: 6 (weight per net as auto)
+  component rules (soft): buck=1 connector_general=3 crystal=3 ic_decoupling=17 mains_hv=1 power_path=1 qspi_flash=1 rf_line=3; 28 proximity pseudo-net(s)
+<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-hold1500/build/1-setup/c1.kicad_pcb: 78 parts (77 movable), mode routable, router budget 3000000 expansions x 8 variants
+  full: 27 unrouted (120/147), HPWL 1016.83 mm
+searches: 73 ok (2483469 expansions), 12 failed (401294 expansions); fields 0 GPU + 85 CPU (0.14 s, 4 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 525479; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 161078 cells visited
+late reachability proofs: 7, 4 proved no path, 35879 cells visited
+failed-search expansions: strict confined 0, strict wide 401294, negotiated confined 0, negotiated wide 0
+searches: 130 ok (735048 expansions), 19 failed (4299 expansions); fields 0 GPU + 149 CPU (0.71 s, 43 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2789119; rips 0, passes 1, boxed-in 19, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 2298343 cells visited
+failed-search expansions: strict confined 0, strict wide 4299, negotiated confined 0, negotiated wide 0
+searches: 128 ok (1154538 expansions), 19 failed (4299 expansions); fields 0 GPU + 147 CPU (0.69 s, 41 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2806108; rips 0, passes 1, boxed-in 19, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 1856254 cells visited
+failed-search expansions: strict confined 0, strict wide 4299, negotiated confined 0, negotiated wide 0
+searches: 79 ok (4281447 expansions), 12 failed (401294 expansions); fields 0 GPU + 91 CPU (0.16 s, 4 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 754844; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 161078 cells visited
+late reachability proofs: 8, 4 proved no path, 45882 cells visited
+failed-search expansions: strict confined 0, strict wide 401294, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1089366 expansions), 27 failed (1004305 expansions); fields 0 GPU + 135 CPU (0.51 s, 23 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3052287; rips 0, passes 1, boxed-in 27, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 974098 cells visited
+late reachability proofs: 11, 10 proved no path, 20203 cells visited
+failed-search expansions: strict confined 0, strict wide 1004305, negotiated confined 0, negotiated wide 0
+searches: 27 ok (1621735 expansions), 12 failed (401642 expansions); fields 0 GPU + 39 CPU (0.87 s, 39 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3323629; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1530412 cells visited
+late reachability proofs: 8, 4 proved no path, 44715 cells visited
+failed-search expansions: strict confined 0, strict wide 401642, negotiated confined 0, negotiated wide 0
+searches: 126 ok (2201110 expansions), 19 failed (4299 expansions); fields 0 GPU + 145 CPU (0.66 s, 39 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3154200; rips 0, passes 1, boxed-in 19, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 7, 0 proved unreachable, 1087735 cells visited
+late reachability proofs: 4, 0 proved no path, 40022 cells visited
+failed-search expansions: strict confined 0, strict wide 4299, negotiated confined 0, negotiated wide 0
+searches: 126 ok (1111478 expansions), 28 failed (1005942 expansions); fields 0 GPU + 154 CPU (0.71 s, 42 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3464458; rips 0, passes 1, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 1494331 cells visited
+late reachability proofs: 10, 10 proved no path, 10586 cells visited
+failed-search expansions: strict confined 0, strict wide 1005942, negotiated confined 0, negotiated wide 0
+  full+rudy: 35 unrouted (112/147), HPWL 1037.84 mm
+  seed kept: full
+searches: 106 ok (1897590 expansions), 12 failed (405558 expansions); fields 0 GPU + 118 CPU (0.40 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1168161; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 10, 0 proved unreachable, 845788 cells visited
+late reachability proofs: 8, 4 proved no path, 46518 cells visited
+failed-search expansions: strict confined 0, strict wide 405558, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1895096 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.46 s, 15 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1185098; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 758165 cells visited
+late reachability proofs: 12, 8 proved no path, 50016 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 118 ok (1273018 expansions), 20 failed (203524 expansions); fields 0 GPU + 138 CPU (0.63 s, 32 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3383076; rips 0, passes 1, boxed-in 20, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 7, 0 proved unreachable, 1985699 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203524, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1032966 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.06 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3277235; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 151 ok (1064565 expansions), 53 failed (1595441 expansions); fields 0 GPU + 196 CPU (1.59 s, 83 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3286198; rips 10, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 18, 8 proved unreachable, 2029821 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209307, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1810077 expansions), 42 failed (1066088 expansions); fields 0 GPU + 179 CPU (1.15 s, 58 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3364578; rips 0, passes 1, boxed-in 37, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353936 cells visited
+late reachability proofs: 8, 6 proved no path, 24323 cells visited
+failed-search expansions: strict confined 0, strict wide 1066088, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1364170 expansions), 51 failed (1271696 expansions); fields 0 GPU + 192 CPU (1.57 s, 81 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3218398; rips 4, passes 2, boxed-in 48, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 14, 5 proved unreachable, 1648604 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209529, negotiated confined 0, negotiated wide 0
+searches: 145 ok (1831785 expansions), 53 failed (906590 expansions); fields 0 GPU + 195 CPU (1.50 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3202241; rips 4, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 3 proved unreachable, 442071 cells visited
+late reachability proofs: 7, 5 proved no path, 25339 cells visited
+failed-search expansions: strict confined 0, strict wide 777864, negotiated confined 0, negotiated wide 0
+  round 1 re-place: 16 unrouted (131/147), HPWL 1015.40 mm
+    accepted
+  eco round 1: 66 parts near 16 failed connections, 429 legal moves
+searches: 105 ok (1901339 expansions), 12 failed (405558 expansions); fields 0 GPU + 117 CPU (0.39 s, 9 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1115225; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 781709 cells visited
+late reachability proofs: 8, 4 proved no path, 46520 cells visited
+failed-search expansions: strict confined 0, strict wide 405558, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1888983 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.46 s, 15 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1195955; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 764285 cells visited
+late reachability proofs: 12, 8 proved no path, 52134 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 118 ok (1292172 expansions), 18 failed (203178 expansions); fields 0 GPU + 136 CPU (0.61 s, 31 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3361272; rips 0, passes 1, boxed-in 18, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 1917930 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203178, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1033370 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.05 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3277649; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 145 ok (1289667 expansions), 51 failed (1274482 expansions); fields 0 GPU + 191 CPU (1.55 s, 80 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3109555; rips 4, passes 2, boxed-in 48, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 13, 5 proved unreachable, 1586232 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209555, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1017419 expansions), 51 failed (1790115 expansions); fields 0 GPU + 191 CPU (1.57 s, 80 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3348566; rips 4, passes 2, boxed-in 47, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 14, 6 proved unreachable, 2094149 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209391, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1814705 expansions), 40 failed (1065520 expansions); fields 0 GPU + 178 CPU (1.16 s, 58 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3371420; rips 0, passes 1, boxed-in 35, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353936 cells visited
+late reachability proofs: 8, 6 proved no path, 24439 cells visited
+failed-search expansions: strict confined 0, strict wide 1065520, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1832352 expansions), 51 failed (906022 expansions); fields 0 GPU + 194 CPU (1.51 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3203330; rips 4, passes 2, boxed-in 47, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 3 proved unreachable, 442071 cells visited
+late reachability proofs: 7, 5 proved no path, 25339 cells visited
+failed-search expansions: strict confined 0, strict wide 777296, negotiated confined 0, negotiated wide 0
+    R90 shift +x 1.00 mm: 15 unrouted (132/147)
+searches: 106 ok (1888008 expansions), 12 failed (405558 expansions); fields 0 GPU + 118 CPU (0.39 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1166688; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 10, 0 proved unreachable, 845788 cells visited
+late reachability proofs: 8, 4 proved no path, 46518 cells visited
+failed-search expansions: strict confined 0, strict wide 405558, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1885514 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.46 s, 15 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1183625; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 758165 cells visited
+late reachability proofs: 12, 8 proved no path, 50016 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 118 ok (1273032 expansions), 20 failed (203524 expansions); fields 0 GPU + 138 CPU (0.62 s, 32 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3383118; rips 0, passes 1, boxed-in 20, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 7, 0 proved unreachable, 1985699 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203524, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1031760 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.07 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3275686; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 151 ok (1064579 expansions), 53 failed (1595441 expansions); fields 0 GPU + 196 CPU (1.59 s, 83 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3286240; rips 10, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 18, 8 proved unreachable, 2029821 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209307, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1797559 expansions), 42 failed (1066088 expansions); fields 0 GPU + 179 CPU (1.16 s, 58 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3350213; rips 0, passes 1, boxed-in 37, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353936 cells visited
+late reachability proofs: 8, 6 proved no path, 24323 cells visited
+failed-search expansions: strict confined 0, strict wide 1066088, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1364184 expansions), 51 failed (1271696 expansions); fields 0 GPU + 192 CPU (1.58 s, 81 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3218440; rips 4, passes 2, boxed-in 48, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 14, 5 proved unreachable, 1648604 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209529, negotiated confined 0, negotiated wide 0
+searches: 145 ok (1831053 expansions), 53 failed (906590 expansions); fields 0 GPU + 195 CPU (1.50 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3201408; rips 4, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 3 proved unreachable, 442071 cells visited
+late reachability proofs: 7, 5 proved no path, 25339 cells visited
+failed-search expansions: strict confined 0, strict wide 777864, negotiated confined 0, negotiated wide 0
+    L4 shift +y 0.50 mm: 16 unrouted (131/147)
+searches: 105 ok (1859498 expansions), 12 failed (405558 expansions); fields 0 GPU + 117 CPU (0.38 s, 9 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1123445; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 780657 cells visited
+late reachability proofs: 8, 4 proved no path, 46518 cells visited
+failed-search expansions: strict confined 0, strict wide 405558, negotiated confined 0, negotiated wide 0
+searches: 117 ok (1266647 expansions), 20 failed (203524 expansions); fields 0 GPU + 137 CPU (0.62 s, 31 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3334819; rips 0, passes 1, boxed-in 20, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 1920568 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203524, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1796163 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.47 s, 15 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1197973; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 763233 cells visited
+late reachability proofs: 12, 8 proved no path, 52228 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1032966 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.05 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3277235; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 145 ok (1283470 expansions), 51 failed (1275489 expansions); fields 0 GPU + 191 CPU (1.55 s, 80 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3096164; rips 4, passes 2, boxed-in 48, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 13, 5 proved unreachable, 1587265 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209529, negotiated confined 0, negotiated wide 0
+searches: 151 ok (1062726 expansions), 53 failed (1595441 expansions); fields 0 GPU + 196 CPU (1.57 s, 83 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3284174; rips 10, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 18, 8 proved unreachable, 2030233 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209307, negotiated confined 0, negotiated wide 0
+searches: 136 ok (1781036 expansions), 44 failed (1067720 expansions); fields 0 GPU + 180 CPU (1.19 s, 60 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3331742; rips 0, passes 1, boxed-in 39, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353936 cells visited
+late reachability proofs: 8, 6 proved no path, 24401 cells visited
+failed-search expansions: strict confined 0, strict wide 1067720, negotiated confined 0, negotiated wide 0
+searches: 142 ok (1734958 expansions), 43 failed (1075601 expansions); fields 0 GPU + 185 CPU (1.25 s, 67 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3247419; rips 0, passes 1, boxed-in 40, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 7, 0 proved unreachable, 264204 cells visited
+late reachability proofs: 10, 8 proved no path, 27815 cells visited
+failed-search expansions: strict confined 0, strict wide 1075601, negotiated confined 0, negotiated wide 0
+    R30 shift +x 0.50 mm: 17 unrouted (130/147)
+searches: 111 ok (1718471 expansions), 17 failed (905558 expansions); fields 0 GPU + 128 CPU (0.47 s, 18 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 837719; rips 0, passes 1, boxed-in 17, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 359148 cells visited
+late reachability proofs: 12, 9 proved no path, 42035 cells visited
+failed-search expansions: strict confined 0, strict wide 905558, negotiated confined 0, negotiated wide 0
+searches: 118 ok (1269721 expansions), 18 failed (203210 expansions); fields 0 GPU + 136 CPU (0.61 s, 31 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3334900; rips 0, passes 1, boxed-in 18, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 1915710 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203210, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1869101 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.47 s, 15 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1193684; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 764285 cells visited
+late reachability proofs: 12, 8 proved no path, 52134 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1033187 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.07 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3277468; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 145 ok (990396 expansions), 53 failed (2022987 expansions); fields 0 GPU + 192 CPU (1.57 s, 81 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3565451; rips 4, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 14, 6 proved unreachable, 2127422 cells visited
+late reachability proofs: 4, 4 proved no path, 5478 cells visited
+failed-search expansions: strict confined 0, strict wide 409643, negotiated confined 0, negotiated wide 0
+searches: 144 ok (1246792 expansions), 53 failed (1496855 expansions); fields 0 GPU + 192 CPU (1.58 s, 81 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3296734; rips 4, passes 2, boxed-in 50, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 13, 5 proved unreachable, 1609116 cells visited
+late reachability proofs: 4, 4 proved no path, 5478 cells visited
+failed-search expansions: strict confined 0, strict wide 409697, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1813832 expansions), 40 failed (1065520 expansions); fields 0 GPU + 178 CPU (1.16 s, 58 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3369872; rips 0, passes 1, boxed-in 35, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353936 cells visited
+late reachability proofs: 8, 6 proved no path, 24411 cells visited
+failed-search expansions: strict confined 0, strict wide 1065520, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1831112 expansions), 51 failed (906022 expansions); fields 0 GPU + 194 CPU (1.52 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3201093; rips 4, passes 2, boxed-in 47, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 3 proved unreachable, 442071 cells visited
+late reachability proofs: 7, 5 proved no path, 25339 cells visited
+failed-search expansions: strict confined 0, strict wide 777296, negotiated confined 0, negotiated wide 0
+    R90 shift +x 0.50 mm: 15 unrouted (132/147)
+searches: 105 ok (1814681 expansions), 12 failed (405558 expansions); fields 0 GPU + 117 CPU (0.39 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1159486; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 10, 0 proved unreachable, 845836 cells visited
+late reachability proofs: 8, 4 proved no path, 46518 cells visited
+failed-search expansions: strict confined 0, strict wide 405558, negotiated confined 0, negotiated wide 0
+searches: 108 ok (1819566 expansions), 16 failed (805558 expansions); fields 0 GPU + 124 CPU (0.47 s, 16 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1180323; rips 0, passes 1, boxed-in 16, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 9, 0 proved unreachable, 758213 cells visited
+late reachability proofs: 12, 8 proved no path, 50016 cells visited
+failed-search expansions: strict confined 0, strict wide 805558, negotiated confined 0, negotiated wide 0
+searches: 120 ok (1231173 expansions), 20 failed (203524 expansions); fields 0 GPU + 140 CPU (0.63 s, 35 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3242933; rips 0, passes 1, boxed-in 20, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 1906775 cells visited
+late reachability proofs: 4, 2 proved no path, 21382 cells visited
+failed-search expansions: strict confined 0, strict wide 203524, negotiated confined 0, negotiated wide 0
+searches: 26 ok (1034760 expansions), 24 failed (404396 expansions); fields 0 GPU + 50 CPU (1.07 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3278971; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1880164 cells visited
+late reachability proofs: 5, 4 proved no path, 13443 cells visited
+failed-search expansions: strict confined 0, strict wide 404396, negotiated confined 0, negotiated wide 0
+searches: 154 ok (1056054 expansions), 47 failed (723251 expansions); fields 0 GPU + 197 CPU (1.62 s, 85 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3184512; rips 4, passes 2, boxed-in 45, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 16, 4 proved unreachable, 1987801 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 208871, negotiated confined 0, negotiated wide 0
+searches: 146 ok (1375755 expansions), 51 failed (1271696 expansions); fields 0 GPU + 192 CPU (1.57 s, 82 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3233576; rips 4, passes 2, boxed-in 48, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 14, 5 proved unreachable, 1648652 cells visited
+late reachability proofs: 2, 2 proved no path, 1378 cells visited
+failed-search expansions: strict confined 0, strict wide 209529, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1807789 expansions), 42 failed (1066088 expansions); fields 0 GPU + 179 CPU (1.16 s, 59 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3363712; rips 0, passes 1, boxed-in 37, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 353984 cells visited
+late reachability proofs: 8, 6 proved no path, 24323 cells visited
+failed-search expansions: strict confined 0, strict wide 1066088, negotiated confined 0, negotiated wide 0
+searches: 145 ok (1843334 expansions), 53 failed (906590 expansions); fields 0 GPU + 195 CPU (1.50 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3217391; rips 4, passes 2, boxed-in 49, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 3 proved unreachable, 442119 cells visited
+late reachability proofs: 7, 5 proved no path, 25339 cells visited
+failed-search expansions: strict confined 0, strict wide 777864, negotiated confined 0, negotiated wide 0
+    C25 shift -x 2.00 mm: 16 unrouted (131/147)
+  round 1 eco (R90 shift +x 1.00 mm: 16 -> 15 unrouted): 15 unrouted (132/147), HPWL 1015.75 mm
+searches: 96 ok (2605437 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517414; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2392493 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 650853; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1451458 expansions), 38 failed (1620448 expansions); fields 0 GPU + 169 CPU (1.58 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3061389; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411770 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1403095 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.53 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2993892; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1414513 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.51 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3319591; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1504834 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.48 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3252443; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1636970 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.55 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3516412; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2631606 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.13 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3733330; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+  round 2 re-place: 10 unrouted (137/147), HPWL 1043.15 mm
+    accepted
+  eco round 1: 56 parts near 10 failed connections, 402 legal moves
+searches: 94 ok (2554754 expansions), 10 failed (401968 expansions); fields 0 GPU + 104 CPU (0.26 s, 9 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 509771; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54138 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2360034 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 642809; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 139 ok (1512771 expansions), 24 failed (206728 expansions); fields 0 GPU + 163 CPU (1.36 s, 70 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3053060; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1268582 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 206728, negotiated confined 0, negotiated wide 0
+searches: 136 ok (1553834 expansions), 30 failed (207808 expansions); fields 0 GPU + 166 CPU (1.41 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3087406; rips 0, passes 1, boxed-in 30, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1267738 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 207808, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1416353 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.50 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3322031; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1506266 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.51 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3253980; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1646150 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.53 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3525713; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2650828 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.13 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3754017; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    C24 shift +y 0.50 mm: 10 unrouted (137/147)
+searches: 96 ok (2606907 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517812; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2393963 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 651251; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1504957 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.50 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3252626; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1451704 expansions), 38 failed (1620448 expansions); fields 0 GPU + 169 CPU (1.59 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3061504; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411770 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1403157 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.55 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2993948; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1419243 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.53 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3324208; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1637032 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.56 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3516468; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2660126 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.20 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3762643; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    L3 shift +x 0.50 mm: 10 unrouted (137/147)
+searches: 96 ok (2600728 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517255; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2387784 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 650694; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1504912 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.49 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3252575; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1425770 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.51 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3330925; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1451666 expansions), 38 failed (1620448 expansions); fields 0 GPU + 169 CPU (1.61 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3061459; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411770 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1403112 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.57 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2993897; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1636987 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.55 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3516417; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2680563 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.14 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3783799; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    L3 shift +x 1.00 mm: 10 unrouted (137/147)
+searches: 96 ok (2607977 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517800; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2353132 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 641977; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1405377 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.51 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2996227; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 60 ok (1425102 expansions), 44 failed (1208198 expansions); fields 0 GPU + 104 CPU (1.51 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3330026; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1507358 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.49 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3255068; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1453115 expansions), 38 failed (1620448 expansions); fields 0 GPU + 169 CPU (1.59 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3062953; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411770 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1641361 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.53 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3520759; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2610377 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.12 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3711476; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71525 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    R23 shift -y 1.00 mm: 10 unrouted (137/147)
+searches: 95 ok (2719516 expansions), 8 failed (400596 expansions); fields 0 GPU + 103 CPU (0.25 s, 9 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 533657; rips 0, passes 1, boxed-in 8, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 400596, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2403410 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 653213; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75518 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 136 ok (1380267 expansions), 32 failed (1603086 expansions); fields 0 GPU + 166 CPU (1.53 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2972611; rips 0, passes 2, boxed-in 30, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1394742 cells visited
+late reachability proofs: 4, 2 proved no path, 21571 cells visited
+failed-search expansions: strict confined 0, strict wide 208344, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1415778 expansions), 32 failed (1568650 expansions); fields 0 GPU + 167 CPU (1.51 s, 74 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3157263; rips 0, passes 2, boxed-in 30, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468664 cells visited
+late reachability proofs: 5, 2 proved no path, 31575 cells visited
+failed-search expansions: strict confined 0, strict wide 208208, negotiated confined 0, negotiated wide 0
+searches: 60 ok (1377621 expansions), 44 failed (1208198 expansions); fields 0 GPU + 104 CPU (1.53 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3287777; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 450550 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 134 ok (1423624 expansions), 40 failed (1622982 expansions); fields 0 GPU + 170 CPU (1.60 s, 77 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3031381; rips 1, passes 2, boxed-in 38, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1413576 cells visited
+late reachability proofs: 4, 2 proved no path, 21575 cells visited
+failed-search expansions: strict confined 0, strict wide 209406, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1612938 expansions), 40 failed (1095334 expansions); fields 0 GPU + 172 CPU (1.55 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3157189; rips 6, passes 2, boxed-in 37, nogood skips 0, history cells 7, transactions 0 kept of 0
+reachability checks: 7, 6 proved unreachable, 1308909 cells visited
+late reachability proofs: 5, 2 proved no path, 31576 cells visited
+failed-search expansions: strict confined 0, strict wide 207893, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2598774 expansions), 23 failed (1002582 expansions); fields 0 GPU + 153 CPU (1.11 s, 57 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3903179; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 10 proved no path, 46557 cells visited
+failed-search expansions: strict confined 0, strict wide 1002582, negotiated confined 0, negotiated wide 0
+    R66 shift +x 1.00 mm: 11 unrouted (136/147)
+searches: 105 ok (2672233 expansions), 14 failed (212218 expansions); fields 0 GPU + 119 CPU (0.38 s, 12 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 676238; rips 0, passes 1, boxed-in 14, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 150316 cells visited
+late reachability proofs: 7, 2 proved no path, 53428 cells visited
+failed-search expansions: strict confined 0, strict wide 212218, negotiated confined 0, negotiated wide 0
+searches: 102 ok (2706813 expansions), 8 failed (205618 expansions); fields 0 GPU + 110 CPU (0.32 s, 11 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 668499; rips 0, passes 1, boxed-in 8, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 6, 0 proved unreachable, 150316 cells visited
+late reachability proofs: 6, 2 proved no path, 43427 cells visited
+failed-search expansions: strict confined 0, strict wide 205618, negotiated confined 0, negotiated wide 0
+searches: 142 ok (657663 expansions), 24 failed (204830 expansions); fields 0 GPU + 166 CPU (0.97 s, 55 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2987846; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 12, 0 proved unreachable, 2162676 cells visited
+late reachability proofs: 2, 2 proved no path, 910 cells visited
+failed-search expansions: strict confined 0, strict wide 204830, negotiated confined 0, negotiated wide 0
+searches: 106 ok (500281 expansions), 27 failed (904394 expansions); fields 0 GPU + 133 CPU (0.59 s, 23 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3160653; rips 0, passes 1, boxed-in 27, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 8, 0 proved unreachable, 1897220 cells visited
+late reachability proofs: 9, 9 proved no path, 10452 cells visited
+failed-search expansions: strict confined 0, strict wide 904394, negotiated confined 0, negotiated wide 0
+searches: 133 ok (710913 expansions), 33 failed (206287 expansions); fields 0 GPU + 166 CPU (1.00 s, 55 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2987764; rips 0, passes 1, boxed-in 33, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 10, 0 proved unreachable, 2094732 cells visited
+late reachability proofs: 2, 2 proved no path, 2704 cells visited
+failed-search expansions: strict confined 0, strict wide 206287, negotiated confined 0, negotiated wide 0
+searches: 150 ok (1384073 expansions), 52 failed (761752 expansions); fields 0 GPU + 196 CPU (1.88 s, 86 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3295834; rips 6, passes 2, boxed-in 50, nogood skips 0, history cells 1, transactions 0 kept of 0
+reachability checks: 16, 6 proved unreachable, 1852592 cells visited
+late reachability proofs: 2, 0 proved no path, 20008 cells visited
+failed-search expansions: strict confined 0, strict wide 12080, negotiated confined 0, negotiated wide 0
+searches: 149 ok (1584698 expansions), 52 failed (761752 expansions); fields 0 GPU + 195 CPU (1.88 s, 85 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3130752; rips 6, passes 2, boxed-in 50, nogood skips 0, history cells 1, transactions 0 kept of 0
+reachability checks: 15, 6 proved unreachable, 1462819 cells visited
+late reachability proofs: 2, 0 proved no path, 20016 cells visited
+failed-search expansions: strict confined 0, strict wide 12080, negotiated confined 0, negotiated wide 0
+searches: 30 ok (2238343 expansions), 20 failed (603036 expansions); fields 0 GPU + 50 CPU (1.25 s, 50 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3752058; rips 0, passes 1, boxed-in 20, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 1, 0 proved unreachable, 813529 cells visited
+late reachability proofs: 14, 6 proved no path, 88272 cells visited
+failed-search expansions: strict confined 0, strict wide 603036, negotiated confined 0, negotiated wide 0
+  round 3 re-place: 18 unrouted (129/147), HPWL 1060.70 mm
+  eco round 1: 56 parts near 10 failed connections, 397 legal moves
+searches: 96 ok (2646671 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 525761; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2369534 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 643568; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1403472 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.50 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2994249; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1505211 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.50 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3252800; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 60 ok (1435240 expansions), 44 failed (1208198 expansions); fields 0 GPU + 104 CPU (1.53 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3343031; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1452819 expansions), 38 failed (1620448 expansions); fields 0 GPU + 169 CPU (1.59 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3062946; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411770 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1637347 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.53 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3516769; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2633704 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.13 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3735786; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    C25 shift +y 1.00 mm: 10 unrouted (137/147)
+searches: 98 ok (2603589 expansions), 10 failed (401968 expansions); fields 0 GPU + 108 CPU (0.30 s, 12 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 543457; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54137 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2395387 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 652113; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1442901 expansions), 36 failed (1519192 expansions); fields 0 GPU + 169 CPU (1.55 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3180322; rips 0, passes 2, boxed-in 34, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1417892 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 209522, negotiated confined 0, negotiated wide 0
+searches: 133 ok (1444343 expansions), 44 failed (1599058 expansions); fields 0 GPU + 173 CPU (1.65 s, 80 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3180549; rips 2, passes 2, boxed-in 42, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1388896 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 210162, negotiated confined 0, negotiated wide 0
+searches: 57 ok (1568162 expansions), 44 failed (1208198 expansions); fields 0 GPU + 101 CPU (1.51 s, 83 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3353105; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 0 proved unreachable, 300642 cells visited
+late reachability proofs: 15, 12 proved no path, 45498 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1401660 expansions), 38 failed (2265358 expansions); fields 0 GPU + 170 CPU (1.59 s, 77 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3698700; rips 1, passes 2, boxed-in 35, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 3 proved unreachable, 2055522 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 209836, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1571956 expansions), 40 failed (1730002 expansions); fields 0 GPU + 171 CPU (1.53 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3534645; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1417603 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406893, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2659501 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.12 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3765549; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71699 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    R91 rotate 270: 11 unrouted (136/147)
+searches: 96 ok (2605418 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.27 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517143; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2349125 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 641133; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1412247 expansions), 30 failed (1599034 expansions); fields 0 GPU + 165 CPU (1.51 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3003202; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391436 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1539649 expansions), 30 failed (1568106 expansions); fields 0 GPU + 166 CPU (1.46 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3288697; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468866 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 58 ok (1406220 expansions), 44 failed (1208198 expansions); fields 0 GPU + 102 CPU (1.53 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3309652; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1396392 expansions), 38 failed (1620228 expansions); fields 0 GPU + 169 CPU (1.60 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3001861; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1411550 cells visited
+late reachability proofs: 5, 2 proved no path, 31576 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1744424 expansions), 40 failed (1799156 expansions); fields 0 GPU + 171 CPU (1.54 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3627572; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486769 cells visited
+late reachability proofs: 8, 4 proved no path, 43311 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2636073 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.13 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3738031; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    C24 rotate 90: 10 unrouted (137/147)
+searches: 96 ok (2612741 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.28 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 518602; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2362610 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.35 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 643581; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 136 ok (1553769 expansions), 30 failed (207808 expansions); fields 0 GPU + 166 CPU (1.40 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3087452; rips 0, passes 1, boxed-in 30, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1267738 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 207808, negotiated confined 0, negotiated wide 0
+searches: 139 ok (1512706 expansions), 24 failed (206728 expansions); fields 0 GPU + 163 CPU (1.39 s, 70 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3053106; rips 0, passes 1, boxed-in 24, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 0 proved unreachable, 1268582 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 206728, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1506221 expansions), 30 failed (1568068 expansions); fields 0 GPU + 166 CPU (1.50 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3254066; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1468828 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1415479 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.58 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3320779; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1646149 expansions), 40 failed (1798800 expansions); fields 0 GPU + 171 CPU (1.56 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3525847; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1486413 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2651728 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.12 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3755034; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    C24 rotate 270: 10 unrouted (137/147)
+searches: 96 ok (2608076 expansions), 10 failed (401968 expansions); fields 0 GPU + 106 CPU (0.28 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 517740; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 9, 4 proved no path, 54136 cells visited
+failed-search expansions: strict confined 0, strict wide 401968, negotiated confined 0, negotiated wide 0
+searches: 104 ok (2395132 expansions), 10 failed (600596 expansions); fields 0 GPU + 114 CPU (0.36 s, 19 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 651179; rips 0, passes 1, boxed-in 10, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 13, 6 proved no path, 75509 cells visited
+failed-search expansions: strict confined 0, strict wide 600596, negotiated confined 0, negotiated wide 0
+searches: 137 ok (1403072 expansions), 30 failed (1599302 expansions); fields 0 GPU + 165 CPU (1.51 s, 72 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 2998825; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 2, 2 proved unreachable, 1391704 cells visited
+late reachability proofs: 4, 2 proved no path, 21570 cells visited
+failed-search expansions: strict confined 0, strict wide 207598, negotiated confined 0, negotiated wide 0
+searches: 59 ok (1414513 expansions), 44 failed (1208198 expansions); fields 0 GPU + 103 CPU (1.54 s, 84 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3319596; rips 0, passes 1, boxed-in 44, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 0 proved unreachable, 443252 cells visited
+late reachability proofs: 15, 12 proved no path, 45523 cells visited
+failed-search expansions: strict confined 0, strict wide 1208198, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1504811 expansions), 30 failed (1568336 expansions); fields 0 GPU + 166 CPU (1.51 s, 73 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3257376; rips 0, passes 2, boxed-in 28, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 3, 2 proved unreachable, 1469096 cells visited
+late reachability proofs: 5, 2 proved no path, 31574 cells visited
+failed-search expansions: strict confined 0, strict wide 207462, negotiated confined 0, negotiated wide 0
+searches: 135 ok (1451435 expansions), 38 failed (1620716 expansions); fields 0 GPU + 169 CPU (1.60 s, 76 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3066322; rips 1, passes 2, boxed-in 36, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 4, 4 proved unreachable, 1412038 cells visited
+late reachability proofs: 4, 2 proved no path, 21574 cells visited
+failed-search expansions: strict confined 0, strict wide 208678, negotiated confined 0, negotiated wide 0
+searches: 138 ok (1636883 expansions), 40 failed (1799508 expansions); fields 0 GPU + 171 CPU (1.56 s, 71 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3513354; rips 7, passes 2, boxed-in 38, nogood skips 0, history cells 2, transactions 0 kept of 0
+reachability checks: 8, 7 proved unreachable, 1487121 cells visited
+late reachability proofs: 7, 4 proved no path, 33310 cells visited
+failed-search expansions: strict confined 0, strict wide 406881, negotiated confined 0, negotiated wide 0
+searches: 130 ok (2631480 expansions), 23 failed (806188 expansions); fields 0 GPU + 153 CPU (1.13 s, 56 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3733090; rips 0, passes 1, boxed-in 23, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 14, 8 proved no path, 71526 cells visited
+failed-search expansions: strict confined 0, strict wide 806188, negotiated confined 0, negotiated wide 0
+    R30 shift +x 0.50 mm: 10 unrouted (137/147)
+searches: 133 ok (568252 expansions), 14 failed (710698 expansions); fields 0 GPU + 34 CPU (0.33 s, 21 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 1749231; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+reachability checks: 7, 0 proved unreachable, 1734343 cells visited
+late reachability proofs: 5, 2 proved no path, 30533 cells visited
+failed-search expansions: strict confined 0, strict wide 710698, negotiated confined 0, negotiated wide 0
+searches: 106 ok (110726 expansions), 13 failed (3411717 expansions); fields 0 GPU + 118 CPU (0.35 s, 5 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 487173; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 4, 4 proved no path, 3384 cells visited
+failed-search expansions: strict confined 0, strict wide 3411717, negotiated confined 0, negotiated wide 0
+searches: 106 ok (110726 expansions), 13 failed (3411717 expansions); fields 0 GPU + 118 CPU (0.37 s, 5 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 487173; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 4, 4 proved no path, 3384 cells visited
+failed-search expansions: strict confined 0, strict wide 3411717, negotiated confined 0, negotiated wide 0
+searches: 112 ok (721199 expansions), 14 failed (2426854 expansions); fields 0 GPU + 124 CPU (0.61 s, 11 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3210335; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 5, 4 proved no path, 13387 cells visited
+failed-search expansions: strict confined 0, strict wide 2426854, negotiated confined 0, negotiated wide 0
+searches: 111 ok (740728 expansions), 14 failed (2426854 expansions); fields 0 GPU + 123 CPU (0.54 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3226538; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 5, 4 proved no path, 13387 cells visited
+failed-search expansions: strict confined 0, strict wide 2426854, negotiated confined 0, negotiated wide 0
+searches: 111 ok (854057 expansions), 14 failed (2426854 expansions); fields 0 GPU + 123 CPU (0.55 s, 10 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3347221; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 5, 4 proved no path, 13137 cells visited
+failed-search expansions: strict confined 0, strict wide 2426854, negotiated confined 0, negotiated wide 0
+searches: 126 ok (856380 expansions), 14 failed (2426854 expansions); fields 0 GPU + 138 CPU (1.41 s, 25 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 3375095; rips 0, passes 1, boxed-in 12, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 5, 4 proved no path, 13135 cells visited
+failed-search expansions: strict confined 0, strict wide 2426854, negotiated confined 0, negotiated wide 0
+searches: 2 ok (1640053 expansions), 2 failed (3060002 expansions); fields 0 GPU + 4 CPU (4.87 s, 4 GPU fallbacks, 0 cache hits)
+clean-up: 0 connections improved
+restarts 0; legality checks 4768030; rips 0, passes 1, boxed-in 0, nogood skips 0, history cells 0, transactions 0 kept of 0
+late reachability proofs: 2, 0 proved no path, 20009 cells visited
+failed-search expansions: strict confined 0, strict wide 3060002, negotiated confined 0, negotiated wide 0
+  kept: round 2 re-place, 166 -> 10 unrouted (137/147 routed), HPWL 20133.9 -> 1043.2 mm, 77 footprints moved, 21 routes, 371.4 s, legal -> <home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-hold1500/build/2-place/c1.kicad_pcb

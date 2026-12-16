@@ -204,6 +204,23 @@ bool Annealer::median_target(int a, int r, Point& out) const {
   std::vector<std::pair<Coord, int>> xs, ys;
   for (int n : pn_[z(a)]) {
     Coord x0 = LLONG_MAX, x1 = LLONG_MIN, y0 = LLONG_MAX, y1 = LLONG_MIN;
+    if (const PNet& hn = p_.nets[z(n)]; !hn.alt_pins.empty()) {
+      // A held tie (D202): the capacitor's target is its nearest candidate pin; an IC is not pulled by it.
+      if (p_.pins[z(hn.pins[0])].part != a) continue;
+      const Point c = pl_.pin(p_, hn.pins[0]);
+      Point best = pl_.pin(p_, hn.pins[1]);
+      auto dist = [&](Point q) -> Coord { return (q.x > c.x ? q.x - c.x : c.x - q.x) + (q.y > c.y ? q.y - c.y : c.y - q.y); };
+      Coord bd = dist(best);
+      for (int pi : hn.alt_pins) {
+        const Point q = pl_.pin(p_, pi);
+        if (const Coord d = dist(q); d < bd) best = q, bd = d;
+      }
+      xs.emplace_back(best.x, hn.weight);
+      xs.emplace_back(best.x, hn.weight);
+      ys.emplace_back(best.y, hn.weight);
+      ys.emplace_back(best.y, hn.weight);
+      continue;
+    }
     for (int pi : p_.nets[z(n)].pins) {
       if (p_.pins[z(pi)].part == a) continue;
       const Point q = pl_.pin(p_, pi);

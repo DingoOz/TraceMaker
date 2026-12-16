@@ -4,6 +4,7 @@
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <string_view>
 
 #include "core/rng.hpp"
@@ -126,6 +127,27 @@ void BoardEditor::move_footprint(std::size_t index, model::Point pos, double ang
   std::string at_text = "(at " + format_mm(pos.x) + " " + format_mm(pos.y) + (a == "0" ? "" : " " + a) + ")";
   if (at != kNoNode) doc.replace(at, at_text);
   else doc.append_child(fp.node, at_text);
+
+  // KiCad stores the outline points of a footprint's own zones (keepouts) in board coordinates, not in the
+  // footprint frame: move them by the same rigid motion, p' = pos + R(delta)·(p − pos0) (D202).
+  if (pos != fp.pos || geom::norm_deg(delta) != 0.0) {
+    const std::function<void(sexpr::NodeId)> move_points = [&](sexpr::NodeId g) {
+      for (sexpr::NodeId c : doc.children(g)) {
+        if (!doc.is_list(c)) continue;
+        const std::string_view h = doc.head(c);
+        if (h == "xy" || h == "start" || h == "mid" || h == "end") {
+          const auto x = doc.nm_at(c, 1), y = doc.nm_at(c, 2);
+          if (!x || !y) continue;
+          const model::Point q = pos + geom::rotate(model::Point{*x, *y} - fp.pos, delta);
+          doc.replace(c, "(" + std::string(h) + " " + format_mm(q.x) + " " + format_mm(q.y) + ")");
+        } else if (h == "polygon" || h == "filled_polygon" || h == "pts" || h == "arc") {
+          move_points(c);
+        }
+      }
+    };
+    for (sexpr::NodeId c : doc.children(fp.node))
+      if (doc.is_list(c) && doc.head(c) == "zone") move_points(c);
+  }
   if (geom::norm_deg(delta) == 0.0) return;
 
   // KiCad stores pad and text orientations as absolute angles: rotate them with the footprint.
