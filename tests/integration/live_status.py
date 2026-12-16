@@ -68,7 +68,9 @@ def main():
     check(s["total"] > 0 and 0 <= s["routed"] <= s["total"] and s["runs"] >= 1, f"slot counts {s}")
     snap = livefeed.snapshot()
     mine = [q for q in snap["procs"] if q["pid"] == p.pid]
-    check(len(mine) == 1 and mine[0]["state"] == "running" and "proc" in mine[0], "the feed lists the running process with /proc data")
+    has_proc = os.path.isdir("/proc/self")  # the feed adds /proc data where there is a /proc (Linux)
+    check(len(mine) == 1 and mine[0]["state"] == "running" and ("proc" in mine[0]) == has_proc,
+          "the feed lists the running process" + (" with /proc data" if has_proc else ""))
     p.stdin.close()
     check(p.wait(timeout=60) == 0, "session exit 0")
     d = json.loads(f.read_text())
