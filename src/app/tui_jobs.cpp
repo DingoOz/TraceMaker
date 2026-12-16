@@ -11,6 +11,8 @@
 #include <filesystem>
 #include <fstream>
 
+#include "core/printf_format.hpp"
+
 namespace tmk::app::tui {
 
 namespace fs = std::filesystem;
@@ -26,7 +28,7 @@ namespace {
 // were never routed clean (8 boards); the router's own hint uses the same value (route_job.cpp kTwoLayerCrossings).
 constexpr double kTwoLayerCrossings = 11.5;
 
-std::string fmt(const char* f, ...) __attribute__((format(printf, 1, 2)));
+std::string fmt(const char* f, ...) TM_PRINTF_FORMAT(1, 2);
 std::string fmt(const char* f, ...) {
   char buf[512];
   va_list ap;

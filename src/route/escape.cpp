@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <deque>
 #include <map>
+#include <numbers>
 #include <set>
 #include <tuple>
 
@@ -24,7 +25,7 @@ std::pair<Coord, Coord> half_extents(const model::Pad& p) { return pad_half_exte
 }  // namespace
 
 std::pair<Coord, Coord> pad_half_extents(const model::Pad& p) {
-  const double a = p.angle * M_PI / 180.0;
+  const double a = p.angle * std::numbers::pi / 180.0;
   const double c = std::fabs(std::cos(a)), s = std::fabs(std::sin(a));
   const double hx = c * static_cast<double>(p.size_x) / 2 + s * static_cast<double>(p.size_y) / 2;
   const double hy = s * static_cast<double>(p.size_x) / 2 + c * static_cast<double>(p.size_y) / 2;

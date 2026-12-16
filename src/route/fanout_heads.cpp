@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <limits>
+#include <numbers>
 #include <set>
 
 #include "geom/shape.hpp"
@@ -17,6 +19,8 @@ namespace {
 using geom::Point;
 
 std::size_t z(int i) { return static_cast<std::size_t>(i); }
+
+constexpr long double kInf = std::numeric_limits<long double>::infinity();
 
 int lowest_layer(model::LayerMask m) {
   for (int l = 0; l < 64; ++l)
@@ -36,7 +40,7 @@ bool inside(const Box& r, Point q) { return r.x0 <= q.x && q.x <= r.x1 && r.y0 <
 long double seg_box_dist(Point a, Point b, const Box& r) {
   if (inside(r, a) || inside(r, b)) return 0;
   const Point c[4] = {{r.x0, r.y0}, {r.x1, r.y0}, {r.x1, r.y1}, {r.x0, r.y1}};
-  long double d = INFINITY;
+  long double d = kInf;
   for (int i = 0; i < 4; ++i) d = std::min(d, geom::seg_seg_dist(a, b, c[i], c[(i + 1) % 4]));
   return d;
 }
@@ -84,7 +88,7 @@ std::vector<FanoutHead> plan_fanout_heads(const model::Board& b, const FanoutHea
     for (int pi : pins) {
       const auto& p = b.pads[z(pi)];
       if (p.net <= 0 || zone_nets.count(p.net) || !(p.copper)) continue;
-      long double best = INFINITY;
+      long double best = kInf;
       Point dst{};
       for (std::size_t q = 0; q < b.pads.size(); ++q) {
         const auto& r = b.pads[q];
@@ -92,7 +96,7 @@ std::vector<FanoutHead> plan_fanout_heads(const model::Board& b, const FanoutHea
         const long double d = std::hypot(static_cast<long double>(r.pos.x - p.pos.x), static_cast<long double>(r.pos.y - p.pos.y));
         if (d < best) best = d, dst = r.pos;
       }
-      if (best == INFINITY || inside(ring, dst)) continue;
+      if (best == kInf || inside(ring, dst)) continue;
       const int d = perim[z(pi)];
       Pin s{};
       s.pad = pi;
@@ -105,7 +109,7 @@ std::vector<FanoutHead> plan_fanout_heads(const model::Board& b, const FanoutHea
       s.edge = {p.pos.x + s.nx * hx, p.pos.y + s.ny * hy};
       const double dn = static_cast<double>((dst.x - p.pos.x) * s.nx + (dst.y - p.pos.y) * s.ny);
       const double dt = static_cast<double>((dst.x - p.pos.x) * s.tx + (dst.y - p.pos.y) * s.ty);
-      s.want = dn > 0 && std::fabs(std::atan2(dt, dn)) < o.turn_deg * M_PI / 180 ? 0 : (dt > 0 ? 1 : -1);
+      s.want = dn > 0 && std::fabs(std::atan2(dt, dn)) < o.turn_deg * std::numbers::pi / 180 ? 0 : (dt > 0 ? 1 : -1);
       side[d / 2].push_back(s);
     }
     // Lays one side's heads (turning or all straight); returns the total head length past the pads' outer ends and appends the
@@ -163,8 +167,8 @@ std::vector<FanoutHead> plan_fanout_heads(const model::Board& b, const FanoutHea
           legs.push_back({nx, ny, o.reach});
         } else {
           legs.push_back({nx, ny, pl.depth});
-          legs.push_back({(nx + pl.turn * pl.pin->tx) * M_SQRT1_2, (ny + pl.turn * pl.pin->ty) * M_SQRT1_2,
-                          static_cast<Coord>(std::llround(static_cast<double>(o.reach - pl.depth) * M_SQRT2))});
+          legs.push_back({(nx + pl.turn * pl.pin->tx) * (std::numbers::sqrt2 / 2), (ny + pl.turn * pl.pin->ty) * (std::numbers::sqrt2 / 2),
+                          static_cast<Coord>(std::llround(static_cast<double>(o.reach - pl.depth) * std::numbers::sqrt2))});
         }
         std::vector<Point> pts{pc, s0};
         long double len = 0;

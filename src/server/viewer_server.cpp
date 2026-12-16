@@ -412,6 +412,12 @@ void WsSession::fail() {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// A path as UTF-8: Beast's file_body takes UTF-8 names on every platform, and a Windows path's native form is wide.
+std::string utf8(const fs::path& p) {
+  const auto s = p.u8string();
+  return std::string(reinterpret_cast<const char*>(s.data()), s.size());
+}
+
 std::string_view mime_type(std::string_view path) {
   const auto dot = path.rfind('.');
   if (dot == std::string_view::npos) return "application/octet-stream";
@@ -643,7 +649,8 @@ http::message_generator handle_request(const std::string& root, http::request<Bo
 
   beast::error_code ec;
   http::file_body::value_type body;
-  body.open(path->c_str(), beast::file_mode::scan, ec);
+  const std::string file = utf8(*path);
+  body.open(file.c_str(), beast::file_mode::scan, ec);
   std::error_code fec;
   if (ec || !fs::is_regular_file(*path, fec)) {
     const std::string t(req.target().data(), req.target().size());
@@ -652,7 +659,7 @@ http::message_generator handle_request(const std::string& root, http::request<Bo
     return text(http::status::not_found, "text/plain", "not found\n");
   }
   const auto size = body.size();
-  const auto mime = mime_type(path->native());
+  const auto mime = mime_type(file);
   // Vite puts content-hashed files under assets/: cache those; revalidate everything else.
   const bool immutable = path->parent_path().filename() == "assets";
   if (req.method() == http::verb::head) {

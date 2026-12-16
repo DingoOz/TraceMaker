@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <future>
+#include <limits>
 #include <utility>
 
 #include "gpu/backoff.hpp"
@@ -174,7 +175,7 @@ TEST_CASE("cost-to-go field: thin grids, blocked targets and reused buffers matc
   int ran = 0;
   for (const auto& dev : devices) {
     if (!tmk::gpu::has_free_memory(dev.index, 1 << 20)) continue;
-    for (const auto [w, h] : {std::pair{1, 1}, std::pair{1, 9}, std::pair{9, 1}, std::pair{7, 5}}) {
+    for (const auto& [w, h] : {std::pair{1, 1}, std::pair{1, 9}, std::pair{9, 1}, std::pair{7, 5}}) {
       const std::size_t n = static_cast<std::size_t>(w * h);
       std::vector<std::uint8_t> pass(n * 3, 1), via(n, 1), target(n * 3, 0);
       pass[n / 2] = 0;
@@ -285,5 +286,5 @@ TEST_CASE("fields split between the CPU and the GPU by size route exactly as all
   REQUIRE(cpu.routed > 0);
   CHECK(same(run(0, 0), cpu));        // every field on the GPU when one is free
   CHECK(same(run(0, 200'000), cpu));  // the small ones on the CPU
-  CHECK(same(run(0, 1L << 40), cpu));  // all of them on the CPU
+  CHECK(same(run(0, std::numeric_limits<long>::max()), cpu));  // all of them on the CPU
 }

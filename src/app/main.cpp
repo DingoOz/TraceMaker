@@ -1021,7 +1021,11 @@ int cmd_tui(CLI::App& app, CLI::App& route, const std::string& board, const std:
     std::fprintf(stderr, "%s\n", m.command_line().c_str());
     next = m.args();
     next.insert(next.begin(), "route");
-    if (!m.workdir().empty() && ::chdir(m.workdir().c_str()) != 0) throw std::runtime_error("cannot enter " + m.workdir());
+    if (!m.workdir().empty()) {
+      std::error_code ec;
+      std::filesystem::current_path(m.workdir(), ec);
+      if (ec) throw std::runtime_error("cannot enter " + m.workdir());
+    }
   }
   return 0;
 }

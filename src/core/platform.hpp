@@ -14,6 +14,7 @@
 #  endif
 #  include <process.h>
 #  include <windows.h>
+#  include <tlhelp32.h>
 #elif defined(__APPLE__)
 #  include <mach-o/dyld.h>
 #  include <unistd.h>
@@ -29,6 +30,31 @@ inline int current_pid() {
   return ::_getpid();
 #else
   return static_cast<int>(::getpid());
+#endif
+}
+
+// Parent process ID, or 0 if it cannot be found. Windows has no getppid: the parent is read once from a process
+// snapshot, where it stays the creating process for the process's life.
+inline int parent_pid() {
+#if defined(_WIN32)
+  static const int ppid = [] {
+    const DWORD self = ::GetCurrentProcessId();
+    const HANDLE snap = ::CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32W e{};
+    e.dwSize = sizeof e;
+    int found = 0;
+    for (BOOL ok = ::Process32FirstW(snap, &e); ok; ok = ::Process32NextW(snap, &e))
+      if (e.th32ProcessID == self) {
+        found = static_cast<int>(e.th32ParentProcessID);
+        break;
+      }
+    ::CloseHandle(snap);
+    return found;
+  }();
+  return ppid;
+#else
+  return static_cast<int>(::getppid());
 #endif
 }
 
