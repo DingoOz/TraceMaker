@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "crules/topology.hpp"
 #include "geom/shape.hpp"
 #include "model/board.hpp"
 #include "model/rules.hpp"
@@ -171,6 +172,8 @@ struct ExtractOptions {
   // Doc 18 §23 H2 (D202, off by default): a net on an IC's power_in/power_out pin counts as a supply for the ties, not only a
   // power-like name (SOM-C1: MODEM_IO_1V8 and SIM1_VOUT are LDO outputs of U3).
   bool decap_pin_types = false;
+  // Explicit decoupling capacitor bindings from `--rules-override` (`"bind"`, issue #113).
+  std::vector<crules::DecapBind> decap_binds;
   // Doc 18 §23 H3 (D202, off by default): hold the decoupling ties. Each tie may go to any IC supply pin of its net (the
   // nearest in the current placement), and past `decap_hold_target` its cost rises by `decap_hold_pct` percent.
   bool decap_hold = false;

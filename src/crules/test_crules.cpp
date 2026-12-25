@@ -346,6 +346,97 @@ TEST_CASE("D171: unplaced decoupling caps spread over the IC's supply pins, plac
   for (std::size_t i = 0; i < ties.size(); ++i) CHECK(again[i].ic_pad == spread[i].ic_pad);
 }
 
+TEST_CASE("issue #113: bind override ties decoupling caps on a shared rail to the intended IC or pad", "[crules]") {
+  Builder B;
+  // U1 sits right next to the cap pile; U2 is far away with two +3V3 pins (pads 1 and 3).
+  B.add("U1", "Package_SO:SOIC-8", "LDO", {10 * MM, 10 * MM},
+        {{"1", "+3V3", "VOUT"}, {"2", "GND", "GND"}});
+  const int u2 = B.add("U2", "Package_SO:SOIC-8", "MCU", {80 * MM, 40 * MM},
+                       {{"1", "+3V3", "VDD"}, {"2", "GND", "GND"}, {"3", "+3V3", "VDD"}});
+  B.add("C1", "Capacitor_SMD:C_0603_1608Metric", "100nF", {12 * MM, 10 * MM}, {{"1", "+3V3", ""}, {"2", "GND", ""}});
+  B.add("C2", "Capacitor_SMD:C_0603_1608Metric", "100nF", {14 * MM, 10 * MM}, {{"1", "+3V3", ""}, {"2", "GND", ""}});
+  B.add("C3", "Capacitor_SMD:C_0603_1608Metric", "100nF", {16 * MM, 10 * MM}, {{"1", "+3V3", ""}, {"2", "GND", ""}});
+  B.add("C4", "Capacitor_SMD:C_0603_1608Metric", "100nF", {18 * MM, 10 * MM}, {{"1", "+5V", ""}, {"2", "GND", ""}});
+  const auto all = [](int) { return true; };
+  const auto ovr = [](const std::string& json) { return parse_overrides(json, builtin_catalogue(), "test.json"); };
+
+  // Without binds: nearest IC captures every +3V3 cap (U1).
+  for (const auto& t : decap_ties(B.b, all, false))
+    CHECK(B.b.footprints[static_cast<std::size_t>(B.b.pads[static_cast<std::size_t>(t.ic_pad)].footprint)].reference == "U1");
+
+  // With binds: C1 -> U2 (nearest supply pin on U2 = pad 1), C2 -> U2.3 (explicit pad 3), C3 unbound -> U1.
+  const Overrides o = ovr(R"({"bind": {"C1": "U2", "C2": "U2.3"}})");
+  REQUIRE(o.entries.size() == 2);
+  const std::vector<DecapBind> binds{{"C1", "U2", ""}, {"C2", "U2", "3"}};
+  auto ties = decap_ties(B.b, all, false, false, binds);
+  auto tie_for = [&](const std::string& ref) -> const DecapTie* {
+    for (const auto& t : ties)
+      if (B.b.footprints[static_cast<std::size_t>(t.cap_fp)].reference == ref) return &t;
+    return nullptr;
+  };
+  const DecapTie* t1 = tie_for("C1");
+  const DecapTie* t2 = tie_for("C2");
+  const DecapTie* t3 = tie_for("C3");
+  REQUIRE(t1);
+  REQUIRE(t2);
+  REQUIRE(t3);
+  CHECK(B.b.footprints[static_cast<std::size_t>(B.b.pads[static_cast<std::size_t>(t1->ic_pad)].footprint)].reference == "U2");
+  CHECK(B.b.pads[static_cast<std::size_t>(t1->ic_pad)].number == "1");
+  CHECK(B.b.footprints[static_cast<std::size_t>(B.b.pads[static_cast<std::size_t>(t2->ic_pad)].footprint)].reference == "U2");
+  CHECK(B.b.pads[static_cast<std::size_t>(t2->ic_pad)].number == "3");
+  CHECK(B.b.footprints[static_cast<std::size_t>(B.b.pads[static_cast<std::size_t>(t3->ic_pad)].footprint)].reference == "U1");
+
+  // spread_unplaced_decaps preserves C2 on U2.3 and keeps C1 on U2 (moving it to U2.1, the unloaded U2 pad).
+  auto spread = ties;
+  spread_unplaced_decaps(B.b, spread, all, all, binds);
+  for (const auto& t : spread) {
+    const std::string& cap = B.b.footprints[static_cast<std::size_t>(t.cap_fp)].reference;
+    const auto& ic_pad = B.b.pads[static_cast<std::size_t>(t.ic_pad)];
+    const std::string& ic = B.b.footprints[static_cast<std::size_t>(ic_pad.footprint)].reference;
+    if (cap == "C2") {
+      CHECK(ic == "U2");
+      CHECK(ic_pad.number == "3");
+    } else if (cap == "C1") {
+      CHECK(ic == "U2");
+      CHECK(ic_pad.number == "1");
+    }
+  }
+  (void)u2;
+
+  // detect() honours bind overrides for ic_decoupling too.
+  const Catalogue& cat = builtin_catalogue();
+  const Detection d = detect(B.b, cat, &o);
+  const Instance* dc1 = find(d, B.b, "ic_decoupling", "C1");
+  const Instance* dc2 = find(d, B.b, "ic_decoupling", "C2");
+  const Instance* dc3 = find(d, B.b, "ic_decoupling", "C3");
+  REQUIRE(dc1);
+  REQUIRE(dc2);
+  REQUIRE(dc3);
+  CHECK(role_refs(B.b, *dc1, "ic") == "U2");
+  CHECK(role_refs(B.b, *dc2, "ic") == "U2");
+  CHECK(role_refs(B.b, *dc3, "ic") == "U1");
+  CHECK(d.override_unused.empty());
+
+  // Unused warning when bound cap doesn't share a supply net with the target IC.
+  const Overrides unused_ov = ovr(R"({"bind": {"C4": "U2"}})");
+  const Detection du = detect(B.b, cat, &unused_ov);
+  REQUIRE(du.override_unused.size() == 1);
+  CHECK(du.override_unused[0].find("C4") != std::string::npos);
+
+  // Validation errors.
+  for (const std::string bad : {
+           R"({"bind": ["C1"]})",
+           R"({"bind": {"": "U2"}})",
+           R"({"bind": {"C1": ""}})",
+           R"({"bind": {"C1": "U2."}})",
+           R"({"bind": {"C1": ".1"}})",
+           R"({"bind": {"C1": 42}})",
+       })
+    CHECK_THROWS_AS(ovr(bad), std::runtime_error);
+  CHECK_THROWS_AS(check_override_refs(ovr(R"({"bind": {"C1": "U99"}})"), B.b), std::runtime_error);
+  CHECK_THROWS_AS(check_override_refs(ovr(R"({"bind": {"C1": "U2.99"}})"), B.b), std::runtime_error);
+}
+
 TEST_CASE("evaluation: proximity measured, statuses follow the mode", "[crules]") {
   Builder B = demo_board();
   const auto& b = B.b;

@@ -475,9 +475,9 @@ TEST_CASE("legalisation: a rotated pad is a rotated rectangle and an oval an ova
     return errors(b, rules, res);
   };
   // Past the bounding box's corner, 0.49 mm from the pad: legal, and nothing moves.
-  auto far = run(0.70);
-  CHECK(drc_errors(far) == 0);
-  const auto rf = route::legalize_routes(b, rules, far);
+  auto far_run = run(0.70);
+  CHECK(drc_errors(far_run) == 0);
+  const auto rf = route::legalize_routes(b, rules, far_run);
   CHECK(rf.pairs_before == 0);
   CHECK(rf.moved == 0);
   tmk::platform::set_env("TM_LEGALIZE_BBOX_PADS", "1");  // the bounding box sees the corner 0.05 mm from the track
@@ -486,12 +486,12 @@ TEST_CASE("legalisation: a rotated pad is a rotated rectangle and an oval an ova
   tmk::platform::unset_env("TM_LEGALIZE_BBOX_PADS");
   CHECK(rb.pairs_before > 0);
   // 0.07 mm from the long side (the rule asks 0.1): pushed off it, and clean.
-  auto near = run(0.28);
-  CHECK(drc_errors(near) > 0);
-  const auto rn = route::legalize_routes(b, rules, near);
+  auto near_run = run(0.28);
+  CHECK(drc_errors(near_run) > 0);
+  const auto rn = route::legalize_routes(b, rules, near_run);
   CHECK(rn.pairs_before > 0);
   CHECK(rn.pairs_after == 0);
-  CHECK(drc_errors(near) == 0);
+  CHECK(drc_errors(near_run) == 0);
   // An oval (1.5 x 0.6 mm, half-circle ends) is not its rectangle: a track end 0.1 mm off the rectangle's corner is 0.22 mm from the oval.
   model::Pad oval = b.pads[2];
   oval.pos = {mm_to_nm(5), mm_to_nm(2.5)};

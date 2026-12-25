@@ -61,6 +61,13 @@ class BoardIndex {
 // `usable(fp)` filters footprints (the placer passes "has a part"). With `generalised` (doc 15 ic_decoupling),
 // the supply may also be an analog supply/reference name (VREF, AREF, VCAP, ...) or a net that reaches an IC pad
 // whose pin name is a supply pin, and the ground may be a net reaching an IC ground pin by name.
+// Explicit decoupling binding from `--rules-override` (`"bind": {"C1": "U2"}` or `{"C1": "U2.8"}`, issue #113):
+// ties `cap_ref` to `ic_ref` (nearest supply pin on that IC, or the named pad number when `ic_pad` is non-empty).
+struct DecapBind {
+  std::string cap_ref;
+  std::string ic_ref;
+  std::string ic_pad;
+};
 struct DecapTie {
   int cap_fp = -1;
   int cap_pad = -1;   // the capacitor's supply pad
@@ -68,7 +75,8 @@ struct DecapTie {
 };
 // `pin_types` (doc 18 §23 H2, D202): in the name-based mode, a net that is not ground-like and reaches an IC pin of type power_in or
 // power_out (the pads' pintype: the board's, or a netlist's via io::apply_pin_types) is a supply too.
-std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool(int)>& usable, bool generalised, bool pin_types = false);
+std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool(int)>& usable, bool generalised,
+                                 bool pin_types = false, const std::vector<DecapBind>& binds = {});
 
 // Decision D171 (issue #55, doc 04 §2): re-tie the capacitors whose input position carries no intent
 // (`unplaced(cap_fp)`: a pile from a schematic import, or parts dropped beside the board) to the IC (U*, IC*)
@@ -79,6 +87,6 @@ std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool
 // lands evenly round the package and across the ICs on that net rather than on its first pins. Ties of placed
 // caps are kept. Returns the number of ties changed.
 int spread_unplaced_decaps(const model::Board& b, std::vector<DecapTie>& ties, const std::function<bool(int)>& usable,
-                           const std::function<bool(int)>& unplaced);
+                           const std::function<bool(int)>& unplaced, const std::vector<DecapBind>& binds = {});
 
 }  // namespace tmk::crules

@@ -10,7 +10,8 @@
 //     "assert":  {"J5": "usb2"},                    // or [{"category": "usb2", "ref": "J5"}]
 //     "deny":    {"U7": "buck"},                    // or [{"category": "buck", "ref": "U7"}]
 //     "set":     [{"rule": "XTAL-02", "param": "max_mm", "value": 5},
-//                 {"rule": "XTAL-01@Y1", "param": "max_mm", "value": 8}]
+//                 {"rule": "XTAL-01@Y1", "param": "max_mm", "value": 8}],
+//     "bind":    {"C1": "U2", "C2": "U2.8"}          // cap -> IC ref (or IC.PAD)
 //   }
 //
 // Everything is validated against the catalogue when the file is read: unknown keys, rule ids, categories,
@@ -29,13 +30,15 @@
 namespace tmk::crules {
 
 struct OverrideEntry {
-  enum class Kind : std::uint8_t { Disable, Assert, Deny, Set };
+  enum class Kind : std::uint8_t { Disable, Assert, Deny, Set, Bind };
   Kind kind = Kind::Disable;
   std::string rule;               // Disable (one rule) and Set: the rule id
   std::string category;           // the category id (for rule entries: the rule's category)
   std::string ref;                // anchor reference; empty = every instance (Disable, Set)
   std::string param;              // Set: parameter name
   nlohmann::ordered_json value;   // Set: new value
+  std::string bind_ref;           // Bind: target IC footprint reference
+  std::string bind_pad;           // Bind: optional target pad number (empty = nearest supply pin)
   std::string text;               // the entry as the report shows it, e.g. "disable XTAL-04@Y1"
 };
 

@@ -219,7 +219,7 @@ struct SheetModel {
         for (const std::size_t idx : lit->second) found_labels.insert(idx);
       }
       if (const auto wit = wire_adj.find(cur); wit != wire_adj.end()) {
-        for (const GridPt nxt : wit->second) {
+        for (const GridPt& nxt : wit->second) {
           if (visited.insert(nxt).second) q.push(nxt);
         }
       }

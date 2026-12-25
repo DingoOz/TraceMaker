@@ -1045,16 +1045,16 @@ TEST_CASE("ECO: only improving moves, locked parts never move, legal", "[place][
   CHECK(moved.size() <= 2);
   int near_count = 0;
   for (int i : moved) {
-    bool near = false;
+    bool close = false;
     const Box& g = p.parts[z(i)].geom[start.rot[z(i)]].body;
     const Box body{g.x0 + start.pos[z(i)].x, g.y0 + start.pos[z(i)].y, g.x1 + start.pos[z(i)].x, g.y1 + start.pos[z(i)].y};
     for (const auto& f : e0.failed) {
       Box fb;
       fb.add(f.a);
       fb.add(f.b);
-      near |= f.part_a == i || f.part_b == i || fb.inflated(o.corridor).intersects(body);
+      close |= f.part_a == i || f.part_b == i || fb.inflated(o.corridor).intersects(body);
     }
-    near_count += near ? 1 : 0;
+    near_count += close ? 1 : 0;
   }
   // A swap partner need not be near (it takes the near part's place); at least one moved part must be.
   if (!moved.empty()) CHECK(near_count >= 1);
@@ -1344,8 +1344,8 @@ ExtractOptions flip_options(const io::LoadedBoard& lb) {
   return eo;
 }
 
-bool near(Point a, Point b, Coord tol = 2) { return std::llabs(a.x - b.x) <= tol && std::llabs(a.y - b.y) <= tol; }
-bool near(const Box& a, const Box& b, Coord tol = 2) { return near(Point{a.x0, a.y0}, Point{b.x0, b.y0}, tol) && near(Point{a.x1, a.y1}, Point{b.x1, b.y1}, tol); }
+bool about(Point a, Point b, Coord tol = 2) { return std::llabs(a.x - b.x) <= tol && std::llabs(a.y - b.y) <= tol; }
+bool about(const Box& a, const Box& b, Coord tol = 2) { return about(Point{a.x0, a.y0}, Point{b.x0, b.y0}, tol) && about(Point{a.x1, a.y1}, Point{b.x1, b.y1}, tol); }
 
 }  // namespace
 
@@ -1388,13 +1388,13 @@ TEST_CASE("flip: the placer's mirrored geometry is what the KiCad writer produce
       const PartGeom& gc = c.geom[0];
       for (int s = 0; s < 2; ++s) {
         REQUIRE(ga.cy[z(s)].size() == gc.cy[z(s)].size());
-        for (std::size_t j = 0; j < ga.cy[z(s)].size(); ++j) CHECK(near(ga.cy[z(s)][j].box, gc.cy[z(s)][j].box));
+        for (std::size_t j = 0; j < ga.cy[z(s)].size(); ++j) CHECK(about(ga.cy[z(s)][j].box, gc.cy[z(s)][j].box));
       }
       REQUIRE(ga.pads.size() == gc.pads.size());
-      for (std::size_t j = 0; j < ga.pads.size(); ++j) CHECK(near(ga.pads[j].box, gc.pads[j].box));
+      for (std::size_t j = 0; j < ga.pads.size(); ++j) CHECK(about(ga.pads[j].box, gc.pads[j].box));
       REQUIRE(ga.copper.size() == gc.copper.size());
       for (std::size_t j = 0; j < ga.copper.size(); ++j) {
-        CHECK(near(ga.copper[j].s.box, gc.copper[j].s.box));
+        CHECK(about(ga.copper[j].s.box, gc.copper[j].s.box));
         CHECK(ga.copper[j].layers == gc.copper[j].layers);
       }
     }
@@ -1404,7 +1404,7 @@ TEST_CASE("flip: the placer's mirrored geometry is what the KiCad writer produce
       if (flipped(pl.rot[z(p.pins[j].part)]) && !p.nets[z(p.pins[j].net)].affinity) {
         const Point u = pl.pin(p, static_cast<int>(j)), v = qi.pin(q, static_cast<int>(j));
         INFO(name << " " << p.parts[z(p.pins[j].part)].ref << " net " << p.nets[z(p.pins[j].net)].name << " " << u.x << "," << u.y << " vs " << v.x << "," << v.y);
-        CHECK(near(u, v));
+        CHECK(about(u, v));
       }
   }
 }

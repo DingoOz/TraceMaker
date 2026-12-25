@@ -461,20 +461,20 @@ TEST_CASE("physical_clearance keeps vias out of and away from pads of their own 
     return r;
   }();
   // R1's SIG pad spans (3.5..4.5, 2.5..3.5) mm. A 0.6 mm via at its centre, 0.05 mm below it, and 0.2 mm below it.
-  const geom::Point in_pad{4'000'000, 3'000'000}, near{4'000'000, 3'850'000}, clear{4'000'000, 4'000'000};
+  const geom::Point in_pad{4'000'000, 3'000'000}, below{4'000'000, 3'850'000}, clear{4'000'000, 4'000'000};
   const Coord d = 600'000, drill = 300'000;
   {
     route::Obstacles obs(lb.board, no_rule);
     CHECK(obs.via_state(in_pad, d, drill, 1, 0, false) == 0);  // the net-class clearance does not hold within a net
-    CHECK(obs.via_state(near, d, drill, 1, 0, false) == 0);
+    CHECK(obs.via_state(below, d, drill, 1, 0, false) == 0);
   }
   route::Obstacles obs(lb.board, with_rule);
   CHECK(obs.via_state(in_pad, d, drill, 1, 0, false) == 2);
-  CHECK(obs.via_state(near, d, drill, 1, 0, false) == 2);
+  CHECK(obs.via_state(below, d, drill, 1, 0, false) == 2);
   CHECK(obs.via_state(clear, d, drill, 1, 0, false) == 0);
   CHECK(obs.fixed_via_code(in_pad, d, drill, 0, 1) == route::Obstacles::kBlocked);  // the cached paths agree
-  CHECK(obs.fixed_via_code(near, d, drill, 0, 1) == route::Obstacles::kBlocked);
-  CHECK(obs.fixed_via_code_reference(near, d, drill, 0, 1) == route::Obstacles::kBlocked);
+  CHECK(obs.fixed_via_code(below, d, drill, 0, 1) == route::Obstacles::kBlocked);
+  CHECK(obs.fixed_via_code_reference(below, d, drill, 0, 1) == route::Obstacles::kBlocked);
   CHECK(obs.fixed_via_code(clear, d, drill, 0, 1) != route::Obstacles::kBlocked);
   CHECK(obs.segment_state(in_pad, {8'000'000, 3'000'000}, 0, 250'000, 1, false) == 0);  // tracks: the rule is about vias
   CHECK_FALSE(obs.needs_exact_routing());  // the condition does not tell nets apart: the cache stays

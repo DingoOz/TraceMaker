@@ -760,7 +760,7 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
   if (opt.decap_affinity) {
     int tied = 0;
     const auto usable = [&](int fi) { return part_of_fp[z(fi)] >= 0; };
-    auto ties = crules::decap_ties(b, usable, false, opt.decap_pin_types);
+    auto ties = crules::decap_ties(b, usable, false, opt.decap_pin_types, opt.decap_binds);
     // D171 (issue #55; with decap_spread, off by default): a capacitor whose input position carries no intent (from
     // scratch, or dropped beside the board as KiCad does with new parts) is spread over its IC supply pads instead of
     // tied to the pad nearest the pile. A capacitor on the board in a real placement keeps its nearest pad (the
@@ -773,7 +773,7 @@ Problem extract(const model::Board& b, const model::DesignRules& rules, const st
       return !Box{pt.pos0.x + body.x0, pt.pos0.y + body.y0, pt.pos0.x + body.x1, pt.pos0.y + body.y1}.intersects(p.region);
     };
     if (opt.decap_spread)
-      if (const int moved = crules::spread_unplaced_decaps(b, ties, usable, unplaced); moved > 0)
+      if (const int moved = crules::spread_unplaced_decaps(b, ties, usable, unplaced, opt.decap_binds); moved > 0)
         p.notes.push_back(std::to_string(moved) + " decoupling tie(s) of unplaced capacitors spread over their IC's supply pins (D171)");
     for (const auto& t : ties) {
       const int ic_fp = b.pads[z(t.ic_pad)].footprint;

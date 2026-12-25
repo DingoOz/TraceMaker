@@ -861,11 +861,19 @@ void apply_rule_overrides(const model::Board& b, const Catalogue& cat, const Ove
                                                      : e.ref + " is not detected as " + e.category + " (assert it to force the category)"));
     }
   for (const auto& e : ov.entries) {
-    if (e.kind != K::Assert) continue;
-    bool found = false;
-    for (const auto& in : det.instances)
-      found = found || (cat.categories[static_cast<std::size_t>(in.category)].id == e.category && b.footprints[static_cast<std::size_t>(in.anchor)].reference == e.ref);
-    if (!found) det.override_unused.push_back(e.text + ": " + e.ref + " has no pads (nothing to bind)");
+    if (e.kind == K::Assert) {
+      bool found = false;
+      for (const auto& in : det.instances)
+        found = found || (cat.categories[static_cast<std::size_t>(in.category)].id == e.category && b.footprints[static_cast<std::size_t>(in.anchor)].reference == e.ref);
+      if (!found) det.override_unused.push_back(e.text + ": " + e.ref + " has no pads (nothing to bind)");
+    } else if (e.kind == K::Bind) {
+      bool found = false;
+      for (const auto& in : det.instances)
+        found = found || (cat.categories[static_cast<std::size_t>(in.category)].id == "ic_decoupling" && b.footprints[static_cast<std::size_t>(in.anchor)].reference == e.ref);
+      if (!found)
+        det.override_unused.push_back(e.text + ": " + e.ref + " is not a decoupling capacitor sharing a supply net with " + e.bind_ref +
+                                      (e.bind_pad.empty() ? "" : "." + e.bind_pad));
+    }
   }
 }
 
@@ -873,12 +881,17 @@ void apply_rule_overrides(const model::Board& b, const Catalogue& cat, const Ove
 
 Detection detect(const model::Board& b, const Catalogue& cat, const Overrides* ov) {
   const BoardIndex ix(b);
+  std::vector<DecapBind> binds;
+  if (ov) {
+    check_override_refs(*ov, b);
+    for (const auto& e : ov->entries)
+      if (e.kind == OverrideEntry::Kind::Bind) binds.push_back({e.ref, e.bind_ref, e.bind_pad});
+  }
   Ctx c{b, ix, {}};
-  for (const auto& t : decap_ties(b, [](int) { return true; }, true)) c.decap.emplace(t.cap_fp, t);
+  for (const auto& t : decap_ties(b, [](int) { return true; }, true, false, binds)) c.decap.emplace(t.cap_fp, t);
   Detection det;
   det.board_has_pin_names = ix.has_pin_names();
   if (ov) {
-    check_override_refs(*ov, b);
     det.override_source = ov->source;
     for (const auto& e : ov->entries) det.override_entries.push_back(e.text);
   }

@@ -449,6 +449,20 @@ struct RouteResult {
   // With cut_report: lines across the board that more nets must cross than tracks fit, and the tightest line.
   std::vector<CutLine> over_cuts;
   CutLine tightest_cut;
+  // Telemetry from the 3-D tile-graph global planner (doc 05 §19), populated when global routing or cut reporting runs.
+  struct GlobalStats {
+    bool ran = false;                          // true when global_route() ran
+    int tiles_x = 0, tiles_y = 0, layers = 0;  // tile grid dimensions
+    Coord tile = 0;                            // tile edge length (nm)
+    int overflow_edges = 0;                    // tile edges still over capacity after negotiation
+    long total_overflow = 0;                   // sum of excess demand across overflowed edges
+    int overflow_via_tiles = 0;                // tiles with more planned vias than free via sites
+    double seconds_capacity = 0;               // obstacle-sampling setup time (s)
+    double seconds_route = 0;                  // tile-graph routing and negotiation time (s)
+    // Tile utilisation histogram in eighths of capacity: <4, 4-5, 6-7, 8-11, >=12.
+    std::array<long, 5> util_hist{};
+  };
+  GlobalStats global_stats;
   double seconds = 0;
   WorkProfile work;
   Coord pitch = 0;

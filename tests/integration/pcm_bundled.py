@@ -15,6 +15,8 @@ import sys
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from make_pcm_package import default_platform  # noqa: E402  (the platform the package is marked for)
 
 
 def main() -> int:
@@ -42,8 +44,8 @@ def main() -> int:
         for exe in ("plugins/bin/tracemaker", "plugins/bin/tracemaker-place"):
             if exe in names and not (z.getinfo(exe).external_attr >> 16) & 0o111:
                 bad.append(f"{exe} has no executable bit")
-        if json.loads(z.read("metadata.json"))["versions"][0].get("platforms") != ["linux"]:
-            bad.append("the package is not marked for linux")
+        if json.loads(z.read("metadata.json"))["versions"][0].get("platforms") != [default_platform()]:
+            bad.append(f"the package is not marked for {default_platform()}, the platform that built it")
     for b in bad:
         print("FAIL:", b)
     if not bad:
