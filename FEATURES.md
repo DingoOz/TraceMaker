@@ -12,6 +12,9 @@ trustworthy. Anything marked *(opt-in)* is off by default.
 - **Eight strategies in parallel:** each board is routed several different ways at once and the best result is kept.
 - **GPU guidance:** distance maps computed on the GPU steer the search, with an identical CPU version as a fallback.
 - **Fast "impossible" detection:** a quick reachability check skips searches that provably can't succeed.
+- **Coarse global planner:** a 3-D tile-graph planner with cut-sampled capacities, net-shared trunks, and PathFinder
+  negotiation (`--router-mode=global|global-confine|global-congestion`) with `global_plan` telemetry; off by default
+  (`astar`) because coarse corridors reduce completion on pin-access-bound boards *(opt-in)*.
 - **BGA escape planning:** reserves exit paths out of dense chip packages. A newer flow-based planner exists, but it
   routed fewer connections than the current one *(opt-in)*.
 - **Vias and widths:** blind and buried vias, smaller vias where space is tight, and per-net-class widths and
