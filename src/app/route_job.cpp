@@ -2356,6 +2356,12 @@ RouteJobResult run_route_job(RouteJob job) {
   }
   for (std::size_t r = 0; r < res.escape_rings.size(); ++r)
     log(fmt("  deep-array ring %zu: %d of %d pins connected", r + 1, res.escape_rings[r].second, res.escape_rings[r].first));
+  if (res.global_stats.ran) {
+    const auto& gs = res.global_stats;
+    log(fmt("  global plan: %d x %d x %d tiles (%.2f mm), %d overflow edges, %d overflow via tiles (setup %.3f s, route %.3f s)",
+            gs.tiles_x, gs.tiles_y, gs.layers, nm_to_mm(gs.tile), gs.overflow_edges, gs.overflow_via_tiles, gs.seconds_capacity,
+            gs.seconds_route));
+  }
   if (opt.cut_report) {
     auto line = [&](const route::CutLine& c) {
       return fmt("%s = %.2f mm: %d nets must cross, %d tracks fit", c.vertical ? "x" : "y", nm_to_mm(c.at), c.demand, c.capacity);
@@ -2481,6 +2487,33 @@ RouteJobResult run_route_job(RouteJob job) {
     out.summary["buses"] = bj;
     out.summary["bus_lanes"] = res.bus_lanes;
     out.summary["bus_left"] = res.bus_left;
+  }
+  if (res.global_stats.ran) {
+    const auto& gs = res.global_stats;
+    std::string mode = "cut-report";
+    if (opt.global_route && opt.global_confine && opt.global_strict_corridor_only) mode = "global-corridor-only";
+    else if (opt.global_route && opt.global_confine) mode = "global-confine";
+    else if (opt.global_route && opt.global_congestion) mode = "global+congestion";
+    else if (opt.global_route) mode = "global";
+    else if (opt.global_congestion) mode = "global-congestion";
+    out.summary["global_plan"] = {
+        {"mode", mode},
+        {"tiles_x", gs.tiles_x},
+        {"tiles_y", gs.tiles_y},
+        {"layers", gs.layers},
+        {"tile_mm", nm_to_mm(gs.tile)},
+        {"overflow_edges", gs.overflow_edges},
+        {"total_overflow", gs.total_overflow},
+        {"overflow_via_tiles", gs.overflow_via_tiles},
+        {"seconds_capacity", gs.seconds_capacity},
+        {"seconds_route", gs.seconds_route},
+        {"util_eighths",
+         {{"lt4", gs.util_hist[0]},
+          {"4_5", gs.util_hist[1]},
+          {"6_7", gs.util_hist[2]},
+          {"8_11", gs.util_hist[3]},
+          {"ge12", gs.util_hist[4]}}},
+    };
   }
   if (opt.cut_report) {
     auto cj = [](const route::CutLine& c) {

@@ -243,6 +243,10 @@ OPTIONS:
                               with legs of up to this reach and pad exits (0 = no retry)
           --pair-pad-exits    Coupled pairs: legs may leave an end pad straight out in any of 8
                               directions before turning to the pair
+          --router-mode TEXT:{astar,global,global-confine,global-congestion}
+                              Routing strategy: astar (default), global (coarse corridors),
+                              global-confine (corridor-confined first pass), or
+                              global-congestion (tile congestion map)
           --global            Global routing first: detailed search follows coarse corridors
           --no-optimize{false}
                               Skip the post-routing clean-up pass (fewer vias, shorter tracks)

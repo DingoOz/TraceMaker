@@ -7213,14 +7213,24 @@ struct Router::Impl {
       corridor_pen = static_cast<Coord>((cp ? std::atof(cp) : 2.0) * static_cast<double>(pitch));
       res.over_cuts = global.over_cuts;
       res.tightest_cut = global.tightest;
+      res.global_stats.ran = true;
+      res.global_stats.tiles_x = global.tiles_x;
+      res.global_stats.tiles_y = global.tiles_y;
+      res.global_stats.layers = global.layers;
+      res.global_stats.tile = global.tile;
+      res.global_stats.overflow_edges = global.overflow_edges;
+      res.global_stats.total_overflow = global.total_overflow;
+      res.global_stats.overflow_via_tiles = global.overflow_via_tiles;
+      res.global_stats.seconds_capacity = global.seconds_capacity;
+      res.global_stats.seconds_route = global.seconds_route;
+      for (const auto u : global.util) ++res.global_stats.util_hist[u < 4 ? 0 : u < 6 ? 1 : u < 8 ? 2 : u < 12 ? 3 : 4];
       if (opt.global_congestion) cong_pen = std::max<Coord>(1, static_cast<Coord>(opt.global_congestion_pen * static_cast<double>(pitch)));
       if (tdbg)
         std::fprintf(stderr, "[%.2f s] global routing: %d x %d x %d tiles of %.2f mm, %d overflowed edges, %d overflowed via tiles; set-up %.3f s, routing %.3f s\n",
                      elapsed(), global.tiles_x, global.tiles_y, global.layers, nm_to_mm(global.tile), global.overflow_edges, global.overflow_via_tiles,
                      global.seconds_capacity, global.seconds_route);
       if (tdbg) {
-        std::array<long, 5> hist{};  // tiles by utilisation: < 4, 4-5, 6-7, 8-11, >= 12 eighths
-        for (const auto u : global.util) ++hist[u < 4 ? 0 : u < 6 ? 1 : u < 8 ? 2 : u < 12 ? 3 : 4];
+        const auto& hist = res.global_stats.util_hist;
         std::fprintf(stderr, "global utilisation (eighths) <4: %ld, 4-5: %ld, 6-7: %ld, 8-11: %ld, >=12: %ld\n", hist[0], hist[1], hist[2], hist[3], hist[4]);
       }
     }

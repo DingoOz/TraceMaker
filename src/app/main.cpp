@@ -1293,6 +1293,10 @@ static int run_main(int argc, char** argv) {
                     "Coupled pairs: a pair that finds no coupled path is tried again with legs of up to this reach and pad exits (0 = no retry)")
       ->check(CLI::Range(0.0, 50.0));
   route->add_flag("--pair-pad-exits", ropt.pair_pad_exits, "Coupled pairs: legs may leave an end pad straight out in any of 8 directions before turning to the pair");
+  std::string r_router_mode;
+  route->add_option("--router-mode", r_router_mode,
+                    "Routing strategy: astar (default), global (coarse corridors), global-confine (corridor-confined first pass), or global-congestion (tile congestion map)")
+      ->check(CLI::IsMember({"astar", "global", "global-confine", "global-congestion"}));
   route->add_flag("--global", ropt.global_route, "Global routing first: detailed search follows coarse corridors");
   route->add_flag("--global-confine", ropt.global_confine, "With --global: confine each connection's first search to its corridor (experimental)")->group("");
   route->add_flag("--global-corridor-only", ropt.global_strict_corridor_only, "With --global-confine: a corridor failure goes straight to negotiation (experimental)")->group("");
@@ -2045,6 +2049,19 @@ static int run_main(int argc, char** argv) {
       return 0;
     }
     if (*route) {
+      if (!r_router_mode.empty()) {
+        if (r_router_mode == "astar") {
+          if (ropt.global_route || ropt.global_congestion)
+            throw std::invalid_argument("--router-mode=astar conflicts with --global / --global-congestion");
+        } else if (r_router_mode == "global") {
+          ropt.global_route = true;
+        } else if (r_router_mode == "global-confine") {
+          ropt.global_route = true;
+          ropt.global_confine = true;
+        } else if (r_router_mode == "global-congestion") {
+          ropt.global_congestion = true;
+        }
+      }
       tmk::route::check_layer_dir_specs(r_job.layer_dir, r_job.layer_diag_pen);  // a typo stops the run before the board is read
       ropt.pitch = static_cast<tmk::Coord>(r_pitch_um * 1000.0);
       if (!r_guide.empty()) {

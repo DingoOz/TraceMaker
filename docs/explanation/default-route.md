@@ -207,18 +207,20 @@ connections cross) in the JSON; the `ratsnest` events in the viewer.
 
 ## 7. The global plan
 
-**What.** None, by default. The global router (coarse tiles, corridors, a congestion map) runs only with
-`--global` or `--global-congestion`. A default run goes straight from the connection plan to detailed search.
+**What.** None, by default (`--router-mode=astar`). The 3-D tile-graph global planner (coarse tiles, corridors, a
+congestion map) runs only when selected via `--router-mode=global|global-confine|global-congestion` (or the legacy
+`--global` / `--global-congestion` flags). A default run goes straight from the connection plan to detailed search.
 
-**Why.** Measured on the benchmark sets, the corridors did not route more than the portfolio without them, so
-the global router stays off.
+**Why.** Measured on the benchmark sets, the corridors lost completion and the congestion map was neutral against the
+detailed router alone, so the global planner stays off by default. See [Use the global planner](../how-to/global-planner.md).
 
-**Options.** `--global`, `--cut-report`.
+**Options.** `--router-mode`, `--global`, `--global-confine`, `--global-congestion`, `--cut-report`.
 
 **Design.** [doc 05](../05-routing.md) §4, §13, §16, §19; [D53](../decisions/D053.md),
 [D56](../decisions/D056.md).
 
-**See it.** Nothing in a default run. With `--global`, `/over_cuts` and `/tightest_cut` appear in the summary.
+**See it.** Nothing in a default run. With a global mode or `--cut-report`, the log prints `global plan: ...` and
+`/global_plan` (and `/cuts` with `--cut-report`) appear in the JSON summary.
 
 ## 8. Escapes from dense packages
 
@@ -467,7 +469,7 @@ The pin walled in only by fills is `U2.B2` of net INT, the connection the ladder
 | 4. Portfolio | `--threads`, `--variants`, `--escape-all`, `--seed` | doc 05 §12, §22, §25, §55 | D16, D33, D47, D63, D101, D143 | `variant N ...` lines; `/variants` |
 | 5. Lattice | `--pitch-um` | doc 05 §2, §25 | D4, D16, D63 | `pitch` in the summary line; `/pitch_mm` |
 | 6. Plan and order | `--no-plan-gap`, `--first-nets`, `--bus` | doc 05 §17, §49 | D54, D128 | `/connections`, `/line_crossings`; `ratsnest` events |
-| 7. Global plan (off) | `--global` | doc 05 §4, §13, §19 | D53, D56 | nothing by default; `/over_cuts` with `--global` |
+| 7. Global plan (off) | `--router-mode`, `--global`, `--global-congestion`, `--cut-report` | doc 05 §4, §13, §16, §19 | D53, D56 | nothing by default; `global plan:` line and `/global_plan` in JSON when active |
 | 8. Escapes | `--escape-plan`, `--escape-all`, `--escape-flow` | doc 05 §3, §12, §14 | D32, D33, D49 | `escape_plan`, `escape_dead` events; `/escape_corridors` |
 | 9. Search and costs | `--via-cost-mm`, `--heuristic-weight`, `--no-field`, `--no-gpu`, `--fast-bends` | doc 05 §5, §6, §20, §28, §62, §66; doc 07 | D4, D9, D44, D73, D154, D158, D189 | `searches:`, `reachability checks:` lines; `/work_all_variants` |
 | 10. Rip-up and failure memory | `--no-rip-up`, `--max-passes`, `--max-restarts` | doc 05 §7; doc 06 §3.1, §3.3, §3.6 | D6, D99 | `rips, passes, ... nogood skips` line; `failure`, `track_remove` events; `/stuck` |

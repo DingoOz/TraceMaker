@@ -498,3 +498,51 @@ TEST_CASE("Soft route guide falls back when blocked and supports @class/@bus sel
   const auto res = router.run();
   CHECK(res.routed == 1);
 }
+
+TEST_CASE("GlobalStats telemetry populates only when global planner runs", "[global-stats]") {
+  const std::string pcb = R"((kicad_pcb (version 20240108) (generator "test")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (net 0 "")
+  (net 1 "N1")
+  (net 2 "N2")
+  (gr_rect (start 0 0) (end 20 15) (stroke (width 0.1)) (layer "Edge.Cuts"))
+  (footprint "P" (layer "F.Cu") (at 3 5)
+    (property "Reference" "J1")
+    (pad "1" smd rect (at 0 0) (size 0.8 0.8) (layers "F.Cu") (net 1 "N1"))
+    (pad "2" smd rect (at 0 4) (size 0.8 0.8) (layers "F.Cu") (net 2 "N2"))
+  )
+  (footprint "P" (layer "F.Cu") (at 17 5)
+    (property "Reference" "J2")
+    (pad "1" smd rect (at 0 0) (size 0.8 0.8) (layers "F.Cu") (net 1 "N1"))
+    (pad "2" smd rect (at 0 4) (size 0.8 0.8) (layers "F.Cu") (net 2 "N2"))
+  )
+))";
+
+  const auto lb = read_board_str("global_stats", pcb);
+  const auto rules = basic_rules();
+
+  {
+    route::RouterOptions opt;
+    opt.work_budget = 200'000;
+    const auto res = route::Router(lb.board, rules, opt).run();
+    CHECK(res.routed == 2);
+    CHECK(!res.global_stats.ran);
+  }
+
+  for (const bool cong : {false, true}) {
+    route::RouterOptions opt;
+    opt.work_budget = 200'000;
+    opt.global_route = !cong;
+    opt.global_congestion = cong;
+    const auto res = route::Router(lb.board, rules, opt).run();
+    CHECK(res.routed == 2);
+    REQUIRE(res.global_stats.ran);
+    CHECK(res.global_stats.tiles_x >= 2);
+    CHECK(res.global_stats.tiles_y >= 2);
+    CHECK(res.global_stats.layers == 2);
+    CHECK(res.global_stats.tile > 0);
+    long hist_sum = 0;
+    for (const long c : res.global_stats.util_hist) hist_sum += c;
+    CHECK(hist_sum == static_cast<long>(res.global_stats.tiles_x) * res.global_stats.tiles_y * res.global_stats.layers);
+  }
+}
