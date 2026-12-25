@@ -433,9 +433,21 @@ int apply_component_rules(const model::Board& b, const std::string& mode_s, cons
   const crules::Mode mode = crules::parse_mode(mode_s);
   const auto& cat = crules::builtin_catalogue();
   crules::Overrides ov;
-  if (!override_path.empty()) ov = crules::load_overrides_file(override_path, cat);  // validated even when off
+  if (!override_path.empty()) {
+    ov = crules::load_overrides_file(override_path, cat);  // validated even when off
+    crules::check_override_refs(ov, b);
+    for (const auto& e : ov.entries)
+      if (e.kind == crules::OverrideEntry::Kind::Bind) eo.decap_binds.push_back({e.ref, e.bind_ref, e.bind_pad});
+  }
   if (mode == crules::Mode::Off) {
-    if (!override_path.empty()) std::printf("  warning: --rules-override %s has no effect with --component-rules off\n", override_path.c_str());
+    if (!override_path.empty()) {
+      const bool has_non_bind = std::any_of(ov.entries.begin(), ov.entries.end(),
+                                            [](const crules::OverrideEntry& e) { return e.kind != crules::OverrideEntry::Kind::Bind; });
+      if (!eo.decap_binds.empty())
+        std::printf("  decoupling binds: %zu explicit binding(s) from %s\n", eo.decap_binds.size(), override_path.c_str());
+      if (has_non_bind)
+        std::printf("  warning: non-bind entries in --rules-override %s have no effect with --component-rules off\n", override_path.c_str());
+    }
     return 0;
   }
   const auto det = crules::detect(b, cat, override_path.empty() ? nullptr : &ov);

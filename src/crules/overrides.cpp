@@ -148,7 +148,7 @@ Overrides parse_overrides(std::string_view json_text, const Catalogue& cat, cons
     fail(source, std::string("not valid JSON: ") + e.what());
   }
   if (!j.is_object()) fail(source, "the top level must be a map");
-  check_keys(source, "top level", j, {"version", "comment", "disable", "assert", "deny", "set"});
+  check_keys(source, "top level", j, {"version", "comment", "disable", "assert", "deny", "set", "bind"});
   if (j.contains("version") && (!j["version"].is_number_integer() || j["version"].get<int>() != 1)) fail(source, "version must be 1");
   if (j.contains("comment") && !j["comment"].is_string()) fail(source, "comment must be a string");
   const Lookup lk(cat);
@@ -224,6 +224,30 @@ Overrides parse_overrides(std::string_view json_text, const Catalogue& cat, cons
       ov.entries.push_back(std::move(e));
     }
   }
+  if (j.contains("bind")) {
+    const auto& b = j["bind"];
+    if (!b.is_object()) fail(source, "bind: expected a map of {\"CAP\": \"IC\"} or {\"CAP\": \"IC.PAD\"}");
+    for (const auto& [cap_ref, val] : b.items()) {
+      const std::string where = "bind." + cap_ref;
+      if (cap_ref.empty()) fail(source, "bind: capacitor reference must not be empty");
+      if (!val.is_string()) fail(source, where + ": expected a string such as \"U2\" or \"U2.8\"");
+      const std::string target = val.get<std::string>();
+      if (target.empty()) fail(source, where + ": target IC reference must not be empty");
+      const std::size_t dot = target.find('.');
+      const std::string ic_ref = dot == std::string::npos ? target : target.substr(0, dot);
+      const std::string ic_pad = dot == std::string::npos ? std::string{} : target.substr(dot + 1);
+      if (ic_ref.empty()) fail(source, where + ": target IC reference is empty in '" + target + "'");
+      if (dot != std::string::npos && ic_pad.empty()) fail(source, where + ": target pad number is empty in '" + target + "'");
+      OverrideEntry e;
+      e.kind = OverrideEntry::Kind::Bind;
+      e.category = "ic_decoupling";
+      e.ref = cap_ref;
+      e.bind_ref = ic_ref;
+      e.bind_pad = ic_pad;
+      e.text = "bind " + cap_ref + " -> " + target;
+      ov.entries.push_back(std::move(e));
+    }
+  }
   // Contradictions: the same category both asserted and denied on one part.
   for (const auto& a : ov.entries)
     for (const auto& d : ov.entries)
@@ -248,8 +272,23 @@ void check_override_refs(const Overrides& ov, const model::Board& b) {
   for (const auto& fp : b.footprints) refs.insert(fp.reference);
   std::vector<std::string> all(refs.begin(), refs.end());
   std::string bad;
-  for (const auto& e : ov.entries)
+  for (const auto& e : ov.entries) {
     if (!e.ref.empty() && !refs.count(e.ref)) bad += "\n  " + e.text + ": no footprint " + e.ref + " on the board" + hint(e.ref, all);
+    if (e.kind == OverrideEntry::Kind::Bind) {
+      if (!refs.count(e.bind_ref)) {
+        bad += "\n  " + e.text + ": no footprint " + e.bind_ref + " on the board" + hint(e.bind_ref, all);
+      } else if (!e.bind_pad.empty()) {
+        bool has_pad = false;
+        for (const auto& fp : b.footprints) {
+          if (fp.reference != e.bind_ref) continue;
+          for (int pi : fp.pads)
+            if (b.pads[static_cast<std::size_t>(pi)].number == e.bind_pad) has_pad = true;
+          break;
+        }
+        if (!has_pad) bad += "\n  " + e.text + ": footprint " + e.bind_ref + " has no pad '" + e.bind_pad + "'";
+      }
+    }
+  }
   if (!bad.empty()) throw std::runtime_error(ov.source + ": unknown reference(s):" + bad);
 }
 
