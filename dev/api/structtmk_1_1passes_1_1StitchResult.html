@@ -103,6 +103,16 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a40a7f6fd8f9036929a308d02da39d606"><td class="mdescLeft">&#160;</td><td class="mdescRight">per via: 1 = placed for a signal via, 0 = grid  <br /></td></tr>
 <tr class="memitem:acecf41f6b21435cabfcda5dda8fe4b78" id="r_acecf41f6b21435cabfcda5dda8fe4b78"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1StitchReturn.html">StitchReturn</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acecf41f6b21435cabfcda5dda8fe4b78">returns</a></td></tr>
 <tr class="memdesc:acecf41f6b21435cabfcda5dda8fe4b78"><td class="mdescLeft">&#160;</td><td class="mdescRight">one row per <a class="el" href="structtmk_1_1passes_1_1StitchOptions.html#ac55754128f7c74b210ccfa31f7e1333a">StitchOptions::returns</a> entry  <br /></td></tr>
+<tr class="memitem:ac54fd72f5719730e98250200fa079170" id="r_ac54fd72f5719730e98250200fa079170"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac54fd72f5719730e98250200fa079170">islands</a> = 0</td></tr>
+<tr class="memdesc:ac54fd72f5719730e98250200fa079170"><td class="mdescLeft">&#160;</td><td class="mdescRight">fill pieces holding a pad and cut off from their net's main copper (island stitching)  <br /></td></tr>
+<tr class="memitem:a3a060ac46b4b596ad2107ff19395ab34" id="r_a3a060ac46b4b596ad2107ff19395ab34"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a060ac46b4b596ad2107ff19395ab34">island_vias</a> = 0</td></tr>
+<tr class="memdesc:a3a060ac46b4b596ad2107ff19395ab34"><td class="mdescLeft">&#160;</td><td class="mdescRight">of them: tied by a via placed here  <br /></td></tr>
+<tr class="memitem:a103147b30fdd43149e07edf32d804c9a" id="r_a103147b30fdd43149e07edf32d804c9a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a103147b30fdd43149e07edf32d804c9a">island_no_site</a> = 0</td></tr>
+<tr class="memdesc:a103147b30fdd43149e07edf32d804c9a"><td class="mdescLeft">&#160;</td><td class="mdescRight">of them: no site deep enough in the piece over the net's main fill on another layer  <br /></td></tr>
+<tr class="memitem:ae44823147e9296d70e4148a708618262" id="r_ae44823147e9296d70e4148a708618262"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae44823147e9296d70e4148a708618262">island_sites</a> = 0</td></tr>
+<tr class="memdesc:ae44823147e9296d70e4148a708618262"><td class="mdescLeft">&#160;</td><td class="mdescRight">candidate sites tried  <br /></td></tr>
+<tr class="memitem:af867462acb8e2d67c77f5546cca7e21d" id="r_af867462acb8e2d67c77f5546cca7e21d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af867462acb8e2d67c77f5546cca7e21d">island_rejected</a> [4] = {}</td></tr>
+<tr class="memdesc:af867462acb8e2d67c77f5546cca7e21d"><td class="mdescLeft">&#160;</td><td class="mdescRight">sites rejected by: spacing to new vias, copper text, the exact via check, other nets' fills  <br /></td></tr>
 <tr class="memitem:a0159c463ac30983bf5f468a059c79d85" id="r_a0159c463ac30983bf5f468a059c79d85"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0159c463ac30983bf5f468a059c79d85">sites</a> = 0</td></tr>
 <tr class="memdesc:a0159c463ac30983bf5f468a059c79d85"><td class="mdescLeft">&#160;</td><td class="mdescRight">grid sites inside overlapping fills  <br /></td></tr>
 <tr class="memitem:a2ec697be17e9bc561d5c9729eedff803" id="r_a2ec697be17e9bc561d5c9729eedff803"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ec697be17e9bc561d5c9729eedff803">site_served</a> = 0</td></tr>
@@ -120,7 +130,7 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00041">41</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00046">46</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="ad17f18ccb2188c231a95498d7b9adc60" name="ad17f18ccb2188c231a95498d7b9adc60"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad17f18ccb2188c231a95498d7b9adc60">&#9670;&#160;</a></span>checks</h2>
@@ -136,7 +146,7 @@ Public Attributes</h2></td></tr>
 
 <p>the pass's work </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00049">49</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00059">59</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -154,7 +164,7 @@ Public Attributes</h2></td></tr>
 
 <p>everything withdrawn: the refill with the vias left another net's zone in more pieces </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00051">51</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00061">61</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -172,7 +182,97 @@ Public Attributes</h2></td></tr>
 
 <p>vias placed and then removed because the second refill did not join them on two layers </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00048">48</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00058">58</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a103147b30fdd43149e07edf32d804c9a" name="a103147b30fdd43149e07edf32d804c9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a103147b30fdd43149e07edf32d804c9a">&#9670;&#160;</a></span>island_no_site</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::StitchResult::island_no_site = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>of them: no site deep enough in the piece over the net's main fill on another layer </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00052">52</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="af867462acb8e2d67c77f5546cca7e21d" name="af867462acb8e2d67c77f5546cca7e21d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af867462acb8e2d67c77f5546cca7e21d">&#9670;&#160;</a></span>island_rejected</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::StitchResult::island_rejected[4] = {}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>sites rejected by: spacing to new vias, copper text, the exact via check, other nets' fills </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00054">54</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ae44823147e9296d70e4148a708618262" name="ae44823147e9296d70e4148a708618262"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae44823147e9296d70e4148a708618262">&#9670;&#160;</a></span>island_sites</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::StitchResult::island_sites = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>candidate sites tried </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00053">53</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a3a060ac46b4b596ad2107ff19395ab34" name="a3a060ac46b4b596ad2107ff19395ab34"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a060ac46b4b596ad2107ff19395ab34">&#9670;&#160;</a></span>island_vias</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::StitchResult::island_vias = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>of them: tied by a via placed here </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00051">51</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="ac54fd72f5719730e98250200fa079170" name="ac54fd72f5719730e98250200fa079170"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac54fd72f5719730e98250200fa079170">&#9670;&#160;</a></span>islands</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::passes::StitchResult::islands = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>fill pieces holding a pad and cut off from their net's main copper (island stitching) </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00050">50</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -188,7 +288,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00050">50</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00060">60</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -206,7 +306,7 @@ Public Attributes</h2></td></tr>
 
 <p>per via: 1 = placed for a signal via, 0 = grid </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00043">43</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00048">48</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -224,7 +324,7 @@ Public Attributes</h2></td></tr>
 
 <p>one row per <a class="el" href="structtmk_1_1passes_1_1StitchOptions.html#ac55754128f7c74b210ccfa31f7e1333a">StitchOptions::returns</a> entry </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00044">44</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00049">49</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -242,7 +342,7 @@ Public Attributes</h2></td></tr>
 
 <p>of them: refused by the exact check </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00047">47</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00057">57</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -260,7 +360,7 @@ Public Attributes</h2></td></tr>
 
 <p>of them: already tied by a via or plated pad of the net within half the pitch </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00046">46</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00056">56</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -278,7 +378,7 @@ Public Attributes</h2></td></tr>
 
 <p>grid sites inside overlapping fills </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00045">45</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00055">55</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -296,7 +396,7 @@ Public Attributes</h2></td></tr>
 
 <p>the vias to add, plane stitches first; all marked free </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00042">42</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00047">47</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -312,7 +412,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00052">52</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00062">62</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>

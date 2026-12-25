@@ -130,6 +130,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3f38ba5d133effe5a7a9699256987d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a KiCad s-expression netlist (format "E", from kicad-cli sch export netlist &ndash;format kicadsexpr).  <br /></td></tr>
 <tr class="memitem:ad357a7a995f7cc0f4682058ba937c37d" id="r_ad357a7a995f7cc0f4682058ba937c37d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1model_1_1Netlist.html">model::Netlist</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad357a7a995f7cc0f4682058ba937c37d">netlist_from_schematic</a> (const std::string &amp;sch_path, const std::string &amp;tmp_dir)</td></tr>
 <tr class="memdesc:ad357a7a995f7cc0f4682058ba937c37d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs <span class="tt">kicad-cli sch export netlist</span> on a schematic and parses the result. Throws if kicad-cli fails.  <br /></td></tr>
+<tr class="memitem:a6905aa8d8f880b282dcab54a75a116af" id="r_a6905aa8d8f880b282dcab54a75a116af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6905aa8d8f880b282dcab54a75a116af">apply_pin_types</a> (<a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1Netlist.html">model::Netlist</a> &amp;nl)</td></tr>
+<tr class="memdesc:a6905aa8d8f880b282dcab54a75a116af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the netlist's pin types onto the board's pads that have none (matched by reference and pad number), so a board saved without them (pintype is optional in the file) can be read with the schematic's pin types.  <br /></td></tr>
 <tr class="memitem:ad581f447aaaea9cc490ec4030f14d1be" id="r_ad581f447aaaea9cc490ec4030f14d1be"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad581f447aaaea9cc490ec4030f14d1be">read_design_rules</a> (const std::string &amp;board_path)</td></tr>
 <tr class="memdesc:ad581f447aaaea9cc490ec4030f14d1be"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">board_path</span> is the .kicad_pcb; the project and rule files are looked up next to it with the same stem.  <br /></td></tr>
 <tr class="memitem:a71f7a5708c3fe21b2ac0524927bf4bd9" id="r_a71f7a5708c3fe21b2ac0524927bf4bd9"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71f7a5708c3fe21b2ac0524927bf4bd9">parse_length</a> (std::string_view s)</td></tr>
@@ -153,6 +155,30 @@ Variables</h2></td></tr>
 <tr class="memitem:acb66b31a2dbe08534ab1bf241f51405b" id="r_acb66b31a2dbe08534ab1bf241f51405b"><td class="memItemLeft" align="right" valign="top">constexpr double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb66b31a2dbe08534ab1bf241f51405b">kSrjDefaultViaPadMm</a> = 0.3</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a6905aa8d8f880b282dcab54a75a116af" name="a6905aa8d8f880b282dcab54a75a116af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6905aa8d8f880b282dcab54a75a116af">&#9670;&#160;</a></span>apply_pin_types()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::io::apply_pin_types </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Netlist.html">model::Netlist</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>nl</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copies the netlist's pin types onto the board's pads that have none (matched by reference and pad number), so a board saved without them (pintype is optional in the file) can be read with the schematic's pin types. </p>
+<p>Returns the pads filled. </p>
+
+</div>
+</div>
 <a id="a73517ea30d63a1c1031a91045fe7a9cb" name="a73517ea30d63a1c1031a91045fe7a9cb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a73517ea30d63a1c1031a91045fe7a9cb">&#9670;&#160;</a></span>flip_layer_name()</h2>
 

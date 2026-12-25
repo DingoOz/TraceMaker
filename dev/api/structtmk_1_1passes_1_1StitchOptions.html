@@ -104,6 +104,10 @@ Classes</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:adf3498544ea5ac08528733667e3bcfc6" id="r_adf3498544ea5ac08528733667e3bcfc6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf3498544ea5ac08528733667e3bcfc6">planes</a> = false</td></tr>
 <tr class="memdesc:adf3498544ea5ac08528733667e3bcfc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">plane stitching on a grid  <br /></td></tr>
+<tr class="memitem:a1081fb13949f03bb20af663cdf840e3e" id="r_a1081fb13949f03bb20af663cdf840e3e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1081fb13949f03bb20af663cdf840e3e">islands</a> = false</td></tr>
+<tr class="memdesc:a1081fb13949f03bb20af663cdf840e3e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Island stitching (doc 18 §23 H6, D202): one via for each piece of a fill that holds a pad of its net but is not joined to the net's main copper, at the free site deepest inside the piece where a fill of the main copper lies under it on another layer.  <br /></td></tr>
+<tr class="memitem:ab0665ca7de9853fd679e17a134c33369" id="r_ab0665ca7de9853fd679e17a134c33369"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0665ca7de9853fd679e17a134c33369">island_step</a> = 200'000</td></tr>
+<tr class="memdesc:ab0665ca7de9853fd679e17a134c33369"><td class="mdescLeft">&#160;</td><td class="mdescRight">candidate sites inside an island: a grid of this pitch  <br /></td></tr>
 <tr class="memitem:aa7881da2c0c949d47624debd5f588337" id="r_aa7881da2c0c949d47624debd5f588337"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7881da2c0c949d47624debd5f588337">pitch</a> = 5'080'000</td></tr>
 <tr class="memdesc:aa7881da2c0c949d47624debd5f588337"><td class="mdescLeft">&#160;</td><td class="mdescRight">Grid pitch.  <br /></td></tr>
 <tr class="memitem:ac55754128f7c74b210ccfa31f7e1333a" id="r_ac55754128f7c74b210ccfa31f7e1333a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1passes_1_1StitchOptions_1_1ReturnNet.html">ReturnNet</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac55754128f7c74b210ccfa31f7e1333a">returns</a></td></tr>
@@ -114,6 +118,43 @@ Public Attributes</h2></td></tr>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00015">15</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ab0665ca7de9853fd679e17a134c33369" name="ab0665ca7de9853fd679e17a134c33369"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0665ca7de9853fd679e17a134c33369">&#9670;&#160;</a></span>island_step</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> tmk::passes::StitchOptions::island_step = 200'000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>candidate sites inside an island: a grid of this pitch </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00021">21</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a1081fb13949f03bb20af663cdf840e3e" name="a1081fb13949f03bb20af663cdf840e3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1081fb13949f03bb20af663cdf840e3e">&#9670;&#160;</a></span>islands</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::passes::StitchOptions::islands = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Island stitching (doc 18 §23 H6, D202): one via for each piece of a fill that holds a pad of its net but is not joined to the net's main copper, at the free site deepest inside the piece where a fill of the main copper lies under it on another layer. </p>
+<p>Runs before the grid, so a grid site next to it counts as tied. </p>
+
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00020">20</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+
+</div>
+</div>
 <a id="aa7881da2c0c949d47624debd5f588337" name="aa7881da2c0c949d47624debd5f588337"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa7881da2c0c949d47624debd5f588337">&#9670;&#160;</a></span>pitch</h2>
 
@@ -129,7 +170,7 @@ Public Attributes</h2></td></tr>
 <p>Grid pitch. </p>
 <p>The default is the catalogue's general high-speed value (TI SPRAAR7J: a stitching via within 200 mil); app code passes the catalogue's number, this is its fallback. </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00019">19</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00024">24</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -163,7 +204,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00027">27</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00032">32</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>
@@ -181,7 +222,7 @@ Public Attributes</h2></td></tr>
 
 <p>Work budget (rule 5): sites examined plus exact checks. When it runs out no further site is tried. </p>
 
-<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00029">29</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="stitch_8hpp_source.html#l00034">34</a> of file <a class="el" href="stitch_8hpp_source.html">stitch.hpp</a>.</p>
 
 </div>
 </div>

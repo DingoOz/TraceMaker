@@ -93,6 +93,7 @@ $(function(){initNavTree('netlist__reader_8hpp.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;string&gt;</code><br />
+<code>#include &quot;<a class="el" href="board_8hpp_source.html">model/board.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="netlist_8hpp_source.html">model/netlist.hpp</a>&quot;</code><br />
 </div>
 <p><a href="netlist__reader_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -108,6 +109,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3f38ba5d133effe5a7a9699256987d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parses a KiCad s-expression netlist (format "E", from kicad-cli sch export netlist &ndash;format kicadsexpr).  <br /></td></tr>
 <tr class="memitem:ad357a7a995f7cc0f4682058ba937c37d" id="r_ad357a7a995f7cc0f4682058ba937c37d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1model_1_1Netlist.html">model::Netlist</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1io.html#ad357a7a995f7cc0f4682058ba937c37d">tmk::io::netlist_from_schematic</a> (const std::string &amp;sch_path, const std::string &amp;tmp_dir)</td></tr>
 <tr class="memdesc:ad357a7a995f7cc0f4682058ba937c37d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Runs <span class="tt">kicad-cli sch export netlist</span> on a schematic and parses the result. Throws if kicad-cli fails.  <br /></td></tr>
+<tr class="memitem:a6905aa8d8f880b282dcab54a75a116af" id="r_a6905aa8d8f880b282dcab54a75a116af"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1io.html#a6905aa8d8f880b282dcab54a75a116af">tmk::io::apply_pin_types</a> (<a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1Netlist.html">model::Netlist</a> &amp;nl)</td></tr>
+<tr class="memdesc:a6905aa8d8f880b282dcab54a75a116af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copies the netlist's pin types onto the board's pads that have none (matched by reference and pad number), so a board saved without them (pintype is optional in the file) can be read with the schematic's pin types.  <br /></td></tr>
 </table>
 </div><!-- contents -->
 </div><!-- doc-content -->

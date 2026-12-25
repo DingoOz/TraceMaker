@@ -65,7 +65,7 @@ var namespacetmk_1_1crules =
     [ "critical_roles", "namespacetmk_1_1crules.html#ac8b0af4b5233068327606e251141f108", null ],
     [ "current_json", "namespacetmk_1_1crules.html#a01ff9c0a1289dcd4d75fa56fe2314854", null ],
     [ "current_text", "namespacetmk_1_1crules.html#affc668258e54ad4e09fa328f5efa0c37", null ],
-    [ "decap_ties", "namespacetmk_1_1crules.html#a57dd221455f9fdc682f79bde1599a52a", null ],
+    [ "decap_ties", "namespacetmk_1_1crules.html#adaf9b85017623232e19d4a640311ae91", null ],
     [ "detect", "namespacetmk_1_1crules.html#a8834a5834af87d507130c6e180e9bd13", null ],
     [ "dru_sidecar", "namespacetmk_1_1crules.html#af47efd6cbfc66b505456e8b94728096c", null ],
     [ "edge_attractions", "namespacetmk_1_1crules.html#a2b1f1c6de29f93f4377f5b570a5ea99e", null ],

@@ -179,6 +179,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a3aa8f456d9245fa46615ad33a00ad9cf" id="r_a3aa8f456d9245fa46615ad33a00ad9cf"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="#a93040ef7a08f62c7ebfd97681c58e51d">LayerMask</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3aa8f456d9245fa46615ad33a00ad9cf">layer_bit</a> (int copper_index)</td></tr>
 <tr class="memitem:a0a93b762b0f369c0264fb3b163310f6f" id="r_a0a93b762b0f369c0264fb3b163310f6f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0a93b762b0f369c0264fb3b163310f6f">wildcard_match</a> (std::string_view pattern, std::string_view text)</td></tr>
 <tr class="memdesc:a0a93b762b0f369c0264fb3b163310f6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">KiCad net-class pattern match: shell-style wildcards (* and ?), case-sensitive.  <br /></td></tr>
+<tr class="memitem:a9ec1969853eb34caa01ff85e824e288f" id="r_a9ec1969853eb34caa01ff85e824e288f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ec1969853eb34caa01ff85e824e288f">rf_class_name</a> (std::string_view name)</td></tr>
+<tr class="memdesc:a9ec1969853eb34caa01ff85e824e288f"><td class="mdescLeft">&#160;</td><td class="mdescRight">A net class whose name says RF (doc 18 §23 H4, D202): RF*, <em>_RF</em>, ANT*, *50R, *50OHM, *50_OHM, any case.  <br /></td></tr>
 <tr class="memitem:a03973e7db3d97a6b023aa13e131dfb7c" id="r_a03973e7db3d97a6b023aa13e131dfb7c"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03973e7db3d97a6b023aa13e131dfb7c">pattern_match</a> (const std::string &amp;pattern, const std::string &amp;text)</td></tr>
 <tr class="memdesc:a03973e7db3d97a6b023aa13e131dfb7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Net-class pattern: wildcard match or full regular-expression match (KiCad accepts both).  <br /></td></tr>
 </table>
@@ -426,6 +428,25 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Net-class pattern: wildcard match or full regular-expression match (KiCad accepts both). </p>
+
+</div>
+</div>
+<a id="a9ec1969853eb34caa01ff85e824e288f" name="a9ec1969853eb34caa01ff85e824e288f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9ec1969853eb34caa01ff85e824e288f">&#9670;&#160;</a></span>rf_class_name()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::model::rf_class_name </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A net class whose name says RF (doc 18 §23 H4, D202): RF*, <em>_RF</em>, ANT*, *50R, *50OHM, *50_OHM, any case. </p>
 
 </div>
 </div>

@@ -109,6 +109,12 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:a01d2b1838c2c4b32e123d053ff182d3a" id="r_a01d2b1838c2c4b32e123d053ff182d3a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d2b1838c2c4b32e123d053ff182d3a">has_ay</a> = false</td></tr>
 <tr class="memitem:a70a00c58d9244755d7f92e4b17aceea6" id="r_a70a00c58d9244755d7f92e4b17aceea6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70a00c58d9244755d7f92e4b17aceea6">ax</a> = 0</td></tr>
 <tr class="memitem:a66308a1193d9b8e128e576211cbe98da" id="r_a66308a1193d9b8e128e576211cbe98da"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66308a1193d9b8e128e576211cbe98da">ay</a> = 0</td></tr>
+<tr class="memitem:a0d04438796ef3129230833bc829fe1b0" id="r_a0d04438796ef3129230833bc829fe1b0"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d04438796ef3129230833bc829fe1b0">alt_pins</a></td></tr>
+<tr class="memdesc:a0d04438796ef3129230833bc829fe1b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Held decoupling ties (doc 18 §23 H3, D202; affinity nets of two pins only).  <br /></td></tr>
+<tr class="memitem:a50047077e1f18772519e400b977c8155" id="r_a50047077e1f18772519e400b977c8155"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50047077e1f18772519e400b977c8155">hinge_target</a> = 0</td></tr>
+<tr class="memdesc:a50047077e1f18772519e400b977c8155"><td class="mdescLeft">&#160;</td><td class="mdescRight">length the hinge starts at (nm)  <br /></td></tr>
+<tr class="memitem:acb2a45bc249974561fbc2c98e429b045" id="r_acb2a45bc249974561fbc2c98e429b045"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb2a45bc249974561fbc2c98e429b045">hinge_pct</a> = 0</td></tr>
+<tr class="memdesc:acb2a45bc249974561fbc2c98e429b045"><td class="mdescLeft">&#160;</td><td class="mdescRight">extra cost per nm past hinge_target, percent (0: no hinge)  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -129,6 +135,25 @@ Public Attributes</h2></td></tr>
 <p>Design-intent pseudo-net (decoupling capacitor to its IC's supply pin): part of the objective only, never reported as wirelength, never routed, never counted for congestion. </p>
 
 <p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00101">101</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a0d04438796ef3129230833bc829fe1b0" name="a0d04438796ef3129230833bc829fe1b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d04438796ef3129230833bc829fe1b0">&#9670;&#160;</a></span>alt_pins</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;int&gt; tmk::place::PNet::alt_pins</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Held decoupling ties (doc 18 §23 H3, D202; affinity nets of two pins only). </p>
+<p><span class="tt"><a class="el" href="#a0d04438796ef3129230833bc829fe1b0" title="Held decoupling ties (doc 18 §23 H3, D202; affinity nets of two pins only).">alt_pins</a></span>: other IC supply pins the capacitor (pins[0]) may serve instead of pins[1]; the net's length is the Manhattan distance to the nearest of them all, re-chosen at every evaluation. They are registered on their parts (so moving one re-costs the net) but are not in <span class="tt"><a class="el" href="#acb5f5e719d2a16d9b80c3c1b5e74289f">pins</a></span>. <span class="tt"><a class="el" href="#acb2a45bc249974561fbc2c98e429b045" title="extra cost per nm past hinge_target, percent (0: no hinge)">hinge_pct</a></span> &gt; 0: every nm past <span class="tt"><a class="el" href="#a50047077e1f18772519e400b977c8155" title="length the hinge starts at (nm)">hinge_target</a></span> costs that many percent more. </p>
+
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00111">111</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 
 </div>
 </div>
@@ -196,6 +221,42 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00105">105</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+
+</div>
+</div>
+<a id="acb2a45bc249974561fbc2c98e429b045" name="acb2a45bc249974561fbc2c98e429b045"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb2a45bc249974561fbc2c98e429b045">&#9670;&#160;</a></span>hinge_pct</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::place::PNet::hinge_pct = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>extra cost per nm past hinge_target, percent (0: no hinge) </p>
+
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00113">113</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a50047077e1f18772519e400b977c8155" name="a50047077e1f18772519e400b977c8155"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50047077e1f18772519e400b977c8155">&#9670;&#160;</a></span>hinge_target</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> tmk::place::PNet::hinge_target = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>length the hinge starts at (nm) </p>
+
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00112">112</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 
 </div>
 </div>

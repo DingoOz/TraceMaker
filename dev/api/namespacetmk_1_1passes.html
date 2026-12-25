@@ -123,6 +123,12 @@ Classes</h2></td></tr>
 <tr class="memitem:RepairResult" id="r_RepairResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1RepairResult.html">RepairResult</a></td></tr>
 <tr class="memitem:IslandCut" id="r_IslandCut"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1IslandCut.html">IslandCut</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copper that joins no pad after a run and is the run's doing (doc 20 §2.14, D198).  <a href="structtmk_1_1passes_1_1IslandCut.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SilkOptions" id="r_SilkOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1SilkOptions.html">SilkOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">How the tidy pass searches for a free place for each reference.  <a href="structtmk_1_1passes_1_1SilkOptions.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SilkChange" id="r_SilkChange"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1SilkChange.html">SilkChange</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One reference the pass changed, or could not place.  <a href="structtmk_1_1passes_1_1SilkChange.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SilkResult" id="r_SilkResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1SilkResult.html">SilkResult</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What the tidy pass did: counts, and one entry per reference it changed or could not place.  <a href="structtmk_1_1passes_1_1SilkResult.html#details">More...</a><br /></td></tr>
 <tr class="memitem:StitchOptions" id="r_StitchOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1StitchOptions.html">StitchOptions</a></td></tr>
 <tr class="memitem:StitchReturn" id="r_StitchReturn"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1StitchReturn.html">StitchReturn</a></td></tr>
 <tr class="memitem:StitchResult" id="r_StitchResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1StitchResult.html">StitchResult</a></td></tr>
@@ -130,6 +136,8 @@ Classes</h2></td></tr>
 <tr class="memitem:ConnectionStyle" id="r_ConnectionStyle"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1ConnectionStyle.html">ConnectionStyle</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One connection: copper of one net from one end to the next.  <a href="structtmk_1_1passes_1_1ConnectionStyle.html#details">More...</a><br /></td></tr>
 <tr class="memitem:StyleReport" id="r_StyleReport"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1StyleReport.html">StyleReport</a></td></tr>
+<tr class="memitem:ThermalLanes" id="r_ThermalLanes"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1ThermalLanes.html">ThermalLanes</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The corridors kept free, as rule areas and the rules that close them to other nets.  <a href="structtmk_1_1passes_1_1ThermalLanes.html#details">More...</a><br /></td></tr>
 <tr class="memitem:WidenOptions" id="r_WidenOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1WidenOptions.html">WidenOptions</a></td></tr>
 <tr class="memitem:WidenNet" id="r_WidenNet"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1WidenNet.html">WidenNet</a></td></tr>
 <tr class="memitem:NeckViolation" id="r_NeckViolation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1passes_1_1NeckViolation.html">NeckViolation</a></td></tr>
@@ -180,12 +188,16 @@ Functions</h2></td></tr>
 <tr class="memitem:a7984fff7ce4986b0e945c0a841439348" id="r_a7984fff7ce4986b0e945c0a841439348"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1RepairResult.html">RepairResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7984fff7ce4986b0e945c0a841439348">repair_open</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;base, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1route_1_1RouteResult.html">route::RouteResult</a> &amp;res, const <a class="el" href="structtmk_1_1route_1_1RouterOptions.html">route::RouterOptions</a> &amp;opt, const <a class="el" href="structtmk_1_1passes_1_1RepairOptions.html">RepairOptions</a> &amp;ro, const std::function&lt; void(const std::string &amp;)&gt; &amp;log={})</td></tr>
 <tr class="memdesc:a7984fff7ce4986b0e945c0a841439348"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repairs the board <span class="tt">base</span> with the new copper of <span class="tt">res</span> (a run of <span class="tt">opt</span> on <span class="tt">base</span>).  <br /></td></tr>
 <tr class="memitem:aee3b2f7b2bd91b335d63960ed8b5178f" id="r_aee3b2f7b2bd91b335d63960ed8b5178f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1IslandCut.html">IslandCut</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee3b2f7b2bd91b335d63960ed8b5178f">padless_islands</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;before, const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;now, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;new_tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;new_vias)</td></tr>
+<tr class="memitem:af6c377f012adb273af5c22c51aaf481a" id="r_af6c377f012adb273af5c22c51aaf481a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1SilkResult.html">SilkResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6c377f012adb273af5c22c51aaf481a">tidy_references</a> (<a class="el" href="structtmk_1_1io_1_1LoadedBoard.html">io::LoadedBoard</a> &amp;lb, const <a class="el" href="structtmk_1_1passes_1_1SilkOptions.html">SilkOptions</a> &amp;opt={})</td></tr>
+<tr class="memdesc:af6c377f012adb273af5c22c51aaf481a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Edits <span class="tt">lb.doc</span> in place (<span class="tt">lb.board</span> is not updated: read the document again for a model of the result).  <br /></td></tr>
 <tr class="memitem:a23e68691017894926218e1fac6ac95c3" id="r_a23e68691017894926218e1fac6ac95c3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1StitchResult.html">StitchResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23e68691017894926218e1fac6ac95c3">stitch_vias</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, const <a class="el" href="structtmk_1_1passes_1_1StitchOptions.html">StitchOptions</a> &amp;opt)</td></tr>
 <tr class="memdesc:a23e68691017894926218e1fac6ac95c3"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">board</span> holds the routed copper (the run's new tracks and vias appended).  <br /></td></tr>
 <tr class="memitem:ad9c8875a09d7cf6713ded3307309d89d" id="r_ad9c8875a09d7cf6713ded3307309d89d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1StyleReport.html">StyleReport</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9c8875a09d7cf6713ded3307309d89d">measure_style</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1ArcTrack.html">model::ArcTrack</a> &gt; &amp;arcs, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;vias, const <a class="el" href="structtmk_1_1passes_1_1StyleOptions.html">StyleOptions</a> &amp;opt={})</td></tr>
 <tr class="memdesc:ad9c8875a09d7cf6713ded3307309d89d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measures <span class="tt">tracks</span>, <span class="tt">arcs</span> and <span class="tt">vias</span> (any subset of a board's copper, e.g.  <br /></td></tr>
 <tr class="memitem:a9023db0c98a5a505ecc443e634b4ee38" id="r_a9023db0c98a5a505ecc443e634b4ee38"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9023db0c98a5a505ecc443e634b4ee38">style_json</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1passes_1_1StyleReport.html">StyleReport</a> &amp;r, bool per_connection=false)</td></tr>
 <tr class="memdesc:a9023db0c98a5a505ecc443e634b4ee38"><td class="mdescLeft">&#160;</td><td class="mdescRight">The <span class="tt">style</span> object of the route summary and of <span class="tt">tracemaker style --json</span>.  <br /></td></tr>
+<tr class="memitem:a063f1c17f6662d5f8b3a83a38ecfc2df" id="r_a063f1c17f6662d5f8b3a83a38ecfc2df"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1ThermalLanes.html">ThermalLanes</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a063f1c17f6662d5f8b3a83a38ecfc2df">thermal_lanes</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules)</td></tr>
+<tr class="memdesc:a063f1c17f6662d5f8b3a83a38ecfc2df"><td class="mdescLeft">&#160;</td><td class="mdescRight">The corridor of a spoke is the spoke grown by the zone's minimum width and the clearance, less other nets' pads with their clearance; corridors are ranked by the area left and the first min_resolved_spokes are kept (ties: spoke order).  <br /></td></tr>
 <tr class="memitem:afc476d3de3956a6900bb891fa14895e2" id="r_afc476d3de3956a6900bb891fa14895e2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1passes_1_1WidenResult.html">WidenResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc476d3de3956a6900bb891fa14895e2">widen_tracks</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Via.html">model::Via</a> &gt; &amp;vias, const <a class="el" href="structtmk_1_1passes_1_1WidenOptions.html">WidenOptions</a> &amp;opt)</td></tr>
 <tr class="memdesc:afc476d3de3956a6900bb891fa14895e2"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">board</span> is the board as the router saw it (without the new copper); <span class="tt">tracks</span> and <span class="tt">vias</span> are the run's new copper.  <br /></td></tr>
 <tr class="memitem:ac054ae882767ad733586957461b9a2a3" id="r_ac054ae882767ad733586957461b9a2a3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac054ae882767ad733586957461b9a2a3">neck_at_pads</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, std::vector&lt; <a class="el" href="structtmk_1_1model_1_1Track.html">model::Track</a> &gt; &amp;tracks, const std::vector&lt; <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> &gt; &amp;floor_by_net)</td></tr>
@@ -964,6 +976,52 @@ Functions</h2></td></tr>
 
 <p>The <span class="tt">style</span> object of the route summary and of <span class="tt">tracemaker style --json</span>. </p>
 <p><span class="tt">per_connection</span> adds one row per connection. </p>
+
+</div>
+</div>
+<a id="a063f1c17f6662d5f8b3a83a38ecfc2df" name="a063f1c17f6662d5f8b3a83a38ecfc2df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a063f1c17f6662d5f8b3a83a38ecfc2df">&#9670;&#160;</a></span>thermal_lanes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1passes_1_1ThermalLanes.html">ThermalLanes</a> tmk::passes::thermal_lanes </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>board</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>rules</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The corridor of a spoke is the spoke grown by the zone's minimum width and the clearance, less other nets' pads with their clearance; corridors are ranked by the area left and the first min_resolved_spokes are kept (ties: spoke order). </p>
+
+</div>
+</div>
+<a id="af6c377f012adb273af5c22c51aaf481a" name="af6c377f012adb273af5c22c51aaf481a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6c377f012adb273af5c22c51aaf481a">&#9670;&#160;</a></span>tidy_references()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1passes_1_1SilkResult.html">SilkResult</a> tmk::passes::tidy_references </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structtmk_1_1io_1_1LoadedBoard.html">io::LoadedBoard</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lb</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1passes_1_1SilkOptions.html">SilkOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>opt</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Edits <span class="tt">lb.doc</span> in place (<span class="tt">lb.board</span> is not updated: read the document again for a model of the result). </p>
 
 </div>
 </div>

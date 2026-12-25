@@ -244,7 +244,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3ddddbd510131b893679a8cdb1d9af2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a JSON file; a .yaml/.yml file is refused with the conversion command.  <br /></td></tr>
 <tr class="memitem:addaf9057ffbe4293a45b936787776234" id="r_addaf9057ffbe4293a45b936787776234"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addaf9057ffbe4293a45b936787776234">check_override_refs</a> (const <a class="el" href="structtmk_1_1crules_1_1Overrides.html">Overrides</a> &amp;ov, const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b)</td></tr>
 <tr class="memdesc:addaf9057ffbe4293a45b936787776234"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every reference must name a footprint of the board (throws otherwise, listing the unknown ones).  <br /></td></tr>
-<tr class="memitem:a57dd221455f9fdc682f79bde1599a52a" id="r_a57dd221455f9fdc682f79bde1599a52a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57dd221455f9fdc682f79bde1599a52a">decap_ties</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::function&lt; bool(int)&gt; &amp;usable, bool generalised, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
+<tr class="memitem:adaf9b85017623232e19d4a640311ae91" id="r_adaf9b85017623232e19d4a640311ae91"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adaf9b85017623232e19d4a640311ae91">decap_ties</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::function&lt; bool(int)&gt; &amp;usable, bool generalised, bool pin_types=false, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
+<tr class="memdesc:adaf9b85017623232e19d4a640311ae91"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">pin_types</span> (doc 18 §23 H2, D202): in the name-based mode, a net that is not ground-like and reaches an IC pin of type power_in or power_out (the pads' pintype: the board's, or a netlist's via <a class="el" href="namespacetmk_1_1io.html#a6905aa8d8f880b282dcab54a75a116af" title="Copies the netlist&#39;s pin types onto the board&#39;s pads that have none (matched by reference and pad num...">io::apply_pin_types</a>) is a supply too.  <br /></td></tr>
 <tr class="memitem:a96a3167156706f0a8dd80e6f48f4f626" id="r_a96a3167156706f0a8dd80e6f48f4f626"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96a3167156706f0a8dd80e6f48f4f626">spread_unplaced_decaps</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt; &amp;ties, const std::function&lt; bool(int)&gt; &amp;usable, const std::function&lt; bool(int)&gt; &amp;unplaced, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
 <tr class="memdesc:a96a3167156706f0a8dd80e6f48f4f626"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D171 (issue #55, doc 04 §2): re-tie the capacitors whose input position carries no intent (<span class="tt">unplaced(cap_fp)</span>: a pile from a schematic import, or parts dropped beside the board) to the IC (U*, IC*) supply pads of their net, spread instead of nearest.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -565,8 +566,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a57dd221455f9fdc682f79bde1599a52a" name="a57dd221455f9fdc682f79bde1599a52a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a57dd221455f9fdc682f79bde1599a52a">&#9670;&#160;</a></span>decap_ties()</h2>
+<a id="adaf9b85017623232e19d4a640311ae91" name="adaf9b85017623232e19d4a640311ae91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adaf9b85017623232e19d4a640311ae91">&#9670;&#160;</a></span>decap_ties()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -589,10 +590,17 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>pin_types</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
           <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>binds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p><span class="tt">pin_types</span> (doc 18 §23 H2, D202): in the name-based mode, a net that is not ground-like and reaches an IC pin of type power_in or power_out (the pads' pintype: the board's, or a netlist's via <a class="el" href="namespacetmk_1_1io.html#a6905aa8d8f880b282dcab54a75a116af" title="Copies the netlist&#39;s pin types onto the board&#39;s pads that have none (matched by reference and pad num...">io::apply_pin_types</a>) is a supply too. </p>
 
 </div>
 </div>

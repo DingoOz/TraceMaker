@@ -21,6 +21,7 @@ var hierarchy =
     [ "tmk::geom::Box", "structtmk_1_1geom_1_1Box.html", null ],
     [ "tmk::model::Box", "structtmk_1_1model_1_1Box.html", null ],
     [ "tmk::place::Box", "structtmk_1_1place_1_1Box.html", null ],
+    [ "tmk::app::BuildOptions", "structtmk_1_1app_1_1BuildOptions.html", null ],
     [ "tmk::route::BundleConn", "structtmk_1_1route_1_1BundleConn.html", null ],
     [ "tmk::route::BundleHooks", "structtmk_1_1route_1_1BundleHooks.html", null ],
     [ "tmk::route::BundleOptions", "structtmk_1_1route_1_1BundleOptions.html", null ],
@@ -276,6 +277,9 @@ var hierarchy =
     [ "tmk::session::SessionOptions", "structtmk_1_1session_1_1SessionOptions.html", null ],
     [ "tmk::geom::Shape", "structtmk_1_1geom_1_1Shape.html", null ],
     [ "tmk::place::Shape", "structtmk_1_1place_1_1Shape.html", null ],
+    [ "tmk::passes::SilkChange", "structtmk_1_1passes_1_1SilkChange.html", null ],
+    [ "tmk::passes::SilkOptions", "structtmk_1_1passes_1_1SilkOptions.html", null ],
+    [ "tmk::passes::SilkResult", "structtmk_1_1passes_1_1SilkResult.html", null ],
     [ "tmk::events::Sink", "classtmk_1_1events_1_1Sink.html", [
       [ "tmk::events::NullSink", "classtmk_1_1events_1_1NullSink.html", null ],
       [ "tmk::server::ViewerServer", "classtmk_1_1server_1_1ViewerServer.html", null ]
@@ -310,6 +314,7 @@ var hierarchy =
     [ "tmk::crules::SyntheticClass", "structtmk_1_1crules_1_1SyntheticClass.html", null ],
     [ "tmk::passes::WidenOptions::Target", "structtmk_1_1passes_1_1WidenOptions_1_1Target.html", null ],
     [ "tmk::model::Text", "structtmk_1_1model_1_1Text.html", null ],
+    [ "tmk::passes::ThermalLanes", "structtmk_1_1passes_1_1ThermalLanes.html", null ],
     [ "tmk::passes::ThermalViaOptions", "structtmk_1_1passes_1_1ThermalViaOptions.html", null ],
     [ "tmk::passes::ThermalViaResult", "structtmk_1_1passes_1_1ThermalViaResult.html", null ],
     [ "tmk::model::Track", "structtmk_1_1model_1_1Track.html", null ],

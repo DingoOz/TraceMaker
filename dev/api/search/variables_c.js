@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['margin_0',['margin',['../structtmk_1_1route_1_1EscapeAnalysisOptions.html#a2dab17e5ecd639d613d96d088710c53b',1,'tmk::route::EscapeAnalysisOptions']]],
+  ['margin_0',['margin',['../structtmk_1_1passes_1_1SilkOptions.html#afcdfb292fbb1413d46cc9ebc461a426e',1,'tmk::passes::SilkOptions::margin'],['../structtmk_1_1route_1_1EscapeAnalysisOptions.html#a2dab17e5ecd639d613d96d088710c53b',1,'tmk::route::EscapeAnalysisOptions::margin']]],
   ['margin_5fmm_1',['margin_mm',['../structtmk_1_1route_1_1LegalizeOptions.html#ad36f4fbc47269d2589fbd0047f19e8db',1,'tmk::route::LegalizeOptions']]],
   ['margins_2',['margins',['../structtmk_1_1drc_1_1CopperModel.html#af178f205ee08eff95039d6118b018545',1,'tmk::drc::CopperModel::margins'],['../structtmk_1_1place_1_1Problem.html#a9641c18134f673133646f4c478c9f547',1,'tmk::place::Problem::margins']]],
   ['mask_5fmargin_3',['mask_margin',['../structtmk_1_1model_1_1Pad.html#aee5e5e061b0f67a5ef5528aeb2b8371c',1,'tmk::model::Pad::mask_margin'],['../structtmk_1_1model_1_1Footprint.html#a4ad6f3542e76b2fb72d614da3726f3f4',1,'tmk::model::Footprint::mask_margin']]],
@@ -100,7 +100,7 @@ var searchData=
   ['mode_97',['mode',['../structtmk_1_1crules_1_1Evaluation.html#a1fa69e196d4f39cf24bae2d9650a3bdc',1,'tmk::crules::Evaluation::mode'],['../structtmk_1_1place_1_1PlaceOptions.html#a6d5aa8742ae607e6563fa9b91b0f2ccd',1,'tmk::place::PlaceOptions::mode'],['../structtmk_1_1place_1_1PlaceReport.html#ad64b2633aa62e583b6c1713bffe412a8',1,'tmk::place::PlaceReport::mode']]],
   ['modified_5ffiles_98',['modified_files',['../structtmk_1_1io_1_1kicad_1_1SchBackAnnotateResult.html#a4470dfa03cc22a1b5f5bf9f5465614a9',1,'tmk::io::kicad::SchBackAnnotateResult']]],
   ['movable_99',['movable',['../structtmk_1_1place_1_1PlaceReport.html#a9280a8d40ddd9ac12c0f7c0a3d62791a',1,'tmk::place::PlaceReport::movable'],['../structtmk_1_1place_1_1Part.html#ac26af9dfb67d0c6dcf508715f1aa2f5d',1,'tmk::place::Part::movable']]],
-  ['moved_100',['moved',['../structtmk_1_1route_1_1LegalizeResult.html#ae59ce5902503e885fd440c356f177fef',1,'tmk::route::LegalizeResult']]],
+  ['moved_100',['moved',['../structtmk_1_1passes_1_1SilkResult.html#ad46d048e72bd248af52618b432f288b4',1,'tmk::passes::SilkResult::moved'],['../structtmk_1_1route_1_1LegalizeResult.html#ae59ce5902503e885fd440c356f177fef',1,'tmk::route::LegalizeResult::moved']]],
   ['moves_101',['moves',['../structtmk_1_1place_1_1AnnealResult.html#a0141a4e7a125f7bcc2b6d56ff74af4a5',1,'tmk::place::AnnealResult::moves'],['../structtmk_1_1place_1_1AdvisedSeed.html#aec7256ff017384c2669b0fff6e0f35e0',1,'tmk::place::AdvisedSeed::moves'],['../structtmk_1_1place_1_1EcoResult.html#aebf6767ac73c5380f2295c6b9f5fd4a9',1,'tmk::place::EcoResult::moves']]],
   ['mpn_102',['mpn',['../structtmk_1_1analysis_1_1FootprintResult.html#a3afcb3548fc871796fc341a32283336b',1,'tmk::analysis::FootprintResult::mpn'],['../structtmk_1_1analysis_1_1FootprintRef.html#a455f6ad31fcd7303bb8a85069423884d',1,'tmk::analysis::FootprintRef::mpn']]],
   ['mpn_5ffields_103',['mpn_fields',['../structtmk_1_1analysis_1_1FootprintCheckOptions.html#aae281165cd44e1cece5a540b73eb3116',1,'tmk::analysis::FootprintCheckOptions']]]

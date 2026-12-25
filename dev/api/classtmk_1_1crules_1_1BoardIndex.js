@@ -5,6 +5,7 @@ var classtmk_1_1crules_1_1BoardIndex =
     [ "fp_nets", "classtmk_1_1crules_1_1BoardIndex.html#a5ca7b46c89c8b4c2f25781c498e0195c", null ],
     [ "ground", "classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f", null ],
     [ "has_pin_names", "classtmk_1_1crules_1_1BoardIndex.html#a2ea30491c57480428ae4481d22a8b50e", null ],
+    [ "ic_reference", "classtmk_1_1crules_1_1BoardIndex.html#a8a0154224797d78b01fd2647026c5071", null ],
     [ "is_cap", "classtmk_1_1crules_1_1BoardIndex.html#ab1954e98c0dba4ee0ceed9a298399899", null ],
     [ "is_connector", "classtmk_1_1crules_1_1BoardIndex.html#a429c8f33f7575bf2287ba976856272aa", null ],
     [ "is_ic", "classtmk_1_1crules_1_1BoardIndex.html#a974262a108f3443ddddf0bb7f329f125", null ],
@@ -16,6 +17,8 @@ var classtmk_1_1crules_1_1BoardIndex =
     [ "pad_count", "classtmk_1_1crules_1_1BoardIndex.html#a705bf7e4cd86900a191fae0d38868e00", null ],
     [ "pad_on", "classtmk_1_1crules_1_1BoardIndex.html#aa6359ea6fe565ffd9eff8cbb468780b6", null ],
     [ "parts_on", "classtmk_1_1crules_1_1BoardIndex.html#a1a754c8c14a50d7a25cb3b594066501e", null ],
+    [ "power_pin", "classtmk_1_1crules_1_1BoardIndex.html#ad449c7eed8b263bac4176a97aa16d00d", null ],
     [ "signal", "classtmk_1_1crules_1_1BoardIndex.html#a29f6f028f0fac47154d1659e85b2d76f", null ],
-    [ "supply", "classtmk_1_1crules_1_1BoardIndex.html#a7f8f10711554598c8003ff5cbca7be9d", null ]
+    [ "supply", "classtmk_1_1crules_1_1BoardIndex.html#a7f8f10711554598c8003ff5cbca7be9d", null ],
+    [ "terminals", "classtmk_1_1crules_1_1BoardIndex.html#a641aa4a415e4930a6cf4e2f446d6a394", null ]
 ];

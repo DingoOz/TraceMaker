@@ -1,0 +1,28 @@
+var structtmk_1_1app_1_1BuildOptions =
+[
+    [ "board", "structtmk_1_1app_1_1BuildOptions.html#a21321b8b119e5062e4c6bd7450a51203", null ],
+    [ "centre", "structtmk_1_1app_1_1BuildOptions.html#a98ab9dd70b004460ef62dfbab799d6bb", null ],
+    [ "decap_hold_pct", "structtmk_1_1app_1_1BuildOptions.html#a21bf8b2361c717a034f9f8b57617f802", null ],
+    [ "drc", "structtmk_1_1app_1_1BuildOptions.html#a4201c2cfb014f74ef4d7e3fcfec781c9", null ],
+    [ "keep_in_mm", "structtmk_1_1app_1_1BuildOptions.html#aea3afbf63d80eb18b0475bdf4e3d5b5f", null ],
+    [ "netlist", "structtmk_1_1app_1_1BuildOptions.html#a1a73c664cf6adbd75c743cc4090d6966", null ],
+    [ "no_tracks_on", "structtmk_1_1app_1_1BuildOptions.html#a350cfcf765debb116f6f173b981134fe", null ],
+    [ "out_dir", "structtmk_1_1app_1_1BuildOptions.html#a1052191e5d7aa139a013bbd54eeede29", null ],
+    [ "outline_h", "structtmk_1_1app_1_1BuildOptions.html#a444ec4451ca07bea28254e6e068fa0e5", null ],
+    [ "outline_w", "structtmk_1_1app_1_1BuildOptions.html#a395113bb4e13c28ce611ca1fff62f9db", null ],
+    [ "place_args", "structtmk_1_1app_1_1BuildOptions.html#a8e773aaabb3f5902fedb94c8a4d0b3c0", null ],
+    [ "place_route_work", "structtmk_1_1app_1_1BuildOptions.html#afa86e1fb1ec7f6c44b17a69d8a76ce14", null ],
+    [ "place_time_s", "structtmk_1_1app_1_1BuildOptions.html#a0474e9f271eca43b3e9a9e9d11cb7950", null ],
+    [ "plane_clearance_mm", "structtmk_1_1app_1_1BuildOptions.html#a698d420f078c59008426bc0c994bf1c5", null ],
+    [ "plane_inset_mm", "structtmk_1_1app_1_1BuildOptions.html#ab0987679b371704f637b21692de0fae4", null ],
+    [ "plane_min_width_mm", "structtmk_1_1app_1_1BuildOptions.html#a26abb3fb8f313d0a1eacd4ac97dbcb90", null ],
+    [ "planes", "structtmk_1_1app_1_1BuildOptions.html#a55218029a3c386fa5f8ccaf40ffbc92a", null ],
+    [ "rf_nets", "structtmk_1_1app_1_1BuildOptions.html#acfc04b6553040ec9a35568d47fe23a1d", null ],
+    [ "route_args", "structtmk_1_1app_1_1BuildOptions.html#a9335ec934d4d152802ae16660ffdfc3c", null ],
+    [ "route_time_s", "structtmk_1_1app_1_1BuildOptions.html#a4a5124150711586521923bb5da1b8916", null ],
+    [ "route_work", "structtmk_1_1app_1_1BuildOptions.html#ad3ac168a6e77b1b9f0d907e0db5435c8", null ],
+    [ "seed", "structtmk_1_1app_1_1BuildOptions.html#a4e9acb692d70afbf81b8f8be6650c850", null ],
+    [ "self", "structtmk_1_1app_1_1BuildOptions.html#a69bb6cc6ff8e65f9c9e3c54d2f5bcd08", null ],
+    [ "silk", "structtmk_1_1app_1_1BuildOptions.html#a01df728428cdde36a67d2974003c87ce", null ],
+    [ "threads", "structtmk_1_1app_1_1BuildOptions.html#ac42ecd1ff2e93c52ed75f9d43b63893c", null ]
+];

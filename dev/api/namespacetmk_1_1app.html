@@ -99,6 +99,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:BuildOptions" id="r_BuildOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1app_1_1BuildOptions.html">BuildOptions</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What <span class="tt">tracemaker build</span> does, from its command line (main.cpp).  <a href="structtmk_1_1app_1_1BuildOptions.html#details">More...</a><br /></td></tr>
 <tr class="memitem:CausesOptions" id="r_CausesOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1app_1_1CausesOptions.html">CausesOptions</a></td></tr>
 <tr class="memitem:ChainsOptions" id="r_ChainsOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1app_1_1ChainsOptions.html">ChainsOptions</a></td></tr>
 <tr class="memitem:RouteJob" id="r_RouteJob"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1app_1_1RouteJob.html">RouteJob</a></td></tr>
@@ -106,6 +108,8 @@ Classes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ac4084230cbdde958831b595c44a0b863" id="r_ac4084230cbdde958831b595c44a0b863"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4084230cbdde958831b595c44a0b863">cmd_build</a> (const <a class="el" href="structtmk_1_1app_1_1BuildOptions.html">BuildOptions</a> &amp;o)</td></tr>
+<tr class="memdesc:ac4084230cbdde958831b595c44a0b863"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the exit code: 0 the module passes KiCad's DRC (0 unconnected, 0 errors, parity 0) or DRC was not run and every step succeeded; 2 a step failed or the DRC found problems; 1 bad options.  <br /></td></tr>
 <tr class="memitem:a2a6697208a690598cf06cfc31ccac525" id="r_a2a6697208a690598cf06cfc31ccac525"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a6697208a690598cf06cfc31ccac525">classify_open_connections</a> (const std::string &amp;board, const <a class="el" href="structtmk_1_1app_1_1CausesOptions.html">CausesOptions</a> &amp;opt, bool print)</td></tr>
 <tr class="memdesc:a2a6697208a690598cf06cfc31ccac525"><td class="mdescLeft">&#160;</td><td class="mdescRight">Classifies the open connections of <span class="tt">board</span> and returns the report (also printed as a table when <span class="tt">print</span>).  <br /></td></tr>
 <tr class="memitem:aff0912227ffa054ada764900b27fd09f" id="r_aff0912227ffa054ada764900b27fd09f"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aff0912227ffa054ada764900b27fd09f">measure_chains</a> (const std::string &amp;board, const <a class="el" href="structtmk_1_1app_1_1ChainsOptions.html">ChainsOptions</a> &amp;opt, bool print)</td></tr>
@@ -196,6 +200,25 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Classifies the open connections of <span class="tt">board</span> and returns the report (also printed as a table when <span class="tt">print</span>). </p>
+
+</div>
+</div>
+<a id="ac4084230cbdde958831b595c44a0b863" name="ac4084230cbdde958831b595c44a0b863"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4084230cbdde958831b595c44a0b863">&#9670;&#160;</a></span>cmd_build()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::app::cmd_build </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1app_1_1BuildOptions.html">BuildOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>o</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns the exit code: 0 the module passes KiCad's DRC (0 unconnected, 0 errors, parity 0) or DRC was not run and every step succeeded; 2 a step failed or the DRC found problems; 1 bad options. </p>
 
 </div>
 </div>

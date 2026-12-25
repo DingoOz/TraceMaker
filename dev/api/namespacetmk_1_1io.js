@@ -13,6 +13,7 @@ var namespacetmk_1_1io =
     [ "SrjImportOptions", "structtmk_1_1io_1_1SrjImportOptions.html", "structtmk_1_1io_1_1SrjImportOptions" ],
     [ "SrjBoardFiles", "structtmk_1_1io_1_1SrjBoardFiles.html", "structtmk_1_1io_1_1SrjBoardFiles" ],
     [ "SrjExport", "structtmk_1_1io_1_1SrjExport.html", "structtmk_1_1io_1_1SrjExport" ],
+    [ "apply_pin_types", "namespacetmk_1_1io.html#a6905aa8d8f880b282dcab54a75a116af", null ],
     [ "flip_layer_name", "namespacetmk_1_1io.html#a73517ea30d63a1c1031a91045fe7a9cb", null ],
     [ "flip_supported", "namespacetmk_1_1io.html#ae92b90acf38dda1dc060e09818a7fb01", null ],
     [ "format_angle", "namespacetmk_1_1io.html#a2e31f783633d2d53b96ee0184e8eadd3", null ],

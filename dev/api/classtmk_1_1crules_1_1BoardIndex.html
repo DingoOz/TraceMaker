@@ -112,6 +112,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a705bf7e4cd86900a191fae0d38868e00"><td class="mdescLeft">&#160;</td><td class="mdescRight">pads with a net or copper (mechanical NPTH excluded)  <br /></td></tr>
 <tr class="memitem:ae3a90139e5129a4eefc2fe6cdacafc4f" id="r_ae3a90139e5129a4eefc2fe6cdacafc4f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae3a90139e5129a4eefc2fe6cdacafc4f">ground</a> (<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> n) const</td></tr>
 <tr class="memitem:a7f8f10711554598c8003ff5cbca7be9d" id="r_a7f8f10711554598c8003ff5cbca7be9d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f8f10711554598c8003ff5cbca7be9d">supply</a> (<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> n) const</td></tr>
+<tr class="memitem:ad449c7eed8b263bac4176a97aa16d00d" id="r_ad449c7eed8b263bac4176a97aa16d00d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad449c7eed8b263bac4176a97aa16d00d">power_pin</a> (<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> n) const</td></tr>
+<tr class="memdesc:ad449c7eed8b263bac4176a97aa16d00d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The net reaches an IC pad whose pin type is power_in or power_out (ground nets included: callers exclude them).  <br /></td></tr>
 <tr class="memitem:a29f6f028f0fac47154d1659e85b2d76f" id="r_a29f6f028f0fac47154d1659e85b2d76f"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a29f6f028f0fac47154d1659e85b2d76f">signal</a> (<a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> n) const</td></tr>
 <tr class="memdesc:a29f6f028f0fac47154d1659e85b2d76f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Neither ground nor supply.  <br /></td></tr>
 <tr class="memitem:a974262a108f3443ddddf0bb7f329f125" id="r_a974262a108f3443ddddf0bb7f329f125"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a974262a108f3443ddddf0bb7f329f125">is_ic</a> (int fi) const</td></tr>
@@ -119,12 +121,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad99b910188b9edb88f4377f5d4512b37" id="r_ad99b910188b9edb88f4377f5d4512b37"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad99b910188b9edb88f4377f5d4512b37">is_regulator_ref</a> (int fi) const</td></tr>
 <tr class="memdesc:ad99b910188b9edb88f4377f5d4512b37"><td class="mdescLeft">&#160;</td><td class="mdescRight">U<em>, IC</em>, VR*, REG*, PS*.  <br /></td></tr>
 <tr class="memitem:ab1954e98c0dba4ee0ceed9a298399899" id="r_ab1954e98c0dba4ee0ceed9a298399899"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1954e98c0dba4ee0ceed9a298399899">is_cap</a> (int fi) const</td></tr>
-<tr class="memdesc:ab1954e98c0dba4ee0ceed9a298399899"><td class="mdescLeft">&#160;</td><td class="mdescRight">C* with exactly two pads.  <br /></td></tr>
+<tr class="memdesc:ab1954e98c0dba4ee0ceed9a298399899"><td class="mdescLeft">&#160;</td><td class="mdescRight">C* with exactly two terminals (D202: paste-only pads, as in KiCad's 0201, do not count).  <br /></td></tr>
+<tr class="memitem:a641aa4a415e4930a6cf4e2f446d6a394" id="r_a641aa4a415e4930a6cf4e2f446d6a394"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a641aa4a415e4930a6cf4e2f446d6a394">terminals</a> (int fi) const</td></tr>
+<tr class="memdesc:a641aa4a415e4930a6cf4e2f446d6a394"><td class="mdescLeft">&#160;</td><td class="mdescRight">A footprint's pads with copper or a net, ascending (paste-only and silk-only pads are left out).  <br /></td></tr>
 <tr class="memitem:a256556b7a05196440fc7b9acc9537da0" id="r_a256556b7a05196440fc7b9acc9537da0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a256556b7a05196440fc7b9acc9537da0">is_series</a> (int fi) const</td></tr>
 <tr class="memdesc:a256556b7a05196440fc7b9acc9537da0"><td class="mdescLeft">&#160;</td><td class="mdescRight">two-pad R*, FB*, L*, RN? (series element for net walks)  <br /></td></tr>
 <tr class="memitem:a429c8f33f7575bf2287ba976856272aa" id="r_a429c8f33f7575bf2287ba976856272aa"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a429c8f33f7575bf2287ba976856272aa">is_connector</a> (int fi) const</td></tr>
 <tr class="memdesc:a429c8f33f7575bf2287ba976856272aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">J<em>, P</em>, CN*, CON*, USB*, XS* followed by a digit (doc 04 connectors).  <br /></td></tr>
 <tr class="memitem:a2ea30491c57480428ae4481d22a8b50e" id="r_a2ea30491c57480428ae4481d22a8b50e"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ea30491c57480428ae4481d22a8b50e">has_pin_names</a> () const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a8a0154224797d78b01fd2647026c5071" id="r_a8a0154224797d78b01fd2647026c5071"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8a0154224797d78b01fd2647026c5071">ic_reference</a> (const std::string &amp;ref)</td></tr>
+<tr class="memdesc:a8a0154224797d78b01fd2647026c5071"><td class="mdescLeft">&#160;</td><td class="mdescRight">the same test on a reference  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -262,7 +271,34 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00043">43</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00048">48</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a8a0154224797d78b01fd2647026c5071" name="a8a0154224797d78b01fd2647026c5071"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a0154224797d78b01fd2647026c5071">&#9670;&#160;</a></span>ic_reference()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::crules::BoardIndex::ic_reference </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>ref</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>the same test on a reference </p>
 
 </div>
 </div>
@@ -281,7 +317,7 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>C* with exactly two pads. </p>
+<p>C* with exactly two terminals (D202: paste-only pads, as in KiCad's 0201, do not count). </p>
 
 </div>
 </div>
@@ -503,6 +539,35 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad449c7eed8b263bac4176a97aa16d00d" name="ad449c7eed8b263bac4176a97aa16d00d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad449c7eed8b263bac4176a97aa16d00d">&#9670;&#160;</a></span>power_pin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::crules::BoardIndex::power_pin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The net reaches an IC pad whose pin type is power_in or power_out (ground nets included: callers exclude them). </p>
+
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00036">36</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a29f6f028f0fac47154d1659e85b2d76f" name="a29f6f028f0fac47154d1659e85b2d76f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a29f6f028f0fac47154d1659e85b2d76f">&#9670;&#160;</a></span>signal()</h2>
 
@@ -528,7 +593,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Neither ground nor supply. </p>
 
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00036">36</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00038">38</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
 
 </div>
 </div>
@@ -556,6 +621,25 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00034">34</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a641aa4a415e4930a6cf4e2f446d6a394" name="a641aa4a415e4930a6cf4e2f446d6a394"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a641aa4a415e4930a6cf4e2f446d6a394">&#9670;&#160;</a></span>terminals()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; int &gt; tmk::crules::BoardIndex::terminals </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fi</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>A footprint's pads with copper or a net, ascending (paste-only and silk-only pads are left out). </p>
 
 </div>
 </div>

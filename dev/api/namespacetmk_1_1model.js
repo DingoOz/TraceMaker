@@ -65,5 +65,6 @@ var namespacetmk_1_1model =
     ] ],
     [ "layer_bit", "namespacetmk_1_1model.html#a3aa8f456d9245fa46615ad33a00ad9cf", null ],
     [ "pattern_match", "namespacetmk_1_1model.html#a03973e7db3d97a6b023aa13e131dfb7c", null ],
+    [ "rf_class_name", "namespacetmk_1_1model.html#a9ec1969853eb34caa01ff85e824e288f", null ],
     [ "wildcard_match", "namespacetmk_1_1model.html#a0a93b762b0f369c0264fb3b163310f6f", null ]
 ];
