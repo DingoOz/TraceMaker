@@ -49,8 +49,9 @@ def main() -> int:
     (work / "b.kicad_pcb").write_text(BOARD)
     (work / "b.kicad_dru").write_text(RULES)
     (work / "out.kicad_dru").write_text(RULES)  # the DRC reads the rules beside the board it checks
-    # SIG cannot cross (outer layers closed by the area rule, inner layers to all but GND): enough work for GND after it.
-    r = subprocess.run([tm, "route", str(work / "b.kicad_pcb"), "-o", str(work / "out.kicad_pcb"), "--work", "1000000", "--variants", "1",
+    # SIG cannot cross (outer layers closed by the area rule, inner layers to all but GND): give enough work at the
+    # default 0.065 mm pitch for GND to route across the inner layer after SIG fails.
+    r = subprocess.run([tm, "route", str(work / "b.kicad_pcb"), "-o", str(work / "out.kicad_pcb"), "--work", "2000000", "--variants", "1",
                         "--threads", "1", "--no-kb", "--no-gpu"], capture_output=True, text=True)
     if r.returncode not in (0, 3):
         print(r.stdout[-2000:], r.stderr[-2000:])
