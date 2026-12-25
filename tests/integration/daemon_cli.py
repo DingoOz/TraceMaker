@@ -47,6 +47,9 @@ def req(path, obj):
 
 
 def main():
+    if sys.platform == "win32" or not hasattr(socket, "AF_UNIX"):
+        print("SKIP: AF_UNIX daemon socket test is POSIX-only")
+        sys.exit(77)
     tm, work = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)

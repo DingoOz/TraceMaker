@@ -606,7 +606,8 @@ std::optional<fs::path> resolve_target(const std::string& root, std::string_view
   if (ec) return std::nullopt;
   // Symlinks inside the root must not lead outside it either.
   const auto b = base.native(), f = full.native();
-  if (f.size() < b.size() || f.compare(0, b.size(), b) != 0 || (f.size() > b.size() && f[b.size()] != '/'))
+  if (f.size() < b.size() || f.compare(0, b.size(), b) != 0 ||
+      (f.size() > b.size() && f[b.size()] != fs::path::preferred_separator && f[b.size()] != '/'))
     return std::nullopt;
   return full;
 }

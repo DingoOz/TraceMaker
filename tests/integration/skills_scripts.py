@@ -139,9 +139,15 @@ def main():
         check("'" + str(hostile / "h.kicad_pcb") + "'" in report["recommended_command"], "a path with a space is quoted")
 
     # Sign-off verdicts with a stand-in kicad-cli.
-    cli = work / "fake-kicad-cli"
-    cli.write_text(FAKE_CLI)
-    cli.chmod(cli.stat().st_mode | stat.S_IXUSR)
+    if sys.platform == "win32":
+        cli_py = work / "fake-kicad-cli.py"
+        cli_py.write_text(FAKE_CLI)
+        cli = work / "fake-kicad-cli.cmd"
+        cli.write_text(f'@echo off\r\n"{sys.executable}" "{cli_py}" %*\r\n')
+    else:
+        cli = work / "fake-kicad-cli"
+        cli.write_text(FAKE_CLI)
+        cli.chmod(cli.stat().st_mode | stat.S_IXUSR)
     case = work / "case"
     case.mkdir()
     routed = work / "routed.kicad_pcb"

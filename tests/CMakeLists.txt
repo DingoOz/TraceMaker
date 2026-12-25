@@ -10,15 +10,15 @@ file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/test-results)
 catch_discover_tests(tm_tests REPORTER junit OUTPUT_DIR ${CMAKE_BINARY_DIR}/test-results OUTPUT_SUFFIX .xml)
 
 # Integration: edited boards must read identically in KiCad (Docker) and TraceMaker.
-add_test(NAME kicad_edit_roundtrip COMMAND ${PROJECT_SOURCE_DIR}/tests/integration/edit_roundtrip.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration)
+add_test(NAME kicad_edit_roundtrip COMMAND bash ${PROJECT_SOURCE_DIR}/tests/integration/edit_roundtrip.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration)
 set_tests_properties(kicad_edit_roundtrip PROPERTIES SKIP_RETURN_CODE 77 LABELS "kicad;integration" TIMEOUT 600)
-add_test(NAME kicad_drc_parity COMMAND ${PROJECT_SOURCE_DIR}/tests/integration/drc_parity.sh $<TARGET_FILE:tracemaker>)
+add_test(NAME kicad_drc_parity COMMAND bash ${PROJECT_SOURCE_DIR}/tests/integration/drc_parity.sh $<TARGET_FILE:tracemaker>)
 set_tests_properties(kicad_drc_parity PROPERTIES SKIP_RETURN_CODE 77 LABELS "kicad;integration" TIMEOUT 1200)
-add_test(NAME kicad_drc_broken_parity COMMAND ${PROJECT_SOURCE_DIR}/tests/integration/drc_broken_parity.sh $<TARGET_FILE:tracemaker>)
+add_test(NAME kicad_drc_broken_parity COMMAND bash ${PROJECT_SOURCE_DIR}/tests/integration/drc_broken_parity.sh $<TARGET_FILE:tracemaker>)
 set_tests_properties(kicad_drc_broken_parity PROPERTIES SKIP_RETURN_CODE 77 LABELS "kicad;integration" TIMEOUT 1800)
-add_test(NAME drc_zone_index COMMAND ${PROJECT_SOURCE_DIR}/tests/integration/drc_zone_index.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/drc_zone_index)
+add_test(NAME drc_zone_index COMMAND bash ${PROJECT_SOURCE_DIR}/tests/integration/drc_zone_index.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/drc_zone_index)
 set_tests_properties(drc_zone_index PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration" TIMEOUT 1800)  # 9 minutes under asan
-add_test(NAME global_route COMMAND ${PROJECT_SOURCE_DIR}/tests/integration/global_route.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/global_route)
+add_test(NAME global_route COMMAND bash ${PROJECT_SOURCE_DIR}/tests/integration/global_route.sh $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/global_route)
 set_tests_properties(global_route PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;route" TIMEOUT 1800)
 add_test(NAME record_replay COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/record_replay.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/replay)
 set_tests_properties(record_replay PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration" TIMEOUT 600)
@@ -139,6 +139,6 @@ add_test(NAME session_cli COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integratio
 set_tests_properties(session_cli PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;session" TIMEOUT 600)
 # The session daemon (doc 19 §10): socket permissions, reuse by fingerprint, diff, undo, bad requests, shutdown.
 add_test(NAME daemon_cli COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/daemon_cli.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/daemon_cli)
-set_tests_properties(daemon_cli PROPERTIES LABELS "integration;session" TIMEOUT 600)
+set_tests_properties(daemon_cli PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;session" TIMEOUT 600)
 add_test(NAME live_status COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/live_status.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/live_status)
 set_tests_properties(live_status PROPERTIES LABELS "integration" TIMEOUT 120)

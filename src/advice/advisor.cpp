@@ -24,6 +24,7 @@
 #include <chrono>
 #include <cstring>
 #include <stdexcept>
+#include <thread>
 
 namespace tmk::advice {
 
@@ -73,18 +74,32 @@ ProcessResult run_process(const std::string& command, const std::string& input, 
   si.hStdError = err_w;
   PROCESS_INFORMATION pi{};
   std::string cmd = "cmd.exe /c " + command;
-  if (!::CreateProcessA(nullptr, cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
-    close_h(in_r), close_h(in_w), close_h(out_r), close_h(out_w), close_h(err_r), close_h(err_w);
+  HANDLE job = ::CreateJobObjectA(nullptr, nullptr);
+  if (job) {
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+    jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    ::SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof jeli);
+  }
+  if (!::CreateProcessA(nullptr, cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr, nullptr, &si, &pi)) {
+    close_h(job), close_h(in_r), close_h(in_w), close_h(out_r), close_h(out_w), close_h(err_r), close_h(err_w);
     r.err = "CreateProcess failed";
     return r;
   }
+  if (job) ::AssignProcessToJobObject(job, pi.hProcess);
+  ::ResumeThread(pi.hThread);
   r.started = true;
   close_h(in_r), close_h(out_w), close_h(err_w);
-  if (!input.empty()) {
-    DWORD written = 0;
-    ::WriteFile(in_w, input.data(), static_cast<DWORD>(input.size()), &written, nullptr);
-  }
-  close_h(in_w);
+  std::thread writer([&input, h = in_w]() {
+    std::size_t off = 0;
+    while (off < input.size()) {
+      DWORD written = 0;
+      const DWORD chunk = static_cast<DWORD>(std::min<std::size_t>(input.size() - off, 16384));
+      if (!::WriteFile(h, input.data() + off, chunk, &written, nullptr) || written == 0) break;
+      off += written;
+    }
+    ::CloseHandle(h);
+  });
+  in_w = nullptr;
   auto drain = [](HANDLE h, std::string& dst, std::size_t cap, bool* trunc) {
     char buf[16384];
     DWORD avail = 0, got = 0;
@@ -102,16 +117,22 @@ ProcessResult run_process(const std::string& command, const std::string& input, 
     if (wr == WAIT_OBJECT_0) break;
     if (since(t0) > timeout_s) {
       r.timed_out = true;
-      ::TerminateProcess(pi.hProcess, 1);
+      if (job) {
+        ::TerminateJobObject(job, 1);
+        close_h(job);
+      } else {
+        ::TerminateProcess(pi.hProcess, 1);
+      }
       ::WaitForSingleObject(pi.hProcess, 1000);
       break;
     }
   }
+  if (writer.joinable()) writer.join();
   drain(out_r, r.out, max_out, &r.out_truncated);
   drain(err_r, r.err, max_err, nullptr);
   DWORD code = 0;
   if (::GetExitCodeProcess(pi.hProcess, &code)) r.exit_code = static_cast<int>(code);
-  close_h(out_r), close_h(err_r), close_h(pi.hThread), close_h(pi.hProcess);
+  close_h(job), close_h(out_r), close_h(err_r), close_h(pi.hThread), close_h(pi.hProcess);
   r.seconds = since(t0);
   return r;
 #else

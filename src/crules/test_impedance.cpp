@@ -63,7 +63,7 @@ TEST_CASE("microstrip: Hammerstad & Jensen against textbook, KiCad and IPC-2141A
   }
 }
 
-TEST_CASE("microstrip: 50 ohm on 1.6 mm FR-4 is about 3 mm wide (doc 15 §5.3)", "[impedance]") {
+TEST_CASE("microstrip: 50 ohm on 1.6 mm FR-4 is about 3 mm wide (doc 15 s5.3)", "[impedance]") {
   // Doc 15 §5.3 / KiCad calculator: 50 ohm microstrip on 1.6 mm FR-4 (er 4.5, 35 um) is 2.9-3.0 mm wide.
   const auto sv = imp::solve_monotone([](Coord w) { return imp::microstrip(w, mm(1.6), um(35), 4.5).z0; }, 50.0, mm(0.1), mm(10), true);
   REQUIRE(sv.ok);

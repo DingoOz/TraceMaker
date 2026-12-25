@@ -347,6 +347,50 @@ TEST_CASE("stuck report: names what failed, where, and why; redaction hides the 
 }
 
 TEST_CASE("advisor: a process is run with a time limit; whatever it does, the answer is checked", "[advice]") {
+#if defined(_WIN32)
+  auto r = advice::run_process("findstr \"^\"", "hello\n", 5);
+  CHECK(r.started);
+  CHECK(r.exit_code == 0);
+  CHECK(r.out.find("hello") != std::string::npos);
+  r = advice::run_process("echo oops>&2 & exit /b 3", "", 5);
+  CHECK(r.exit_code == 3);
+  CHECK(r.err.find("oops") != std::string::npos);
+  // It never reads its input: writing a lot must neither block nor kill us.
+  r = advice::run_process("exit /b 0", std::string(1 << 20, 'x'), 5);
+  CHECK(r.exit_code == 0);
+  CHECK_FALSE(r.timed_out);
+  // Too slow: the whole process tree is killed.
+  r = advice::run_process("ping -n 30 127.0.0.1 >nul", "", 0.3);
+  CHECK(r.timed_out);
+  CHECK(r.seconds < 5);
+  // More output than the limit: truncated and flagged, and the child is not left blocked on a full pipe.
+  r = advice::run_process("for /L %i in (1,1,200) do @echo 01234567890123456789", "", 10, 1000);
+  CHECK(r.out.size() == 1000);
+  CHECK(r.out_truncated);
+  CHECK(r.exit_code == 0);
+  r = advice::run_process("exit /b 127", "", 5);
+  CHECK(r.exit_code == 127);
+
+  const json report = {{"tracemaker_stuck_report", 1}};
+  advice::AliasMap none;
+  auto ask = [&](const std::string& cmd) { return advice::consult_advisor({cmd, 5}, report, none, "answer"); };
+  auto ok = ask(R"(echo {"version": 1, "first_nets": ["NET_A"]})");
+  CHECK(ok.ok);
+  CHECK(ok.advice.first_nets.at(0) == "NET_A");
+  CHECK(ok.summary["program"] == "echo");  // only the program name is kept, never the command line
+  CHECK(ok.summary["ok"] == true);
+  CHECK_FALSE(ask("exit /b 2").ok);
+  CHECK(ask("exit /b 2").error.find("status 2") != std::string::npos);
+  CHECK(ask("echo not json").error.find("refused") != std::string::npos);
+  CHECK(ask(R"(echo {"version": 1, "rm_rf": true})").error.find("unknown key") != std::string::npos);
+  CHECK(ask("no_such_program_anywhere 2>nul").error.find("status 9009") != std::string::npos);
+  const auto slow = advice::consult_advisor({"ping -n 30 127.0.0.1 >nul", 0.3}, report, none, "answer");
+  CHECK_FALSE(slow.ok);
+  CHECK(slow.error.find("did not answer") != std::string::npos);
+  // The advisor's command line may hold a key: it is not echoed anywhere.
+  const auto secret = advice::consult_advisor({R"(echo {"version": 1} & rem sk-secret-key)", 5}, report, none, "answer");
+  CHECK(secret.summary.dump().find("sk-secret-key") == std::string::npos);
+#else
   auto r = advice::run_process("cat", "hello", 5);
   CHECK(r.started);
   CHECK(r.exit_code == 0);
@@ -396,4 +440,5 @@ TEST_CASE("advisor: a process is run with a time limit; whatever it does, the an
   // The advisor's command line may hold a key: it is not echoed anywhere.
   const auto secret = advice::consult_advisor({"cat >/dev/null; echo '{\"version\": 1}' #sk-secret-key", 5}, report, none, "answer");
   CHECK(secret.summary.dump().find("sk-secret-key") == std::string::npos);
+#endif
 }
