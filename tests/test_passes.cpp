@@ -755,7 +755,7 @@ TEST_CASE("D202: silk tidy moves a reference off a pad, keeps a clear one, and c
   const fs::path dir = fs::temp_directory_path() / ("tmk_silk_" + std::to_string(tmk::platform::current_pid()));
   fs::create_directories(dir);
   const fs::path pcb = dir / "b.kicad_pcb";
-  std::ofstream(pcb) << text;
+  std::ofstream(pcb, std::ios::binary) << text;
   auto lb = io::read_board_file(pcb.string());
   fs::remove_all(dir);
   const auto r = passes::tidy_references(lb);
@@ -776,7 +776,7 @@ TEST_CASE("D202: silk tidy moves a reference off a pad, keeps a clear one, and c
   // Deterministic.
   auto lb2 = io::read_board_file([&] {
     fs::create_directories(dir);
-    std::ofstream(pcb) << text;
+    std::ofstream(pcb, std::ios::binary) << text;
     return pcb.string();
   }());
   fs::remove_all(dir);

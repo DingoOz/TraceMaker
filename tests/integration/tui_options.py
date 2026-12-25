@@ -11,7 +11,6 @@ from the screen is that same run, and that bad files and a missing terminal are 
 """
 import os
 import pathlib
-import pty
 import select
 import subprocess
 import sys
@@ -127,48 +126,51 @@ def main():
         r = run("route", board, "-o", work / "bad.kicad_pcb", "--config", bad)
         check(r.returncode != 0 and needle in r.stderr, f"options file {text!r}: exit {r.returncode}, stderr {r.stderr!r}")
 
-    # 6. No terminal: a message, not a hang.
-    r = run("tui", board, stdin=subprocess.DEVNULL, start_new_session=True)
-    check(r.returncode == 1 and "needs a terminal" in r.stderr, f"without a terminal: exit {r.returncode}, {r.stderr!r}")
+    if sys.platform != "win32":
+        import pty
 
-    # 7. A real terminal: arrow keys, the filter and `p`. The screen goes to the terminal, the command to stdout.
-    master, slave = pty.openpty()
+        # 6. No terminal: a message, not a hang.
+        r = run("tui", board, stdin=subprocess.DEVNULL, start_new_session=True)
+        check(r.returncode == 1 and "needs a terminal" in r.stderr, f"without a terminal: exit {r.returncode}, {r.stderr!r}")
 
-    def own_terminal():
-        os.setsid()
-        import fcntl
-        import termios
-        fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+        # 7. A real terminal: arrow keys, the filter and `p`. The screen goes to the terminal, the command to stdout.
+        master, slave = pty.openpty()
 
-    p = subprocess.Popen([tm, "tui", str(board), "-o", "o.kicad_pcb"], stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         preexec_fn=own_terminal, text=True)
-    os.close(slave)
-    screen = b""
+        def own_terminal():
+            os.setsid()
+            import fcntl
+            import termios
+            fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
 
-    def drain(seconds):
-        nonlocal screen
-        end = time.time() + seconds
-        while time.time() < end:
-            if select.select([master], [], [], 0.05)[0]:
-                try:
-                    screen += os.read(master, 65536)
-                except OSError:
-                    return
+        p = subprocess.Popen([tm, "tui", str(board), "-o", "o.kicad_pcb"], stdin=slave, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             preexec_fn=own_terminal, text=True)
+        os.close(slave)
+        screen = b""
 
-    drain(1.0)
-    for keys in (b"/soft-zones\r", b" ", b"\x1b", b"\x1b[B", b"\x1b[A", b"p"):
-        os.write(master, keys)
-        drain(0.4)
-    try:
-        out, _ = p.communicate(timeout=20)
-    except subprocess.TimeoutExpired:
-        p.kill()
-        out, _ = p.communicate()
-        failures.append("the screen did not end on `p`")
-    os.close(master)
-    check(out.strip() == f"tracemaker route {board} --output o.kicad_pcb --soft-zones", f"terminal session printed {out!r}")
-    check(b"tracemaker route options" in screen and b"--soft-zones" in screen and b"\x1b[?1049l" in screen,
-          "the terminal did not show the screen or was not restored")
+        def drain(seconds):
+            nonlocal screen
+            end = time.time() + seconds
+            while time.time() < end:
+                if select.select([master], [], [], 0.05)[0]:
+                    try:
+                        screen += os.read(master, 65536)
+                    except OSError:
+                        return
+
+        drain(1.0)
+        for keys in (b"/soft-zones\r", b" ", b"\x1b", b"\x1b[B", b"\x1b[A", b"p"):
+            os.write(master, keys)
+            drain(0.4)
+        try:
+            out, _ = p.communicate(timeout=20)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out, _ = p.communicate()
+            failures.append("the screen did not end on `p`")
+        os.close(master)
+        check(out.strip() == f"tracemaker route {board} --output o.kicad_pcb --soft-zones", f"terminal session printed {out!r}")
+        check(b"tracemaker route options" in screen and b"--soft-zones" in screen and b"\x1b[?1049l" in screen,
+              "the terminal did not show the screen or was not restored")
 
     for f in failures:
         print("FAIL:", f)

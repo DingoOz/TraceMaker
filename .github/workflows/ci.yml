@@ -89,6 +89,8 @@ jobs:
             mingw-w64-ucrt-x86_64-sqlite3
             mingw-w64-ucrt-x86_64-zstd
             mingw-w64-ucrt-x86_64-catch
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-yaml
             git
 
       - uses: actions/checkout@v4

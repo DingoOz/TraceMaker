@@ -117,14 +117,31 @@ json.dump({{"version": 1, "first_nets": [rep['unrouted'][0]['net']]}}, sys.stdou
 
     # 4. A broken advisor changes nothing: output written, exit code as without it, the reason in the summary.
     base_p, base_out, base_j = route("noadvisor", *stuck)
-    for label, cmd, needle in [("fail", "exit 3", "status 3"), ("rubbish", "echo hello", "refused"), ("unknown", "echo '{\"version\":1,\"x\":1}'", "unknown key"),
-                               ("names", "echo '{\"version\":1,\"first_nets\":[\"NOPE\"]}'", "no net named"), ("missing", "no_such_advisor_xyz 2>/dev/null", "status 127")]:
+    if sys.platform == "win32":
+        broken_cases = [
+            ("fail", "exit /b 3", "status 3"),
+            ("rubbish", "echo hello", "refused"),
+            ("unknown", 'echo {"version":1,"x":1}', "unknown key"),
+            ("names", 'echo {"version":1,"first_nets":["NOPE"]}', "no net named"),
+            ("missing", "no_such_advisor_xyz 2>nul", "status 9009"),
+        ]
+        slow_cmd = "ping -n 20 127.0.0.1 >nul"
+    else:
+        broken_cases = [
+            ("fail", "exit 3", "status 3"),
+            ("rubbish", "echo hello", "refused"),
+            ("unknown", "echo '{\"version\":1,\"x\":1}'", "unknown key"),
+            ("names", "echo '{\"version\":1,\"first_nets\":[\"NOPE\"]}'", "no net named"),
+            ("missing", "no_such_advisor_xyz 2>/dev/null", "status 127"),
+        ]
+        slow_cmd = "sleep 20"
+    for label, cmd, needle in broken_cases:
         p, out, j = route("adv_" + label, *stuck, "--advisor", cmd)
         check(p.returncode == base_p.returncode, f"{label}: exit code {p.returncode} differs from the run without an advisor ({base_p.returncode})")
         check(sha(out) == sha(base_out), f"{label}: the output differs from the run without an advisor")
         err = j["advice"]["advisor"]["rounds"][0].get("error", "")
         check(needle in err, f"{label}: the summary should say '{needle}', got '{err}'")
-    p, out, j = route("adv_slow", *stuck, "--advisor", "sleep 20", "--advisor-timeout", "0.5")
+    p, out, j = route("adv_slow", *stuck, "--advisor", slow_cmd, "--advisor-timeout", "0.5")
     check(sha(out) == sha(base_out) and "did not answer" in j["advice"]["advisor"]["rounds"][0].get("error", ""), "a slow advisor should be a warning only")
 
     # 5. The saved advice repeats a run, at any thread count.

@@ -100,7 +100,7 @@ bool Job::has(const std::string& spelling) const {
 
 std::string Job::path(const std::string& p) const {
   if (p.empty() || fs::path(p).is_absolute() || cwd.empty()) return p;
-  return (fs::path(cwd) / p).lexically_normal().string();
+  return (fs::path(cwd) / p).lexically_normal().generic_string();
 }
 
 std::string Job::board() const {
@@ -229,7 +229,7 @@ std::vector<Advice> advise(const Job& j) {
     if (output.empty()) return std::string();
     const fs::path p(output);
     std::string stem = p.stem().string();
-    return (p.parent_path() / (stem + (stem.size() > 5 && stem.substr(stem.size() - 5) == "-next" ? "2" : "-next") + p.extension().string())).string();
+    return (p.parent_path() / (stem + (stem.size() > 5 && stem.substr(stem.size() - 5) == "-next" ? "2" : "-next") + p.extension().string())).generic_string();
   };
 
   if (j.state == "gone") {
