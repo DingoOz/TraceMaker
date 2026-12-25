@@ -97,10 +97,14 @@ $(function(){initNavTree('structtmk_1_1crules_1_1OverrideEntry.html','','structt
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:ab93e584380a3139a560f42d323489a5b" id="r_ab93e584380a3139a560f42d323489a5b"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab93e584380a3139a560f42d323489a5b">Kind</a> : std::uint8_t { <a class="el" href="#ab93e584380a3139a560f42d323489a5babcfaccebf745acfd5e75351095a5394a">Disable</a>
+<tr class="memitem:ab93e584380a3139a560f42d323489a5b" id="r_ab93e584380a3139a560f42d323489a5b"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab93e584380a3139a560f42d323489a5b">Kind</a> : std::uint8_t { <br />
+&#160;&#160;<a class="el" href="#ab93e584380a3139a560f42d323489a5babcfaccebf745acfd5e75351095a5394a">Disable</a>
 , <a class="el" href="#ab93e584380a3139a560f42d323489a5bad530f9d1b94f864f2238775b0e19e48c">Assert</a>
 , <a class="el" href="#ab93e584380a3139a560f42d323489a5ba3682d1665cf331373000c20680732d3a">Deny</a>
 , <a class="el" href="#ab93e584380a3139a560f42d323489a5ba5d5b78699e57104f2fa03bbdf7b9197b">Set</a>
+, <br />
+&#160;&#160;<a class="el" href="#ab93e584380a3139a560f42d323489a5ba0b172674284d79079624051d2ae11581">Bind</a>
+<br />
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -116,12 +120,16 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a67c73bf98fc9b28d7c7c017167d6b447"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set: parameter name.  <br /></td></tr>
 <tr class="memitem:a2a32da682a9d6156295994297b042177" id="r_a2a32da682a9d6156295994297b042177"><td class="memItemLeft" align="right" valign="top">nlohmann::ordered_json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a32da682a9d6156295994297b042177">value</a></td></tr>
 <tr class="memdesc:a2a32da682a9d6156295994297b042177"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set: new value.  <br /></td></tr>
+<tr class="memitem:a76857f7f6d7d0c9490bf958b26c9af02" id="r_a76857f7f6d7d0c9490bf958b26c9af02"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76857f7f6d7d0c9490bf958b26c9af02">bind_ref</a></td></tr>
+<tr class="memdesc:a76857f7f6d7d0c9490bf958b26c9af02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind: target IC footprint reference.  <br /></td></tr>
+<tr class="memitem:a145bcdd63b40bf89f9752add1f39f299" id="r_a145bcdd63b40bf89f9752add1f39f299"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a145bcdd63b40bf89f9752add1f39f299">bind_pad</a></td></tr>
+<tr class="memdesc:a145bcdd63b40bf89f9752add1f39f299"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind: optional target pad number (empty = nearest supply pin).  <br /></td></tr>
 <tr class="memitem:a2609dcce5eedaadf99ed3b593061bb52" id="r_a2609dcce5eedaadf99ed3b593061bb52"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2609dcce5eedaadf99ed3b593061bb52">text</a></td></tr>
 <tr class="memdesc:a2609dcce5eedaadf99ed3b593061bb52"><td class="mdescLeft">&#160;</td><td class="mdescRight">the entry as the report shows it, e.g. "disable XTAL-04\@Y1"  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00031">31</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00032">32</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 </div><a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Member Enumeration Documentation</h2>
 <a id="ab93e584380a3139a560f42d323489a5b" name="ab93e584380a3139a560f42d323489a5b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab93e584380a3139a560f42d323489a5b">&#9670;&#160;</a></span>Kind</h2>
@@ -147,13 +155,50 @@ Public Attributes</h2></td></tr>
 <tr><td class="fieldname"><a id="ab93e584380a3139a560f42d323489a5bad530f9d1b94f864f2238775b0e19e48c" name="ab93e584380a3139a560f42d323489a5bad530f9d1b94f864f2238775b0e19e48c"></a>Assert&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ab93e584380a3139a560f42d323489a5ba3682d1665cf331373000c20680732d3a" name="ab93e584380a3139a560f42d323489a5ba3682d1665cf331373000c20680732d3a"></a>Deny&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ab93e584380a3139a560f42d323489a5ba5d5b78699e57104f2fa03bbdf7b9197b" name="ab93e584380a3139a560f42d323489a5ba5d5b78699e57104f2fa03bbdf7b9197b"></a>Set&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ab93e584380a3139a560f42d323489a5ba0b172674284d79079624051d2ae11581" name="ab93e584380a3139a560f42d323489a5ba0b172674284d79079624051d2ae11581"></a>Bind&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00032">32</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00033">33</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a145bcdd63b40bf89f9752add1f39f299" name="a145bcdd63b40bf89f9752add1f39f299"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a145bcdd63b40bf89f9752add1f39f299">&#9670;&#160;</a></span>bind_pad</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::crules::OverrideEntry::bind_pad</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Bind: optional target pad number (empty = nearest supply pin). </p>
+
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00041">41</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a76857f7f6d7d0c9490bf958b26c9af02" name="a76857f7f6d7d0c9490bf958b26c9af02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76857f7f6d7d0c9490bf958b26c9af02">&#9670;&#160;</a></span>bind_ref</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::crules::OverrideEntry::bind_ref</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Bind: target IC footprint reference. </p>
+
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00040">40</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a89a736dc5bedd3ac18db6467634ca52e" name="a89a736dc5bedd3ac18db6467634ca52e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a89a736dc5bedd3ac18db6467634ca52e">&#9670;&#160;</a></span>category</h2>
 
@@ -168,7 +213,7 @@ Public Attributes</h2></td></tr>
 
 <p>the category id (for rule entries: the rule's category) </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00035">35</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00036">36</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -184,7 +229,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00033">33</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00034">34</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -202,7 +247,7 @@ Public Attributes</h2></td></tr>
 
 <p>Set: parameter name. </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00037">37</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00038">38</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -220,7 +265,7 @@ Public Attributes</h2></td></tr>
 
 <p>anchor reference; empty = every instance (Disable, Set) </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00036">36</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00037">37</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -238,7 +283,7 @@ Public Attributes</h2></td></tr>
 
 <p>Disable (one rule) and Set: the rule id. </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00034">34</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00035">35</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -256,7 +301,7 @@ Public Attributes</h2></td></tr>
 
 <p>the entry as the report shows it, e.g. "disable XTAL-04\@Y1" </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00039">39</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00042">42</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>
@@ -274,7 +319,7 @@ Public Attributes</h2></td></tr>
 
 <p>Set: new value. </p>
 
-<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00038">38</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="overrides_8hpp_source.html#l00039">39</a> of file <a class="el" href="overrides_8hpp_source.html">overrides.hpp</a>.</p>
 
 </div>
 </div>

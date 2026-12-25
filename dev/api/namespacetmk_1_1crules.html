@@ -136,8 +136,9 @@ Classes</h2></td></tr>
 <tr class="memitem:OverrideEntry" id="r_OverrideEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1OverrideEntry.html">OverrideEntry</a></td></tr>
 <tr class="memitem:Overrides" id="r_Overrides"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1Overrides.html">Overrides</a></td></tr>
 <tr class="memitem:BoardIndex" id="r_BoardIndex"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1crules_1_1BoardIndex.html">BoardIndex</a></td></tr>
+<tr class="memitem:DecapBind" id="r_DecapBind"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D25 (doc 04 §2): a two-pad capacitor (C*) between a supply net and a ground net is tied to the nearest pad, in the input placement, of an IC (U*, IC*) on the same supply; ties keep the lowest pad index.  <a href="structtmk_1_1crules_1_1DecapBind.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DecapTie" id="r_DecapTie"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D25 (doc 04 §2): a two-pad capacitor (C*) between a supply net and a ground net is tied to the nearest pad, in the input placement, of an IC (U*, IC*) on the same supply; ties keep the lowest pad index.  <a href="structtmk_1_1crules_1_1DecapTie.html#details">More...</a><br /></td></tr>
 <tr class="memitem:Point" id="r_Point"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1Point.html">Point</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
@@ -243,9 +244,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3ddddbd510131b893679a8cdb1d9af2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a JSON file; a .yaml/.yml file is refused with the conversion command.  <br /></td></tr>
 <tr class="memitem:addaf9057ffbe4293a45b936787776234" id="r_addaf9057ffbe4293a45b936787776234"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addaf9057ffbe4293a45b936787776234">check_override_refs</a> (const <a class="el" href="structtmk_1_1crules_1_1Overrides.html">Overrides</a> &amp;ov, const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b)</td></tr>
 <tr class="memdesc:addaf9057ffbe4293a45b936787776234"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every reference must name a footprint of the board (throws otherwise, listing the unknown ones).  <br /></td></tr>
-<tr class="memitem:a3c5ea1b16bd4a85d49cf0d6ce4e1618b" id="r_a3c5ea1b16bd4a85d49cf0d6ce4e1618b"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c5ea1b16bd4a85d49cf0d6ce4e1618b">decap_ties</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::function&lt; bool(int)&gt; &amp;usable, bool generalised)</td></tr>
-<tr class="memitem:ae03d3a6ce33a00cd6d6727675ebb2e05" id="r_ae03d3a6ce33a00cd6d6727675ebb2e05"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae03d3a6ce33a00cd6d6727675ebb2e05">spread_unplaced_decaps</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt; &amp;ties, const std::function&lt; bool(int)&gt; &amp;usable, const std::function&lt; bool(int)&gt; &amp;unplaced)</td></tr>
-<tr class="memdesc:ae03d3a6ce33a00cd6d6727675ebb2e05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D171 (issue #55, doc 04 §2): re-tie the capacitors whose input position carries no intent (<span class="tt">unplaced(cap_fp)</span>: a pile from a schematic import, or parts dropped beside the board) to the IC (U*, IC*) supply pads of their net, spread instead of nearest.  <br /></td></tr>
+<tr class="memitem:a57dd221455f9fdc682f79bde1599a52a" id="r_a57dd221455f9fdc682f79bde1599a52a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57dd221455f9fdc682f79bde1599a52a">decap_ties</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::function&lt; bool(int)&gt; &amp;usable, bool generalised, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
+<tr class="memitem:a96a3167156706f0a8dd80e6f48f4f626" id="r_a96a3167156706f0a8dd80e6f48f4f626"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96a3167156706f0a8dd80e6f48f4f626">spread_unplaced_decaps</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt; &amp;ties, const std::function&lt; bool(int)&gt; &amp;usable, const std::function&lt; bool(int)&gt; &amp;unplaced, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
+<tr class="memdesc:a96a3167156706f0a8dd80e6f48f4f626"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D171 (issue #55, doc 04 §2): re-tie the capacitors whose input position carries no intent (<span class="tt">unplaced(cap_fp)</span>: a pile from a schematic import, or parts dropped beside the board) to the IC (U*, IC*) supply pads of their net, spread instead of nearest.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -564,8 +565,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a3c5ea1b16bd4a85d49cf0d6ce4e1618b" name="a3c5ea1b16bd4a85d49cf0d6ce4e1618b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3c5ea1b16bd4a85d49cf0d6ce4e1618b">&#9670;&#160;</a></span>decap_ties()</h2>
+<a id="a57dd221455f9fdc682f79bde1599a52a" name="a57dd221455f9fdc682f79bde1599a52a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57dd221455f9fdc682f79bde1599a52a">&#9670;&#160;</a></span>decap_ties()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -583,7 +584,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>generalised</em></span>&#160;)</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>generalised</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>binds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1319,8 +1325,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="ae03d3a6ce33a00cd6d6727675ebb2e05" name="ae03d3a6ce33a00cd6d6727675ebb2e05"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae03d3a6ce33a00cd6d6727675ebb2e05">&#9670;&#160;</a></span>spread_unplaced_decaps()</h2>
+<a id="a96a3167156706f0a8dd80e6f48f4f626" name="a96a3167156706f0a8dd80e6f48f4f626"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96a3167156706f0a8dd80e6f48f4f626">&#9670;&#160;</a></span>spread_unplaced_decaps()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1343,7 +1349,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const std::function&lt; bool(int)&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>unplaced</em></span>&#160;)</td>
+          <td class="paramtype">const std::function&lt; bool(int)&gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>unplaced</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>binds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

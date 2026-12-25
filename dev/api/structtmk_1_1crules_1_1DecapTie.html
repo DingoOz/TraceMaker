@@ -93,9 +93,6 @@ $(function(){initNavTree('structtmk_1_1crules_1_1DecapTie.html','','structtmk_1_
 </div><!--header-->
 <div class="contents">
 
-<p>Decision D25 (doc 04 §2): a two-pad capacitor (C*) between a supply net and a ground net is tied to the nearest pad, in the input placement, of an IC (U*, IC*) on the same supply; ties keep the lowest pad index.  
- <a href="#details">More...</a></p>
-
 <p><code>#include &lt;<a class="el" href="topology_8hpp_source.html">crules/topology.hpp</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
@@ -107,10 +104,8 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a49c3fb6ab9c4f0b6f49b6feae303a0b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">the IC pad it is tied to  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Decision D25 (doc 04 §2): a two-pad capacitor (C*) between a supply net and a ground net is tied to the nearest pad, in the input placement, of an IC (U*, IC*) on the same supply; ties keep the lowest pad index. </p>
-<p><span class="tt">usable(fp)</span> filters footprints (the placer passes "has a part"). With <span class="tt">generalised</span> (doc 15 ic_decoupling), the supply may also be an analog supply/reference name (VREF, AREF, VCAP, ...) or a net that reaches an IC pad whose pin name is a supply pin, and the ground may be a net reaching an IC ground pin by name. </p>
-
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00059">59</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<div class="textblock">
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00066">66</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="add1960779f8ce83d873039d7ed3b5960" name="add1960779f8ce83d873039d7ed3b5960"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#add1960779f8ce83d873039d7ed3b5960">&#9670;&#160;</a></span>cap_fp</h2>
@@ -124,7 +119,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00060">60</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00067">67</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
 
 </div>
 </div>
@@ -142,7 +137,7 @@ Public Attributes</h2></td></tr>
 
 <p>the capacitor's supply pad </p>
 
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00061">61</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00068">68</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
 
 </div>
 </div>
@@ -160,7 +155,7 @@ Public Attributes</h2></td></tr>
 
 <p>the IC pad it is tied to </p>
 
-<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00062">62</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="topology_8hpp_source.html#l00069">69</a> of file <a class="el" href="topology_8hpp_source.html">topology.hpp</a>.</p>
 
 </div>
 </div>

@@ -670,6 +670,8 @@
       
         
       
+        
+      
     
     
     
@@ -816,6 +818,41 @@
     
   
     Use the GPUs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/global-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the global planner
   
 
     
@@ -4774,8 +4811,8 @@ them (KiCad 8+ generates teardrops itself; TraceMaker leaves them to KiCad by de
 <td><code>route_portfolio</code></td>
 </tr>
 <tr>
-<td>Global routing (CPU): tile graph (8 pitches), cut-based edge capacities, via capacity per tile, net-shared edges, integer costs, negotiated congestion; corridors (<code>--global</code>, <code>--global-confine</code>) and congestion map (<code>--global-congestion</code>)</td>
-<td>Built, off by default: measured three times on hard boards, corridors cost completion and the map is neutral (§13, §16, §19). No GPU version: routing the tile graph takes 0.02–0.5 s</td>
+<td>Global routing (CPU): tile graph (8 pitches), cut-based edge capacities, via capacity per tile, net-shared edges, integer costs, negotiated congestion; selectable via <code>--router-mode=global\|global-confine\|global-congestion</code> (legacy <code>--global</code>, <code>--global-confine</code>, <code>--global-congestion</code>) with <code>global_plan</code> telemetry</td>
+<td>Built, off by default (<code>--router-mode=astar</code>): measured on hard boards and <code>quick</code>, corridors cost completion and the map is neutral (§13, §16, §19). No GPU version: routing the tile graph takes 0.02–0.5 s</td>
 <td><code>route/global_router.cpp</code></td>
 </tr>
 <tr>

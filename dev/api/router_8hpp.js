@@ -9,6 +9,7 @@ var router_8hpp =
     [ "tmk::route::WorkCounts", "structtmk_1_1route_1_1WorkCounts.html", "structtmk_1_1route_1_1WorkCounts" ],
     [ "tmk::route::WorkProfile", "structtmk_1_1route_1_1WorkProfile.html", "structtmk_1_1route_1_1WorkProfile" ],
     [ "tmk::route::RouteResult", "structtmk_1_1route_1_1RouteResult.html", "structtmk_1_1route_1_1RouteResult" ],
+    [ "tmk::route::RouteResult::GlobalStats", "structtmk_1_1route_1_1RouteResult_1_1GlobalStats.html", "structtmk_1_1route_1_1RouteResult_1_1GlobalStats" ],
     [ "tmk::route::RouteResult::Unrouted", "structtmk_1_1route_1_1RouteResult_1_1Unrouted.html", "structtmk_1_1route_1_1RouteResult_1_1Unrouted" ],
     [ "tmk::route::PortfolioResult", "structtmk_1_1route_1_1PortfolioResult.html", "structtmk_1_1route_1_1PortfolioResult" ],
     [ "tmk::route::Router", "classtmk_1_1route_1_1Router.html", "classtmk_1_1route_1_1Router" ],

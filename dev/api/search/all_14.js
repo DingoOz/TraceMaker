@@ -40,8 +40,9 @@ var searchData=
   ['use_5fzone_5fclearance_5foverrides_37',['use_zone_clearance_overrides',['../classtmk_1_1drc_1_1RuleEngine.html#a3473da7b23b1069db07c8db9e9082257',1,'tmk::drc::RuleEngine']]],
   ['user_5fname_38',['user_name',['../structtmk_1_1model_1_1LayerDef.html#a37199c31c37135e760cc2548f1a03a84',1,'tmk::model::LayerDef']]],
   ['util_39',['util',['../structtmk_1_1route_1_1GlobalResult.html#ae568a7c4bdddf24aa8ea759a13028d68',1,'tmk::route::GlobalResult']]],
-  ['utilisation_40',['utilisation',['../structtmk_1_1place_1_1PlaceReport.html#a2dafd495c4b165a6de6bf39eaf87867a',1,'tmk::place::PlaceReport::utilisation'],['../namespacetmk_1_1place.html#a634264f154cf45669b6227063290e372',1,'tmk::place::utilisation()']]],
-  ['uuid_41',['uuid',['../structtmk_1_1gpu_1_1DeviceInfo.html#a6e1960c196d787d7ff66f1672843eb92',1,'tmk::gpu::DeviceInfo::uuid'],['../structtmk_1_1model_1_1Footprint.html#a5c03c164639b6229e23bca1fe396d049',1,'tmk::model::Footprint::uuid'],['../structtmk_1_1model_1_1Zone.html#a2fb778dfb5e92a17c5331bfc53f21e66',1,'tmk::model::Zone::uuid']]],
-  ['uvia_5fdiameter_42',['uvia_diameter',['../structtmk_1_1model_1_1NetClass.html#a65725f21f5f2955f431560ecc2d94922',1,'tmk::model::NetClass']]],
-  ['uvia_5fdrill_43',['uvia_drill',['../structtmk_1_1model_1_1NetClass.html#a4d3f9b6452e8fb6d7241b66d9fd3ecc1',1,'tmk::model::NetClass']]]
+  ['util_5fhist_40',['util_hist',['../structtmk_1_1route_1_1RouteResult_1_1GlobalStats.html#af70ef14615657181be8577763bbc84e3',1,'tmk::route::RouteResult::GlobalStats']]],
+  ['utilisation_41',['utilisation',['../structtmk_1_1place_1_1PlaceReport.html#a2dafd495c4b165a6de6bf39eaf87867a',1,'tmk::place::PlaceReport::utilisation'],['../namespacetmk_1_1place.html#a634264f154cf45669b6227063290e372',1,'tmk::place::utilisation()']]],
+  ['uuid_42',['uuid',['../structtmk_1_1gpu_1_1DeviceInfo.html#a6e1960c196d787d7ff66f1672843eb92',1,'tmk::gpu::DeviceInfo::uuid'],['../structtmk_1_1model_1_1Footprint.html#a5c03c164639b6229e23bca1fe396d049',1,'tmk::model::Footprint::uuid'],['../structtmk_1_1model_1_1Zone.html#a2fb778dfb5e92a17c5331bfc53f21e66',1,'tmk::model::Zone::uuid']]],
+  ['uvia_5fdiameter_43',['uvia_diameter',['../structtmk_1_1model_1_1NetClass.html#a65725f21f5f2955f431560ecc2d94922',1,'tmk::model::NetClass']]],
+  ['uvia_5fdrill_44',['uvia_drill',['../structtmk_1_1model_1_1NetClass.html#a4d3f9b6452e8fb6d7241b66d9fd3ecc1',1,'tmk::model::NetClass']]]
 ];

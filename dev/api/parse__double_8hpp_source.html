@@ -113,9 +113,9 @@ $(function(){initNavTree('parse__double_8hpp_source.html','',''); });
 <div class="foldopen" id="foldopen00019" data-start="{" data-end="}">
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno"><a class="line" href="namespacetmk_1_1detail.html">   19</a></span><span class="keyword">namespace </span><a class="code hl_namespace" href="namespacetmk_1_1detail.html">detail</a> {</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span> </div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">// strtod_l with the &quot;C&quot; locale, restricted to the grammar of std::from_chars(chars_format::general): strtod also</span></div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">// takes leading whitespace, &#39;+&#39; and hex, which from_chars does not. Correctly rounded on glibc and Apple&#39;s libc, so</span></div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// it gives the same double as from_chars; tests/test_units.cpp checks that wherever from_chars exists.</span></div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span><span class="comment">// strtod_l with the &quot;C&quot; locale (_strtod_l on Windows), restricted to the grammar of std::from_chars(chars_format::general):</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">// strtod also takes leading whitespace, &#39;+&#39; and hex, which from_chars does not. Correctly rounded on glibc and Apple&#39;s libc,</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">// so it gives the same double as from_chars; tests/test_units.cpp checks that wherever from_chars exists.</span></div>
 <div class="foldopen" id="foldopen00024" data-start="{" data-end="}">
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno"><a class="line" href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">   24</a></span><span class="keyword">inline</span> std::optional&lt;double&gt; <a class="code hl_function" href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">parse_double_strtod</a>(std::string_view s) {</div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  <span class="keywordflow">if</span> (s.empty()) <span class="keywordflow">return</span> std::nullopt;</div>
@@ -124,52 +124,60 @@ $(function(){initNavTree('parse__double_8hpp_source.html','',''); });
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  <span class="keyword">const</span> <span class="keywordtype">char</span> c = s[sign];</div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  <span class="keywordflow">if</span> (!((c &gt;= <span class="charliteral">&#39;0&#39;</span> &amp;&amp; c &lt;= <span class="charliteral">&#39;9&#39;</span>) || c == <span class="charliteral">&#39;.&#39;</span> || c == <span class="charliteral">&#39;i&#39;</span> || c == <span class="charliteral">&#39;I&#39;</span> || c == <span class="charliteral">&#39;n&#39;</span> || c == <span class="charliteral">&#39;N&#39;</span>)) <span class="keywordflow">return</span> std::nullopt;</div>
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="keywordflow">if</span> (c == <span class="charliteral">&#39;0&#39;</span> &amp;&amp; sign + 1 &lt; s.size() &amp;&amp; (s[sign + 1] == <span class="charliteral">&#39;x&#39;</span> || s[sign + 1] == <span class="charliteral">&#39;X&#39;</span>)) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keyword">static</span> <span class="keyword">const</span> locale_t c_locale = newlocale(LC_ALL_MASK, <span class="stringliteral">&quot;C&quot;</span>, locale_t{});</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <span class="keyword">const</span> std::string buf(s);  <span class="comment">// strtod needs a terminated string</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>  <span class="keywordtype">char</span>* end = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  errno = 0;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> v = strtod_l(buf.c_str(), &amp;end, c_locale);</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  <span class="keywordflow">if</span> (end != buf.c_str() + buf.size()) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="comment">// strtod also sets ERANGE for a subnormal result, which from_chars returns; only overflow and underflow to zero</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  <span class="comment">// are result_out_of_range there.</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  <span class="keywordflow">if</span> (errno == ERANGE &amp;&amp; (v == 0.0 || v == HUGE_VAL || v == -HUGE_VAL)) <span class="keywordflow">return</span> std::nullopt;</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keywordflow">return</span> v;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>}</div>
-</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#if !defined(__APPLE__)</span></div>
-<div class="foldopen" id="foldopen00044" data-start="{" data-end="}">
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno"><a class="line" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">   44</a></span><span class="keyword">inline</span> std::optional&lt;double&gt; <a class="code hl_function" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">parse_double_from_chars</a>(std::string_view s) {</div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="keywordtype">double</span> v = 0;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="keyword">const</span> <span class="keyword">auto</span> r = std::from_chars(s.data(), s.data() + s.size(), v);</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordflow">if</span> (r.ec != std::errc{} || r.ptr != s.data() + s.size()) <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="preprocessor">#if defined(_WIN32)</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <span class="keyword">static</span> <span class="keyword">const</span> _locale_t c_locale = _create_locale(LC_ALL, <span class="stringliteral">&quot;C&quot;</span>);</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  <span class="keyword">static</span> <span class="keyword">const</span> locale_t c_locale = newlocale(LC_ALL_MASK, <span class="stringliteral">&quot;C&quot;</span>, locale_t{});</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  <span class="keyword">const</span> std::string buf(s);  <span class="comment">// strtod needs a terminated string</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  <span class="keywordtype">char</span>* end = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  errno = 0;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#if defined(_WIN32)</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> v = _strtod_l(buf.c_str(), &amp;end, c_locale);</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> v = strtod_l(buf.c_str(), &amp;end, c_locale);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  <span class="keywordflow">if</span> (end != buf.c_str() + buf.size()) <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  <span class="comment">// strtod also sets ERANGE for a subnormal result, which from_chars returns; only overflow and underflow to zero</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="comment">// are result_out_of_range there.</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordflow">if</span> (errno == ERANGE &amp;&amp; (v == 0.0 || v == HUGE_VAL || v == -HUGE_VAL)) <span class="keywordflow">return</span> std::nullopt;</div>
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  <span class="keywordflow">return</span> v;</div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>}</div>
 </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>}  <span class="comment">// namespace detail</span></div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span> </div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="preprocessor">#if !defined(__APPLE__)</span></div>
+<div class="foldopen" id="foldopen00052" data-start="{" data-end="}">
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">   52</a></span><span class="keyword">inline</span> std::optional&lt;double&gt; <a class="code hl_function" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">parse_double_from_chars</a>(std::string_view s) {</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  <span class="keywordtype">double</span> v = 0;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  <span class="keyword">const</span> <span class="keyword">auto</span> r = std::from_chars(s.data(), s.data() + s.size(), v);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>  <span class="keywordflow">if</span> (r.ec != std::errc{} || r.ptr != s.data() + s.size()) <span class="keywordflow">return</span> std::nullopt;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  <span class="keywordflow">return</span> v;</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>}</div>
 </div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span> </div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">// Parses all of `s` as a decimal floating-point number, independent of the C locale; nullopt if it is not one</span></div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment">// or a character is left over. Apple&#39;s libc++ marks floating-point std::from_chars unavailable before macOS 26,</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">// so Apple platforms use the strtod_l path (D135).</span></div>
-<div class="foldopen" id="foldopen00057" data-start="{" data-end="}">
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno"><a class="line" href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">   57</a></span><span class="keyword">inline</span> std::optional&lt;double&gt; <a class="code hl_function" href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">parse_double</a>(std::string_view s) {</div>
-<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#if defined(__APPLE__)</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">detail::parse_double_strtod</a>(s);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#else</span></div>
-<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">detail::parse_double_from_chars</a>(s);</div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>}</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>}  <span class="comment">// namespace detail</span></div>
 </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>}  <span class="comment">// namespace tmk</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span><span class="comment">// Parses all of `s` as a decimal floating-point number, independent of the C locale; nullopt if it is not one</span></div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span><span class="comment">// or a character is left over. Apple&#39;s libc++ marks floating-point std::from_chars unavailable before macOS 26,</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">// so Apple platforms use the strtod_l path (D135).</span></div>
+<div class="foldopen" id="foldopen00065" data-start="{" data-end="}">
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno"><a class="line" href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">   65</a></span><span class="keyword">inline</span> std::optional&lt;double&gt; <a class="code hl_function" href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">parse_double</a>(std::string_view s) {</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">#if defined(__APPLE__)</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">detail::parse_double_strtod</a>(s);</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#else</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  <span class="keywordflow">return</span> <a class="code hl_function" href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">detail::parse_double_from_chars</a>(s);</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>}</div>
+</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span> </div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>}  <span class="comment">// namespace tmk</span></div>
 <div class="ttc" id="anamespacetmk_1_1detail_html"><div class="ttname"><a href="namespacetmk_1_1detail.html">tmk::detail</a></div><div class="ttdef"><b>Definition</b> <a href="#l00019">parse_double.hpp:19</a></div></div>
-<div class="ttc" id="anamespacetmk_1_1detail_html_a8dc82c1fd92626bc8f2f0a36627ad4bb"><div class="ttname"><a href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">tmk::detail::parse_double_strtod</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double_strtod(std::string_view s)</div><div class="ttdoc">strtod_l with the &quot;C&quot; locale, restricted to the grammar of std::from_chars(chars_format::general): st...</div><div class="ttdef"><b>Definition</b> <a href="#l00024">parse_double.hpp:24</a></div></div>
-<div class="ttc" id="anamespacetmk_1_1detail_html_a95d05a79e6b2588bcc2f935dc6e1c546"><div class="ttname"><a href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">tmk::detail::parse_double_from_chars</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double_from_chars(std::string_view s)</div><div class="ttdef"><b>Definition</b> <a href="#l00044">parse_double.hpp:44</a></div></div>
+<div class="ttc" id="anamespacetmk_1_1detail_html_a8dc82c1fd92626bc8f2f0a36627ad4bb"><div class="ttname"><a href="namespacetmk_1_1detail.html#a8dc82c1fd92626bc8f2f0a36627ad4bb">tmk::detail::parse_double_strtod</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double_strtod(std::string_view s)</div><div class="ttdoc">strtod_l with the &quot;C&quot; locale (_strtod_l on Windows), restricted to the grammar of std::from_chars(cha...</div><div class="ttdef"><b>Definition</b> <a href="#l00024">parse_double.hpp:24</a></div></div>
+<div class="ttc" id="anamespacetmk_1_1detail_html_a95d05a79e6b2588bcc2f935dc6e1c546"><div class="ttname"><a href="namespacetmk_1_1detail.html#a95d05a79e6b2588bcc2f935dc6e1c546">tmk::detail::parse_double_from_chars</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double_from_chars(std::string_view s)</div><div class="ttdef"><b>Definition</b> <a href="#l00052">parse_double.hpp:52</a></div></div>
 <div class="ttc" id="anamespacetmk_html"><div class="ttname"><a href="namespacetmk.html">tmk</a></div><div class="ttdef"><b>Definition</b> <a href="advice_8hpp_source.html#l00044">advice.hpp:44</a></div></div>
-<div class="ttc" id="anamespacetmk_html_a955e4b79c24ff1361f3e85a814bb550e"><div class="ttname"><a href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">tmk::parse_double</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double(std::string_view s)</div><div class="ttdoc">Parses all of s as a decimal floating-point number, independent of the C locale; nullopt if it is not...</div><div class="ttdef"><b>Definition</b> <a href="#l00057">parse_double.hpp:57</a></div></div>
+<div class="ttc" id="anamespacetmk_html_a955e4b79c24ff1361f3e85a814bb550e"><div class="ttname"><a href="namespacetmk.html#a955e4b79c24ff1361f3e85a814bb550e">tmk::parse_double</a></div><div class="ttdeci">std::optional&lt; double &gt; parse_double(std::string_view s)</div><div class="ttdoc">Parses all of s as a decimal floating-point number, independent of the C locale; nullopt if it is not...</div><div class="ttdef"><b>Definition</b> <a href="#l00065">parse_double.hpp:65</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -664,6 +664,8 @@
       
         
       
+        
+      
     
     
     
@@ -810,6 +812,41 @@
     
   
     Use the GPUs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/global-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the global planner
   
 
     
@@ -2303,7 +2340,7 @@ boards; <code>quick</code> and <code>mid</code> byte-identical with the options 
 <li><strong>Cheaper vias everywhere.</strong> They rescued 40 connections, a subset of the 78 that extra work alone rescues; srj20 at via cost 1.0 lost.</li>
 <li><strong>Moving vias after routing, on its own.</strong> The via's tracks block as much as the via. It remains possible inside item 1, where a via
   moves with its stub.</li>
-<li><em><em>Randomised search costs and weighted A<em>.</em></em> Measured before and lost (doc 16 §11; weighted A</em> 1.5: 4 % clean on srj20).</li>
+<li><strong>Randomised search costs and weighted A*.</strong> Measured before and lost (doc 16 §11; weighted A* 1.5: 4 % clean on srj20).</li>
 <li><strong>A fixed budget share for repair</strong> (<code>--polish</code>, stopping the strict pass at 70 %). It lost every time it was tried: the share is taken from
   connections that could use it. Repair is triggered by a proof instead.</li>
 <li><strong>Learned or LLM routers.</strong> PCBWorld's results and the vendors' self-reported numbers give no completion engine to adopt.</li>

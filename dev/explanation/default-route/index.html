@@ -670,6 +670,8 @@
       
         
       
+        
+      
     
     
     
@@ -816,6 +818,41 @@
     
   
     Use the GPUs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/global-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the global planner
   
 
     
@@ -2887,14 +2924,16 @@ being joined across a foreign pin to a farther one.</p>
 <p><strong>See it.</strong> <code>/connections</code> (47 here) and <code>/line_crossings</code> (38: how often the straight lines of the planned
 connections cross) in the JSON; the <code>ratsnest</code> events in the viewer.</p>
 <h2 id="7-the-global-plan">7. The global plan<a class="headerlink" href="#7-the-global-plan" title="Permanent link">&para;</a></h2>
-<p><strong>What.</strong> None, by default. The global router (coarse tiles, corridors, a congestion map) runs only with
-<code>--global</code> or <code>--global-congestion</code>. A default run goes straight from the connection plan to detailed search.</p>
-<p><strong>Why.</strong> Measured on the benchmark sets, the corridors did not route more than the portfolio without them, so
-the global router stays off.</p>
-<p><strong>Options.</strong> <code>--global</code>, <code>--cut-report</code>.</p>
+<p><strong>What.</strong> None, by default (<code>--router-mode=astar</code>). The 3-D tile-graph global planner (coarse tiles, corridors, a
+congestion map) runs only when selected via <code>--router-mode=global|global-confine|global-congestion</code> (or the legacy
+<code>--global</code> / <code>--global-congestion</code> flags). A default run goes straight from the connection plan to detailed search.</p>
+<p><strong>Why.</strong> Measured on the benchmark sets, the corridors lost completion and the congestion map was neutral against the
+detailed router alone, so the global planner stays off by default. See <a href="../../how-to/global-planner/">Use the global planner</a>.</p>
+<p><strong>Options.</strong> <code>--router-mode</code>, <code>--global</code>, <code>--global-confine</code>, <code>--global-congestion</code>, <code>--cut-report</code>.</p>
 <p><strong>Design.</strong> <a href="../../05-routing/">doc 05</a> §4, §13, §16, §19; <a href="../../decisions/D053/">D53</a>,
 <a href="../../decisions/D056/">D56</a>.</p>
-<p><strong>See it.</strong> Nothing in a default run. With <code>--global</code>, <code>/over_cuts</code> and <code>/tightest_cut</code> appear in the summary.</p>
+<p><strong>See it.</strong> Nothing in a default run. With a global mode or <code>--cut-report</code>, the log prints <code>global plan: ...</code> and
+<code>/global_plan</code> (and <code>/cuts</code> with <code>--cut-report</code>) appear in the JSON summary.</p>
 <h2 id="8-escapes-from-dense-packages">8. Escapes from dense packages<a class="headerlink" href="#8-escapes-from-dense-packages" title="Permanent link">&para;</a></h2>
 <p><strong>What.</strong> Variants 3 and 6 plan escapes: for the pins of dense packages (8 or more pads at 1.3 mm pitch or less)
 they reserve a corridor out of the package. Reserved cells are closed to other nets in strict searches and cost
@@ -3125,10 +3164,10 @@ why open: 11 pins of open connections; 0 walled in by fixed copper (0 of them wi
 </tr>
 <tr>
 <td>7. Global plan (off)</td>
-<td><code>--global</code></td>
-<td>doc 05 §4, §13, §19</td>
+<td><code>--router-mode</code>, <code>--global</code>, <code>--global-congestion</code>, <code>--cut-report</code></td>
+<td>doc 05 §4, §13, §16, §19</td>
 <td>D53, D56</td>
-<td>nothing by default; <code>/over_cuts</code> with <code>--global</code></td>
+<td>nothing by default; <code>global plan:</code> line and <code>/global_plan</code> in JSON when active</td>
 </tr>
 <tr>
 <td>8. Escapes</td>

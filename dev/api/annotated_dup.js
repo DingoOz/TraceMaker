@@ -98,6 +98,7 @@ var annotated_dup =
         [ "OverrideEntry", "structtmk_1_1crules_1_1OverrideEntry.html", "structtmk_1_1crules_1_1OverrideEntry" ],
         [ "Overrides", "structtmk_1_1crules_1_1Overrides.html", "structtmk_1_1crules_1_1Overrides" ],
         [ "BoardIndex", "classtmk_1_1crules_1_1BoardIndex.html", "classtmk_1_1crules_1_1BoardIndex" ],
+        [ "DecapBind", "structtmk_1_1crules_1_1DecapBind.html", "structtmk_1_1crules_1_1DecapBind" ],
         [ "DecapTie", "structtmk_1_1crules_1_1DecapTie.html", "structtmk_1_1crules_1_1DecapTie" ],
         [ "Point", "structtmk_1_1crules_1_1Point.html", "structtmk_1_1crules_1_1Point" ]
       ] ],

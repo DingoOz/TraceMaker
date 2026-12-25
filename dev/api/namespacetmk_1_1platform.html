@@ -97,6 +97,8 @@ $(function(){initNavTree('namespacetmk_1_1platform.html','',''); });
 Functions</h2></td></tr>
 <tr class="memitem:aa25438106e8ebf1bd58d95e000711885" id="r_aa25438106e8ebf1bd58d95e000711885"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa25438106e8ebf1bd58d95e000711885">current_pid</a> ()</td></tr>
 <tr class="memdesc:aa25438106e8ebf1bd58d95e000711885"><td class="mdescLeft">&#160;</td><td class="mdescRight">Current process ID.  <br /></td></tr>
+<tr class="memitem:a5f349cc95b3d02d0b54567573486c2fc" id="r_a5f349cc95b3d02d0b54567573486c2fc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f349cc95b3d02d0b54567573486c2fc">parent_pid</a> ()</td></tr>
+<tr class="memdesc:a5f349cc95b3d02d0b54567573486c2fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Parent process ID, or 0 if it cannot be found.  <br /></td></tr>
 <tr class="memitem:abe2f823d29b4b9d32c6c35a962c0c5e7" id="r_abe2f823d29b4b9d32c6c35a962c0c5e7"><td class="memItemLeft" align="right" valign="top">std::filesystem::path&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe2f823d29b4b9d32c6c35a962c0c5e7">executable_path</a> ()</td></tr>
 <tr class="memdesc:abe2f823d29b4b9d32c6c35a962c0c5e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Canonical path to the running executable, or empty on failure.  <br /></td></tr>
 <tr class="memitem:a8811d0e6fef1eb13996836cdc34bf720" id="r_a8811d0e6fef1eb13996836cdc34bf720"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8811d0e6fef1eb13996836cdc34bf720">set_env</a> (const char *name, const char *value)</td></tr>
@@ -129,7 +131,7 @@ Functions</h2></td></tr>
 
 <p>Current process ID. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00027">27</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00028">28</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -158,7 +160,37 @@ Functions</h2></td></tr>
 
 <p>Canonical path to the running executable, or empty on failure. </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00036">36</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00062">62</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a5f349cc95b3d02d0b54567573486c2fc" name="a5f349cc95b3d02d0b54567573486c2fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f349cc95b3d02d0b54567573486c2fc">&#9670;&#160;</a></span>parent_pid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::platform::parent_pid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Parent process ID, or 0 if it cannot be found. </p>
+<p>Windows has no getppid: the parent is read once from a process snapshot, where it stays the creating process for the process's life. </p>
+
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00038">38</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -191,7 +223,7 @@ Functions</h2></td></tr>
 
 <p>Set or clear an environment variable (used by tests and CLI helpers). </p>
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00063">63</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00089">89</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>
@@ -218,7 +250,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00071">71</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="platform_8hpp_source.html#l00097">97</a> of file <a class="el" href="platform_8hpp_source.html">platform.hpp</a>.</p>
 
 </div>
 </div>

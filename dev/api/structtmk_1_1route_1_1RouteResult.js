@@ -1,5 +1,6 @@
 var structtmk_1_1route_1_1RouteResult =
 [
+    [ "GlobalStats", "structtmk_1_1route_1_1RouteResult_1_1GlobalStats.html", "structtmk_1_1route_1_1RouteResult_1_1GlobalStats" ],
     [ "Unrouted", "structtmk_1_1route_1_1RouteResult_1_1Unrouted.html", "structtmk_1_1route_1_1RouteResult_1_1Unrouted" ],
     [ "blind_vias", "structtmk_1_1route_1_1RouteResult.html#ab564dd929ef56d60f3ab73f3d253cd80", null ],
     [ "bundle_conns", "structtmk_1_1route_1_1RouteResult.html#ae4762560e5c4fdff6319082ff196d893", null ],
@@ -24,6 +25,7 @@ var structtmk_1_1route_1_1RouteResult =
     [ "fanout_holds", "structtmk_1_1route_1_1RouteResult.html#a285e009c643fe7e79c80026c7b988c0e", null ],
     [ "final_routed", "structtmk_1_1route_1_1RouteResult.html#aa4a5a6f7b3cef71bdf0a19c02877d40e", null ],
     [ "final_routes", "structtmk_1_1route_1_1RouteResult.html#ab7921e29e6add7087f6cb11634f23447", null ],
+    [ "global_stats", "structtmk_1_1route_1_1RouteResult.html#a3597720b5f5852c95869834c3ceeccd3", null ],
     [ "length_tuned", "structtmk_1_1route_1_1RouteResult.html#a5706ab2a27e11f154cee48b8ca11e42d", null ],
     [ "line_crossings", "structtmk_1_1route_1_1RouteResult.html#a07ea390a92cefc7abd66768af9d53092", null ],
     [ "lns_fixed", "structtmk_1_1route_1_1RouteResult.html#a577ca343dcf5e569d2ccd1891afb8cbf", null ],

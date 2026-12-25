@@ -97,6 +97,7 @@ $(function(){initNavTree('live_8hpp.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;atomic&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
+<code>#include &quot;<a class="el" href="printf__format_8hpp_source.html">core/printf_format.hpp</a>&quot;</code><br />
 </div>
 <p><a href="live_8hpp_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -124,8 +125,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:acaf9de1dc924c9d04065c6948d5e96cd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets one line of the status ("stage", "board", "round", ...), shown in the order first set. An empty value removes it.  <br /></td></tr>
 <tr class="memitem:a9111764fa21cc857ba212aaf3df9b720" id="r_a9111764fa21cc857ba212aaf3df9b720"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1live.html#a9111764fa21cc857ba212aaf3df9b720">tmk::live::log</a> (const std::string &amp;line)</td></tr>
 <tr class="memdesc:a9111764fa21cc857ba212aaf3df9b720"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a line to the log tail (the last 200 lines are kept).  <br /></td></tr>
-<tr class="memitem:ad758277001a48adcf2bec093d97d60c3" id="r_ad758277001a48adcf2bec093d97d60c3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1live.html#ad758277001a48adcf2bec093d97d60c3">tmk::live::eprintf</a> (const char *fmt,...) __attribute__((format(printf</td></tr>
-<tr class="memdesc:ad758277001a48adcf2bec093d97d60c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">printf to stderr and the log tail.  <br /></td></tr>
+<tr class="memitem:ad4172af6a72c6a7d37f4eed33d4ee59f" id="r_ad4172af6a72c6a7d37f4eed33d4ee59f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1live.html#ad4172af6a72c6a7d37f4eed33d4ee59f">tmk::live::eprintf</a> (const char *fmt,...) <a class="el" href="printf__format_8hpp.html#aae0a249a80b2130d0466acd1a67c3870">TM_PRINTF_FORMAT</a>(1</td></tr>
+<tr class="memdesc:ad4172af6a72c6a7d37f4eed33d4ee59f"><td class="mdescLeft">&#160;</td><td class="mdescRight">printf to stderr and the log tail.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Live status of this process for the progress site's live page (devsite /live, D165): what the process is doing, written as JSON to &lt;dir&gt;/&lt;pid&gt;.json about once a second by a background thread (written to a temporary file and renamed, so a reader never sees half a file). </p>
