@@ -27,6 +27,9 @@ def live_dir() -> pathlib.Path:
     return pathlib.Path.home() / ".cache" / "tracemaker" / "live"
 
 
+_HAS_PROC = pathlib.Path("/proc/self").is_dir()
+
+
 def _stat(pid: int) -> list[str] | None:
     """Fields of /proc/<pid>/stat from field 3 on (after the command name), or None if the process is gone."""
     try:
@@ -36,7 +39,21 @@ def _stat(pid: int) -> list[str] | None:
         return None
 
 
+def _exists(pid: int) -> bool:
+    """Whether a process with this pid exists, where there is no /proc (POSIX only: on Windows os.kill(pid, 0) sends Ctrl-C)."""
+    try:
+        os.kill(pid, 0)
+    except PermissionError:
+        return True  # it exists, owned by someone else
+    except OSError:
+        return False
+    return True
+
+
 def _alive(pid: int, start) -> list[str] | None:
+    """The process's /proc stat fields while it lives, [] if it lives where there is no /proc (macOS), else None."""
+    if not _HAS_PROC:
+        return [] if os.name == "posix" and _exists(pid) else None
     st = _stat(pid)
     if st is None or (start is not None and st[19] != str(start)):  # field 22: a later process given the same pid is not it
         return None
@@ -95,7 +112,7 @@ def snapshot(keep_s: float = 1800) -> dict:
         if j.get("state") == "running":
             if st is None:
                 j["state"] = "killed"  # gone without writing its last state (a signal, or the bench's timeout)
-            else:
+            elif st:  # without /proc a live process has no numbers to show
                 j["proc"] = _proc(j["pid"], st)
         if j["state"] != "running" and now - j.get("updated", 0) > keep_s:
             continue

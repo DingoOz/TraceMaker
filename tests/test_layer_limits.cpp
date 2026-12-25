@@ -3,6 +3,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <string>
 
 #include "io/kicad/board_reader.hpp"
@@ -69,10 +70,10 @@ route::RouteResult run(const model::Board& b, model::LayerMask no_tracks, std::v
 }
 
 // Tracks of `net` on copper layer `l`.
-long tracks_on(const route::RouteResult& r, int l, model::NetId net) {
+std::ptrdiff_t tracks_on(const route::RouteResult& r, int l, model::NetId net) {
   return std::count_if(r.tracks.begin(), r.tracks.end(), [&](const model::Track& t) { return t.layer == l && t.net == net; });
 }
-long tracks_on(const route::RouteResult& r, int l) {
+std::ptrdiff_t tracks_on(const route::RouteResult& r, int l) {
   return std::count_if(r.tracks.begin(), r.tracks.end(), [&](const model::Track& t) { return t.layer == l; });
 }
 

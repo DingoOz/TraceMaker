@@ -24,6 +24,9 @@ find_package(Threads REQUIRED)
 add_library(tm_server STATIC viewer_server.cpp)
 add_library(tm::server ALIAS tm_server)
 target_link_libraries(tm_server PUBLIC tm::core tm::viz PRIVATE Boost::headers Threads::Threads nlohmann_json::nlohmann_json)
+if(WIN32)
+  target_link_libraries(tm_server PUBLIC ws2_32 mswsock)  # Asio's Winsock sockets; public, as the tests use Asio too
+endif()
 target_compile_definitions(tm_server PRIVATE TM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 tm_set_warnings(tm_server)
 # Asio uses std::atomic_thread_fence, which GCC's TSan cannot model and warns about (-Wtsan). Clang has no
