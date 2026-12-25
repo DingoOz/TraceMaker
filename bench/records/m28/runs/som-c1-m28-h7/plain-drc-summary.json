@@ -1,0 +1,24 @@
+{
+ "unconnected": 11,
+ "errors": {
+  "starved_thermal": 16
+ },
+ "starved_thermal_pads": [
+  "Pad 2 [GND] of J1 on F.Cu",
+  "Pad 44 [GND] of U5 on F.Cu",
+  "PTH pad 5 [GND] of J20",
+  "PTH pad 8 [GND] of J20",
+  "PTH pad 11 [GND] of J20",
+  "PTH pad 14 [GND] of J20",
+  "PTH pad 15 [GND] of J20",
+  "PTH pad 21 [GND] of J20",
+  "PTH pad 27 [GND] of J20",
+  "PTH pad 28 [GND] of J20",
+  "PTH pad 29 [GND] of J20",
+  "PTH pad 41 [GND] of J20",
+  "PTH pad 43 [GND] of J20",
+  "PTH pad 44 [GND] of J20",
+  "PTH pad 49 [GND] of J20",
+  "PTH pad 56 [GND] of J20"
+ ]
+}

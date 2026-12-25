@@ -13,6 +13,6 @@ target_include_directories(tm_app_tui PUBLIC ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(tm_app_tui PUBLIC nlohmann_json::nlohmann_json)
 tm_set_warnings(tm_app_tui)
 
-add_executable(tracemaker main.cpp inspect.cpp defects.cpp)
+add_executable(tracemaker main.cpp inspect.cpp defects.cpp build_cmd.cpp)
 target_link_libraries(tracemaker PRIVATE tm::analysis tm::advice tm::app_route tm::app_tui tm::report tm::passes tm::crules tm::core tm::gpu tm::io tm::drc tm::route tm::learn tm::server tm::session tm::viz CLI11::CLI11 nlohmann_json::nlohmann_json)
 tm_set_warnings(tracemaker)

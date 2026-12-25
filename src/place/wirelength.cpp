@@ -3,10 +3,24 @@
 
 #include <algorithm>
 #include <climits>
+#include <cstdlib>
 
 namespace tmk::place {
 
 Coord net_hpwl(const Problem& p, const Placement& pl, int net) {
+  const PNet& hn = p.nets[z(net)];
+  if (hn.affinity && hn.pins.size() == 2 && (!hn.alt_pins.empty() || hn.hinge_pct > 0)) {
+    // A held tie (D202): the distance to the nearest candidate pin, then the hinge.
+    const Point a = pl.pin(p, hn.pins[0]);
+    auto manhattan = [&](int pi) -> Coord {
+      const Point q = pl.pin(p, pi);
+      return (q.x > a.x ? q.x - a.x : a.x - q.x) + (q.y > a.y ? q.y - a.y : a.y - q.y);
+    };
+    Coord d = manhattan(hn.pins[1]);
+    for (int pi : hn.alt_pins) d = std::min(d, manhattan(pi));
+    if (hn.hinge_pct > 0 && d > hn.hinge_target) d += (d - hn.hinge_target) / 100 * hn.hinge_pct;
+    return d;
+  }
   Coord x0 = LLONG_MAX, x1 = LLONG_MIN, y0 = LLONG_MAX, y1 = LLONG_MIN;
   for (int pi : p.nets[z(net)].pins) {
     const Point q = pl.pin(p, pi);

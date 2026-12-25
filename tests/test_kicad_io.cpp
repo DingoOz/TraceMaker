@@ -13,6 +13,7 @@
 
 #include "drc/connectivity.hpp"
 #include "io/kicad/board_editor.hpp"
+#include "io/kicad/netlist_reader.hpp"
 #include "io/kicad/board_reader.hpp"
 
 namespace fs = std::filesystem;
@@ -185,6 +186,49 @@ TEST_CASE("reading an edited document gives the edited board", "[kicad][io]") {
   CHECK(from_doc.footprints.front().pos == from_text.footprints.front().pos);
   REQUIRE(from_doc.pads.size() == from_text.pads.size());
   for (std::size_t i = 0; i < from_doc.pads.size(); ++i) CHECK(from_doc.pads[i].pos == from_text.pads[i].pos);
+}
+
+TEST_CASE("D202: a footprint's own zone moves and rotates with it; other text is untouched", "[kicad][io][m28]") {
+  const std::string text = R"((kicad_pcb (version 20240108) (generator "pcbnew")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (net 0 "") (net 1 "A")
+  (footprint "U" (layer "F.Cu") (at 10 20)
+    (property "Reference" "U1" (at 0 0) (layer "F.SilkS"))
+    (pad "1" smd rect (at 1 0) (size 1 1) (layers "F.Cu") (net 1 "A"))
+    (zone (layer "F.Cu") (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))
+      (polygon (pts (xy 11 20) (xy 12 20) (xy 12 21))))
+  )
+  (zone (net 0) (net_name "") (layer "F.Cu") (hatch edge 0.5) (polygon (pts (xy 0 0) (xy 1 0) (xy 1 1))))
+)
+)";
+  tmk::io::LoadedBoard l2;
+  l2.doc = tmk::sexpr::Document::parse(text);
+  l2.board = tmk::io::read_board(l2.doc);
+  tmk::io::BoardEditor ed(l2);
+  // To (30, 40), rotated 90 degrees: a local offset (dx, dy) becomes (dy, -dx) (KiCad y-down, counter-clockwise).
+  ed.move_footprint(0, {30'000'000, 40'000'000}, 90.0);
+  const auto b = tmk::io::read_board(l2.doc);
+  const auto out = l2.doc.write();
+  CHECK(out.find("(xy 30 39) (xy 30 38) (xy 31 38)") != std::string::npos);
+  CHECK(out.find("(polygon (pts (xy 0 0) (xy 1 0) (xy 1 1)))") != std::string::npos);  // the board's own zone stays
+  // The pad and the zone keep their relation: pad 1 sits at local (1, 0), as does the zone's first point.
+  CHECK(b.pads.front().pos == tmk::model::Point{30'000'000, 39'000'000});
+}
+
+TEST_CASE("D202: a netlist's pin types fill the pads that have none", "[kicad][io][m28]") {
+  tmk::model::Board b;
+  b.footprints.resize(1);
+  b.footprints[0].reference = "U3";
+  b.pads.resize(2);
+  b.pads[0].footprint = b.pads[1].footprint = 0;
+  b.pads[0].number = "24";
+  b.pads[1].number = "25";
+  b.pads[1].pintype = "passive";  // the board's own value wins
+  tmk::model::Netlist nl;
+  nl.nets.push_back({"MODEM_IO_1V8", "Default", {{"U3", "24", "LDO_OUT_24", "power_out"}, {"U3", "25", "GND", "power_in"}}});
+  CHECK(tmk::io::apply_pin_types(b, nl) == 1);
+  CHECK(b.pads[0].pintype == "power_out");
+  CHECK(b.pads[1].pintype == "passive");
 }
 
 TEST_CASE("stackup: layers, sublayers, permittivity and copper mapping are read; text is untouched", "[kicad][io][stackup]") {

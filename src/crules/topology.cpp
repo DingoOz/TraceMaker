@@ -33,6 +33,7 @@ BoardIndex::BoardIndex(const model::Board& b) : b_(b) {
   letters_.resize(b.footprints.size());
   ground_.assign(b.nets.size(), 0);
   supply_.assign(b.nets.size(), 0);
+  power_pin_.assign(b.nets.size(), 0);
   for (std::size_t i = 0; i < b.pads.size(); ++i) {
     const auto& p = b.pads[i];
     if (!p.pinfunction.empty()) has_pin_names_ = true;
@@ -52,6 +53,8 @@ BoardIndex::BoardIndex(const model::Board& b) : b_(b) {
     bool gnd = ground_like_name(name), sup = power_like_name(name) || analog_supply_name(name);
     for (int pi : net_pads_[n]) {
       const auto& p = b.pads[static_cast<std::size_t>(pi)];
+      if (p.footprint >= 0 && (p.pintype.starts_with("power_in") || p.pintype.starts_with("power_out")) && is_regulator_ref(p.footprint))
+        power_pin_[n] = 1;
       if (p.pinfunction.empty() || !is_ic(p.footprint)) continue;
       gnd = gnd || ground_pin_name(p.pinfunction);
       sup = sup || supply_pin_name(p.pinfunction);
@@ -85,6 +88,11 @@ int BoardIndex::pad_count(int fi) const {
   return k;
 }
 
+bool BoardIndex::ic_reference(const std::string& r) {
+  const std::string l = ref_letters(r);
+  return (l == "U" && digit_after(r, 1)) || (l == "IC" && digit_after(r, 2));
+}
+
 bool BoardIndex::is_ic(int fi) const {
   const std::string& r = b_.footprints[static_cast<std::size_t>(fi)].reference;
   const std::string& l = letters(fi);
@@ -97,9 +105,18 @@ bool BoardIndex::is_regulator_ref(int fi) const {
   return is_ic(fi) || ((l == "VR" || l == "REG" || l == "PS") && digit_after(r, l.size()));
 }
 
+std::vector<int> BoardIndex::terminals(int fi) const {
+  std::vector<int> t;
+  for (int pi : b_.footprints[static_cast<std::size_t>(fi)].pads) {
+    const auto& p = b_.pads[static_cast<std::size_t>(pi)];
+    if (p.net > 0 || p.copper != 0) t.push_back(pi);
+  }
+  return t;
+}
+
 bool BoardIndex::is_cap(int fi) const {
   const auto& fp = b_.footprints[static_cast<std::size_t>(fi)];
-  return letters(fi) == "C" && digit_after(fp.reference, 1) && fp.pads.size() == 2;
+  return letters(fi) == "C" && digit_after(fp.reference, 1) && terminals(fi).size() == 2;
 }
 
 bool BoardIndex::is_series(int fi) const {
@@ -115,11 +132,13 @@ bool BoardIndex::is_connector(int fi) const {
 }
 
 std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool(int)>& usable, bool generalised,
-                                 const std::vector<DecapBind>& binds) {
+                                 bool pin_types, const std::vector<DecapBind>& binds) {
   std::vector<DecapTie> out;
   const BoardIndex ix(b);
   auto supply = [&](model::NetId n) {
-    if (!generalised) return power_like_name(b.nets[static_cast<std::size_t>(n)].name) && !ground_like_name(b.nets[static_cast<std::size_t>(n)].name);
+    if (!generalised)
+      return (power_like_name(b.nets[static_cast<std::size_t>(n)].name) || (pin_types && ix.power_pin(n))) &&
+             !ground_like_name(b.nets[static_cast<std::size_t>(n)].name);
     return ix.supply(n);
   };
   auto ground = [&](model::NetId n) { return generalised ? ix.ground(n) : ground_like_name(b.nets[static_cast<std::size_t>(n)].name); };
@@ -132,14 +151,14 @@ std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool
   for (std::size_t fi = 0; fi < b.footprints.size(); ++fi) {
     const int f = static_cast<int>(fi);
     if (!usable(f) || !ix.is_cap(f)) continue;
-    const auto& fp = b.footprints[fi];
-    const auto& p0 = b.pads[static_cast<std::size_t>(fp.pads[0])];
-    const auto& p1 = b.pads[static_cast<std::size_t>(fp.pads[1])];
+    const auto term = ix.terminals(f);
+    const auto& p0 = b.pads[static_cast<std::size_t>(term[0])];
+    const auto& p1 = b.pads[static_cast<std::size_t>(term[1])];
     if (p0.net <= 0 || p1.net <= 0 || p0.net == p1.net) continue;
-    const int sp = supply(p0.net) && ground(p1.net) ? fp.pads[0] : supply(p1.net) && ground(p0.net) ? fp.pads[1] : -1;
+    const int sp = supply(p0.net) && ground(p1.net) ? term[0] : supply(p1.net) && ground(p0.net) ? term[1] : -1;
     if (sp < 0) continue;
     const auto& s = b.pads[static_cast<std::size_t>(sp)];
-    const DecapBind* bd = find_bind(fp.reference);
+    const DecapBind* bd = find_bind(b.footprints[fi].reference);
     int best = -1;
     geom::i128 best_d = 0;
     for (int k : ix.net_pads(s.net)) {  // ascending pad index: ties keep the first pad

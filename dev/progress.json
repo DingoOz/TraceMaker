@@ -1127,6 +1127,63 @@
           "done": true
         }
       ]
+    },
+    {
+      "id": "M28",
+      "title": "From parked parts to a finished module",
+      "status": "in_progress",
+      "gate": "SOM-C1 from the archive's input in one command: KiCad 0 unconnected / 0 errors / parity 0, decap median <= 3 mm, RF total <= 20 mm, <= 200 vias; the same on a second module board not tuned on; quick and mid byte-identical with options off; the placement set loses no routed connection at equal budget",
+      "deliverables": "D201 plan; D202: tracemaker build and silk, placer --netlist/--decap-pin-types/--decap-hold(-standoff-mm)/--rf-nets/--route-planes, route --island-repair/--stitch-vias islands/--rf-nets/--thermal-lanes/--pour-after, bench/som_c1.py; records bench/records/som-c1-2026-12 and bench/records/m28; doc 18 \u00a723.3. Gate not met yet: one-command SOM-C1 builds leave 7-16 open at U5",
+      "tasks": [
+        {
+          "text": "H1 parts that own a keepout are movable from scratch (keepout moves with the part); a fixed part outside the board is an error",
+          "done": true
+        },
+        {
+          "text": "H2 decoupling caps found from pin types (power_in/power_out), names as fallback; SOM-C1: every scorer-paired cap tied",
+          "done": true
+        },
+        {
+          "text": "H3 decap ties that hold: nearest pin in the current placement, a distance term, routable/ECO may not undo them; SOM-C1 median <= 3 mm",
+          "done": false
+        },
+        {
+          "text": "H4 RF class for placement and routing (--rf-nets): connector-match-radio chain, no vias, outer layer, reference plane; SOM-C1 RF <= 20 mm",
+          "done": false
+        },
+        {
+          "text": "H5 pour islands as routing targets after the in-memory refill; repair windows after the refill repair; one route = KiCad's count",
+          "done": true
+        },
+        {
+          "text": "H6 --stitch-vias islands: fewest vias tying each outer-pour island to a plane; SOM-C1 <= 60 GND stitching vias",
+          "done": true
+        },
+        {
+          "text": "H7 thermal spokes in the legality model: 0 starved_thermal on SOM-C1 with reliefs, none added on the plane tier (--thermal-lanes built; not met: 16 starved with or without it, edge pads the engine check misses)",
+          "done": false
+        },
+        {
+          "text": "H8 class width kept on RF / impedance nets (automatic --no-neck-nets)",
+          "done": true
+        },
+        {
+          "text": "H9 tracemaker build: one command from a parked board to a judged module (outline, keep-in, planes, place, route, refill, DRC)",
+          "done": true
+        },
+        {
+          "text": "H10 silkscreen tidy pass: 0 silk_overlap / silk_over_copper on SOM-C1",
+          "done": true
+        },
+        {
+          "text": "H11 bench/som_c1.py: run, verify.py DRC and the archive's measure(); summary.json for the progress site",
+          "done": true
+        },
+        {
+          "text": "Choose a second module board (castellated or edge-pad, PCBench) for the held-out gate",
+          "done": false
+        }
+      ]
     }
   ]
 }

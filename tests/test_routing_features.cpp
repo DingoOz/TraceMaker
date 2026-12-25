@@ -499,6 +499,54 @@ TEST_CASE("Soft route guide falls back when blocked and supports @class/@bus sel
   CHECK(res.routed == 1);
 }
 
+TEST_CASE("D202: --rf-nets routes an RF net without vias, at its class width, around a wall", "[routing-features-job][m28]") {
+  // RF_IN from U1 to U2 on F.Cu; a net-B wall across F.Cu leaves a detour at the top. Through B.Cu would be shorter.
+  const std::string pcb = R"((kicad_pcb (version 20240108) (generator "test")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (net 0 "")
+  (net 1 "RF_IN")
+  (net 2 "B")
+  (gr_rect (start 0 0) (end 30 20) (stroke (width 0.1)) (layer "Edge.Cuts"))
+  (footprint "IC" (layer "F.Cu") (at 5 15)
+    (property "Reference" "U1")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "RF_IN"))
+    (pad "2" smd rect (at 0 3) (size 1 1) (layers "F.Cu") (net 2 "B"))
+  )
+  (footprint "IC" (layer "F.Cu") (at 25 15)
+    (property "Reference" "U2")
+    (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "RF_IN"))
+    (pad "2" smd rect (at 0 3) (size 1 1) (layers "F.Cu") (net 2 "B"))
+  )
+  (segment (start 15 4) (end 15 18) (width 0.3) (layer "F.Cu") (net 2))
+  (segment (start 5 18) (end 15 18) (width 0.3) (layer "F.Cu") (net 2))
+  (segment (start 15 18) (end 25 18) (width 0.3) (layer "F.Cu") (net 2))
+))";
+  const std::string in_path = write_temp_pcb("rf_in", pcb);
+  const std::string out_path = (std::filesystem::temp_directory_path() / "tm_feat_rf_out.kicad_pcb").string();
+  app::RouteJob job;
+  job.in = in_path;
+  job.out = out_path;
+  job.variants = 1;
+  job.threads = 1;
+  job.opt.work_budget = 2'000'000;
+  job.rf_nets = "RF_*";
+  const auto res = app::run_route_job(job);
+  CHECK(res.exit_code() == 0);
+  REQUIRE(res.summary.contains("rf_nets"));
+  CHECK(res.summary["rf_nets"]["nets"] == nlohmann::json::array({"RF_IN"}));
+  const auto out = io::read_board_file(out_path);
+  int rf_tracks = 0;
+  for (const auto& t : out.board.tracks)
+    if (t.net == 1) {
+      ++rf_tracks;
+      CHECK(t.layer == 0);  // F.Cu: the outer layer of its pads, no via to B.Cu
+    }
+  CHECK(rf_tracks > 0);
+  for (const auto& v : out.board.vias) CHECK(v.net != 1);
+  std::filesystem::remove(in_path);
+  std::filesystem::remove(out_path);
+}
+
 TEST_CASE("GlobalStats telemetry populates only when global planner runs", "[global-stats]") {
   const std::string pcb = R"((kicad_pcb (version 20240108) (generator "test")
   (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))

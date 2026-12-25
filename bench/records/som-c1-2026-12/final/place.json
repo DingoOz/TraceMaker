@@ -1,0 +1,267 @@
+{
+  "after": {
+    "conflicts": [],
+    "crossings": 135,
+    "fixed_outside": 1,
+    "fixed_overlaps": 0,
+    "flipped": 0,
+    "hpwl_mm": 1047.825,
+    "new_outside": 0,
+    "new_overlaps": 0,
+    "new_pairs": 0,
+    "outside": 0,
+    "overlaps": 0,
+    "side_vias": 0,
+    "weighted_hpwl_mm": 1061.1715
+  },
+  "anneal": {
+    "accepted": 0,
+    "best_run": -1,
+    "exchanges_accepted": 0,
+    "exchanges_tried": 0,
+    "lns_improved": 0,
+    "lns_tried": 0,
+    "moves": 0,
+    "rejected_illegal": 0,
+    "rudy_overflow_mm": 0.0,
+    "run_costs": [],
+    "time_limited": false
+  },
+  "before": {
+    "conflicts": [
+      "R32/outline",
+      "R21/outline",
+      "C40/outline",
+      "R30/outline",
+      "L5/outline",
+      "C27/outline",
+      "C29/outline",
+      "C31/outline",
+      "L3/outline",
+      "C34/outline",
+      "R31/outline",
+      "R72/outline",
+      "R73/outline",
+      "C80/outline",
+      "R25/outline",
+      "R74/outline",
+      "C8/outline",
+      "R22/outline",
+      "C37/outline",
+      "C41/outline",
+      "R67/outline",
+      "C28/outline",
+      "L1/outline",
+      "C22/outline",
+      "C81/outline",
+      "FB2/outline",
+      "J10/outline",
+      "C6/outline",
+      "C5/outline",
+      "C43/outline",
+      "C45/outline",
+      "C39/outline",
+      "U10/outline",
+      "C9/outline",
+      "Y1/outline",
+      "C4/outline",
+      "C26/outline",
+      "C33/outline",
+      "R71/outline",
+      "J2/outline",
+      "C44/outline",
+      "R70/outline",
+      "C3/outline",
+      "C35/outline",
+      "R80/outline",
+      "U8/outline",
+      "R91/outline",
+      "R34/outline",
+      "R24/outline",
+      "C36/outline",
+      "R27/outline",
+      "C42/outline",
+      "R26/outline",
+      "J1/outline",
+      "R81/outline",
+      "U5/outline",
+      "R33/outline",
+      "C7/outline",
+      "L6/outline",
+      "C32/outline",
+      "R68/outline",
+      "R90/outline",
+      "C25/outline",
+      "C30/outline",
+      "R69/outline",
+      "C23/outline",
+      "Y2/outline",
+      "R23/outline",
+      "C2/outline",
+      "Q1/outline",
+      "R66/outline",
+      "U3/outline",
+      "C1/outline",
+      "R75/outline",
+      "C24/outline",
+      "L4/outline",
+      "U1/outline"
+    ],
+    "crossings": 1316,
+    "fixed_outside": 1,
+    "fixed_overlaps": 0,
+    "flipped": 0,
+    "hpwl_mm": 20133.921644,
+    "new_outside": 77,
+    "new_overlaps": 0,
+    "new_pairs": 0,
+    "outside": 77,
+    "overlaps": 0,
+    "side_vias": 0,
+    "weighted_hpwl_mm": 21637.3676645
+  },
+  "bounds": {
+    "gap_final_over_lb_any": 3.625779877952944,
+    "lb_any_rotation_mm": 292.674,
+    "lb_fixed_rotation_mm": 584.2402500000001,
+    "quadratic_b2b_mm": null
+  },
+  "claims": {
+    "L1": "not run (refine mode)",
+    "L2": "not achieved: legalisation is greedy minimum-displacement per part (spiral search), not the LP",
+    "L3": "rotation of each part is the exact HPWL optimum with its neighbours fixed after stage C (full mode); window CP-SAT and Hungarian slot assignment are not implemented",
+    "L4": "exact: lb_any_rotation is the LP optimum (min-cost flow, integer) of weighted HPWL without overlap/outline constraints, valid for every rotation (and, for parts that may flip, side) of the movable parts; every legal placement has weighted HPWL >= it"
+  },
+  "fixed_parts": [
+    {
+      "reason": "locked",
+      "ref": "J20"
+    }
+  ],
+  "global": {
+    "overflow_quadratic": 0.0,
+    "overflow_spread": 0.0,
+    "rotation_changes": 0,
+    "spread_iterations": 0
+  },
+  "input": "work/c1-noko.kicad_pcb",
+  "kept": "round 2 eco (C6 shift -x 0.50 mm: 23 -> 20 unrouted)",
+  "legal": true,
+  "legalise": {
+    "failed": 0,
+    "max_disp_mm": 0.0,
+    "mean_disp_mm": 0.0,
+    "placed": 0,
+    "weighted_hpwl_mm": 0.0
+  },
+  "mode": "routable",
+  "movable": 77,
+  "moved": 77,
+  "nets": 104,
+  "notes": [],
+  "output": "work/placed-rt.kicad_pcb",
+  "parts": 78,
+  "pins": 437,
+  "rounds": 3,
+  "route_check": {
+    "connections": 315,
+    "connections_input": 315,
+    "connections_output": 315,
+    "kept_input": false,
+    "routed_input": 187,
+    "routed_output": 295,
+    "work": 3000000
+  },
+  "route_input": {
+    "connections": 315,
+    "routed": 187,
+    "seconds": 4.641416255,
+    "unrouted": 128
+  },
+  "route_output": {
+    "connections": 315,
+    "routed": 295,
+    "seconds": 5.341531048,
+    "unrouted": 20
+  },
+  "routes": 21,
+  "seconds": {},
+  "seconds_total": 289.406678452,
+  "tried": [
+    {
+      "hpwl_mm": 1101.5825,
+      "label": "full",
+      "route": {
+        "connections": 315,
+        "routed": 289,
+        "seconds": 6.202338046,
+        "unrouted": 26
+      }
+    },
+    {
+      "hpwl_mm": 1047.825,
+      "label": "full+rudy",
+      "route": {
+        "connections": 315,
+        "routed": 291,
+        "seconds": 5.001218518,
+        "unrouted": 24
+      }
+    },
+    {
+      "hpwl_mm": 927.325,
+      "label": "round 1 re-place",
+      "route": {
+        "connections": 315,
+        "routed": 257,
+        "seconds": 3.356088564,
+        "unrouted": 58
+      }
+    },
+    {
+      "hpwl_mm": 1047.825,
+      "label": "round 1 eco (C9 shift +x 0.50 mm: 24 -> 23 unrouted)",
+      "route": {
+        "connections": 315,
+        "routed": 292,
+        "seconds": 5.051644124,
+        "unrouted": 23
+      }
+    },
+    {
+      "hpwl_mm": 972.85,
+      "label": "round 2 re-place",
+      "route": {
+        "connections": 315,
+        "routed": 278,
+        "seconds": 5.84026351,
+        "unrouted": 37
+      }
+    },
+    {
+      "hpwl_mm": 1047.825,
+      "label": "round 2 eco (C6 shift -x 0.50 mm: 23 -> 20 unrouted)",
+      "route": {
+        "connections": 315,
+        "routed": 295,
+        "seconds": 5.341531048,
+        "unrouted": 20
+      }
+    },
+    {
+      "hpwl_mm": 971.45,
+      "label": "round 3 re-place",
+      "route": {
+        "connections": 315,
+        "routed": 274,
+        "seconds": 4.900427282,
+        "unrouted": 41
+      }
+    }
+  ],
+  "utilisation": [
+    0.0,
+    0.0
+  ],
+  "verify": null
+}

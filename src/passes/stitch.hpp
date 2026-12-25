@@ -14,6 +14,11 @@ namespace tmk::passes {
 
 struct StitchOptions {
   bool planes = false;          // plane stitching on a grid
+  // Island stitching (doc 18 §23 H6, D202): one via for each piece of a fill that holds a pad of its net but is not joined to the
+  // net's main copper, at the free site deepest inside the piece where a fill of the main copper lies under it on another layer.
+  // Runs before the grid, so a grid site next to it counts as tied.
+  bool islands = false;
+  Coord island_step = 200'000;  // candidate sites inside an island: a grid of this pitch
   // Grid pitch. The default is the catalogue's general high-speed value (TI SPRAAR7J: a stitching via within
   // 200 mil); app code passes the catalogue's number, this is its fallback.
   Coord pitch = 5'080'000;
@@ -42,6 +47,11 @@ struct StitchResult {
   std::vector<model::Via> vias;            // the vias to add, plane stitches first; all marked free
   std::vector<std::uint8_t> return_path;   // per via: 1 = placed for a signal via, 0 = grid
   std::vector<StitchReturn> returns;       // one row per StitchOptions::returns entry
+  int islands = 0;              // fill pieces holding a pad and cut off from their net's main copper (island stitching)
+  int island_vias = 0;          // of them: tied by a via placed here
+  int island_no_site = 0;       // of them: no site deep enough in the piece over the net's main fill on another layer
+  int island_sites = 0;         // candidate sites tried
+  int island_rejected[4] = {};  // sites rejected by: spacing to new vias, copper text, the exact via check, other nets' fills
   int sites = 0;                // grid sites inside overlapping fills
   int site_served = 0;          // of them: already tied by a via or plated pad of the net within half the pitch
   int site_blocked = 0;         // of them: refused by the exact check

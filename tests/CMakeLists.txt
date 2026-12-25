@@ -66,6 +66,9 @@ set_tests_properties(plane_smd PROPERTIES SKIP_RETURN_CODE 77 LABELS "route;inte
 # Custom rules the router cannot apply are named in the route log (doc 05 §27).
 add_test(NAME route_rule_warnings COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/route_rule_warnings.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/route_rule_warnings)
 set_tests_properties(route_rule_warnings PROPERTIES LABELS "route;integration" TIMEOUT 120)
+# `tracemaker build` (doc 18 §23 H9, D202): setup, place, route and silkscreen of a parked board in one command; deterministic.
+add_test(NAME build_cmd COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/build_cmd.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/build_cmd)
+set_tests_properties(build_cmd PROPERTIES LABELS "route;place;integration" TIMEOUT 600)
 # The options screen and `route --config` (D89): scripted keys, a pseudo-terminal session, file against typed options.
 add_test(NAME tui_options COMMAND python3 ${PROJECT_SOURCE_DIR}/tests/integration/tui_options.py $<TARGET_FILE:tracemaker> ${CMAKE_BINARY_DIR}/integration/tui_options)
 set_tests_properties(tui_options PROPERTIES LABELS "integration" TIMEOUT 300)

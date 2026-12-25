@@ -1,0 +1,19 @@
+planes: zone GND_F_Cu (GND on F.Cu) has no fill: filled in memory for routing, 747 mm2
+planes: zone GND_In1_Cu (GND on In1.Cu) has no fill: filled in memory for routing, 954 mm2
+planes: zone GND_B_Cu (GND on B.Cu) has no fill: filled in memory for routing, 954 mm2
+rf nets: 6 (/Host and flash/RF_MATCH1, /Host and flash/RF_MATCH2, /GNSS/GNSS_ANT, /Host and flash/BLE_UFL, /Modem and SIM/LTE_ANT, /Host and flash/HOST_RF): routed first, at class width, no vias, outer layers only
+thermal lanes: 0 pads in thermal-relief pours keep 2 spoke corridors free of other nets (0 corridors)
+critical nets: 9 found (component roles and differential pairs), audited after the route only; --critical-auto and the options of doc 05 §44 route them with care, --no-critical-audit skips the audit
+portfolio: 8 variants on 8 threads
+portfolio: 8 variants on 8 threads
+portfolio: 8 variants on 8 threads
+soft zones: after refilling 3 zones, 32 items unconnected
+refill repair: routed 13/32 connections, 31 tracks, 14 vias, 50013666 expansions
+refill repair: 19 items unconnected after refilling again
+island repair: 18 of 19 connections open on the refilled board
+island repair: 38 attempts, open 18 -> 16 (334.0 s)
+island repair: 19 -> 16 items unconnected after refilling
+stitch vias: 0 plane, 0 return-path; 0 grid sites in overlapping fills (0 already tied, 0 blocked), 0 dropped after the refill, 26 checks
+stitch islands: 1 fill pieces with a pad cut off from their net, 0 tied by a via
+critical nets after the route: 9 nets, 10 vias, 21 plane void crossings, 6 layer changes without a return stitch
+routed 131/147 connections, 606 tracks, 102 vias, pitch 0.035 mm, 50433424 expansions, 931.46 s (best variant 0.96 s)

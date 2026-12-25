@@ -78,6 +78,7 @@ struct PlaceReport {
   std::vector<std::pair<std::string, double>> stage_seconds;
   std::vector<std::string> notes, log;
   bool legal = false;              // no new violation (relative to the input) in the result
+  std::vector<std::string> fixed_off_board;  // fixed parts whose body lies entirely clear of the board (D202: not legal)
 };
 
 Metrics measure(const Problem& p, const Placement& pl, const Placement* reference = nullptr);

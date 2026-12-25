@@ -32,12 +32,17 @@ class BoardIndex {
 
   bool ground(model::NetId n) const { return n > 0 && ground_[static_cast<std::size_t>(n)] != 0; }
   bool supply(model::NetId n) const { return n > 0 && supply_[static_cast<std::size_t>(n)] != 0; }  // not ground
+  // The net reaches an IC pad whose pin type is power_in or power_out (ground nets included: callers exclude them).
+  bool power_pin(model::NetId n) const { return n > 0 && power_pin_[static_cast<std::size_t>(n)] != 0; }
   // Neither ground nor supply.
   bool signal(model::NetId n) const { return n > 0 && !ground(n) && !supply(n); }
 
   bool is_ic(int fi) const;         // U*, IC* (D25's definition)
+  static bool ic_reference(const std::string& ref);  // the same test on a reference
   bool is_regulator_ref(int fi) const;  // U*, IC*, VR*, REG*, PS*
-  bool is_cap(int fi) const;        // C* with exactly two pads
+  bool is_cap(int fi) const;        // C* with exactly two terminals (D202: paste-only pads, as in KiCad's 0201, do not count)
+  // A footprint's pads with copper or a net, ascending (paste-only and silk-only pads are left out).
+  std::vector<int> terminals(int fi) const;
   bool is_series(int fi) const;     // two-pad R*, FB*, L*, RN? (series element for net walks)
   bool is_connector(int fi) const;  // J*, P*, CN*, CON*, USB*, XS* followed by a digit (doc 04 connectors)
   bool has_pin_names() const { return has_pin_names_; }
@@ -47,7 +52,7 @@ class BoardIndex {
   std::vector<std::vector<int>> net_pads_;
   std::vector<std::vector<model::NetId>> fp_nets_;
   std::vector<std::string> letters_;
-  std::vector<std::uint8_t> ground_, supply_;
+  std::vector<std::uint8_t> ground_, supply_, power_pin_;
   bool has_pin_names_ = false;
 };
 
@@ -68,8 +73,10 @@ struct DecapTie {
   int cap_pad = -1;   // the capacitor's supply pad
   int ic_pad = -1;    // the IC pad it is tied to
 };
+// `pin_types` (doc 18 §23 H2, D202): in the name-based mode, a net that is not ground-like and reaches an IC pin of type power_in or
+// power_out (the pads' pintype: the board's, or a netlist's via io::apply_pin_types) is a supply too.
 std::vector<DecapTie> decap_ties(const model::Board& b, const std::function<bool(int)>& usable, bool generalised,
-                                 const std::vector<DecapBind>& binds = {});
+                                 bool pin_types = false, const std::vector<DecapBind>& binds = {});
 
 // Decision D171 (issue #55, doc 04 §2): re-tie the capacitors whose input position carries no intent
 // (`unplaced(cap_fp)`: a pile from a schematic import, or parts dropped beside the board) to the IC (U*, IC*)

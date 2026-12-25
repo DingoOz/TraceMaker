@@ -144,6 +144,8 @@ struct DesignRules {
 
 // KiCad net-class pattern match: shell-style wildcards (* and ?), case-sensitive.
 bool wildcard_match(std::string_view pattern, std::string_view text);
+// A net class whose name says RF (doc 18 §23 H4, D202): RF*, *_RF*, ANT*, *50R, *50OHM, *50_OHM, any case.
+bool rf_class_name(std::string_view name);
 // Net-class pattern: wildcard match or full regular-expression match (KiCad accepts both).
 bool pattern_match(const std::string& pattern, const std::string& text);
 

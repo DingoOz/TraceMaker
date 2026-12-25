@@ -215,6 +215,8 @@ Records D1–D131 were converted from the rows of this table on 2026-10-21; thei
 | [D198](decisions/D198.md) | Copper that joins no pad is taken off, and generated ids never repeat | accepted |
 | [D199](decisions/D199.md) | One search's memory is limited | accepted |
 | [D200](decisions/D200.md) | Rip-up chains are applied: chains --apply and a ladder rung | accepted |
+| [D201](decisions/D201.md) | Plan M28 from the SOM-C1 benchmark: placement and pour fixes before new features | accepted |
+| [D202](decisions/D202.md) | M28 module features: movable keepout owners, held decap ties, RF nets, island repair, thermal lanes, build command | accepted |
 <!-- END decision index -->
 
 ## Risks

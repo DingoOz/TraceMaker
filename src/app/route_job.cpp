@@ -57,6 +57,7 @@
 #include "passes/pour.hpp"
 #include "passes/stitch.hpp"
 #include "passes/style.hpp"
+#include "passes/thermal_lanes.hpp"
 #include "passes/octilinear.hpp"
 #include "passes/gloss.hpp"
 #include "passes/layout_fixes.hpp"
@@ -528,10 +529,21 @@ RouteJobResult run_route_job(RouteJob job) {
   // sees; the output is written from the original document, so the user's board never gains them.
   const crules::Mode cr_mode = crules::parse_mode(job.component_rules);
   // After-route passes (doc 05 §39): what the options and the component rules ask of them.
-  if (!job.stitch_vias.empty() && job.stitch_vias != "planes" && job.stitch_vias != "return" && job.stitch_vias != "all")
-    throw std::invalid_argument("--stitch-vias: expected planes, return or all, got '" + job.stitch_vias + "'");
-  const bool stitch_planes = job.stitch_vias == "planes" || job.stitch_vias == "all";
-  const bool stitch_return = job.stitch_vias == "return" || job.stitch_vias == "all";
+  // --stitch-vias: a comma list of planes, return, islands (doc 18 §23 H6); all = planes,return.
+  bool stitch_planes = false, stitch_return = false, stitch_islands = false;
+  if (!job.stitch_vias.empty()) {
+    std::size_t at = 0;
+    while (at <= job.stitch_vias.size()) {
+      const std::size_t comma = std::min(job.stitch_vias.find(',', at), job.stitch_vias.size());
+      const std::string w = job.stitch_vias.substr(at, comma - at);
+      if (w == "planes") stitch_planes = true;
+      else if (w == "return") stitch_return = true;
+      else if (w == "islands") stitch_islands = true;
+      else if (w == "all") stitch_planes = stitch_return = true;
+      else throw std::invalid_argument("--stitch-vias: expected a comma list of planes, return, islands or all, got '" + job.stitch_vias + "'");
+      at = comma + 1;
+    }
+  }
   std::vector<passes::WidenOptions::Target> widen_targets;
   std::vector<passes::StitchOptions::ReturnNet> stitch_returns;
   if (job.power_width_mm < 0 || job.power_width_mm > 20) throw std::invalid_argument("--power-width: expected a width in millimetres (0 to 20)");
@@ -556,6 +568,58 @@ RouteJobResult run_route_job(RouteJob job) {
     const double mm = std::strtod(v.c_str(), &end);
     if (end == v.c_str() || *end != '\0' || !(mm > 0) || mm > 100) throw std::invalid_argument("--widen-net: bad width in '" + e + "' (millimetres)");
     for (const auto n : nets) widen_targets.push_back({n, static_cast<Coord>(std::llround(mm * 1e6)), "option"});
+  }
+  nlohmann::json rf_summary;
+  if (!job.rf_nets.empty()) {
+    // RF nets (doc 18 §23 H4/H8, D202). The rules are the router's own (KiCad's DRC still judges the board by its .kicad_dru).
+    std::vector<std::string> rf;
+    for (const auto& n : lb.board.nets) {
+      if (n.id <= 0 || n.name.empty()) continue;
+      bool on = false;
+      if (job.rf_nets == "auto") {
+        on = model::rf_class_name(rules.class_for(n.name).name);
+      } else {
+        std::size_t at = 0;
+        while (!on && at <= job.rf_nets.size()) {
+          const std::size_t comma = std::min(job.rf_nets.find(',', at), job.rf_nets.size());
+          on = model::wildcard_match(job.rf_nets.substr(at, comma - at), n.name);
+          at = comma + 1;
+        }
+      }
+      if (on) rf.push_back(n.name);
+    }
+    if (rf.empty()) log("warning: --rf-nets " + job.rf_nets + " matches no net");
+    std::string cond;
+    for (const auto& n : rf) {
+      std::string q;
+      for (char ch : n) q += ch == '\'' ? std::string("\\'") : std::string(1, ch);
+      cond += (cond.empty() ? "" : " || ") + std::string("A.NetName == '") + q + "'";
+    }
+    if (!rf.empty()) {
+      model::CustomRule no_via{"rf-nets: no vias", cond, "", "error", {}};
+      no_via.constraints.push_back({"disallow", std::nullopt, std::nullopt, std::nullopt, {"via"}});
+      opt.extra_rules.push_back(no_via);
+      model::CustomRule no_inner{"rf-nets: outer layers only", cond, "inner", "error", {}};
+      no_inner.constraints.push_back({"disallow", std::nullopt, std::nullopt, std::nullopt, {"track"}});
+      opt.extra_rules.push_back(no_inner);
+      for (const auto& n : rf) {
+        if (std::find(opt.no_neck_nets.begin(), opt.no_neck_nets.end(), n) == opt.no_neck_nets.end()) opt.no_neck_nets.push_back(n);
+        if (std::find(opt.first_nets.begin(), opt.first_nets.end(), n) == opt.first_nets.end()) opt.first_nets.push_back(n);
+      }
+    }
+    std::string names;
+    for (const auto& n : rf) names += (names.empty() ? "" : ", ") + n;
+    log(fmt("rf nets: %zu (%s): routed first, at class width, no vias, outer layers only", rf.size(), names.c_str()));
+    rf_summary = {{"spec", job.rf_nets}, {"nets", rf}};
+  }
+  nlohmann::json lanes_summary;
+  if (job.thermal_lanes) {
+    auto tl = passes::thermal_lanes(lb.board, rules);
+    opt.extra_zones.insert(opt.extra_zones.end(), std::make_move_iterator(tl.zones.begin()), std::make_move_iterator(tl.zones.end()));
+    opt.extra_rules.insert(opt.extra_rules.end(), tl.rules.begin(), tl.rules.end());
+    log(fmt("thermal lanes: %d pads in thermal-relief pours keep %d spoke corridor%s free of other nets (%d corridors)", tl.pads, tl.per_pad,
+            tl.per_pad == 1 ? "" : "s", tl.corridors));
+    lanes_summary = {{"pads", tl.pads}, {"corridors", tl.corridors}, {"per_pad", tl.per_pad}};
   }
   if (job.temp_rise_c <= 0 || job.temp_rise_c > 100) throw std::invalid_argument("--temp-rise-c: expected 0 < C <= 100");
   if (job.via_current_a <= 0) throw std::invalid_argument("--via-current-a: expected > 0");
@@ -1126,6 +1190,33 @@ RouteJobResult run_route_job(RouteJob job) {
     int unadvised_best = -1, advised_best = -1;  // routed counts of the best variant of each kind (-1: none ran)
   };
   std::string live_stage;  // what the live page's stage line says a routing run is part of ("rescue: ")
+  // --pour-after: the routing runs' copy of the board without fills on those layers (zone indices kept).
+  std::unique_ptr<model::Board> pour_after_board;
+  if (!job.pour_after.empty()) {
+    model::LayerMask mask = 0;
+    std::string names;
+    for (std::size_t at = 0; at <= job.pour_after.size();) {
+      const std::size_t comma = std::min(job.pour_after.find(',', at), job.pour_after.size());
+      const std::string layer = job.pour_after.substr(at, comma - at);
+      at = comma + 1;
+      if (layer.empty()) continue;
+      const int l = route_board->copper_index(layer);
+      if (l < 0) throw std::invalid_argument("--pour-after: no copper layer '" + layer + "'");
+      mask |= model::layer_bit(l);
+      names += (names.empty() ? "" : ", ") + layer;
+    }
+    pour_after_board = std::make_unique<model::Board>(*route_board);
+    int cleared = 0;
+    for (auto& z : pour_after_board->zones) {
+      if (z.rule_area || z.net <= 0 || !(z.copper & mask)) continue;
+      const auto before = z.fills.size();
+      z.fills.erase(std::remove_if(z.fills.begin(), z.fills.end(), [&](const auto& f) { return (model::layer_bit(f.first) & mask) != 0; }),
+                    z.fills.end());
+      cleared += static_cast<int>(before - z.fills.size());
+    }
+    log(fmt("pour after: routing sees no fill on %s (%d fill pieces): pads there reach a plane on another layer by a via", names.c_str(), cleared));
+  }
+  const model::Board& routing_board = pour_after_board ? *pour_after_board : *route_board;
   auto run_once = [&](const route::RouterOptions& o, int round, bool use_kb) {
     Run r;
     // The round-based options (--relax, --rounds, --round-work, --ramp-from) are implemented in the portfolio; given with one
@@ -1148,7 +1239,7 @@ RouteJobResult run_route_job(RouteJob job) {
       live::field("stage", live_stage + fmt("%s: %d variants", o.relax ? "relax, route, legalise" : "routing", variants));
       log(fmt("portfolio: %d variants%s on %d thread%s", variants, o.advice.active() ? fmt(" + %d advised", std::min(o.advice.variants, variants)).c_str() : "",
               std::min(threads, variants), std::min(threads, variants) == 1 ? "" : "s"));
-      auto pr = route::route_portfolio(*route_board, rules, o, variants, pick, threads);
+      auto pr = route::route_portfolio(routing_board, rules, o, variants, pick, threads);
       for (std::size_t i = 0; i < pr.variants.size(); ++i) {
         log(fmt("  variant %d %-30s routed %d in %.1f s%s", pr.indices[i], pr.variants[i].c_str(), pr.routed[i], pr.seconds[i],
                 static_cast<int>(i) == pr.best_variant ? "  <- best" : ""));
@@ -1168,7 +1259,7 @@ RouteJobResult run_route_job(RouteJob job) {
         for (int p = 0; p < route::kWorkPhases; ++p) r.work.phase[static_cast<std::size_t>(p)] += w.phase[static_cast<std::size_t>(p)];
     } else {
       live::field("stage", live_stage + "routing: one router");
-      r.res = route::Router(*route_board, rules, o).run();
+      r.res = route::Router(routing_board, rules, o).run();
       r.ran = {0};
       r.work = r.res.work;
     }
@@ -1694,6 +1785,109 @@ RouteJobResult run_route_job(RouteJob job) {
                                             {"starved_after", s_cur}, {"unconnected", u_cur}};
       }
     }
+    // Island repair (doc 18 §23 H5, D202): what is still unconnected after the refill is mostly a pad left in a pour island that holds
+    // no other copper of its net (SOM-C1: Q1.1 and R66.2 in F.Cu GND islands). The refill repair above routes those connections with
+    // the fills fixed and every other net's copper in place, so the island stays shut. The repair windows (D172, D195) lift this run's
+    // copper near each open connection and route again, on the refilled board, the fills trusted for connectivity as in pass 1. The
+    // input's own copper is locked for this step (its indices belong to the document). Kept only if fewer items are unconnected after
+    // a refill, no thermal relief more is starved and no net is further outside its length rule (rule 4).
+    // First, with --stitch-vias islands, the cheap fix: one via into each stranded piece where the net's main fill lies under it.
+    if (unconnected_after_refill > 0 && stitch_islands) {
+      passes::StitchOptions so;
+      so.islands = true;
+      so.work_limit = job.pass_work;
+      model::Board bd = *route_board;
+      add_copper(bd, res);
+      const auto sr = passes::stitch_vias(bd, rules, so);
+      if (!sr.vias.empty()) {
+        model::Board b5 = *route_board;
+        route::RouteResult with;
+        with.tracks = res.tracks;
+        with.vias = res.vias;
+        with.vias.insert(with.vias.end(), sr.vias.begin(), sr.vias.end());
+        add_copper(b5, with);
+        const model::Board judged = drc::refill_zones(b5, rules).board;
+        const int u5 = unconnected(judged), s5 = static_cast<int>(starved_new(judged).size());
+        const bool kept = u5 < unconnected_after_refill && s5 <= starved_after;
+        log(fmt("island stitching: %d pieces with a pad cut off from their net, %d vias; %d -> %d items unconnected after refilling%s "
+                "(%d without a site; %d sites tried: %d too close to a new via, %d by text, %d by the via check, %d by other fills)",
+                sr.islands, static_cast<int>(sr.vias.size()), unconnected_after_refill, u5, kept ? "" : " (not better: discarded)",
+                sr.island_no_site, sr.island_sites, sr.island_rejected[0], sr.island_rejected[1], sr.island_rejected[2], sr.island_rejected[3]));
+        refill_summary["island_stitching"] = {{"islands", sr.islands}, {"vias", sr.vias.size()}, {"unconnected", u5}, {"kept", kept}};
+        if (kept) {
+          res.vias = std::move(with.vias);
+          unconnected_after_refill = u5;
+          starved_after = s5;
+        }
+      }
+    }
+    if (unconnected_after_refill > 0 && job.island_repair && job.repair != "off" && (job.repair == "on" || input_copper)) {
+      // Its own time limit, as the repair windows have (rule 5: the work budgets decide; time only stops the job).
+      // 0 = no limit, as for the repair windows above.
+      const double left = std::max(cap(job.repair_opt.time_limit_s > 0 ? job.repair_opt.time_limit_s : opt.time_limit_s), 0.0);
+      if (job.time_total_s > 0 && total_left() < kMinStage) {
+        log("island repair: skipped, --time-total is used up");
+      } else {
+        live::field("stage", "island repair");
+        model::Board base = *route_board;
+        for (auto& t : base.tracks) t.locked = true;
+        for (auto& v : base.vias) v.locked = true;
+        const std::size_t n_in_t = base.tracks.size(), n_in_v = base.vias.size();
+        add_copper(base, res);
+        base = drc::refill_zones(base, rules).board;
+        route::RouterOptions o4 = opt;
+        o4.soft_zones = true;
+        o4.sink = nullptr;
+        o4.time_limit_s = left > 0 ? left : opt.time_limit_s;
+        const auto r4 = route::Router(base, rules, o4).run();
+        const int open4 = r4.connections - r4.routed;
+        log(fmt("island repair: %d of %d connections open on the refilled board", open4, r4.connections));
+        if (open4 > 0) {
+          passes::RepairOptions ro = job.repair_opt;
+          ro.time_limit_s = left;
+          ro.threads = job.threads;
+          const auto rep = passes::repair_open(base, rules, r4, o4, ro, log);
+          all_work.phase[static_cast<std::size_t>(route::WorkPhase::Cleanup)].expansions += rep.work;
+          log(fmt("island repair: %d attempts, open %d -> %d (%.1f s)", static_cast<int>(rep.steps.size()), rep.open_before, rep.open_after, rep.seconds));
+          if (rep.changed) {
+            route::RouteResult cand;
+            std::vector<char> gone_t(res.tracks.size(), 0), gone_v(res.vias.size(), 0);
+            bool input_lifted = false;
+            for (const int i : rep.ripped_tracks) {
+              if (static_cast<std::size_t>(i) < n_in_t) input_lifted = true;
+              else gone_t[static_cast<std::size_t>(i) - n_in_t] = 1;
+            }
+            for (const int i : rep.ripped_vias) {
+              if (static_cast<std::size_t>(i) < n_in_v) input_lifted = true;
+              else gone_v[static_cast<std::size_t>(i) - n_in_v] = 1;
+            }
+            for (std::size_t i = 0; i < res.tracks.size(); ++i)
+              if (!gone_t[i]) cand.tracks.push_back(res.tracks[i]);
+            for (std::size_t i = 0; i < res.vias.size(); ++i)
+              if (!gone_v[i]) cand.vias.push_back(res.vias[i]);
+            cand.tracks.insert(cand.tracks.end(), rep.tracks.begin(), rep.tracks.end());
+            cand.vias.insert(cand.vias.end(), rep.vias.begin(), rep.vias.end());
+            model::Board b4 = *route_board;
+            add_copper(b4, cand);
+            model::Board judged = drc::refill_zones(b4, rules).board;
+            const int u4 = unconnected(judged);
+            const int s4 = static_cast<int>(starved_new(judged).size());
+            const bool kept = !input_lifted && u4 < unconnected_after_refill && s4 <= starved_after &&
+                              lengths_no_worse(res.tracks, res.vias, cand.tracks, cand.vias);
+            log(fmt("island repair: %d -> %d items unconnected after refilling%s", unconnected_after_refill, u4, kept ? "" : " (not better: discarded)"));
+            refill_summary["island_repair"] = {{"open", open4}, {"attempts", rep.steps.size()}, {"unconnected_before", unconnected_after_refill},
+                                               {"unconnected", u4}, {"kept", kept}};
+            if (kept) {
+              res.tracks = std::move(cand.tracks);
+              res.vias = std::move(cand.vias);
+              res.conn_routes.clear();
+              unconnected_after_refill = u4;
+              starved_after = s4;
+            }
+          }
+        }
+      }
+    }
     refill_summary["starved_thermals"] = starved_after;
     {
       // The pads, as KiCad's DRC will name them (starved_thermal): tracemaker's DRC of the report does not check thermal reliefs.
@@ -2033,10 +2227,11 @@ RouteJobResult run_route_job(RouteJob job) {
       log(fmt("si-rules: %d layer change%s of critical nets without a return stitch; %zu net%s to stitch to their plane", si_missing_before,
               si_missing_before == 1 ? "" : "s", returns.size() - stitch_returns.size(), returns.size() - stitch_returns.size() == 1 ? "" : "s"));
     }
-    if (stitch_planes || !returns.empty() || stitch_return) {
+    if (stitch_planes || stitch_islands || !returns.empty() || stitch_return) {
       if (opt.sink) opt.sink->publish(server::stage("stitch", "begin", "stitching vias"));
       passes::StitchOptions so;
       so.planes = stitch_planes;
+      so.islands = stitch_islands;
       so.pitch = static_cast<Coord>((job.stitch_pitch_mm > 0 ? job.stitch_pitch_mm : crules::builtin_catalogue().stitch_via_within_mm) * 1e6);
       so.returns = returns;
       so.work_limit = job.pass_work;
@@ -2082,7 +2277,12 @@ RouteJobResult run_route_job(RouteJob job) {
               grid, ret, sr.sites, sr.site_served, sr.site_blocked, sr.dropped, sr.checks, sr.out_of_work ? " (work budget used up)" : "",
               sr.discarded ? "; withdrawn: the refill with the vias cut a fill"
               : !sr.vias.empty() && !kept ? fmt("; discarded: a net has more unconnected items with them (%d in all, %d without)", after, before).c_str() : ""));
-      stitch_summary = {{"plane_vias", grid}, {"return_path_vias", ret}, {"sites", sr.sites}, {"sites_already_tied", sr.site_served},
+      if (stitch_islands)
+        log(fmt("stitch islands: %d fill pieces with a pad cut off from their net, %d tied by a via (%d without a site; %d sites tried: "
+                "%d too close to a new via, %d by text, %d by the via check, %d by other fills)",
+                sr.islands, sr.island_vias, sr.island_no_site, sr.island_sites, sr.island_rejected[0], sr.island_rejected[1],
+                sr.island_rejected[2], sr.island_rejected[3]));
+      stitch_summary = {{"plane_vias", grid}, {"return_path_vias", ret}, {"islands", sr.islands}, {"island_vias", sr.island_vias}, {"sites", sr.sites}, {"sites_already_tied", sr.site_served},
                         {"sites_blocked", sr.site_blocked}, {"dropped", sr.dropped}, {"checks", sr.checks}, {"out_of_work", sr.out_of_work},
                         {"kept", kept}, {"pitch_mm", nm_to_mm(so.pitch)}, {"nets", nets}, {"return_paths", rets}};
       if (kept) {
@@ -2439,6 +2639,8 @@ RouteJobResult run_route_job(RouteJob job) {
   if (!edge_fence_summary.is_null()) out.summary["edge_via_fence"] = edge_fence_summary;
   if (!layout_audit_summary.is_null()) out.summary["layout_audit"] = layout_audit_summary;
   if (!stitch_summary.is_null()) out.summary["stitch"] = stitch_summary;
+  if (!rf_summary.is_null()) out.summary["rf_nets"] = rf_summary;
+  if (!lanes_summary.is_null()) out.summary["thermal_lanes"] = lanes_summary;
   if (!pour_summary.is_null()) out.summary["pours"] = pour_summary;
   out.summary["copper_layers"] = lb.board.copper_count();
   // Style metric of the new copper (doc 05 §39.2): measured only, never fed back into routing.

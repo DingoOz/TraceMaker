@@ -1,0 +1,1226 @@
+{
+ "bundle_conns": 0,
+ "bundle_groups": 0,
+ "bundle_lanes": 0,
+ "bundle_spines": 0,
+ "completion_pct": 89.12,
+ "connections": 147,
+ "copper_layers": 6,
+ "critical_nets": {
+  "detour_listed_over_mm": 2.0,
+  "mode": "audit",
+  "nets": [
+   {
+    "detour_mm": 0.0,
+    "length_mm": 3.479,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_DCC",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 0,
+    "warnings": [],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 0.0,
+    "length_mm": 2.918,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_DECD",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 0,
+    "void_crossings": 0,
+    "warnings": [],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 0.0,
+    "length_mm": 2.182,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_DECA",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 2,
+    "vias": 0,
+    "void_crossings": 0,
+    "warnings": [
+     "2 connections not routed"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 12.106,
+    "length_mm": 9.498,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XC1",
+    "splits": 1,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 1,
+    "vias": 2,
+    "void_crossings": 6,
+    "warnings": [
+     "1 connection not routed",
+     "crosses 1 split of its reference plane",
+     "detour of 9.83 mm round a void on In4.Cu at (89.915, 30.264) mm",
+     "detour of 2.28 mm round a void on In4.Cu at (91.485, 26.955) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 0.419,
+    "length_mm": 9.387,
+    "missing_stitches": 2,
+    "name": "/Host and flash/HOST_XC2",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 7.949,
+    "unrouted": 0,
+    "vias": 2,
+    "void_crossings": 2,
+    "warnings": [
+     "runs over 2 voids of its reference plane (detour 0.42 mm)",
+     "layer change F.Cu to B.Cu at (87.465, 32.410) mm: no reference copper on one side",
+     "layer change F.Cu to B.Cu at (91.700, 26.215) mm: no reference copper on one side"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 0.827,
+    "length_mm": 12.041,
+    "missing_stitches": 2,
+    "name": "/Host and flash/HOST_XL1",
+    "splits": 0,
+    "tier": 1,
+    "uncovered_mm": 10.069,
+    "unrouted": 0,
+    "vias": 2,
+    "void_crossings": 2,
+    "warnings": [
+     "runs over 2 voids of its reference plane (detour 0.83 mm)",
+     "layer change F.Cu to In3.Cu at (90.930, 32.480) mm: no reference copper on one side",
+     "layer change F.Cu to In3.Cu at (94.115, 23.730) mm: no reference copper on one side"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xin)"
+   },
+   {
+    "detour_mm": 37.355,
+    "length_mm": 12.318,
+    "missing_stitches": 0,
+    "name": "/Host and flash/HOST_XL2",
+    "splits": 1,
+    "tier": 1,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 2,
+    "void_crossings": 5,
+    "warnings": [
+     "crosses 1 split of its reference plane",
+     "detour of 37.01 mm round a void on In4.Cu at (92.920, 31.890) mm"
+    ],
+    "why": "Quartz crystal with load capacitors (crystal xout)"
+   },
+   {
+    "detour_mm": 0.651,
+    "length_mm": 9.404,
+    "missing_stitches": 1,
+    "name": "/MODEM_USB_DP",
+    "splits": 0,
+    "tier": 2,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 1,
+    "void_crossings": 3,
+    "warnings": [
+     "runs over 3 voids of its reference plane (detour 0.65 mm)",
+     "layer change F.Cu to In2.Cu at (81.935, 18.620) mm: no via of GND within 5.0 mm"
+    ],
+    "why": "differential pair"
+   },
+   {
+    "detour_mm": 0.651,
+    "length_mm": 9.37,
+    "missing_stitches": 1,
+    "name": "/MODEM_USB_DN",
+    "splits": 0,
+    "tier": 2,
+    "uncovered_mm": 0.0,
+    "unrouted": 0,
+    "vias": 1,
+    "void_crossings": 3,
+    "warnings": [
+     "runs over 3 voids of its reference plane (detour 0.65 mm)",
+     "layer change F.Cu to In2.Cu at (80.745, 18.620) mm: no via of GND within 5.0 mm"
+    ],
+    "why": "differential pair"
+   }
+  ],
+  "options": {
+   "first": false,
+   "split_cost": 0.0,
+   "split_hard": false,
+   "via_max": 0,
+   "via_mult": 1.0
+  },
+  "totals": {
+   "missing_stitches": 6,
+   "nets": 9,
+   "over_via_limit": 0,
+   "vias": 10,
+   "void_crossings": 21
+  }
+ },
+ "escape_corridor_mm": 0.0,
+ "escape_corridors": 0,
+ "escape_reclaimed": 0,
+ "expansions": 50433424,
+ "failures": [
+  "/Host and flash/RF_MATCH1: C40.1 -> L4.2  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Modem interface/HOST_MODEM_RESET: Q1.5 -> U5.16  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Modem and SIM/MODEM_STATUS: R72.2 -> U3.25  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/HOST_MODEM_RTS: R70.1 -> U5.41  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/CARRIER_I2C_SCL: U5.39 -> R90.2  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/GPIO1_AIN1: U5.6 -> J20.25  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/CARRIER_SPI_MOSI: U5.9 -> J20.26  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/CARRIER_I2C_SDA: R91.2 -> U5.40  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/CARRIER_I2C_SCL: U5.39 -> J20.31  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/GPIO2: U5.29 -> J20.40  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/HOST_XC1: Y1.1 -> U5.34  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/FLASH_CS: U8.1 -> U5.21  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/HOST_MODEM_STATUS: R72.1 -> U5.11  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Carrier pads/CARRIER_SPI_CS: U5.27 -> J20.39  (open in the relaxed rounds too; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/HOST_DECA: U5.43 -> U5.33  (its route of the relaxed round broke the board's clearance; the legalising round keeps only legal routes and does not search)",
+  "/Host and flash/HOST_DECA: C36.1 -> U5.43  (its route of the relaxed round broke the board's clearance; the legalising round keeps only legal routes and does not search)"
+ ],
+ "line_crossings": 237,
+ "open": 16,
+ "package_pin_edges": 4,
+ "pitch_mm": 0.035,
+ "refill": {
+  "island_repair": {
+   "attempts": 38,
+   "kept": true,
+   "open": 18,
+   "unconnected": 16,
+   "unconnected_before": 19
+  },
+  "repair": {
+   "connections": 32,
+   "expansions": 50013666,
+   "kept": true,
+   "routed": 13,
+   "tracks": 31,
+   "unconnected": 19,
+   "vias": 14
+  },
+  "starved_thermal_pads": [],
+  "starved_thermals": 0,
+  "unconnected": 32,
+  "warnings": [],
+  "zones": 3
+ },
+ "repair": {
+  "attempts": 39,
+  "kept": 0,
+  "lifted_tracks": 0,
+  "lifted_vias": 0,
+  "open_after": 16,
+  "open_before": 16,
+  "seconds": 166.827157525,
+  "steps": [
+   {
+    "branches": 4,
+    "connection": "/Host and flash/RF_MATCH1 C40.1-L4.2",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 17,
+    "vias": 1,
+    "work": 14580571
+   },
+   {
+    "branches": 10,
+    "connection": "/Host and flash/RF_MATCH1 C40.1-L4.2",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 48,
+    "vias": 6,
+    "work": 17574240
+   },
+   {
+    "branches": 33,
+    "connection": "/Host and flash/RF_MATCH1 C40.1-L4.2",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 96,
+    "vias": 16,
+    "work": 18807311
+   },
+   {
+    "branches": 21,
+    "connection": "/Modem interface/HOST_MODEM_RESET Q1.5-U5.16",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 90,
+    "vias": 18,
+    "work": 15173121
+   },
+   {
+    "branches": 35,
+    "connection": "/Modem interface/HOST_MODEM_RESET Q1.5-U5.16",
+    "kept": false,
+    "open_after": 20,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 124,
+    "vias": 23,
+    "work": 32228211
+   },
+   {
+    "branches": 13,
+    "connection": "/Modem and SIM/MODEM_STATUS R72.2-U3.25",
+    "kept": false,
+    "open_after": 14,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 48,
+    "vias": 10,
+    "work": 19153030
+   },
+   {
+    "branches": 33,
+    "connection": "/Modem and SIM/MODEM_STATUS R72.2-U3.25",
+    "kept": false,
+    "open_after": 14,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 105,
+    "vias": 17,
+    "work": 20436262
+   },
+   {
+    "branches": 17,
+    "connection": "/Host and flash/HOST_MODEM_RTS R70.1-U5.41",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 65,
+    "vias": 14,
+    "work": 16112134
+   },
+   {
+    "branches": 39,
+    "connection": "/Host and flash/HOST_MODEM_RTS R70.1-U5.41",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 126,
+    "vias": 21,
+    "work": 19246162
+   },
+   {
+    "branches": 14,
+    "connection": "/Carrier pads/CARRIER_I2C_SCL U5.39-R90.2",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 57,
+    "vias": 13,
+    "work": 17920484
+   },
+   {
+    "branches": 34,
+    "connection": "/Carrier pads/CARRIER_I2C_SCL U5.39-R90.2",
+    "kept": false,
+    "open_after": 14,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 109,
+    "vias": 19,
+    "work": 19322593
+   },
+   {
+    "branches": 19,
+    "connection": "/Carrier pads/GPIO1_AIN1 U5.6-J20.25",
+    "kept": false,
+    "open_after": 13,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 92,
+    "vias": 16,
+    "work": 16223739
+   },
+   {
+    "branches": 31,
+    "connection": "/Carrier pads/GPIO1_AIN1 U5.6-J20.25",
+    "kept": false,
+    "open_after": 13,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 113,
+    "vias": 19,
+    "work": 17387959
+   },
+   {
+    "branches": 59,
+    "connection": "/Carrier pads/GPIO1_AIN1 U5.6-J20.25",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 181,
+    "vias": 31,
+    "work": 18455292
+   },
+   {
+    "branches": 18,
+    "connection": "/Carrier pads/CARRIER_SPI_MOSI U5.9-J20.26",
+    "kept": false,
+    "open_after": 13,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 84,
+    "vias": 13,
+    "work": 21408163
+   },
+   {
+    "branches": 33,
+    "connection": "/Carrier pads/CARRIER_SPI_MOSI U5.9-J20.26",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 123,
+    "vias": 22,
+    "work": 19010256
+   },
+   {
+    "branches": 55,
+    "connection": "/Carrier pads/CARRIER_SPI_MOSI U5.9-J20.26",
+    "kept": false,
+    "open_after": 17,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 168,
+    "vias": 28,
+    "work": 20189501
+   },
+   {
+    "branches": 19,
+    "connection": "/Carrier pads/CARRIER_I2C_SDA R91.2-U5.40",
+    "kept": false,
+    "open_after": 17,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 71,
+    "vias": 14,
+    "work": 15995795
+   },
+   {
+    "branches": 40,
+    "connection": "/Carrier pads/CARRIER_I2C_SDA R91.2-U5.40",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 130,
+    "vias": 19,
+    "work": 20157784
+   },
+   {
+    "branches": 12,
+    "connection": "/Carrier pads/CARRIER_I2C_SCL U5.39-J20.31",
+    "kept": false,
+    "open_after": 14,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 52,
+    "vias": 9,
+    "work": 25792232
+   },
+   {
+    "branches": 35,
+    "connection": "/Carrier pads/CARRIER_I2C_SCL U5.39-J20.31",
+    "kept": false,
+    "open_after": 18,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 125,
+    "vias": 22,
+    "work": 24507906
+   },
+   {
+    "branches": 14,
+    "connection": "/Carrier pads/GPIO2 U5.29-J20.40",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 53,
+    "vias": 7,
+    "work": 18174620
+   },
+   {
+    "branches": 25,
+    "connection": "/Carrier pads/GPIO2 U5.29-J20.40",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 78,
+    "vias": 13,
+    "work": 21216452
+   },
+   {
+    "branches": 54,
+    "connection": "/Carrier pads/GPIO2 U5.29-J20.40",
+    "kept": false,
+    "open_after": 17,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 154,
+    "vias": 24,
+    "work": 19238839
+   },
+   {
+    "branches": 17,
+    "connection": "/Host and flash/HOST_XC1 Y1.1-U5.34",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 97,
+    "vias": 14,
+    "work": 23059253
+   },
+   {
+    "branches": 44,
+    "connection": "/Host and flash/HOST_XC1 Y1.1-U5.34",
+    "kept": false,
+    "open_after": 19,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 147,
+    "vias": 23,
+    "work": 24570013
+   },
+   {
+    "branches": 20,
+    "connection": "/Host and flash/FLASH_CS U8.1-U5.21",
+    "kept": false,
+    "open_after": 14,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 98,
+    "vias": 17,
+    "work": 17090838
+   },
+   {
+    "branches": 39,
+    "connection": "/Host and flash/FLASH_CS U8.1-U5.21",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 139,
+    "vias": 26,
+    "work": 19966186
+   },
+   {
+    "branches": 62,
+    "connection": "/Host and flash/FLASH_CS U8.1-U5.21",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 188,
+    "vias": 32,
+    "work": 19374558
+   },
+   {
+    "branches": 27,
+    "connection": "/Host and flash/HOST_MODEM_STATUS R72.1-U5.11",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 115,
+    "vias": 17,
+    "work": 14203880
+   },
+   {
+    "branches": 47,
+    "connection": "/Host and flash/HOST_MODEM_STATUS R72.1-U5.11",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 166,
+    "vias": 28,
+    "work": 17375501
+   },
+   {
+    "branches": 14,
+    "connection": "/Carrier pads/CARRIER_SPI_CS U5.27-J20.39",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 45,
+    "vias": 5,
+    "work": 15763185
+   },
+   {
+    "branches": 30,
+    "connection": "/Carrier pads/CARRIER_SPI_CS U5.27-J20.39",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 91,
+    "vias": 16,
+    "work": 18782166
+   },
+   {
+    "branches": 51,
+    "connection": "/Carrier pads/CARRIER_SPI_CS U5.27-J20.39",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 155,
+    "vias": 26,
+    "work": 19780884
+   },
+   {
+    "branches": 20,
+    "connection": "/Host and flash/HOST_DECA U5.43-U5.33",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 68,
+    "vias": 10,
+    "work": 20838564
+   },
+   {
+    "branches": 39,
+    "connection": "/Host and flash/HOST_DECA U5.43-U5.33",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 109,
+    "vias": 14,
+    "work": 16434421
+   },
+   {
+    "branches": 14,
+    "connection": "/Host and flash/HOST_DECA C36.1-U5.43",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 1.0,
+    "split": true,
+    "tracks": 45,
+    "vias": 9,
+    "work": 20577242
+   },
+   {
+    "branches": 28,
+    "connection": "/Host and flash/HOST_DECA C36.1-U5.43",
+    "kept": false,
+    "open_after": 15,
+    "open_before": 16,
+    "radius_mm": 2.0,
+    "split": true,
+    "tracks": 78,
+    "vias": 12,
+    "work": 21083957
+   },
+   {
+    "branches": 60,
+    "connection": "/Host and flash/HOST_DECA C36.1-U5.43",
+    "kept": false,
+    "open_after": 16,
+    "open_before": 16,
+    "radius_mm": 4.0,
+    "split": true,
+    "tracks": 182,
+    "vias": 31,
+    "work": 20277090
+   }
+  ],
+  "work": 757490395
+ },
+ "rescue": {
+  "adopted": true,
+  "connections": 147,
+  "mode": "both",
+  "passes": [
+   {
+    "adopted": true,
+    "mode": "warm",
+    "relaxed_stages": [
+     {
+      "clearance_lowered_mm": 0.04,
+      "routed": 133
+     }
+    ],
+    "routed": 131,
+    "seconds": 73.931941732
+   },
+   {
+    "adopted": false,
+    "mode": "fresh",
+    "relaxed_stages": [
+     {
+      "clearance_lowered_mm": 0.04,
+      "routed": 130
+     }
+    ],
+    "routed": 102,
+    "seconds": 64.317537701
+   }
+  ],
+  "routed_after": 102,
+  "routed_before": 129,
+  "seconds": 138.249479433
+ },
+ "rf_nets": {
+  "nets": [
+   "/Host and flash/RF_MATCH1",
+   "/Host and flash/RF_MATCH2",
+   "/GNSS/GNSS_ANT",
+   "/Host and flash/BLE_UFL",
+   "/Modem and SIM/LTE_ANT",
+   "/Host and flash/HOST_RF"
+  ],
+  "spec": "auto"
+ },
+ "routed": 131,
+ "run": {
+  "board": "c1.kicad_pcb",
+  "date": "2026-12-16T13:28:31Z",
+  "input": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-so1-r10/build/2-place/c1.kicad_pcb",
+  "options": [
+   {
+    "name": "--output",
+    "value": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-so1-r10/build/3-route/c1.kicad_pcb"
+   },
+   {
+    "name": "--time",
+    "value": "600"
+   },
+   {
+    "name": "--work",
+    "value": "50000000"
+   },
+   {
+    "name": "--seed",
+    "value": "1"
+   },
+   {
+    "name": "--soft-zones",
+    "value": "true"
+   },
+   {
+    "name": "--island-repair",
+    "value": "true"
+   },
+   {
+    "name": "--keep-vias-off-pads",
+    "value": "true"
+   },
+   {
+    "name": "--repair",
+    "value": "on"
+   },
+   {
+    "name": "--repair-window-mm",
+    "value": "1,2,4,6"
+   },
+   {
+    "name": "--repair-variants",
+    "value": "8"
+   },
+   {
+    "name": "--threads",
+    "value": "16"
+   },
+   {
+    "name": "--no-tracks-on",
+    "value": "In1.Cu"
+   },
+   {
+    "name": "--json",
+    "value": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-so1-r10/build/3-route/route.json"
+   },
+   {
+    "name": "--stitch-vias",
+    "value": "islands"
+   },
+   {
+    "name": "--thermal-lanes",
+    "value": "true"
+   },
+   {
+    "name": "--rf-nets",
+    "value": "auto"
+   }
+  ],
+  "output": "<home>/Programming/TraceMaker-m28/bench/results/som-c1-m28-so1-r10/build/3-route/c1.kicad_pcb",
+  "seed": 1,
+  "threads": 16,
+  "time_limit_s": 600.0,
+  "time_total_s": 0.0,
+  "variants": 8,
+  "version": "0.12.1",
+  "work_budget": 50000000
+ },
+ "seconds": 931.455212957,
+ "stitch": {
+  "checks": 26,
+  "dropped": 0,
+  "island_vias": 0,
+  "islands": 1,
+  "kept": false,
+  "nets": [],
+  "out_of_work": false,
+  "pitch_mm": 5.08,
+  "plane_vias": 0,
+  "return_path_vias": 0,
+  "return_paths": [],
+  "sites": 0,
+  "sites_already_tied": 0,
+  "sites_blocked": 0
+ },
+ "style": {
+  "acute_angles": 0,
+  "arcs": 0,
+  "bends": 247,
+  "bends_per_connection": 0.9081,
+  "connections": 272,
+  "detour_length_mm": 815.251295,
+  "detour_octile_mm": 732.862457,
+  "detour_ratio": 1.1124,
+  "length_mm": 815.251295,
+  "long_detours": 8,
+  "off_angle_segments": 95,
+  "segments": 606,
+  "short_segments": 74,
+  "stair_steps": 4,
+  "vias": 102
+ },
+ "thermal_lanes": {
+  "corridors": 0,
+  "pads": 0,
+  "per_pad": 2
+ },
+ "time_limited": false,
+ "tracks": 606,
+ "tunnels": 0,
+ "unconnected_after_refill": 16,
+ "variant": 2,
+ "variant_name": "rescue (warm): fast bends, longest first (2x pitch on large boards)",
+ "variant_seconds": 0.963330896,
+ "variants": [
+  {
+   "best": false,
+   "name": "exact bends, shortest first",
+   "routed": 122,
+   "seconds": 33.828378505,
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "routed": 123,
+   "seconds": 32.519897886,
+   "variant": 1
+  },
+  {
+   "best": false,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "routed": 121,
+   "seconds": 38.792682345,
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "routed": 127,
+   "seconds": 36.338447732,
+   "variant": 3
+  },
+  {
+   "best": false,
+   "name": "exact bends, jittered order",
+   "routed": 125,
+   "seconds": 30.91958297,
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "routed": 122,
+   "seconds": 32.339021548,
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "routed": 126,
+   "seconds": 36.698875332,
+   "variant": 6
+  },
+  {
+   "best": true,
+   "name": "fast bends, dear vias, crowded source",
+   "routed": 129,
+   "seconds": 32.298890594,
+   "variant": 7
+  },
+  {
+   "best": false,
+   "name": "exact bends, shortest first",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.968190494,
+   "stage": "rescue",
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.966312624,
+   "stage": "rescue",
+   "variant": 1
+  },
+  {
+   "best": true,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.963330896,
+   "stage": "rescue",
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 1.002030558,
+   "stage": "rescue",
+   "variant": 3
+  },
+  {
+   "best": false,
+   "name": "exact bends, jittered order",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.963270866,
+   "stage": "rescue",
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.968838451,
+   "stage": "rescue",
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.965647795,
+   "stage": "rescue",
+   "variant": 6
+  },
+  {
+   "best": false,
+   "name": "fast bends, dear vias, crowded source",
+   "rescue_kept": true,
+   "rescue_mode": "warm",
+   "routed": 131,
+   "seconds": 0.967565342,
+   "stage": "rescue",
+   "variant": 7
+  },
+  {
+   "best": false,
+   "name": "exact bends, shortest first",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.00772257,
+   "stage": "rescue",
+   "variant": 0
+  },
+  {
+   "best": false,
+   "name": "fast bends, shortest first, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.008350344,
+   "stage": "rescue",
+   "variant": 1
+  },
+  {
+   "best": false,
+   "name": "fast bends, longest first (2x pitch on large boards)",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.011953412,
+   "stage": "rescue",
+   "variant": 2
+  },
+  {
+   "best": false,
+   "name": "fast bends, jittered order, escape plan",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 0.985044333,
+   "stage": "rescue",
+   "variant": 3
+  },
+  {
+   "best": true,
+   "name": "exact bends, jittered order",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.011460724,
+   "stage": "rescue",
+   "variant": 4
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap vias (2x pitch on large boards, half pitch on small ones), crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.005170387,
+   "stage": "rescue",
+   "variant": 5
+  },
+  {
+   "best": false,
+   "name": "fast bends, cheap crossings, escape plan, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.01093499,
+   "stage": "rescue",
+   "variant": 6
+  },
+  {
+   "best": false,
+   "name": "fast bends, dear vias, crowded source",
+   "rescue_kept": false,
+   "rescue_mode": "fresh",
+   "routed": 102,
+   "seconds": 1.000286406,
+   "stage": "rescue",
+   "variant": 7
+  }
+ ],
+ "vias": 102,
+ "why_open": {
+  "congested": 30,
+  "neck_down": 0,
+  "neck_pins": [],
+  "next": [
+   "30 pins are open through congestion: more search (--work, --variants) or more copper layers (--try-layers 2,4 routes each count and compares them)"
+  ],
+  "pins": 30,
+  "proved": [],
+  "seconds": 0.013732592,
+  "soft_only": 0,
+  "via_in_pad": 0,
+  "walled_in": 0
+ },
+ "work": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "negotiation": {
+   "cell_checks": 52014351,
+   "commits": 128,
+   "expansions": 50065126,
+   "field_cells": 520946808,
+   "fields": 314,
+   "fixed_checks": 13935175,
+   "flood_cells": 368298,
+   "rips": 146,
+   "searches": 328
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 52014351,
+   "commits": 128,
+   "expansions": 50065126,
+   "field_cells": 520946808,
+   "fields": 314,
+   "fixed_checks": 13935175,
+   "flood_cells": 368298,
+   "rips": 146,
+   "searches": 328
+  }
+ },
+ "work_all_variants": {
+  "cleanup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 1472426869,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 0,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "first_pass": {
+   "cell_checks": 63288635,
+   "commits": 1979,
+   "expansions": 104809387,
+   "field_cells": 2289432738,
+   "fields": 2931,
+   "fixed_checks": 47551687,
+   "flood_cells": 9183129,
+   "rips": 0,
+   "searches": 2962
+  },
+  "negotiation": {
+   "cell_checks": 923772375,
+   "commits": 2481,
+   "expansions": 831957542,
+   "field_cells": 7553124114,
+   "fields": 5487,
+   "fixed_checks": 174696724,
+   "flood_cells": 302005943,
+   "rips": 2637,
+   "searches": 6684
+  },
+  "setup": {
+   "cell_checks": 0,
+   "commits": 0,
+   "expansions": 0,
+   "field_cells": 0,
+   "fields": 0,
+   "fixed_checks": 198,
+   "flood_cells": 0,
+   "rips": 0,
+   "searches": 0
+  },
+  "total": {
+   "cell_checks": 987061010,
+   "commits": 4460,
+   "expansions": 2409193798,
+   "field_cells": 9842556852,
+   "fields": 8418,
+   "fixed_checks": 222248609,
+   "flood_cells": 311189072,
+   "rips": 2637,
+   "searches": 9646
+  }
+ }
+}

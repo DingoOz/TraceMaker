@@ -18,6 +18,7 @@
 #include "index/uniform_grid.hpp"
 #include "io/kicad/board_reader.hpp"
 #include "io/kicad/project_reader.hpp"
+#include "passes/thermal_lanes.hpp"
 
 using namespace tmk;
 namespace fs = std::filesystem;
@@ -282,3 +283,50 @@ TEST_CASE("reader: custom-named copper layers and zone connection settings", "[r
   CHECK(z.island_removal == 2);
   CHECK(z.island_area_min == 10e12);
 }
+
+TEST_CASE("D202: thermal lanes keep the roomiest spoke corridors of a thermal pad free of other nets", "[refill][thermal][m28]") {
+  // No obstacles: both GND pads keep min_resolved_spokes (2) corridors; one rule for the net.
+  const auto open = load("lanes_open", board_text(""));
+  const auto tl = passes::thermal_lanes(open.board, open.rules);
+  CHECK(tl.per_pad == 2);
+  CHECK(tl.pads == 2);
+  CHECK(tl.corridors == 4);
+  REQUIRE(tl.rules.size() == 1);
+  CHECK(tl.rules[0].condition == "A.NetName != 'GND' && A.intersectsArea('tm_thermal_lane_1')");
+  for (const auto& z : tl.zones) CHECK((z.rule_area && z.name == "tm_thermal_lane_1" && z.copper == model::layer_bit(0)));
+  // S pads left of and below R1 cut those corridors: R1 keeps the ones up and to the right.
+  const std::string s_pads = R"(  (footprint "T:S" (layer "F.Cu") (at 3.4 10) (property "Reference" "S1")
+    (pad "1" smd rect (at 0 0) (size 0.6 0.6) (layers "F.Cu") (net 2 "S")))
+  (footprint "T:S" (layer "F.Cu") (at 5 11.6) (property "Reference" "S2")
+    (pad "1" smd rect (at 0 0) (size 0.6 0.6) (layers "F.Cu") (net 2 "S")))
+)";
+  auto l = load("lanes_cut", board_text(s_pads));
+  const auto cut = passes::thermal_lanes(l.board, l.rules);
+  bool up = false, right = false;
+  for (const auto& z : cut.zones) {
+    geom::Box b;
+    for (const auto& p : z.outline.front()) b.add(p);
+    if (b.x1 > 15'000'000) continue;  // R2's
+    CHECK_FALSE((b.x0 < 4'500'000 && b.y0 > 9'000'000 && b.y1 < 11'000'000));  // not the left corridor
+    CHECK_FALSE((b.y1 > 11'000'000 && b.x0 > 4'000'000 && b.x1 < 6'000'000));  // not the lower one
+    up = up || b.y0 < 9'000'000;
+    right = right || b.x1 > 6'000'000;
+  }
+  CHECK(up);
+  CHECK(right);
+  // The rule is a hard one for the exact checks: an S track across R1's upper corridor breaks it, a GND track does not.
+  auto judged = [&](const std::string& extra) {
+    auto j = load("lanes_drc", board_text(s_pads + extra));
+    j.board.zones.insert(j.board.zones.end(), cut.zones.begin(), cut.zones.end());
+    j.rules.custom.insert(j.rules.custom.end(), cut.rules.begin(), cut.rules.end());
+    drc::DrcOptions o;
+    o.dangling = false;
+    int n = 0;
+    for (const auto& v : drc::run_drc(j.board, j.rules, o).violations) n += v.type == "items_not_allowed";
+    return n;
+  };
+  CHECK(judged("") == 0);
+  CHECK(judged(segment(4, 8.6, 6, 8.6)) > 0);
+  CHECK(judged("  (segment (start 4 8.6) (end 6 8.6) (width 0.3) (layer \"F.Cu\") (net 1))\n") == 0);
+}
+
