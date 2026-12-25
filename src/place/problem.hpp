@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "crules/topology.hpp"
 #include "geom/shape.hpp"
 #include "model/board.hpp"
 #include "model/rules.hpp"
@@ -161,6 +162,8 @@ struct ExtractOptions {
   bool exact_courtyards = true;
   bool decap_affinity = true;       // tie each decoupling capacitor to the nearest supply pin of its IC
   int decap_weight = kSignalWeight; // weight of those ties (D25: signal weight)
+  // Explicit decoupling capacitor bindings from `--rules-override` (`"bind"`, issue #113).
+  std::vector<crules::DecapBind> decap_binds;
   // D171 (off by default: not a clear routing win): capacitors without a real input position (scratch, or beside
   // the board) are spread over their IC's supply pins (crules::spread_unplaced_decaps) instead of tied to the pin
   // nearest the pile.
