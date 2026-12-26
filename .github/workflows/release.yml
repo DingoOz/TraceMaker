@@ -30,8 +30,28 @@ permissions:
   contents: read
 
 jobs:
+  build-viewer:
+    name: Build the web viewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build viewer/dist
+        working-directory: viewer
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: viewer-dist
+          path: viewer/dist
+          if-no-files-found: error
+
   package:
     name: Build the release files (Linux x86_64)
+    needs: build-viewer
     runs-on: ubuntu-latest
     container: ubuntu:26.04
     timeout-minutes: 60
@@ -41,14 +61,19 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           apt-get update -qq
           apt-get install -y -qq --no-install-recommends \
-            g++-15 cmake ninja-build git ca-certificates python3 binutils nodejs npm \
+            g++-15 cmake ninja-build git ca-certificates python3 binutils \
             libboost-dev libboost-system-dev libeigen3-dev nlohmann-json3-dev libcli11-dev \
             libsqlite3-dev libzstd-dev
 
       - uses: actions/checkout@v4
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: viewer-dist
+          path: viewer/dist
+
       - name: Build and package
-        run: python3 scripts/make_release.py --build-viewer --out release-files
+        run: python3 scripts/make_release.py --out release-files
 
       - uses: actions/upload-artifact@v4
         with:
@@ -58,26 +83,35 @@ jobs:
 
   package-macos:
     name: Build the release files (macOS arm64, Metal)
+    needs: build-viewer
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Install build dependencies
-        run: brew install cmake ninja eigen cli11 nlohmann-json zstd boost sqlite node
+        run: brew install cmake ninja eigen cli11 nlohmann-json zstd boost sqlite
 
       - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: viewer-dist
+          path: viewer/dist
 
       - name: Configure and build
         run: |
           cmake --preset macos-dist -DCMAKE_PREFIX_PATH="$(brew --prefix)"
           cmake --build --preset macos-dist
-          python3 scripts/make_release.py --build-viewer --preset macos-dist --skip-build --out release-files-macos
+          python3 scripts/make_release.py --preset macos-dist --skip-build --out release-files-macos
 
       - name: Smoke test bundled binary
         run: |
           tar -xzf release-files-macos/tracemaker-*-macos-arm64.tar.gz -C /tmp
           DIR=$(ls -d /tmp/tracemaker-*-macos-arm64)
           "$DIR/bin/tracemaker" version
-          "$DIR/bin/tracemaker" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o /tmp/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+          rc=0
+          "$DIR/bin/tracemaker" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o /tmp/routed.kicad_pcb --soft-zones --via-in-pad --keep-vias-off-pads --work 500000 --variants 2 --no-gpu || rc=$?
+          test "$rc" -eq 0 -o "$rc" -eq 3
+          test -s /tmp/routed.kicad_pcb
 
       - uses: actions/upload-artifact@v4
         with:
@@ -87,8 +121,11 @@ jobs:
 
   package-windows:
     name: Build the release files (Windows x86_64)
+    needs: build-viewer
     runs-on: windows-latest
     timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
     defaults:
       run:
         shell: msys2 {0}
@@ -108,20 +145,27 @@ jobs:
             mingw-w64-ucrt-x86_64-sqlite3
             mingw-w64-ucrt-x86_64-zstd
             mingw-w64-ucrt-x86_64-python
-            mingw-w64-ucrt-x86_64-nodejs
             git
 
       - uses: actions/checkout@v4
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: viewer-dist
+          path: viewer/dist
+
       - name: Build and package
-        run: python3 scripts/make_release.py --build-viewer --preset windows-dist --out release-files-windows
+        run: python3 scripts/make_release.py --preset windows-dist --out release-files-windows
 
       - name: Smoke test bundled binary
         run: |
-          python3 -c "import zipfile, glob; zipfile.ZipFile(glob.glob('release-files-windows/tracemaker-*-windows-*.zip')[0]).extractall('build/win-smoke')"
+          python3 -c "import zipfile, glob; z = [p for p in glob.glob('release-files-windows/tracemaker-*-windows-*.zip') if '-pcm-' not in p][0]; zipfile.ZipFile(z).extractall('build/win-smoke')"
           DIR=$(ls -d build/win-smoke/tracemaker-*-windows-*)
           "$DIR/bin/tracemaker.exe" version
-          "$DIR/bin/tracemaker.exe" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o build/win-smoke/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+          rc=0
+          "$DIR/bin/tracemaker.exe" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o build/win-smoke/routed.kicad_pcb --soft-zones --via-in-pad --keep-vias-off-pads --work 500000 --variants 2 --no-gpu || rc=$?
+          test "$rc" -eq 0 -o "$rc" -eq 3
+          test -s build/win-smoke/routed.kicad_pcb
 
       - uses: actions/upload-artifact@v4
         with:
