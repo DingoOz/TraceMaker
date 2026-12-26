@@ -765,8 +765,26 @@ std::vector<tmk::app::tui::Field> tui_fields(CLI::App& cmd) {
 // the options are bound to keep their defaults for the run that may follow. Empty if the arguments parse.
 std::string cli_check(CLI::App& app, const std::vector<std::string>& args) {
 #if defined(_WIN32)
-  (void)app;
-  (void)args;
+  // No fork() on Windows: check required options without mutating bound variables.
+  if (args.empty()) return {};
+  const CLI::App* sub = app.get_subcommand_no_throw(args[0]);
+  if (!sub) return {};
+  auto has_flag = [&](const CLI::Option* opt) {
+    if (opt->get_positional()) {
+      for (std::size_t i = 1; i < args.size(); ++i)
+        if (!args[i].empty() && args[i][0] != '-') return true;
+      return false;
+    }
+    for (std::size_t i = 1; i < args.size(); ++i) {
+      for (const auto& s : opt->get_snames())
+        if (args[i] == "-" + s) return true;
+      for (const auto& l : opt->get_lnames())
+        if (args[i] == "--" + l || args[i].rfind("--" + l + "=", 0) == 0) return true;
+    }
+    return false;
+  };
+  for (const CLI::Option* opt : sub->get_options())
+    if (opt->get_required() && !has_flag(opt)) return opt->get_name() + " is required";
   return {};
 #else
   int fd[2];

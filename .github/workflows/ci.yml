@@ -70,6 +70,8 @@ jobs:
     name: Build and test (Windows x86_64, UCRT64)
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
     defaults:
       run:
         shell: msys2 {0}
