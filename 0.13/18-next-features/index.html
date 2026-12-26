@@ -1,0 +1,4436 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An autorouter and component placer for KiCad">
+      
+      
+      
+        <link rel="canonical" href="https://dingooz.github.io/TraceMaker/0.13/18-next-features/">
+      
+      
+        <link rel="prev" href="../11-roadmap/">
+      
+      
+        <link rel="next" href="../20-complete-routing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Candidate features - TraceMaker</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#18-candidate-features-for-the-roadmap-research-and-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="TraceMaker" class="md-header__button md-logo" aria-label="TraceMaker" data-md-component="logo">
+      
+  <img src="../assets/tracemaker-icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TraceMaker
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Candidate features
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/DingoOz/TraceMaker" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DingoOz/TraceMaker
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../quick-start/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Quick start
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorials/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../how-to/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  How-to guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../explanation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Explanation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../project/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="TraceMaker" class="md-nav__button md-logo" aria-label="TraceMaker" data-md-component="logo">
+      
+  <img src="../assets/tracemaker-icon.svg" alt="logo">
+
+    </a>
+    TraceMaker
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DingoOz/TraceMaker" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DingoOz/TraceMaker
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/first-board/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route your first board
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/kicad-plugin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Route from inside KiCad
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../how-to/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How-to guides
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    How-to guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/build-and-test/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and test
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/kicad-cli-docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run kicad-cli from Docker
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/gpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the GPUs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/global-planner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use the global planner
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/run-report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Read a run report
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/placement-closure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Move parts until a board routes
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/live-page/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch runs live
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fetch boards and run benchmarks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make a release
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Write and publish the docs
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command line
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-viewer-protocol/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Viewer protocol
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C++ API
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../explanation/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Explanation
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Explanation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/default-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How the default route decides
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-structures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data structures and DRC
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-placement/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placement
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Routing
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-failure-learning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Failure memory
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-gpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GPU acceleration
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-kicad-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    KiCad integration
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-visualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live viewer
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-benchmarking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarking
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-placement-test-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Placement test plan
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-component-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Component-aware rules
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--partly-built"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-bga-breakout-plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BGA breakout
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--partly-built"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-llm-advisor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advice files and advisors
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-agent-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent interface
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../project/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Candidate features
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--plan"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Candidate features
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--plan"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-how-this-was-made-and-what-it-cannot-tell-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. How this was made, and what it cannot tell you
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-where-tracemaker-stands-facts-to-plan-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Where TraceMaker stands (facts to plan from)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-what-the-field-is-doing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. What the field is doing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Candidates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Candidates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#group-a-measure-on-the-fields-data-and-be-installable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group A — Measure on the field's data, and be installable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-b-high-speed-done-with-proof-builds-on-d114d117-and-kicad-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group B — High-speed done with proof (builds on D114–D117 and KiCad 10)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-c-routing-and-placement-capability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group C — Routing and placement capability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-d-interaction-agents-explanation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group D — Interaction, agents, explanation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-order-after-the-answers-of-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Order (after the answers of §7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-considered-and-not-recommended-now" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Considered and not recommended now
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-decisions-2026-10-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Decisions (2026-10-15)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-what-could-make-this-plan-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. What could make this plan wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-d3-built-the-run-report-2026-10-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. D3 built: the run report (2026-10-24)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-c3-built-generated-pours-and-the-layer-count-advisor-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. C3 built: generated pours and the layer-count advisor (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-c2-measured-pin-swap-is-not-worth-a-pass-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. C2 measured: pin swap is not worth a pass (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-m19-started-the-kicad-drift-job-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. M19 started: the KiCad drift job (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-c5-classified-and-fixed-strict-searches-from-the-crowded-end-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. C5 classified and fixed: strict searches from the crowded end (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-b3-built-si-rules-closes-the-audit-loop-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. B3 built: --si-rules closes the audit loop (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-b1-built-kicad-10-tuning-profiles-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. B1 built: KiCad 10 tuning profiles (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-a5-settled-si-rules-keeps-critical-first-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. A5 settled: --si-rules keeps critical-first (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-b2-built-time-domain-matching-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. B2 built: time-domain matching (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-finishing-the-last-connections-research-and-plan-2026-10-29-m22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. Finishing the last connections: research and plan (2026-10-29, M22)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-a3-done-the-kookabus-boards-2026-11-08-m21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. A3 done: the Kookabus boards (2026-11-08, M21)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#20-group-e-from-routed-to-finished-and-usable-research-2026-11-13-d183" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20. Group E: from routed to finished and usable (research, 2026-11-13, D183)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20. Group E: from routed to finished and usable (research, 2026-11-13, D183)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#201-what-the-evidence-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.1 What the evidence says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#202-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21-group-f-the-srj20-boards-that-never-finish-2026-11-17-d191-m26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21. Group F: the srj20 boards that never finish (2026-11-17, D191, M26)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="21. Group F: the srj20 boards that never finish (2026-11-17, D191, M26)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#211-what-the-pictures-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21.1 What the pictures show
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#212-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-group-g-boards-that-never-complete-by-cause-2026-11-19-d194-m27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Group G: boards that never complete, by cause (2026-11-19, D194, M27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-group-h-from-parked-parts-to-a-finished-module-2026-12-16-d201-m28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#231-what-the-evidence-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.1 What the evidence says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#232-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#233-what-was-built-and-what-it-measured-2026-12-16-d202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.3 What was built and what it measured (2026-12-16, D202)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-complete-routing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Towards 100 % routed boards
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--partly-built"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions and risks
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-how-this-was-made-and-what-it-cannot-tell-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. How this was made, and what it cannot tell you
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-where-tracemaker-stands-facts-to-plan-from" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Where TraceMaker stands (facts to plan from)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-what-the-field-is-doing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. What the field is doing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-candidates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Candidates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Candidates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#group-a-measure-on-the-fields-data-and-be-installable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group A — Measure on the field's data, and be installable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-b-high-speed-done-with-proof-builds-on-d114d117-and-kicad-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group B — High-speed done with proof (builds on D114–D117 and KiCad 10)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-c-routing-and-placement-capability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group C — Routing and placement capability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#group-d-interaction-agents-explanation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Group D — Interaction, agents, explanation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-order-after-the-answers-of-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Order (after the answers of §7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-considered-and-not-recommended-now" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Considered and not recommended now
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-decisions-2026-10-15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Decisions (2026-10-15)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-what-could-make-this-plan-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. What could make this plan wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-d3-built-the-run-report-2026-10-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. D3 built: the run report (2026-10-24)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-c3-built-generated-pours-and-the-layer-count-advisor-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. C3 built: generated pours and the layer-count advisor (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#11-c2-measured-pin-swap-is-not-worth-a-pass-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. C2 measured: pin swap is not worth a pass (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-m19-started-the-kicad-drift-job-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. M19 started: the KiCad drift job (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-c5-classified-and-fixed-strict-searches-from-the-crowded-end-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13. C5 classified and fixed: strict searches from the crowded end (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-b3-built-si-rules-closes-the-audit-loop-2026-10-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        14. B3 built: --si-rules closes the audit loop (2026-10-27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-b1-built-kicad-10-tuning-profiles-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        15. B1 built: KiCad 10 tuning profiles (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-a5-settled-si-rules-keeps-critical-first-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        16. A5 settled: --si-rules keeps critical-first (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-b2-built-time-domain-matching-2026-10-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        17. B2 built: time-domain matching (2026-10-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#18-finishing-the-last-connections-research-and-plan-2026-10-29-m22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18. Finishing the last connections: research and plan (2026-10-29, M22)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#19-a3-done-the-kookabus-boards-2026-11-08-m21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        19. A3 done: the Kookabus boards (2026-11-08, M21)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#20-group-e-from-routed-to-finished-and-usable-research-2026-11-13-d183" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20. Group E: from routed to finished and usable (research, 2026-11-13, D183)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="20. Group E: from routed to finished and usable (research, 2026-11-13, D183)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#201-what-the-evidence-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.1 What the evidence says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#202-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        20.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#21-group-f-the-srj20-boards-that-never-finish-2026-11-17-d191-m26" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21. Group F: the srj20 boards that never finish (2026-11-17, D191, M26)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="21. Group F: the srj20 boards that never finish (2026-11-17, D191, M26)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#211-what-the-pictures-show" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21.1 What the pictures show
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#212-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        21.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-group-g-boards-that-never-complete-by-cause-2026-11-19-d194-m27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22. Group G: boards that never complete, by cause (2026-11-19, D194, M27)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-group-h-from-parked-parts-to-a-finished-module-2026-12-16-d201-m28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#231-what-the-evidence-says" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.1 What the evidence says
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#232-candidates-in-the-order-to-build-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.2 Candidates, in the order to build them
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#233-what-was-built-and-what-it-measured-2026-12-16-d202" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        23.3 What was built and what it measured (2026-12-16, D202)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/DingoOz/TraceMaker/edit/main/docs/18-next-features.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="18-candidate-features-for-the-roadmap-research-and-plan">18 — Candidate features for the roadmap (research and plan)<a class="headerlink" href="#18-candidate-features-for-the-roadmap-research-and-plan" title="Permanent link">&para;</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Status: Plan</p>
+<p>Nothing on this page is built yet, or it is a proposal.</p>
+</div>
+<blockquote>
+<p>Part of the TraceMaker plan. Start at <a href="https://github.com/DingoOz/TraceMaker/blob/v0.13.0/PLAN.md"><code>../PLAN.md</code></a>. Written 2026-10-14 after M16, issues #4–#8 and #24 were closed.
+<strong>Update (2026-10-16): M17 was built and measured (docs/10 §11, D121, D122, <code>bench/records/m17</code>). Two statements below are corrected by it: PCBWorld's "679 real boards" (§2, §3, A1) are derived from PCBench, so A1 is
+not an independent second corpus; and the paper was read in full (§1). The rest of this note is as written on 2026-10-14.</strong>
+<strong>Update (2026-10-24): D3, the run report, was built (§9, D136).</strong>
+<strong>Update (2026-10-27): C3, pours and the layer-count advisor, was built (§10, D138).</strong>
+<strong>Update (2026-11-08): A3, the Kookabus boards, is a private fixture set (§19, D176); §7's open question is answered.</strong>
+<strong>Update (2026-11-13): group E, features for a finished and usable KiCad board, researched after M16-M22 (§20, D183).</strong>
+<strong>Update (2026-11-17): group F, a reserved BGA fanout for the srj20 boards that never finish, from looking at where they stay open (§21, D191, M26).</strong>
+<strong>Status (2026-10-15): adopted as the roadmap's M17–M21 on the owner's answers in §7 (decision D118). Nothing here is built.</strong> The
+candidates keep the numbers they have in §4; §5 is the order that the answers gave. This note changes no code. Evidence tags: <strong>[R]</strong> checked in this repository (file or doc named), <strong>[W]</strong> from a web source (vendor
+claims are marked as self-reported), <strong>[A]</strong> my estimate or assumption.</p>
+</blockquote>
+<h2 id="1-how-this-was-made-and-what-it-cannot-tell-you">1. How this was made, and what it cannot tell you<a class="headerlink" href="#1-how-this-was-made-and-what-it-cannot-tell-you" title="Permanent link">&para;</a></h2>
+<p>Read: the roadmap, the open ("not built", "still open", "next") passages of docs 04–17, the non-goals of doc 01, the morning reports, the
+release page, and the current repository for each gap named below. Searched the web (US-only search tool, standard mode) for KiCad 10's
+release notes, tuning profiles in KiCad's source documentation, the KiCad IPC API, the commercial AI layout tools, pin swapping, and 2026
+papers on learned PCB routing.</p>
+<p>Limits, so the ranking is read with them in mind:</p>
+<ul>
+<li><strong>No user research.</strong> Nothing here comes from asking people what they need. The ranking follows evidence in the repository and the field,
+  and two guesses about the audience (§7).</li>
+<li><strong>Vendor material is self-reported.</strong> Quilter, DeepPCB and Flux publish comparisons of themselves; I found no independent validation [W]
+  and quote no vendor number.</li>
+<li><strong>PCBWorld's paper was not read in full</strong> when this note was written (only the abstract page); it was read in full on 2026-10-16 for M17, and its D3 set is derived from PCBench (docs/10 §11.1).</li>
+<li><strong>Nothing was run for this note</strong> except reading. No candidate has a measurement of its own gain yet; each carries the experiment that
+  would give one.</li>
+</ul>
+<h2 id="2-where-tracemaker-stands-facts-to-plan-from">2. Where TraceMaker stands (facts to plan from)<a class="headerlink" href="#2-where-tracemaker-stands-facts-to-plan-from" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clean pass (KiCad judge, 8 variants, 120 s) A 100 % (40/40), B 70.0 % (28/40), C 63.3 % (19/30), D 54.5 % (12/22); Freerouting 2.5: 100 / 50 / 46.7 / 36.4 %. No board has an error added by routing</td>
+<td>[R] <code>dev/morning-report-2026-10-07.md</code></td>
+</tr>
+<tr>
+<td>M8 gate (from-scratch clean pass 90 % on held-out set S) is at 85 %; M9 gate (dense-package boards) is at 41 %; M7's SA-PCB comparison was never measured</td>
+<td>[R] memory note <code>tracemaker-plan</code>, morning report</td>
+</tr>
+<tr>
+<td>What fails is fan-out at a package; PCBench boards are judged under KiCad's default rules, which their own human layouts mostly fail (6 of 92 pass)</td>
+<td>[R] doc 05 §16–§20, doc 04 §10</td>
+</tr>
+<tr>
+<td>BGA breakout boards: srj19 about 95 %, srj20 78 % (160/200 with up to 433 s) against tscircuit's 92 % / 79 %</td>
+<td>[R] README, doc 16 §10</td>
+</tr>
+<tr>
+<td>PCBench has no stackups, so impedance classes (doc 15 §15) and the plane-split features (doc 05 §42, §44) cannot be measured on the quick tier; the #24 measurement used four plane boards, one seed</td>
+<td>[R] doc 15, <code>bench/records/issue24/README.md</code></td>
+</tr>
+<tr>
+<td>The router has one width per net; per-layer widths are not built</td>
+<td>[R] doc 15 §15 (line 1642)</td>
+</tr>
+<tr>
+<td>No pin or gate swapping; non-goal of version 1, "later, opt-in, with back-annotation"</td>
+<td>[R] doc 01 §4</td>
+</tr>
+<tr>
+<td><code>--relax</code> completes srj20 boards no ordering or reservation helped; I found no measurement of it on PCBench tiers B–D (searched docs 05 and 10)</td>
+<td>[R] doc 17 §9, doc 05 §41.3</td>
+</tr>
+<tr>
+<td>PCBWorld (679 real boards, its published baselines in doc 10 §3) has a fetch script entry but was never fetched or run: <code>bench/data</code> has no <code>pcbworld</code></td>
+<td>[R] <code>scripts/fetch_fixtures.sh</code>, <code>ls bench/data</code>, doc 10</td>
+</tr>
+<tr>
+<td>Release v0.9.0 has one asset, the promo video. There is no binary and no plugin archive to download; building needs GCC 15 (and CUDA 12.x for the GPU)</td>
+<td>[R] <code>gh release view v0.9.0</code></td>
+</tr>
+<tr>
+<td>The KiCad plugin was driven in a running KiCad 10.0.6 GUI (Xvfb, one undo step); not checked: that KiCad builds the plugin's virtual environment and shows its button</td>
+<td>[R] doc 08, morning report 2026-10-07</td>
+</tr>
+<tr>
+<td>A long-running <code>tracemakerd</code> is not built; each plugin run starts the engine afresh</td>
+<td>[R] doc 08</td>
+</tr>
+<tr>
+<td>Viewer: control channel (pause, step, seek), minimap, WebGPU backend, TLS not built</td>
+<td>[R] doc 09</td>
+</tr>
+<tr>
+<td>Set-up takes 135 s on LeeChee (obstacle queries); GPU DRC broad-phase and GPU global routing not built, measured not to pay</td>
+<td>[R] doc 05 §19, D55, D56</td>
+</tr>
+<tr>
+<td>#24's three options are off by default; <code>--si-rules</code> is not the best measured combination, and the effect was measured with one seed on four boards, where run-to-run noise is as large as some differences</td>
+<td>[R] <code>dev/morning-report-2026-10-15.md</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-the-field-is-doing">3. What the field is doing<a class="headerlink" href="#3-what-the-field-is-doing" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>KiCad 10 (released 2026-03-20)</strong> [W: kicad.org release post; KiCad source documentation]. Track tuning was rebuilt: time-domain
+  constraints (delay, not only length), <strong>tuning profiles</strong> with per-layer track width and differential gap, per-layer propagation delay, via
+  delay overrides, a target impedance computed from the stackup, assigned to net classes; a graphical custom-rule editor; <strong>PCB design
+  blocks</strong> (reusable layout modules); <strong>pin and gate swap</strong> with forward and back annotation (unconstrained; a constrained system "may come
+  in future versions"); jumpers (same net, no ratsnest); inner-layer footprint graphics and keep-outs; suggested fixes for DRC errors; importers
+  for Allegro and PADS. A <code>.kicad_pro</code> already has a <code>tuning_profiles</code> block (empty in the KiCad demos in <code>bench/data</code>) and the rule severities
+  <code>missing_tuning_profile</code> and <code>tuning_profile_track_geometries</code> [R]; the engine reads neither [R: no match in <code>src/</code>].</li>
+<li><strong>KiCad IPC API</strong> [W]: in KiCad 9 and 10 it talks to a running GUI only; headless use, plotting and export arrive with KiCad 11; KiCad 11
+  stops bundling Python, so plugins move to their own interpreter. Third-party reports of editing a board through <code>create_items</code> and
+  <code>push_commit</code> match what the plugin does [R].</li>
+<li><strong>Commercial AI layout</strong> [W, self-reported]: Quilter targets complex DDR / PCIe / RF boards and returns several candidate layouts with a
+  scorecard; DeepPCB presents learned global routing; Flux's auto-layout runs after the engineer has routed differential pairs, impedance-
+  controlled lines and high-speed interfaces by hand. Common ground in how they sell: critical interfaces are where trust is lost, and
+  buyers ask whether they can see why the tool did what it did and audit constraints and violations quickly.</li>
+<li><strong>Research</strong> [W: abstract only]: PCBWorld (July 2026; open environment on KiCad, 679 real boards, eight engine-checked metrics) reports
+  that tool-using agents beat grid-action RL and open-loop LLMs, that an RL policy trained on synthetic boards approaches rule-based routers
+  on real ones, and that learning-based methods are not yet competitive with rule-based routers. OmniRouting (August 2026) is a benchmark
+  for LLMs and multimodal models on routing.</li>
+<li><strong>Pin swapping</strong> [W: Altium, Siemens, Cadence material]: described as a way to cut crossovers and layers, needs an up-front definition of
+  which pins may swap, and must be passed back to the schematic. I found <strong>no independent measurement</strong> of the gain, and one trade article
+  warns that a swap that looks harmless can break FPGA timing.</li>
+</ul>
+<p>What this says for TraceMaker: its differentiators (determinism, exact checks, transactions, KiCad as judge, the stuck report, the audit
+reports) fit "auditable". The field's open ground is high-speed interfaces done <em>with proof</em>; KiCad 10 just made the data for that
+(per-layer geometry and delay) a native project setting that TraceMaker does not yet read.</p>
+<h2 id="4-candidates">4. Candidates<a class="headerlink" href="#4-candidates" title="Permanent link">&para;</a></h2>
+<p>Effort: <strong>S</strong> one session, <strong>M</strong> two to three, <strong>L</strong> four or more [A]. Every candidate keeps the project rules (determinism, exact check,
+a reference path for every accelerated path, off by default until measured, results in <code>bench/records/</code>).</p>
+<h3 id="group-a-measure-on-the-fields-data-and-be-installable">Group A — Measure on the field's data, and be installable<a class="headerlink" href="#group-a-measure-on-the-fields-data-and-be-installable" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Candidate</th>
+<th>Why (evidence)</th>
+<th>Effort</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td><strong>PCBWorld-Bench run.</strong> Fetch the set, route all 679 boards in the standard configuration, classify failures, compare with its published baselines (read the paper first)</td>
+<td>The newest public benchmark of real KiCad boards; never run [R]; PCBench's weakness (default-rule judge, no stackups) makes a second, independent set worth having</td>
+<td>S</td>
+<td>A report with clean pass and completion per board class beside the published baselines, failure classes counted, and the boards TraceMaker loses to a baseline listed. No "better than" claim until the baselines' own settings are matched</td>
+</tr>
+<tr>
+<td>A2</td>
+<td><strong>Prebuilt releases.</strong> CI builds a CPU-only Linux x86_64 tarball and the KiCad plugin archive (PCM format) on a tag and attaches both; macOS arm64 if the CI runner allows</td>
+<td>Release v0.9.0 has no binary [R]; GCC 15 is a high bar for the people the plugin is for</td>
+<td>S–M</td>
+<td>On a machine with no compiler: download, install the plugin archive, route <code>plane_smd</code> in under five minutes; a CI job does the same on a clean container</td>
+</tr>
+<tr>
+<td>A3</td>
+<td><strong>A modern-boards set</strong> with stackups and real interfaces (USB, DDR, PCIe, RF), 10 to 30 open-hardware boards with licences that allow storing them or a fetch script that pins commits</td>
+<td>The SI features (D114–D117, impedance classes) are unmeasurable on PCBench [R]; repository boards (StickHub, CM5 Minima, a Jetson carrier) are few</td>
+<td>M</td>
+<td>Set committed as a manifest; every SI option run on it with the quick-tier rules (options off byte-identical)</td>
+</tr>
+<tr>
+<td>A4</td>
+<td><strong>Version-drift watch.</strong> A scheduled job runs the DRC parity corpus and the round-trip test against the newest <code>kicad/kicad</code> container, and against the KiCad 11 nightly when one exists</td>
+<td>KiCad changes rule semantics between point releases (D80 followed 10.0.3) and 11 changes the plugin runtime [W]</td>
+<td>S</td>
+<td>A failing parity run opens an issue with the first divergent board</td>
+</tr>
+<tr>
+<td>A5</td>
+<td><strong>Settle #24 with data.</strong> Five seeds, twelve plane boards; choose the defaults of <code>--si-rules</code> from the result (the best measured combination is not what <code>--si-rules</code> is today)</td>
+<td>The effect was measured with one seed and noise matches some differences [R]</td>
+<td>S</td>
+<td>A table with spread per option; <code>--si-rules</code> equals the combination that wins, or the doc says why not</td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-b-high-speed-done-with-proof-builds-on-d114d117-and-kicad-10">Group B — High-speed done with proof (builds on D114–D117 and KiCad 10)<a class="headerlink" href="#group-b-high-speed-done-with-proof-builds-on-d114d117-and-kicad-10" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Candidate</th>
+<th>Why</th>
+<th>Effort</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td><strong>Read KiCad 10 tuning profiles.</strong> Parse <code>tuning_profiles</code> and the net-class assignment; give the router <strong>per-layer track width and pair gap</strong> (microstrip on the outer layers, stripline inside), use KiCad's via and per-layer delays in the skew and length rules instead of the engine's own table (<code>src/crules/impedance_rules.hpp</code>), and match KiCad's <code>tuning_profile_track_geometries</code> rule in the DRC</td>
+<td>Closes a gap the docs already name (one width per net) [R] and a KiCad 10 setting the engine ignores [R]. Format must be taken from a populated KiCad 10 project: the demos' list is empty</td>
+<td>M</td>
+<td>Boards with profiles route with each layer's profile width; <code>kicad-cli</code> with <code>tuning_profile_track_geometries</code> enabled adds 0 errors; DRC parity corpus extended with profile boards; options off byte-identical</td>
+</tr>
+<tr>
+<td>B2</td>
+<td><strong>Time-domain matching.</strong> Length and skew groups in picoseconds with per-layer and via delays (B1's data), meander tuning to a target delay, a check against KiCad's own length / skew rules</td>
+<td>KiCad 10 headline feature [W]; DDR byte lanes and pairs are where the commercial tools aim [W]; the DRC already reads <code>ps</code> as a unit [R: <code>rule_engine.cpp</code>]</td>
+<td>M</td>
+<td>A DDR-style generated fixture and two real boards within tolerance by KiCad's DRC, in delay, not only length</td>
+</tr>
+<tr>
+<td>B3</td>
+<td><strong>Close the audit loop.</strong> Run the return-path stitching pass (<code>--stitch-vias return</code>) inside <code>--si-rules</code>, re-audit, and report unstitched layer changes and remaining detours as warnings with the net and the place</td>
+<td>The audit (§42) and the stitch pass (§39.3) exist but are two commands; the issue's "hooks left" were exactly this [R]. Needs a reference plane net on two layers</td>
+<td>S–M</td>
+<td>On the four plane boards (and A3), unstitched layer changes of critical nets fall, 0 added DRC errors, quick/mid/planes unchanged with options off</td>
+</tr>
+<tr>
+<td>B4</td>
+<td><strong>Parallel-run limits</strong> (a geometric 3W / parallel-length proxy, report and cost, no simulation)</td>
+<td>Crosstalk is the next thing after splits and vias on JLCPCB's list in spirit; but <strong>no evidence of demand</strong> in the repository, and doc 01 excludes simulation</td>
+<td>M</td>
+<td>Do not start without A3's boards showing parallel runs that matter. Listed so the question is asked</td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-c-routing-and-placement-capability">Group C — Routing and placement capability<a class="headerlink" href="#group-c-routing-and-placement-capability" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Candidate</th>
+<th>Why</th>
+<th>Effort</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td><strong><code>--relax</code> and <code>--txn</code> on PCBench B–D failures.</strong> Run the failing boards of tiers B, C, D with <code>--relax</code> (and transactions), count the boards that complete</td>
+<td><code>--relax</code> finished srj20 boards nothing else did; no measurement on the tiers found [R]. The cheapest possible capability gain</td>
+<td>S</td>
+<td>Boards gained and boards lost at equal work, clean by KiCad's DRC; if it gains, a portfolio variant, else a recorded negative</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><strong>Pin and gate swap: feasibility experiment first.</strong> Fixtures where swaps are legal by construction (identical gates of a multi-unit part, resistor-network pins, a connector-to-MCU bus on interchangeable GPIO) and a "free assignment" oracle: measure routed count, vias and layers with and without the freedom. Build the pass only if the gain is large</td>
+<td>Vendors claim fewer crossings and layers; <strong>no independent number found</strong> [W]. KiCad 10 now applies swaps with annotation [W]. Wrong swaps break designs, so the eligibility list must be explicit (a file or the library), never guessed</td>
+<td>Experiment S, pass L</td>
+<td>Experiment: a table of routed / vias / layers with and without the oracle on at least ten boards. Build only if a median gain is clear; the pass writes swaps as a proposal file and applies them only when asked</td>
+</tr>
+<tr>
+<td>C3</td>
+<td><strong>Pours and a layer-count advisor.</strong> Create a ground (or power) pour on a free inner or back layer when a board has none; try 2, 4 and 6 layers and report the least that completes</td>
+<td>doc 05 §18 says creating pours is "a possible feature (not built); it would close a few boards, not most" [R]; a layer count is a direct cost</td>
+<td>M</td>
+<td>On PCBench boards with no zones, the count completed with a generated pour vs without, DRC clean; the advisor's answer matches a brute-force run</td>
+</tr>
+<tr>
+<td>C4</td>
+<td><strong>Repeated-channel replication.</strong> Detect identical sub-circuits (graph isomorphism on the netlist, same footprints), route one, replicate its copper by transform, route the rest</td>
+<td>Audio mixers, 3-phase drives, LED and ADC channels are common [A]; KiCad's multichannel tools and design blocks do it by hand [W]; <code>multichannel_mixer</code> is a fixture [R]</td>
+<td>L</td>
+<td>A research spike first: how many fixture boards contain a repeated block at all. Build only if several do</td>
+</tr>
+<tr>
+<td>C5</td>
+<td><strong>Fan-out at packages (the failure class).</strong> After C1, classify the dense-package failures of tiers B–D by cause (pin boxed in, via sites, layer count) and fix the largest class</td>
+<td>The M9 gate is unmet at 41 %, and doc 05 says what fails is fan-out [R]. Without the classification the fix is a guess</td>
+<td>Classification S, fix L</td>
+<td>A table of failures by cause; the fix is chosen from it</td>
+</tr>
+<tr>
+<td>C6</td>
+<td><strong>Pair tuning together</strong> (both halves meandering, length-match of a pair to a bus), pairs ending on routed copper</td>
+<td>doc 05 §15 lists both as not built [R]; the "crossovers for swapped pairs" item of the untracked <code>FEATURES.md</code> is partly done (pair twists, §15)</td>
+<td>M</td>
+<td>Pair fixtures: coupled share and skew within the limit with the pair tuned as one</td>
+</tr>
+<tr>
+<td>C7</td>
+<td><strong>Large-board set-up time</strong> (135 s on LeeChee): profile the obstacle queries, build the index once</td>
+<td>Slow set-up is a blocker for the dense 8–12 layer boards N4 names [R]</td>
+<td>M</td>
+<td>Same output bytes, set-up time down by a stated factor on the largest five boards</td>
+</tr>
+</tbody>
+</table>
+<h3 id="group-d-interaction-agents-explanation">Group D — Interaction, agents, explanation<a class="headerlink" href="#group-d-interaction-agents-explanation" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Candidate</th>
+<th>Why</th>
+<th>Effort</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><strong>Assistive use inside KiCad.</strong> Route the selected nets or the area under a rectangle from the plugin, with a warm engine (<code>tracemakerd</code>) that keeps the board and caches</td>
+<td>Doc 01 says users finish by hand in pcbnew; the plugin starts the engine afresh each run [R]; KiCad 11's headless IPC [W] would let it run unattended</td>
+<td>M–L</td>
+<td>A single-net route from the plugin within a stated latency on <code>multichannel_mixer</code>; still one undo step</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><strong>Engine-grounded agent API</strong> (a tool interface, such as an MCP server, over the transactions: route a connection, rip a net, check, score, undo; every commit still passes the exact check)</td>
+<td>PCBWorld's result is that agents with engine feedback beat open-loop and grid RL [W]; M16 found passive hints gain nothing [R], so the active version is the open question</td>
+<td>M for the interface, value unknown</td>
+<td><strong>Stop rule agreed in advance:</strong> an agent loop (the rule-based advisor as the baseline agent) must route more than the plain run at the same compute on a held-out half; if not, the interface is kept as a library and nothing more is built</td>
+</tr>
+<tr>
+<td>D3</td>
+<td><strong>A run report for designers.</strong> One HTML / markdown file: what was routed, what is open and why (stuck report), which rules were read and which were not, the SI audit, the DRC comparison, the options used and the seed</td>
+<td>"See why and audit quickly" is how buyers judge these tools [W, self-reported]; the pieces exist as separate outputs [R]</td>
+<td>S–M</td>
+<td>A report from <code>route --report FILE</code> for the four plane boards, every number traceable to a JSON field; reviewed by someone who did not write it</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong>Viewer control channel</strong>: pause, step, seek on a recording, click a net to route it first, minimap</td>
+<td>Not built [R]; value is explanation and debugging more than routing quality</td>
+<td>M</td>
+<td>Seeking in a recording within one second on the largest log</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong>Leftovers from #37 / #38</strong>: <code>--view-token</code> / <code>--view-insecure</code> in the plugin and Python module, TLS (or a documented tunnel recipe), <code>--si-rules</code> map ignoring the antipads of vias the route adds</td>
+<td>Named limits in the issue comments [R]</td>
+<td>S</td>
+<td>The plugin and module accept the flags; the antipad limit has a test</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-order-after-the-answers-of-7">5. Order (after the answers of §7)<a class="headerlink" href="#5-order-after-the-answers-of-7" title="Permanent link">&para;</a></h2>
+<p>The audience is hobbyists first, with high-speed work limited to the Kookabus boards; KiCad 11 support is wanted; a proposal-only pin swap is
+acceptable; the agent interface is wanted, with the stop rule of D2. That puts install and measurement first, then the session server that the
+agent interface and the KiCad assistant share, then KiCad 11 (due about February 2027 [W]), then the hobbyist wins, and the high-speed work last
+and only as far as the Kookabus boards need it.</p>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Candidates</th>
+<th>Why here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M17 — Installable and measured</strong></td>
+<td>A2 prebuilt releases and plugin archive; A1 PCBWorld-Bench run; C1 <code>--relax</code>/<code>--txn</code> on the PCBench B–D failures</td>
+<td>Hobbyists cannot use what they cannot install; the other two answer, cheaply, how TraceMaker does on boards nobody tuned it on, and whether a known capability is a free gain</td>
+</tr>
+<tr>
+<td><strong>M18 — Session server and agent interface</strong></td>
+<td>D2 (the agent API) on top of a long-running board session (<code>tracemakerd</code>, the core of D1)</td>
+<td>Asked for. One session process serves two users: an agent that routes connection by connection, and the KiCad plugin that routes the selected nets without restarting the engine. The stop rule of D2 decides whether anything beyond the interface is built</td>
+</tr>
+<tr>
+<td><strong>M19 — KiCad 11 readiness</strong></td>
+<td>A4 made a milestone: file format, DRC parity and plugin for 11</td>
+<td>KiCad 11 is expected about February 2027 [W]: headless IPC (<code>kicad-cli api-server</code>), plotting and export through the API, no bundled Python. No official file-format change list was found [W], so the first task is the watch job, the second is reading a release candidate when one exists</td>
+</tr>
+<tr>
+<td><strong>M20 — Hobbyist wins</strong></td>
+<td>C3 pours and a layer-count advisor; D3 run report; C2's experiment and a proposal-only pin swap; C5's classification</td>
+<td>Two-layer and four-layer boards are the common case; the layer count is a direct cost; a report makes a run auditable</td>
+</tr>
+<tr>
+<td><strong>M21 — High speed for the Kookabus boards</strong></td>
+<td>A3 reduced to the Kookabus boards; B1 tuning profiles; B2 time-domain matching; B3 the audit loop; A5</td>
+<td>Only as far as those boards need. The files must be found first (§7)</td>
+</tr>
+</tbody>
+</table>
+<p>C6, C7, C4 and B4 wait for a board that needs them.</p>
+<h2 id="6-considered-and-not-recommended-now">6. Considered and not recommended now<a class="headerlink" href="#6-considered-and-not-recommended-now" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A learned or RL router.</strong> PCBWorld's authors say learning-based methods are not yet competitive with rule-based routers [W], and M12 measured that learned ordering and congestion models would learn little here (doc 05 §25) [R].</li>
+<li><strong>GPU global routing / GPU DRC broad-phase.</strong> Measured to not pay (D55, D56) [R].</li>
+<li><strong>Signal-integrity simulation.</strong> A non-goal (doc 01). The useful, cheaper form is to export what an external field solver needs (stackup, geometry), not to build one.</li>
+<li><strong>A gridless tile-plane arm.</strong> Its measured upper bound is a few connections on the boards tried (doc 05 §25) [R].</li>
+<li><strong>Rigid-flex.</strong> No demand in the repository or the sources read [A].</li>
+<li><strong>A hosted service.</strong> The determinism and "your board never leaves the machine" are strengths; nothing here argues for it [A].</li>
+</ul>
+<h2 id="7-decisions-2026-10-15">7. Decisions (2026-10-15)<a class="headerlink" href="#7-decisions-2026-10-15" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who is it for?</td>
+<td>Hobbyists mostly; some high-speed users, "just the Kookabus boards"</td>
+<td>Install, assistance and the layer count come before signal integrity; A3 shrinks to the Kookabus boards and B1–B3 are scoped to them</td>
+</tr>
+<tr>
+<td>Boards you may keep</td>
+<td>The Kookabus boards</td>
+<td><strong>Open:</strong> I found no Kookabus KiCad files on this machine (<code>~/kookabus-render</code> holds renders and promo tooling, <code>~/promo_render</code> the promo videos). Where are the <code>.kicad_pcb</code> files, and may they go in the repository (or a fetch script)?</td>
+</tr>
+<tr>
+<td>KiCad versions</td>
+<td>Support KiCad 11</td>
+<td>M19; the version-drift watch (A4) starts first</td>
+</tr>
+<tr>
+<td>Pin swap</td>
+<td>A proposal-only pass is acceptable</td>
+<td>C2: a proposal file for review; the pass never writes swaps into a board. The feasibility experiment still comes before the pass</td>
+</tr>
+<tr>
+<td>Agent interface</td>
+<td>Do it</td>
+<td>M18 with the stop rule of D2: if an agent loop does not route more than the plain run at the same compute on a held-out half, the interface stays a library and nothing more is built</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-what-could-make-this-plan-wrong">8. What could make this plan wrong<a class="headerlink" href="#8-what-could-make-this-plan-wrong" title="Permanent link">&para;</a></h2>
+<ul>
+<li>B1 leans on KiCad 10 adoption: if the Kookabus boards (and hobbyists) do not define tuning profiles, B1 matters little. A3 will show it, and M21 is last for that reason.</li>
+<li>PCBWorld's boards may be mostly simple, so A1 could look good and teach little; the failure classification is the useful output, not the percentage.</li>
+<li>C1 may find nothing: <code>--relax</code> may need the breakout structure to help. A recorded negative still removes a guess.</li>
+<li>Vendor comparisons are self-reported; the pull toward "AI layout" features may be marketing rather than need.</li>
+<li>All effort figures are guesses from past sessions.</li>
+</ul>
+<h2 id="9-d3-built-the-run-report-2026-10-24">9. D3 built: the run report (2026-10-24)<a class="headerlink" href="#9-d3-built-the-run-report-2026-10-24" title="Permanent link">&para;</a></h2>
+<p><code>route --report FILE</code> writes one HTML (or Markdown) file per run, rendered from the route summary alone, so every number in it is a JSON field
+(decision <a href="../decisions/D136/">D136</a>, how-to <a href="../how-to/run-report/">Read a run report</a>). It covers the candidate's list: what was routed; what is open
+and why (the stuck report of doc 17 §3 for the final result, with what each cause means, cut proofs, pins that cannot escape their package,
+and the items the refilled board leaves unconnected); the rules read and not read; the SI audit (critical nets, pairs, buses, return paths);
+the DRC of the board before and after (TraceMaker's DRC, zones refilled); the options as given and the seed. <code>tracemaker report</code> renders it
+again from a saved summary.</p>
+<p>Gate, as far as it goes (<code>bench/records/m20-run-report</code>): reports for all eight plane-tier boards, <code>--soft-zones --si-rules</code>, 3 M
+work. No routing error added on any board; the unconnected count after the refill equals the report's own DRC count on every board. A unit
+test checks every value of the HTML against its JSON pointer and that the renderer's own words hold no number. The extra work after the
+route took 0.1 to 2.1 s per board. Options off, the quick tier is byte-identical to <code>main</code> (30/30).</p>
+<p>Not met yet: the review by someone who did not write it. interf_u, which on 2026-10-24 spent more than 20 minutes on one core after its
+portfolio, finished in 128 s on 2026-10-27 after D137's GPU back-off (the stall was the GPU fallback cliff), and RoyalBlue54L-Feather was
+re-run under <code>--time 3600</code> (72 s, not time-limited). Found on the way: under load the default 120 s time limit, not the work budget, ended
+some runs, and their results moved between runs; the summary now says so (<code>time_limited</code>) and the report warns.</p>
+<p>Outside review (2026-11-08, <a href="../decisions/D177/">D177</a>). A separate AI agent, with no part in writing the code, read the eight boards'
+reports, summaries and logs and the how-to (<code>bench/records/m20-run-report/outside-review.md</code>); it is not a human review. Every number
+matched its JSON field and the log. It found seven wrong statements: congestion described as "fixed copper encloses a pad" while the
+run's exact proof (<code>why_open</code>) said no pin was walled in, and that proof left out; two USB pins of RoyalBlue called unescapable although
+routed (the package analysis's 40 µm lattice; now confirmed pin by pin with the exact proof); starved thermal reliefs missing; the relax
+rescue's legalising round explained as "the run ended"; a rescued run's work reported as 0 (the work of a run of rounds is now summed over
+its rounds); the narrower-via hint left in the log; an SI sentence claiming checks that did not run. All seven are fixed, and most of the
+misleading and unclear points (README §4 lists each finding and what was done). The routed copper is unchanged (byte-identical to <code>main</code>
+057ee82 on the boards compared). The task stays open for a human designer's read of the fixed reports: the AI review checked the reports
+against their data, which a person reading them to decide what to do next may still find wanting.</p>
+<h2 id="10-c3-built-generated-pours-and-the-layer-count-advisor-2026-10-27">10. C3 built: generated pours and the layer-count advisor (2026-10-27)<a class="headerlink" href="#10-c3-built-generated-pours-and-the-layer-count-advisor-2026-10-27" title="Permanent link">&para;</a></h2>
+<p><code>route --pour auto|NET@LAYER</code> adds a ground (or named) pour to a board without zones and routes with soft zones;
+<code>route --copper-layers N</code> and <code>tracemaker layers</code> change the copper layer count; <code>route --try-layers 2,4,6</code> routes each
+count, fewest first, and writes the first that completes (doc 05 §53, decision <a href="../decisions/D138/">D138</a>, records in
+<code>bench/records/m20-c3</code>).</p>
+<p>Gate: the advisor's answer equals a brute-force run (each count converted, routed and judged by KiCad) on 28 of 28
+board-and-option pairs (14 two-layer boards, with and without a pour): met. Boards completed with a generated pour
+against without: 0 against 0 on the 33 non-clean tier B to D boards at their own layer counts (open connections after
+the refill 1,368 → 1,290), and 1 against 1 at 4 layers, 2 against 1 at 6 on the 14. The candidate's estimate holds: a
+pour closes few boards. On two layers the plane is cut up by the tracks that share its layer; the pour's thermal spokes,
+KiCad's default, were starved on 22 boards, so the pour connects pads solid.</p>
+<h2 id="11-c2-measured-pin-swap-is-not-worth-a-pass-2026-10-27">11. C2 measured: pin swap is not worth a pass (2026-10-27)<a class="headerlink" href="#11-c2-measured-pin-swap-is-not-worth-a-pass-2026-10-27" title="Permanent link">&para;</a></h2>
+<p><code>bench/pin_swap.py</code> gave each board an oracle's freedom: connector signal pins and resistor-array resistors taken as swappable by
+construction, the nets assigned to them by a minimum-cost assignment of pad-to-net distance, the board routed as designed and as
+swapped at the same work and judged by KiCad (doc 05 §56, decision <a href="../decisions/D141/">D141</a>, records in <code>bench/records/m20-c2</code>).</p>
+<p>Gate (a table on at least ten boards): 30 boards. On the 20 failing tier B-D boards with a group, open connections 982 → 978 (five
+boards better, five worse), vias −3 %, length −1 %, none clean either way; on the 10 quick boards with one, 27 → 26 open and 7 → 6
+clean. The median gain is zero, so the proposal-only pass is not built and C2 is closed. The oracle is an upper bound: a real design
+can swap fewer pins.</p>
+<h2 id="12-m19-started-the-kicad-drift-job-2026-10-27">12. M19 started: the KiCad drift job (2026-10-27)<a class="headerlink" href="#12-m19-started-the-kicad-drift-job-2026-10-27" title="Permanent link">&para;</a></h2>
+<p><code>scripts/kicad_drift.py</code> and the weekly workflow <code>kicad-drift.yml</code> (decision <a href="../decisions/D142/">D142</a>, records in
+<code>bench/records/m19-drift</code>): the newest <code>kicad/kicad</code> release, and the newest release candidate when it is newer, upgrades four boards
+to its own format; this build must re-write them byte for byte, match kicad-cli's DRC counts on the routing-relevant types, and write
+a routed copy kicad-cli finds no new error type in. 4 of 4 pass on KiCad 10.0.6, 10.0.7 (released 2026-10-18) and the image tagged
+<code>nightly</code>, which turned out to be a 10.0 release candidate from February, so the job reads the version tags instead of trusting that
+tag. No KiCad 11 release candidate exists yet; the format, DRC and plugin work of M19 waits for one, and the job will check it the
+week it appears.</p>
+<h2 id="13-c5-classified-and-fixed-strict-searches-from-the-crowded-end-2026-10-27">13. C5 classified and fixed: strict searches from the crowded end (2026-10-27)<a class="headerlink" href="#13-c5-classified-and-fixed-strict-searches-from-the-crowded-end-2026-10-27" title="Permanent link">&para;</a></h2>
+<p><code>tracemaker causes</code> routes each open connection of a routed board again alone, with other nets' copper removed near its ends, away
+from them or everywhere, and names the first change that lets it route (doc 05 §55, decision <a href="../decisions/D143/">D143</a>, records in
+<code>bench/records/m20-c5</code>). On the 33 failing tier B-D boards (1,320 open on the board as it is): other nets' copper passing through a
+pin's fan-out region 444, the package's own fan-out 335, a channel away from the pins 259, no path even alone 182, both 51, pins that
+cannot leave their package 49; 684 of them at dense packages. Two more layers close 124.</p>
+<p>The largest class is near the pins, and the work profile says why it is not repaired: 17 boards spend their whole budget in failed
+strict searches that flood their window before finding the <em>target</em> boxed in, and never negotiate. Starting each strict search from the
+more crowded end proves a boxed-in pin at once. In four of the portfolio's eight variants (all eight lost two clean boards), by
+default: open connections on the 33 boards 1,383 → 1,220 (KiCad 1,368 → 1,204; 18 boards better, 6 worse; one completes); the other
+sets in the table of doc 05 §55. Gate (a table of failures by cause; the fix chosen from it): met.</p>
+<h2 id="14-b3-built-si-rules-closes-the-audit-loop-2026-10-27">14. B3 built: <code>--si-rules</code> closes the audit loop (2026-10-27)<a class="headerlink" href="#14-b3-built-si-rules-closes-the-audit-loop-2026-10-27" title="Permanent link">&para;</a></h2>
+<p>With <code>--si-rules</code>, the reference-return audit runs on the critical nets after routing; every layer change it finds with the same plane
+net on both sides and no via of it within 5 mm gets a return-path stitching via (the stitching pass of doc 05 §39.3, as a
+transaction), the audit runs again, and the report names each unstitched change and each detour over 2 mm with its place
+(<code>--no-si-stitch</code> turns the stitching off; doc 05 §57, decision <a href="../decisions/D144/">D144</a>, records in <code>bench/records/m21-b3</code>).</p>
+<p>Gate (doc 18 §4 B3): on the plane boards unstitched layer changes of critical nets fall, 0 added DRC errors, quick/mid/planes unchanged
+with the options off. Not met on the plane tier, because there is nothing to fix there. Under <code>--si-rules</code> routing, one change stays without a return via in
+every seed (StickHub, with no plane copper on one side, which a via cannot fix). The other option sets leave 2 to 7, so the
+<code>--si-rules</code> routing already avoids them (<code>bench/records/m21-a5</code>). The pass is shown working on a constructed board (doc 05 §57),
+and no KiCad error was added in any run. A3's modern-boards set does not exist yet (the Kookabus files are still missing).</p>
+<h2 id="15-b1-built-kicad-10-tuning-profiles-2026-10-28">15. B1 built: KiCad 10 tuning profiles (2026-10-28)<a class="headerlink" href="#15-b1-built-kicad-10-tuning-profiles-2026-10-28" title="Permanent link">&para;</a></h2>
+<p>The project reader reads KiCad 10's tuning profiles and compiles KiCad's implicit width and pair-gap rules, so the engine's DRC
+judges profiled tracks as KiCad does. Single-ended profiles are routed at their widest width and narrowed afterwards to each layer's
+width. Differential profiles keep their pairs on the layers that share one width and gap (doc 05 §58, decision
+<a href="../decisions/D145/">D145</a>, records in <code>bench/records/m21-b1</code>).</p>
+<p>KiCad 10.0.6 was measured where its behaviour and its source disagree, and the engine follows the behaviour:</p>
+<ul>
+<li>an ignored profile rule still decides the width check;</li>
+<li><code>hasExactNetclass</code> never matches in a user's rule;</li>
+<li>the coupled clearance at the profile's gap covers tracks, not pads.</li>
+</ul>
+<p>The DRC parity corpus has four new cases, and all 220 match KiCad.</p>
+<p>Gate (doc 18 §4 B1):</p>
+<ul>
+<li>Boards with profiles route with each layer's profile width: met for single-ended profiles, and for pairs on the layers they keep.</li>
+<li><code>kicad-cli</code> with <code>tuning_profile_track_geometries</code> enabled adds 0 errors: met on the two boards given profiles. On RoyalBlue,
+  routing with the single-ended profile alone is the same as without one. The pair profile costs 5 of 147 connections.</li>
+<li>Parity corpus extended: met.</li>
+<li>Options off byte-identical: the quick tier at the end of the night (morning report).</li>
+</ul>
+<p>No real board with profiles exists in the fixtures; the delays are left to B2.</p>
+<h2 id="16-a5-settled-si-rules-keeps-critical-first-2026-10-28">16. A5 settled: <code>--si-rules</code> keeps critical-first (2026-10-28)<a class="headerlink" href="#16-a5-settled-si-rules-keeps-critical-first-2026-10-28" title="Permanent link">&para;</a></h2>
+<p>Five seeds of #24's options on the plane tier (decision <a href="../decisions/D146/">D146</a>, records in <code>bench/records/m21-a5</code>). No
+critical-net measure moves with the seed. <code>--critical-first</code> routes 27 of 28 critical nets against 23 to 25 without it, including
+RoyalBlue's crystal net and debugger USB pair, at 6 connections of the other nets. The via and split costs alone save a few vias and
+crossings on common nets, and nothing once critical-first is on. <code>--si-rules</code> keeps all three, and defaults stay off. Gate (settle
+the defaults on five seeds): met.</p>
+<h2 id="17-b2-built-time-domain-matching-2026-10-28">17. B2 built: time-domain matching (2026-10-28)<a class="headerlink" href="#17-b2-built-time-domain-matching-2026-10-28" title="Permanent link">&para;</a></h2>
+<p>The engine measures a net's length and delay as KiCad 10.0.6 does, quirks included, and checks <code>length</code> and <code>skew</code> rules in ps against
+the delay. The router tunes nets into ps windows and skew groups, weighting meanders by each layer's delay per mm. The DRC now also has
+KiCad's diff-pair coupling test, and the router avoids coupling-gap errors (doc 05 §59, decisions <a href="../decisions/D147/">D147</a> and
+<a href="../decisions/D148/">D148</a>, records in <code>bench/records/m21-b2</code>).</p>
+<p>Checking B2 against KiCad showed that B1's fixtures were judged by a KiCad that read no profile, because their net settings were at
+schema 4. Rejudged (doc 05 §58), B1 needed profile inheritance from Default, the pair width from a single-ended profile, and no
+neck-down on profiled nets. A single-ended profile on Default costs RoyalBlue 23 of 147 connections. The pair profile left 5
+coupling-gap errors at its USB-C connector. The router now avoids them (D148) and still routes 104 of 147 connections.</p>
+<p>Gate (doc 18 §4 B2):</p>
+<ul>
+<li>A DDR-style generated fixture within tolerance by KiCad's DRC, in delay: met. ddr8's 20 window and skew errors are now 0, and the
+  <code>delay_tuning</code> test checks this.</li>
+<li>Two real boards within tolerance in delay: met on interf_u (four memory-data lanes: 7 errors before, 0 after) and RoyalBlue (the
+  debugger USB pair: 1 before, 0 after), both given profiles and rules by <code>make_fixtures.py</code>, at the same routed counts. No fixture
+  board has delay rules of its own.</li>
+<li>The measurement itself: KiCad's QA board to 0.01 ps; 325 of 329 nets on four demo boards to under 1 µm. Four branched power nets
+  differ, where 10.0.6 depends on pointer order.</li>
+</ul>
+<h2 id="18-finishing-the-last-connections-research-and-plan-2026-10-29-m22">18. Finishing the last connections: research and plan (2026-10-29, M22)<a class="headerlink" href="#18-finishing-the-last-connections-research-and-plan-2026-10-29-m22" title="Permanent link">&para;</a></h2>
+<p>The user asked what would take hard boards to 100 % routed. They had seen vias placed too close to footprint pins, connections that would
+route with two vias and a run on another layer, and paths that must first go the other way. A research round read the literature (escape
+routing, pin access, multi-layer search, negotiation), the source of Freerouting, tscircuit's capacity autorouter and KiCad's PNS router.
+It also measured 349 open connections on seven failing boards of the 0.12.1 release run, each routed alone on a copy of its final board
+(decision <a href="../decisions/D155/">D155</a>; report, notes and the <code>viastudy</code> harness in <code>bench/records/m22-research</code>).</p>
+<p>What the boards say:</p>
+<table>
+<thead>
+<tr>
+<th>What the open connection needed to route alone</th>
+<th style="text-align: right;">Connections (of 349)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing: it routes on the final board, most with 0-2 vias (never attempted, ripped and not re-routed, or tried only while boxed in)</td>
+<td style="text-align: right;">139</td>
+</tr>
+<tr>
+<td>More search: the whole-board window or more work (long detours, median 4-12 vias)</td>
+<td style="text-align: right;">about 15 more</td>
+</tr>
+<tr>
+<td>Other nets' copper within 2 mm of its pins removed (mostly tracks; vias alone rescue 46 of 288)</td>
+<td style="text-align: right;">144 more</td>
+</tr>
+<tr>
+<td>Enclosed even with the whole board, any number of vias and every option</td>
+<td style="text-align: right;">about 52</td>
+</tr>
+</tbody>
+</table>
+<p>The search is not blind to layers: a via is possible at every lattice point and the cost-to-go field prices vias on every layer. What it
+lacks is a reflex. When it proves a pin boxed in, it moves on instead of clearing the space around the pin, and four of the seven boards
+never reached negotiation. Freerouting's recent gains come from the same place (<code>LastMileBlockerRipup</code>, <code>RetryNeighbourhood</code>: foreign copper
+ripped around open pins in a radius growing from 1.5 to 12 mm). None of the open routers prices other nets' vias in a footprint's escape
+region during the main route; on these boards that would help CoreOne and kitspace_d20 only.</p>
+<p>Plan (M22), in order. Each change sits behind an option, off until measured:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">#</th>
+<th>Change</th>
+<th>Evidence</th>
+<th style="text-align: center;">Effort</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>Proof-triggered pin rescue</strong>: a pin proved boxed in by routed copper gets its neighbours within ~2 mm ripped, is routed first, and the victims are re-routed, as a transaction; on failure a seeded victim order and a radius growing toward ~12 mm</td>
+<td>copper near pins rescues 155 of 288; 229 of 526 open boxed in with no negotiation; <code>--lns-open</code> never got budget</td>
+<td style="text-align: center;">M</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>Leave nothing unattempted</strong>: when the main loop ends, retry every ripped-not-re-routed and never-attempted connection on the current copper</td>
+<td>139 of 349 route alone on the final board</td>
+<td style="text-align: center;">S</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>Whole-board attempt for window misses</strong> (never for proved enclosures)</td>
+<td>whole-board window rescues 78; "no path in window" 133 of 526</td>
+<td style="text-align: center;">S</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>Informed pad-to-plane searches</strong>: a lower bound to the net's fill, the late proof, planning to nearby same-net copper; <code>causes</code> fills zones as <code>route</code> does</td>
+<td>pad-to-plane search floods to its 3 M cap (PoE switch C115.2, C123.2: 1.2 mm stubs)</td>
+<td style="text-align: center;">S-M</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><strong>D153 via retry only after budget misses</strong>, against an equal-budget control</td>
+<td>enclosure proofs do not depend on prices</td>
+<td style="text-align: center;">S</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><strong>Escape plan in more variants, then a via-only cost in dense pins' outward cones</strong></td>
+<td>CoreOne vias 0.31 mm from open pins against 0.65 mm from routed ones</td>
+<td style="text-align: center;">S, then M</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><strong>A tight via state and off-lattice via sites</strong></td>
+<td>the via margin has no tight fallback; neck-down vias carried 5 of CoreOne's 10 via rescues</td>
+<td style="text-align: center;">M</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><strong>Research: a via-site and layer planner</strong> for dense packages and buses (pin access points, via exclusion, crossing and layer planning)</td>
+<td>PAO, Bayless 2016, Haas 2026; start only if package fan-out is still the largest class</td>
+<td style="text-align: center;">L</td>
+</tr>
+</tbody>
+</table>
+<p>The user's "widen and randomise the last traces" is item 1's escalation: what widens is the radius and the order of what is ripped around
+one proved-stuck pin, seeded, not the search's cost weights (those were measured and lost, doc 16 §11).</p>
+<p>Gate: at least 15 % fewer open connections on <code>pcbench-bd-fail</code> at 10 M work, judged by KiCad; no clean board lost; <code>quick</code> and <code>mid</code>
+byte-identical with the options off.</p>
+<p>Items 1 and 2 (and part of 4) were built and measured on 2026-10-29: at the same budget, plain routing beat them (7,193 against
+7,185 routed on ten failing boards; doc 05 §63). They stay as options, off.</p>
+<p>The rest of the plan was developed on one board, <code>mini_mass_prog_bench_prog_rig</code>, and then measured on the ten (2026-10-30, D156,
+doc 05 §64):</p>
+<ul>
+<li>Item 7, as a via shove that moves other nets' vias near a boxed-in pin: mini_mass 986 → 987.</li>
+<li>Items 3, 5 and 6 were also built.</li>
+</ul>
+<p>With <code>--via-shove --escape-all</code> the ten boards route 7,197, against 7,175 for the base and 7,193 for the base at 22 M. Open
+connections fall 3.5 %, short of the 15 % gate. The whole-board window (item 3) and the via penalty (item 6) lost, and stay off.
+Item 8 remains: on mini_mass the open pins are boxed in by their neighbours' tracks.</p>
+<p>Item 8 was then built as fan-out heads (D157, doc 05 §65): before routing, the pins of a dense four-sided package get the first
+millimetres of their routes as the designer lays them, straight or in staggered 45-degree bundles. mini_mass goes from 986 to 989
+(the designer's own heads give 990). On the ten boards it nets zero (7,175, as the base) and stays off. On CoreOne even the designer's own heads do not help (785
+against 787), so a better rule for the heads was not pursued.</p>
+<p>Item 4 was finished on 2026-11-13 (D179, doc 05 §78): the bound pays a via off the plane's layer and <code>causes</code> fills zones as <code>route</code>
+does. On the 33 gate boards at 10 M work <code>--plane-informed</code> gives byte-identical boards to the base.</p>
+<p>State of M22: all eight items are built and off by default. The best arm,
+<code>--via-shove --escape-all</code>, cuts open connections by 3.5 % against the 15 % gate. Every repair so far lands within a few connections
+of the base given about 10 % more work, so more search per second is the stronger lever.</p>
+<h2 id="19-a3-done-the-kookabus-boards-2026-11-08-m21">19. A3 done: the Kookabus boards (2026-11-08, M21)<a class="headerlink" href="#19-a3-done-the-kookabus-boards-2026-11-08-m21" title="Permanent link">&para;</a></h2>
+<p>The Kookabus files are in the private repository <code>DingoOz/kookabus</code> (no licence), so §7's "may they go in the repository" is answered with
+a fetch script, not a copy: <code>scripts/fetch_fixtures.sh kookabus</code> clones it at a pinned commit into <code>bench/data/kookabus</code> and
+<code>bench/sets/kookabus.txt</code> names the six boards with a layout (decision <a href="../decisions/D176/">D176</a>, records <code>bench/records/m21-a3</code>). They are
+2-layer boards (one 4-layer: the motor driver Kookabus-06) for I2C, power, motor and LoRa, with custom clearance rules and <strong>no tuning
+profile, length, skew, delay or impedance rule</strong>, as §8 feared: B1 and B2 have nothing to act on here, and M21's gate is met only
+vacuously. The SI audit finds Kelvin current-sense pairs and one crystal; it also marked a charge-only USB-C socket's unused D+/D- pins
+(single-pad nets) as critical, which D176 fixes (a critical net needs two pads).</p>
+<p>At 3 M work with <code>--refill</code>, 1 of 6 boards is clean (Kookabus-03) and completion is 85-100 %, with no routing error added, against six
+DRC-clean designer layouts; <code>--si-rules</code> changes almost nothing and <code>--diff-pairs</code> costs completion on three boards (Kookabus-06's sense
+pairs coupled 95.9 %, the designer's 42.6 %). What these boards need is completion (M22), not high speed. The one real high-speed Kookabus
+design, the CSI-2 vision board Kookabus-05, has no layout yet; it is the board to revisit B1/B2 on.</p>
+<h2 id="20-group-e-from-routed-to-finished-and-usable-research-2026-11-13-d183">20. Group E: from routed to finished and usable (research, 2026-11-13, D183)<a class="headerlink" href="#20-group-e-from-routed-to-finished-and-usable-research-2026-11-13-d183" title="Permanent link">&para;</a></h2>
+<p>Asked for after the roadmap's workable items were done: which new features help a KiCad user end with a board that is fully routed <strong>and</strong>
+useful. Two sources, read the same day. <strong>[R]</strong> this repository's records: the 2026-11-13 tier runs (<code>bench/records/m17</code> §5), M22 and doc
+20, the closure loop (<code>bench/records/closure</code>), the plugin and its docs. <strong>[W]</strong> user threads (KiCad forum, EEVblog, Hacker News, Hackaday
+comments, one r/KiCad post through a mirror: anecdotal) and tool pages, mostly vendors describing themselves (self-reported).</p>
+<h3 id="201-what-the-evidence-says">20.1 What the evidence says<a class="headerlink" href="#201-what-the-evidence-says" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Completion is a search-throughput problem, not a placement or rule problem [R].</strong> Of 740 pins open on the eleven boards the 120 s tier
+  run left open, 735 are classed <em>congested</em> (more search or more layers), 5 <em>neck_down</em>, none walled in (<code>why_open</code> in each
+  <code>*.route.json</code>). M22 found every repair within a few connections of the base given about 10 % more work (§18). Nothing new to propose
+  here beyond what §18 already says: more search per second.</li>
+<li><strong>A routed board is not yet a usable one [R].</strong></li>
+<li><strong>Power at signal width.</strong> robomezzi's power was routed at 0.25 mm where its designer used 0.6 to 2.5 mm, and the closure loop's
+    safety check passed only with the designer's widths (<code>bench/records/closure</code>). <code>--widen-power</code> (doc 05 §39.1, D092) widens <em>after</em>
+    routing where room is left, so it cannot get back a channel that signals have already taken. It is off by default, and it has no
+    target unless one is stated.</li>
+<li><strong>Style.</strong> Tier B has 2,472 off-angle segments against the references' 853 (<code>txn-base-tierB/report.md</code>).</li>
+<li><strong>Stale fills.</strong> The written board keeps its old zone fills: the user refills (B) before DRC, and with the plugin's refill that is a
+    second undo step (<code>kicad_plugin/README.md</code>).</li>
+<li><strong>The plugin is configured by environment variables before KiCad starts and reports to stdout [R]</strong> (<code>kicad_plugin/tracemaker_route.py</code>).
+  There is no dialog, no saved per-project setting, and no report the user is shown.</li>
+<li><strong>What users ask for, in order of how often it came up [W]:</strong></li>
+<li>less cleanup than routing by hand;</li>
+<li>routing inside KiCad, with control;</li>
+<li>route this net or region, keeping the rest;</li>
+<li>respect power and pours;</li>
+<li>DRC-clean output;</li>
+<li>constraints from the design's intent, not typed in;</li>
+<li>"routed is not works": return paths, IR drop, decoupling.</li>
+</ul>
+<p>Freerouting 2.5 (October 2026, self-reported 75 % clean on PCBench) now has a KiCad 10 IPC mode, pour awareness and an MCP server.
+  Quilter generates power pours and shows IR drop. Flux sizes power traces from current. DeepPCB and VelaTrace check each route with DRC.</p>
+<h3 id="202-candidates-in-the-order-to-build-them">20.2 Candidates, in the order to build them<a class="headerlink" href="#202-candidates-in-the-order-to-build-them" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature</th>
+<th>Evidence</th>
+<th>Size</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td><strong>Power nets wide from the start.</strong> Supply nets (from component rules and net names) get a target width (stated, IPC-2221 from a stated current, or a default) and are routed at it, necked down to the class width only where the wide track does not fit; <code>--widen-power</code> then tops up</td>
+<td>robomezzi 0.25 against 0.6-2.5 mm; <code>--widen-power</code> ran with no loss on 30 quick boards but only widens where room is left [R]; user point 4 [W]</td>
+<td>M</td>
+<td>On boards whose designer drew power wider than the class width: length of power copper at its target width up, with completion and clean count equal at equal work (KiCad-judged)</td>
+</tr>
+<tr>
+<td>E2</td>
+<td><strong>The plugin as a KiCad tool:</strong> settings saved per project (a <code>&lt;project&gt;.tracemaker.json</code> the plugin reads; no environment variables needed), zones refilled in the same commit as the routes (one undo), and the run report written next to the board and opened in a browser</td>
+<td>§20.1 plugin [R]; user points 2, 5 [W]</td>
+<td>S-M</td>
+<td>In the GUI round trip: one undo removes routes and refill; the settings file changes the run; the report opens</td>
+</tr>
+<tr>
+<td>E3</td>
+<td><strong>Fewer off-angle segments:</strong> a cleanup pass that replaces off-angle and short jogs with 0/45/90 runs where the exact check allows</td>
+<td>2,472 against 853 [R]; user point 1 [W]</td>
+<td>M</td>
+<td>Off-angle segments down by a third on tiers A-B at no loss of routed connections or added DRC errors</td>
+</tr>
+<tr>
+<td>E4</td>
+<td><strong>Return-path check in every run report:</strong> the reference-return audit exists (doc 05 §42, issue #7: voids, splits and layer changes, measured), but it analyses only nets that are named. The open part is choosing the nets automatically (clocks, buses, pairs, component-rule high-speed nets) and putting the result in the run report</td>
+<td>user point 7 [W]; doc 05 §42 analyses nothing by default [R] (the first draft of this row missed §42)</td>
+<td>S</td>
+<td>In the report of every planes-set board; no flag on boards whose audit is clean</td>
+</tr>
+<tr>
+<td>E6</td>
+<td><strong>A time limit that means the whole run</strong> (found while building E2): <code>--time</code> is given again to each relax rescue pass (D160, D163), so a board left open takes about three times what the user set (plugin, <code>--time 60</code>: 325 s). A total budget split between the plain run and the rescue, or the plugin saying how long it may take</td>
+<td><code>bench/records/m17</code> §5, <code>bench/records/m23-e2</code> [R]</td>
+<td>S</td>
+<td>The plugin's run ends within its stated time, with completion at equal time no worse than now</td>
+</tr>
+<tr>
+<td>E5</td>
+<td><strong>Throughput</strong> (the §18 conclusion): profile the 120 s runs of the eleven open boards and cut the cost per expansion</td>
+<td>§20.1 completion [R]</td>
+<td>L</td>
+<td>More routed at equal wall time on the open boards, results byte-identical at equal work</td>
+</tr>
+</tbody>
+</table>
+<p>Not proposed: IR-drop simulation (a pour-resistance estimate could follow E1, after E4); fab and assembly checks (JLCPCB rule sets exist,
+D146; CPL/BOM export belongs to KiCad plugins that already do it); a learned router (§6).</p>
+<p><strong>E1 built (2026-11-13, D184, doc 05 §79).</strong> <code>--power-width MM</code>, off by default. On 30 boards whose designers drew power wide, supply copper
+at ≥ 0.5 mm goes from 20 % to 94 % (the designers: 84 %), with 21 clean boards before and after, no error added, and −2 of 4,038 connections
+(<code>bench/records/m23-e1</code>). E2 makes it a plugin setting.</p>
+<p><strong>E2 built (2026-11-13, D185).</strong> Both KiCad actions read a per-project <code>tracemaker.json</code> (environment variables still win). The plugin's
+defaults route power at 0.5 mm and open the run report in the browser. In KiCad 10.0.6, one undo still removes the routes, and a refill
+cannot join that step: called inside the open commit it is still its own step (<code>bench/records/m23-e2</code>). E6 was added because of what this
+run showed.</p>
+<p><strong>E3 built (2026-11-13, D187, doc 05 §80).</strong> <code>--octilinear</code> splits off-angle tracks into 0/45/90° doglegs where the exact check allows. On
+tiers A-B, off-angle segments fall by 39 % (3,659 → 2,245) with routed, clean and DRC errors unchanged: the gate is met with legs down to half a
+track width. Off in the engine, on in the plugin (<code>bench/records/m23-e3</code>).</p>
+<p><strong>E4 built (2026-11-13, D188, doc 05 §81).</strong> On a board with a plane, the nets <code>--critical-auto</code> would find are audited after every route,
+report only (the copper is byte-identical), and the run report flags only a return-path fault. On the planes set every board's report has the
+section: 2 boards flagged, 2 clean, and 4 with no critical net (<code>bench/records/m23-e4</code>).</p>
+<p><strong>E6 built (2026-11-13, D186, doc 05 §82).</strong> <code>--time-total T</code> is one limit for the run, with the plain run getting 0.75 of it; the plugin
+uses <code>--time-total 120</code>. At equal wall time it routed 111 more of 16,935 connections than the per-stage limit. The gate is met in part: the
+run ends near its stated time (median 124 s for 120 s) and no longer at three times it, but the relax pass's legalising stage can still overrun,
+by up to 28 s on these boards (<code>bench/records/m23-e6</code>). That run shared an overloaded machine; on a quiet one the 33 boards end at a
+median of 123 s and at most 134 s (<code>bench/records/m23-e5</code>).</p>
+<p><strong>E5, first step (2026-11-13, D189, doc 05 §83).</strong> More search does route more: 8× the work leaves 41 % fewer connections open on the 33
+failing boards. The CPU field now skips rows that cannot change: field cells cost half as much (25-41 ns instead of 53-79), and runs are
+3-27 % faster with byte-identical results. At equal wall time the gain is below the noise (+13 and −18 of 16,935), so the gate is not met.
+What is left: the search loop, the routed-copper checks and the fixed-copper codes, each under a sixth of the time, and none with a single
+large cost.</p>
+<h2 id="21-group-f-the-srj20-boards-that-never-finish-2026-11-17-d191-m26">21. Group F: the srj20 boards that never finish (2026-11-17, D191, M26)<a class="headerlink" href="#21-group-f-the-srj20-boards-that-never-finish-2026-11-17-d191-m26" title="Permanent link">&para;</a></h2>
+<p>After the ramp campaigns of 2026-11-15 to 11-17 (<code>bench/records/srj20-ramp-2026-11</code>), 189 of the 200 srj20 boards have been routed clean at
+least once. Eleven never have: 152, 040 and 070 at 2 open, 120 at 5, 064 at 8, 176 at 9, 008, 144 and 200 at 14, 088 at 17, 032 at 18 (105
+open connections in all). The campaigns on the 15 boards that had never finished tried warm restarts from the best boards, looser starting
+clearances, new seeds, large neighbourhood search on the open pins, island slack, a fresh ramp, routing the always-open connections first,
+and per-layer direction penalties. Four boards became clean (128, 103, 072, 096) and 070 went from 3 open to 2. The rest are fixed points. Re-routing a
+board that is already legal at the real rules almost never changes its open count.</p>
+<h3 id="211-what-the-pictures-show">21.1 What the pictures show<a class="headerlink" href="#211-what-the-pictures-show" title="Permanent link">&para;</a></h3>
+<p>Each open connection of each board's best result was drawn and measured (<code>images/</code> in the record; the page of close-ups was published):</p>
+<ul>
+<li><strong>No room for the via.</strong> 95 of the 105 open balls have none of their four dog-bone via sites free: another net's track or via is closer
+  to the site than via radius plus clearance.</li>
+<li><strong>Vias everywhere but on the sites.</strong> The best boards have 300-360 vias, 3-4 per connection, and 60-80 inside the BGA, of which only 1-9 sit
+  on a dog-bone site. The rest cut both the row and column lanes under the package, so no straight run under the BGA is left.</li>
+<li><strong>Outer balls boxed in from outside.</strong> 38 of the 105 are on the outer ring, closed off by vias of inner balls placed just outside the
+  package.</li>
+<li><strong>Long, crossing connections.</strong> The open connections run 9-21 mm, mostly to the opposite side of the board. The number of straight-line
+  crossings between connections ranks the eleven boards 1-9, 11 and 16 of 200 (median 1,242, against 171 for the boards that were always
+  clean).</li>
+</ul>
+<p>The escape plan (§12 of doc 05) already reserves a dog-bone site per inner ball (version 1, in two of the eight portfolio variants) or plans them
+by min-cost flow (version 2, <code>--escape-flow</code>, opt-in). But in negotiated searches a corridor only costs other nets 2× to cross. It is released
+when its pin connects, and the relax and ramp stages re-route through it, so in the final boards the sites belong to other nets. A
+stronger direction penalty per layer made things worse on every board tried: 040 9 against the control's 6, 152 6 and 5 against 4, 070 6 and 7
+against 5. It is the fanout's via sites that need protecting, not the layer directions.</p>
+<h3 id="212-candidates-in-the-order-to-build-them">21.2 Candidates, in the order to build them<a class="headerlink" href="#212-candidates-in-the-order-to-build-them" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature</th>
+<th>Evidence</th>
+<th>Size</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><strong>Find where the sites are lost.</strong> Per board and stage (escape plan, first route, negotiated rounds, relax legaliser, each ramp step), log which net's copper takes each dog-bone site of a ball that ends open, and whether that ball had a reservation</td>
+<td>§21.1: the plan exists but the sites end up taken [R]</td>
+<td>S</td>
+<td>A table for the eleven boards naming the stage and the kind of search that took each lost site</td>
+</tr>
+<tr>
+<td>F2</td>
+<td><strong>A site stays reserved until its ball connects.</strong> Each used ball gets its dog-bone site from the version-2 site flow (step 2 only, without the long channel corridors that lost on logicbone). Other nets' vias may not take it in any search, including negotiated rounds, the relax legaliser and the ramp; their tracks may cross the site only on the far layer. The site is released only when the ball connects, and reserved again if that connection is ripped up</td>
+<td>95 of 105 open balls have no free site [R]</td>
+<td>M</td>
+<td>On the eleven boards: open connections down by half at the srj20-never budget, with ≥ 3 of them clean. No srj20 board that is clean at the standard budget lost</td>
+</tr>
+<tr>
+<td>F3</td>
+<td><strong>A via-free band round the package.</strong> Outside the array, a band of <code>--fanout-band</code> mm (about 1 mm; to be measured) in which only the outer two rings' nets may place vias</td>
+<td>38 of 105 open balls are outer-ring balls boxed in by inner balls' vias [R]</td>
+<td>S</td>
+<td>Outer-ring open balls on the eleven boards down by two-thirds, no clean board lost</td>
+</tr>
+<tr>
+<td>F4</td>
+<td><strong>Move a blocking via.</strong> Repair for a ball whose four sites are all taken: shift each blocking via of another net by up to 1 mm along its own tracks (re-joining both sides), check it exactly, then route the ball. Commit only if the routed count goes up (rule 4)</td>
+<td>sample152 bga_conn_061: three other nets' vias sit against the BGA's west edge; 0.5 mm further out frees its site [R]</td>
+<td>M</td>
+<td>Closes at least one of the 2-open boards (152, 040, 070). Never commits a worse board</td>
+</tr>
+<tr>
+<td>F5</td>
+<td><strong>Fewer vias per connection.</strong> Measure vias per connection, then make a via on a breakout board dearer, or cap layer changes per connection at two, so most connections use one via (the dog-bone) or two</td>
+<td>300-360 vias for 80-108 connections (3-4 each) [R]</td>
+<td>S</td>
+<td>Vias per connection on the eleven boards from 3-4 to under 2, with no more open than with F2 alone</td>
+</tr>
+<tr>
+<td>F6</td>
+<td><strong>Lanes under the package.</strong> Plan straight row and column lanes on the far layer between the reserved via sites (version 2's step 3 grid) and give the long cross-board connections a cost bonus for using them, not a reservation</td>
+<td>Six of 176's nine open, 10 of 008's 14, 11 of 088's 17 and 12 of 200's 14 cross to the opposite side [R]</td>
+<td>M</td>
+<td>Combined with F2 and F3: open cross-board connections down by half</td>
+</tr>
+<tr>
+<td>F7</td>
+<td><strong>Long, crossing connections first.</strong> Order connections by length and crossing count once their sites are reserved. Routing the always-open nets first on its own gets those nets routed but leaves others open instead (040 12-15 against the control's 8, 152 8-17 against 7)</td>
+<td>first-nets experiment [R]; a designer routes the long ones first</td>
+<td>S</td>
+<td>Better than F2 + F3 without it on the eleven boards</td>
+</tr>
+<tr>
+<td>F8</td>
+<td><strong>The best board includes the warm start.</strong> <code>router.cpp</code> keeps <code>best_final</code> only from states reached at the real rules after the ramp, so an arm can return a worse board than it was given. Start <code>best_final</code> from the warm board when that board is legal</td>
+<td>rule 4; seen in every warm-start campaign [R]</td>
+<td>S</td>
+<td>A test: a ramp from a warm start never returns fewer routes than the warm start</td>
+</tr>
+<tr>
+<td>F9</td>
+<td><strong>Tell the user when two layers will not do.</strong> Add the crossing count per connection and the via-site occupancy to the run report and to the layer-count advisor (D138), so a board like 032 (1,431 crossings for 108 connections, 18 open) is flagged for a third layer</td>
+<td>crossings rank the open boards 1-9, 11 and 16 of 200 [R]</td>
+<td>S</td>
+<td>The advisor flags the boards with the most crossings, and none of the boards that were always clean</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Order and gate.</strong> F8 first (a correctness fix), then F1. F2 and F3 together are the core; F4-F7 are measured on top of them. The milestone's
+gate: on the eleven boards, at the srj20-never recipe (6 arms, 1 h), at least 3 clean and at most 50 open connections in all (from 105).
+On the full srj20 set at the standard budget, no board that was clean is lost. With the options off, <code>quick</code> and <code>mid</code> are byte-identical.
+Tune on the boards numbered 1-100 (008, 032, 040, 064, 070, 088) and report on all eleven (doc 16 §1's held-out rule).</p>
+<p><strong>F8 built (2026-11-17, doc 05 §84).</strong> A warm start is scored under the board's rules before the ramp and returned if the run ends worse.
+On srj20 sample040 the same lossy ramp went from 16 open (the old binary) to 2 (the warm start's count). The default route is unchanged
+(<code>bench/records/m26</code>).</p>
+<p><strong>F1, F2, F3 and F5 measured (2026-11-17).</strong> No srj20 run had reserved a site: the breakout portfolio never sets the escape plan. Of the
+420 dog-bone sites of the open balls, 12 are free; tracks take most of them (F.Cu 87 %, B.Cu 85 %), vias inside the package 26 % and vias
+outside it 6 %, and no blocking via is another ball's own dog-bone via. From nothing on 152, 070 and 040 (3300 s, 16 variants), the control
+left 7, 7 and 6 open. Hard reservations lost on every board (<code>--escape-plan</code> 8, 9, 9; <code>--escape-flow</code> 9, 12, 14), and so did guidance
+(<code>--pin-via-pen 2</code> 8, 9, 9; the same over 1.5 mm 7, 8, 12; <code>--via-cost-mm 6</code> 7, 9, 14). Warm from the 2-open boards, every arm (escape plan,
+flow, pin rescue, end game, via cost) ended at 2 open. F2 and F3 are dropped as specified; F5 as a dearer via is dropped. The records are in
+<code>bench/records/m26</code>.</p>
+<p><strong>F4, F6, F7 and F9 (2026-11-17).</strong> F4: none of the 420 sites is blocked by vias alone. <code>--via-shove</code>, which moves a via with the tracks
+that end at it, tried 427 moves on the three 2-open boards and kept none. F7 (<code>--order 4</code>, crossings first, and <code>--order-all</code>, doc 05
+§85) and F6 (<code>--package-lanes</code>, doc 05 §86) were built as options. From nothing they left 7-13 and 7-16 open against the control's 6-7, so
+both stay off. F9 (doc 05 §87) is adopted: every summary has <code>line_crossings</code>. At ≥ 11.5 crossings per connection on two layers, the
+advice suggests more layers, which flags the eight hardest srj20 boards and none that has ever been routed clean. With the options off,
+<code>quick</code> and <code>mid</code> are byte-identical.</p>
+<p><strong>Outcome.</strong> The gate is not met. Every way tried of imposing a designer's structure, hard or as a cost (reserved sites, a via-free band,
+dearer vias, lanes, one order, layer directions in the srj20 record), left more open than the router's unconstrained portfolio at the same
+budget. The open connections are lost to board-wide congestion of tracks, not to any one via or ordering choice. What helped on these boards
+was budget and diversity: more variants in parallel, seeds, warm starts and the ramp. F8 keeps those gains, and F9 tells the user when two
+layers are unlikely to do. The structure a designer imposes may still pay off as a complete fan-out, routed first and then kept, instead of
+as a bias inside the negotiated search. That is a different milestone (a fan-out stage with its own rip-up rules), not built here. Measured afterwards as a fixed dog-bone fan-out written into the board before routing (<code>bench/records/m26/fanout</code>): 12-20 open
+against the control's 6-7 on the same three boards, so a kept fan-out does not help either.</p>
+<h2 id="22-group-g-boards-that-never-complete-by-cause-2026-11-19-d194-m27">22. Group G: boards that never complete, by cause (2026-11-19, D194, M27)<a class="headerlink" href="#22-group-g-boards-that-never-complete-by-cause-2026-11-19-d194-m27" title="Permanent link">&para;</a></h2>
+<p>Asked on 2026-11-19: some boards never reach 100 %; rules may be relaxed and compute spent; what is the cause and what can be done?
+The work and its numbers are in doc 20 §1.1 and §2.8-§2.10 and in <code>bench/records/oracle-2026-11</code>. In short:</p>
+<ul>
+<li><strong>G1, the designer oracle (done).</strong> The router is given the designer's finished layout with some nets removed. On ten boards it
+  puts its own open nets back (search); on ten it cannot put back the designer's own nets (modelling).</li>
+<li><strong>G2, the rule fit (done, opt-in, D194).</strong> <code>route --fit-rules</code> relaxes what the board's own copper already breaks: mask openings
+  that already expose another net's pad, minimums, and with <code>--fit-rules-from</code> the class values of an earlier layout. 33 boards from
+  nothing: 890 → 771 open and 3 → 6 complete; 734 and 8 with the designer's layout. Six boards complete for the first time.</li>
+<li><strong>G3, the chain measurement (done).</strong> <code>tracemaker chains</code>: 141 of 261 open connections route on no board; of the 120 with
+  blockers, 62 are kept out by one net and 41 close, 17 of them by routing the connection and its blockers together.</li>
+<li><strong>G4, a joint re-route as a router step (done, gate not met; D195, doc 20 §2.11).</strong> Built into the repair stage
+  (<code>--repair-select route|both</code>, <code>--repair-focus</code>, <code>--repair-variants</code>). After a 20 M run it closes 30 to 47 of 887 open connections and
+  completes no board; three times the budget closes 159. Not a default step; used inside G7.</li>
+<li><strong>G5, escapes with no slack (open).</strong> sizif's QFN supply pins leave only on the pad's centre line; the lattice misses it.</li>
+<li><strong>G6, an exact model for ball grids (open, doc 20 §2.10).</strong> Chains close nothing on srj20's 152, 040 and 070.</li>
+<li><strong>G7, the fit in the ladder (done as an option; D196, D197, doc 20 §2.12 and §2.13).</strong> <code>route --finish</code>: each rung routes only what
+  is open, on top of the rung before: fitted rules with repair, then pad mask openings (<code>--finish-masks</code>), then layers
+  (<code>--finish-layers</code>). On the 33 boards rung 2 takes 890 open to 597 and 7 complete; with layers 10 (Aleste 250 → 0); the best arm per
+  board completes 16 of 33. Not in the default route.</li>
+<li><strong>G8, what the ladder leaves (open).</strong> Pins walled in by an earlier rung's copper (d20: 129 open, layers change nothing); boards one
+  or two short where a repair window lays the neighbour's track back the same way; the from-nothing order as a rung (PCIE, OtterPill);
+  the focused repair on all 33 boards and the ladder on the 60 M run, which were stopped unfinished.</li>
+</ul>
+<h2 id="23-group-h-from-parked-parts-to-a-finished-module-2026-12-16-d201-m28">23. Group H: from parked parts to a finished module (2026-12-16, D201, M28)<a class="headerlink" href="#23-group-h-from-parked-parts-to-a-finished-module-2026-12-16-d201-m28" title="Permanent link">&para;</a></h2>
+<p>The SOM-C1 benchmark (<a href="https://github.com/mfiumara/pcb-routing-benchmark">mfiumara/pcb-routing-benchmark</a>) asks for a 33 × 31 mm
+six-layer castellated module to be placed and routed from 78 parked footprints. KiCad judges it under the input rules: 0 unconnected,
+0 errors, parity 0. The archive holds 28 agent submissions, and 23 pass. TraceMaker passed on 2026-12-16, but only after seven steps
+outside the engine. On the archive's own scorer the board ranks near the bottom of the passing entries (<code>bench/records/som-c1-2026-12</code>):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">TraceMaker</th>
+<th style="text-align: right;">Winner</th>
+<th>Passing entries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vias (GND)</td>
+<td style="text-align: right;">351 (223)</td>
+<td style="text-align: right;">160</td>
+<td>135–390</td>
+</tr>
+<tr>
+<td>Track mm</td>
+<td style="text-align: right;">983</td>
+<td style="text-align: right;">733</td>
+<td>733–1202</td>
+</tr>
+<tr>
+<td>Decap median / max mm</td>
+<td style="text-align: right;">7.29 / 21.2</td>
+<td style="text-align: right;">1.88 / 12.8</td>
+<td>median 1.80–4.29</td>
+</tr>
+<tr>
+<td>RF track total mm</td>
+<td style="text-align: right;">71.6</td>
+<td style="text-align: right;">10.8</td>
+<td>per arm 9–32</td>
+</tr>
+<tr>
+<td>Silkscreen warnings</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">0</td>
+<td>mostly 0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="231-what-the-evidence-says">23.1 What the evidence says<a class="headerlink" href="#231-what-the-evidence-says" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The placer fixes parts with a keepout.</strong> <code>problem.cpp:637</code> fixes every footprint that owns a keepout zone, <code>--scratch</code> or not. The
+  three U.FL connectors stayed 200+ mm off the board; the report counted <code>fixed_outside: 4</code> and the run still ended "legal". A
+  workaround (strip the keepouts, place, put the placement back with pcbnew) was needed before anything else could be measured.</li>
+<li><strong>Placement quality is most of the gap.</strong> The decap distance is worse than every passing entry. Its causes:</li>
+<li>12 ties were made. C22 (<code>MODEM_IO_1V8</code>) and C26 (<code>SIM1_VOUT</code>) are missed by <code>power_like_name</code>.</li>
+<li>The tied caps on VIN and VDD_HOST_1V8 still end 5–21 mm away at the default weight.</li>
+<li><code>--decap-weight</code> is not a usable control. In full mode the median goes 6.6 → 5.8 → 8.6 → 3.4 → 3.5 mm over weights 10, 40, 80,
+    150 and 300. Routable mode then undid weight 150's 3.4 mm to 6.4 mm and left 15 connections open.</li>
+<li><strong>The RF paths are 6–7× the winner's.</strong> <code>rf_line=3</code> was detected, yet the connectors landed in three corners, far from their radios.</li>
+<li><strong>Soft-zone pads in an outer pour are only connected on paper.</strong> The route counted 147/147. After KiCad's refill the F.Cu pour was 27
+  islands, and two of them held a GND pad with no via (Q1.1, R66.2). Only a second, incremental <code>route --repair on</code> run on the refilled
+  board closed them. The repair windows exist (G4) but do not run after the refill repair.</li>
+<li><strong>Stitching is a grid, not a fix.</strong> <code>--stitch-vias planes</code> reached the stranded islands only at a 0.6 mm pitch: 223 GND vias, most of
+  them not needed.</li>
+<li><strong>Thermal spokes.</strong> With thermal reliefs on the F.Cu pour KiCad reported 54 <code>starved_thermal</code>, as the route skill warns. Solid pad
+  connections avoided it.</li>
+<li><strong>RF class width.</strong> HOST_RF and part of RF_MATCH1 were necked to 0.15 mm, below RF50's 0.199 mm (50 Ω).</li>
+<li><strong>No-via RF nets needed a hand-written rule.</strong> The <code>.kicad_dru</code> was <code>disallow via</code> on <code>A.NetClass == 'RF50'</code>.</li>
+<li><strong>Seven steps outside the engine</strong> took the board from parked parts to a finished module: outline, keep-in, planes, keepout
+  workaround, place, route, repair pass. The agent entries did all of these with one agent.</li>
+<li><strong>No silkscreen handling.</strong> 63 overlap warnings on reference designators.</li>
+</ul>
+<p>This is one board, so every gate below is set on SOM-C1 and on a placement set the change was not tuned on.</p>
+<h3 id="232-candidates-in-the-order-to-build-them">23.2 Candidates, in the order to build them<a class="headerlink" href="#232-candidates-in-the-order-to-build-them" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Feature</th>
+<th>Evidence</th>
+<th>Size</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td><strong>Parts that own a keepout are movable.</strong> In <code>--scratch</code> (and when the part lies outside the board) a footprint's own keepout zones move and rotate with it in the legality model and in the output. "Fixed outside the board" becomes an error in the report and the exit code, not a count</td>
+<td>U.FL connectors left 200+ mm away [R]</td>
+<td>S</td>
+<td>SOM-C1 from scratch with no workaround: all 78 parts on the board, keepouts moved with their footprints (pcbnew reload equal to <code>apply_placement.py</code>'s result), KiCad 0 errors from placement. A test: a keepout-owning part in a pile is placed. A fixed part outside the outline exits non-zero</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><strong>Decoupling detection by pin type, not only net name.</strong> A two-pad capacitor between GND and a net that reaches a <code>power_in</code>/<code>power_out</code> pin (schematic pin types; the board's <code>pintype</code>) is a decoupling cap of the nearest such IC. Names stay the fallback when the pin types are missing</td>
+<td>C22 and C26 untied; scorer pairs 17, placer 12 [R]</td>
+<td>S</td>
+<td>SOM-C1: every capacitor the archive scorer pairs is tied. On the labelled PCBench subset (doc 15 §14): decoupling precision stays ≥ 0.95, recall up</td>
+</tr>
+<tr>
+<td>H3</td>
+<td><strong>Ties that hold.</strong> (a) An unplaced decap's tie goes to the nearest supply pin of its IC in the <em>current</em> placement, re-chosen during annealing, not fixed at the input pile. (b) A distance term (a hinge at the target distance, e.g. 1.5 mm pad to pin) replaces HPWL weight scaling, so the effect is monotonic. (c) Routable and ECO rounds may not move a tied cap further than the target: reject the move or count the excess in the score</td>
+<td>weights 10-300 non-monotonic; routable undid 3.4 → 6.4 mm [R]</td>
+<td>M</td>
+<td>SOM-C1: decap median ≤ 3 mm and max ≤ 10 mm, completed by the M28 route. On the placement test set (<code>derived</code>): decap median not worse, routed connections at the same route budget not fewer</td>
+</tr>
+<tr>
+<td>H4</td>
+<td><strong>RF placement and routing class.</strong> An RF net (RF50 class pattern, or <code>rf_line</code> detection) pulls the connector, its matching parts and the radio pin into one chain at a weight that wins. When routed: no vias, outer layer only, class width (no neck-down; H8) and a reference plane beneath. One option, <code>--rf-nets auto|PATTERN</code>, replaces the hand-written <code>.kicad_dru</code></td>
+<td>RF 71.6 mm vs 10.8; hand-written rule [R]</td>
+<td>M</td>
+<td>SOM-C1: RF total ≤ 20 mm, 0 RF vias, every RF segment at 0.199 mm with ≥ 95 % of its centreline over In1 GND (the archive's measure)</td>
+</tr>
+<tr>
+<td>H5</td>
+<td><strong>Pour islands are routing targets.</strong> After the in-memory refill, a pour island that holds a pad of its net and reaches no other copper of the net is an open connection. The router either places a via in it (exact check) or routes the pad another way. The repair windows of D195 run after the refill repair as well. Then one <code>route</code> gives KiCad's count</td>
+<td>147/147 by the router, 2 open after refill; closed only by a second run [R]</td>
+<td>M</td>
+<td>SOM-C1: one <code>route</code> run gives 0 unconnected after KiCad's refill. On the plane tier: <code>unconnected_after_refill</code> not worse on any board, better in total</td>
+</tr>
+<tr>
+<td>H6</td>
+<td><strong>Stitching where it is needed.</strong> <code>--stitch-vias islands</code> places the fewest vias that tie each island of an outer pour to an inner plane of the same net (largest free site per island), then an optional sparse grid</td>
+<td>223 GND vias at 0.6 mm pitch [R]</td>
+<td>S</td>
+<td>SOM-C1: same 0 unconnected with ≤ 60 GND stitching vias (from 223); total vias ≤ 200</td>
+</tr>
+<tr>
+<td>H7</td>
+<td><strong>Thermal spokes in the legality model.</strong> For a pad in a pour with thermal reliefs, keep at least <code>min_resolved_spokes</code> spoke corridors (width = bridge width, length = thermal gap + bridge) free of other nets' copper, as a soft cost first and a hard check where the pad has no other connection</td>
+<td>54 <code>starved_thermal</code> [R]</td>
+<td>M</td>
+<td>SOM-C1 with thermal reliefs on the F.Cu pour: 0 <code>starved_thermal</code>. Plane tier: no added <code>starved_thermal</code>, routed connections not fewer</td>
+</tr>
+<tr>
+<td>H8</td>
+<td><strong>Class width for RF and impedance nets.</strong> Nets whose class sets an impedance or matches <code>--rf-nets</code> are added to <code>--no-neck-nets</code> automatically</td>
+<td>HOST_RF at 0.15 mm [R]</td>
+<td>S</td>
+<td>SOM-C1: all RF50 copper at 0.199 mm; <code>quick</code> byte-identical on boards with no such class</td>
+</tr>
+<tr>
+<td>H9</td>
+<td><strong>A module recipe: <code>tracemaker build</code>.</strong> One command from a parked board to a judged module: outline from a fixed edge footprint or given size; keep-in from castellations; planes from a stack-up preset (<code>--planes F:GND,In1:GND,B:GND</code>); place (H1-H4); route with the settings of this record (H5-H8); refill; KiCad DRC with <code>--schematic-parity</code>; report. Each step stays a separate command as well</td>
+<td>seven steps by hand [R]</td>
+<td>M</td>
+<td>SOM-C1 passes from the archive's <code>input/</code> in one command within the brief's 3 h on this machine, deterministic with <code>--work</code></td>
+</tr>
+<tr>
+<td>H10</td>
+<td><strong>Silkscreen tidy pass.</strong> After placement: move reference designators off pads and other text, or hide them where no place fits, within the courtyard's margin</td>
+<td>63 silk warnings [R]</td>
+<td>S</td>
+<td>SOM-C1: 0 <code>silk_overlap</code> and 0 <code>silk_over_copper</code>; no reference text removed without a note in the report</td>
+</tr>
+<tr>
+<td>H11</td>
+<td><strong>Report the benchmark.</strong> <code>bench/som_c1.py</code> runs H9 on the archive's input, judges with <code>verify.py</code>'s DRC and measures with the archive's <code>measure()</code>. It writes <code>bench/results/&lt;run&gt;/summary.json</code>, so the run shows on the progress site and the table above is regenerated</td>
+<td>measure calibrated on the winner (160 / 733.4 / 1.88) [R]</td>
+<td>S</td>
+<td>Reproduces this record's table from one command; the winner's numbers within 0.1 %</td>
+</tr>
+</tbody>
+</table>
+<p>In this table, <strong>[R]</strong> refers to <code>bench/records/som-c1-2026-12</code>.</p>
+<p><strong>Order and gate.</strong> H1 first: it is a correctness fix, and nothing else can be measured without it. Then H5 and H6, which remove the
+second pass and most of the vias. Then H2 and H3 (placement quality), H4 and H8 (RF), H7, H9, H10, with H11 alongside from the start.
+The milestone's gate: SOM-C1 from the archive's input with one <code>tracemaker build</code> command passes the archive's KiCad check with
+0 / 0 / 0, and the scorer shows decap median ≤ 3 mm, RF total ≤ 20 mm and ≤ 200 vias. That is inside the range of the passing agent
+entries on every measure. With the options off, <code>quick</code> and <code>mid</code> are byte-identical, and the placement test set loses no routed
+connection at the same budget. Report on SOM-C1 and on the placement set; tune only on SOM-C1. The first board is a tuning board, so
+the gate also needs a second module-style board the work was not tuned on (to be chosen: a castellated or edge-pad module from
+PCBench).</p>
+<h3 id="233-what-was-built-and-what-it-measured-2026-12-16-d202">23.3 What was built and what it measured (2026-12-16, D202)<a class="headerlink" href="#233-what-was-built-and-what-it-measured-2026-12-16-d202" title="Permanent link">&para;</a></h3>
+<p>All eleven items exist; D202 names the options and their defaults, and <code>bench/records/m28</code> has the runs. The milestone gate is
+<strong>not met</strong>: <code>tracemaker build</code> takes the archive's input to a judged board in one command, but no run passes KiCad's check.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Built as</th>
+<th>On SOM-C1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>keepouts that allow footprints no longer fix a part; footprint zones move with it; a fixed part off the board makes the run fail</td>
+<td>met: the U.FL connectors are placed, zones within 0 nm of pcbnew's move</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><code>--netlist</code>, <code>--decap-pin-types</code>; a capacitor has two <em>terminals</em> (paste-only pads ignored)</td>
+<td>met: 19 of 19 scorer caps tied (13 before)</td>
+</tr>
+<tr>
+<td>H3</td>
+<td><code>--decap-hold</code> (nearest supply pin now, hinge past <code>--decap-hold-mm</code>), <code>--decap-hold-standoff-mm</code></td>
+<td>median 1.58–3.08 mm (gate ≤ 3), max 11.2–14.4 (gate ≤ 10); these placements do not route</td>
+</tr>
+<tr>
+<td>H4</td>
+<td><code>--rf-nets auto\|patterns</code> in the placer (weight) and router (first, no vias, outer layers)</td>
+<td>RF 33–47 mm (gate ≤ 20); weight is not the control (grids)</td>
+</tr>
+<tr>
+<td>H5</td>
+<td><code>--island-repair</code>, opt-in</td>
+<td>met in r2 (21 → 5 → 0 in one run); on the tight placements the pockets cannot be reached</td>
+</tr>
+<tr>
+<td>H6</td>
+<td><code>--stitch-vias islands</code> with rejection counts in the log</td>
+<td>10–22 GND vias (gate ≤ 60); ties no pocket at U5: every site is blocked below</td>
+</tr>
+<tr>
+<td>H7</td>
+<td><code>--thermal-lanes</code>: spoke corridors as rule areas closed to other nets</td>
+<td>not met: 16 <code>starved_thermal</code> with or without lanes, 7 more open, 5× the time; 14 of the 16 are castellated J20 pads whose edge spokes reach no fill, which the engine's own check misses</td>
+</tr>
+<tr>
+<td>H8</td>
+<td>with <code>--rf-nets</code>: no neck-down</td>
+<td>met: all RF copper 0.199 mm</td>
+</tr>
+<tr>
+<td>H9</td>
+<td><code>tracemaker build</code> (setup, place, route, silk, DRC as child commands; <code>build.json</code>)</td>
+<td>runs end to end in 15–30 min; 7–16 open</td>
+</tr>
+<tr>
+<td>H10</td>
+<td><code>tracemaker silk</code></td>
+<td>61 → 0 on r2; 1–4 left on the build runs, all footprint outlines 0.005–0.09 mm too close (placement spacing)</td>
+</tr>
+<tr>
+<td>H11</td>
+<td><code>bench/som_c1.py</code>, <code>bench/som_c1_measure.py</code></td>
+<td>reproduces the archive's judge and scorer</td>
+</tr>
+</tbody>
+</table>
+<p>Two options were added that the plan did not have. <strong><code>tracemaker-place --route-planes</code></strong> makes the placer's route check route
+with the board's pours refilled and soft, as the route does: without it a scratch placement was checked with every GND pad
+as a track (315 connections where the route has 147), and the check ranked first the placements the route could not finish.
+<strong><code>tracemaker route --pour-after LAYERS</code></strong> hides a pour from the routing pass, so pads there take their own via to a plane:
+on SOM-C1 it removes every cut-off F.Cu pocket, at the price of a via per GND pad (226 vias).</p>
+<p>For thermal reliefs the measurement points elsewhere than the plan: the starved pads on SOM-C1 are castellated edge pads, not
+pads whose spokes other nets cut, and the engine's starved-thermal check does not see them. The next step there is that
+parity gap (spokes clipped by the board-edge clearance), and solid connections for edge pads; <code>--thermal-lanes</code> stays opt-in.</p>
+<p>What is left is placement. Every open connection of the one-command runs is at U5: the caps held at 1.6–3 mm and the crystal
+leave its signals no way out, while the placement that routes has its caps 6.6 mm away. The next step is an escape-aware
+placement around dense ICs (a channel per pin row, reserved before the caps are held), not a weight; and for RF, a
+constructive step that seats each connector at its radio pin before annealing, since the annealer's result varies by up to
+18 mm between seeds of one setting.</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../11-roadmap/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Roadmap">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Roadmap
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../20-complete-routing/" class="md-footer__link md-footer__link--next" aria-label="Next: Towards 100 % routed boards">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Towards 100 % routed boards
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      GPL-3.0-or-later
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../assets/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
