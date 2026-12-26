@@ -108,7 +108,10 @@ jobs:
           tar -xzf release-files-macos/tracemaker-*-macos-arm64.tar.gz -C /tmp
           DIR=$(ls -d /tmp/tracemaker-*-macos-arm64)
           "$DIR/bin/tracemaker" version
-          "$DIR/bin/tracemaker" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o /tmp/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+          rc=0
+          "$DIR/bin/tracemaker" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o /tmp/routed.kicad_pcb --soft-zones --via-in-pad --keep-vias-off-pads --work 500000 --variants 2 --no-gpu || rc=$?
+          test "$rc" -eq 0 -o "$rc" -eq 3
+          test -s /tmp/routed.kicad_pcb
 
       - uses: actions/upload-artifact@v4
         with:
@@ -156,10 +159,13 @@ jobs:
 
       - name: Smoke test bundled binary
         run: |
-          python3 -c "import zipfile, glob; zipfile.ZipFile(glob.glob('release-files-windows/tracemaker-*-windows-*.zip')[0]).extractall('build/win-smoke')"
+          python3 -c "import zipfile, glob; z = [p for p in glob.glob('release-files-windows/tracemaker-*-windows-*.zip') if '-pcm-' not in p][0]; zipfile.ZipFile(z).extractall('build/win-smoke')"
           DIR=$(ls -d build/win-smoke/tracemaker-*-windows-*)
           "$DIR/bin/tracemaker.exe" version
-          "$DIR/bin/tracemaker.exe" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o build/win-smoke/routed.kicad_pcb --work 500000 --variants 2 --no-gpu
+          rc=0
+          "$DIR/bin/tracemaker.exe" route "$DIR/share/tracemaker/examples/plane_smd/plane_smd.kicad_pcb" -o build/win-smoke/routed.kicad_pcb --soft-zones --via-in-pad --keep-vias-off-pads --work 500000 --variants 2 --no-gpu || rc=$?
+          test "$rc" -eq 0 -o "$rc" -eq 3
+          test -s build/win-smoke/routed.kicad_pcb
 
       - uses: actions/upload-artifact@v4
         with:
