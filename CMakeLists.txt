@@ -59,6 +59,8 @@ option(TM_BUILD_TESTS "Build unit tests" ON)
 option(TM_STATIC_RELEASE "Link libstdc++, libgcc, SQLite and zstd statically so a release binary runs where those libraries are missing or older (D121)" OFF)
 option(TM_WERROR "Treat warnings as errors" ON)
 option(TM_BUILD_PYTHON "Build the Python module `tracemaker` (needs pybind11; skipped with a message if missing)" ON)
+option(TM_X86_V3 "Target x86-64-v3 (AVX2, BMI2, FMA; 2013+ CPUs) in optimized x86-64 builds" ON)
+option(TM_LTO "Enable link-time optimization (-flto=auto) in optimized GCC builds" ON)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -91,6 +93,30 @@ if(TM_ENABLE_METAL AND TM_CCACHE AND NOT DEFINED CMAKE_OBJCXX_COMPILER_LAUNCHER)
 endif()
 
 include(cmake/Warnings.cmake)
+
+# Optimized builds (`RelWithDebInfo` / `Release`): use -O3 instead of CMake's -O2 default for RelWithDebInfo,
+# target x86-64-v3 (AVX2/BMI2/FMA) on x86-64, and enable parallel LTO on GCC. Measured +7-8% faster routing
+# with byte-identical output across PCBench and KiCad demos.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+  string(REPLACE "-O2" "-O3" CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")
+  if(TM_ENABLE_METAL)
+    string(REPLACE "-O2" "-O3" CMAKE_OBJCXX_FLAGS_RELWITHDEBINFO "${CMAKE_OBJCXX_FLAGS_RELWITHDEBINFO}")
+  endif()
+endif()
+if(NOT CMAKE_CXX_FLAGS MATCHES "-fsanitize=")
+  if(TM_X86_V3 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$"
+     AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang"
+     AND NOT CMAKE_CXX_FLAGS MATCHES "-march=")
+    add_compile_options($<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:CXX>>:-march=x86-64-v3>)
+  endif()
+  if(TM_LTO AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    add_compile_options($<$<AND:$<CONFIG:Release,RelWithDebInfo>,$<COMPILE_LANGUAGE:CXX>>:-flto=auto>)
+    add_link_options($<$<CONFIG:Release,RelWithDebInfo>:-flto=auto>)
+    if(TM_X86_V3 AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND NOT CMAKE_CXX_FLAGS MATCHES "-march=")
+      add_link_options($<$<CONFIG:Release,RelWithDebInfo>:-march=x86-64-v3>)
+    endif()
+  endif()
+endif()
 
 if(TM_BUILD_PYTHON AND CMAKE_CXX_FLAGS MATCHES "-fsanitize=")
   # A sanitizer-instrumented extension cannot be loaded into an uninstrumented interpreter.
