@@ -14,7 +14,7 @@ import os
 import pathlib
 import time
 
-CLK_TCK = os.sysconf("SC_CLK_TCK")
+CLK_TCK = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
 _cpu_prev: dict[int, tuple[float, float]] = {}  # pid -> (time, CPU seconds) of the last poll, for CPU use
 _roots: dict[str, tuple[str, str]] = {}          # directory -> (worktree root, branch)
 

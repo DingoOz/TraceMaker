@@ -23,10 +23,16 @@ namespace {
 
 namespace fs = std::filesystem;
 
-std::string q(const std::string& s) {  // single-quoted for the shell
+std::string q(const std::string& s) {  // quoted for the shell
+#if defined(_WIN32)
+  std::string r = "\"";
+  for (char c : s) r += c == '"' ? std::string("\\\"") : std::string(1, c);
+  return r + "\"";
+#else
   std::string r = "'";
   for (char c : s) r += c == '\'' ? std::string("'\\''") : std::string(1, c);
   return r + "'";
+#endif
 }
 
 std::string mm(double v) {
@@ -51,10 +57,11 @@ void stage_dir(const fs::path& src_board, const fs::path& dir) {
 int run(const std::string& cmd, const fs::path& log) {
   std::printf("  $ %s\n", cmd.c_str());
   std::fflush(stdout);
-  const int rc = std::system((cmd + " > " + q(log.string()) + " 2>&1").c_str());
 #if defined(_WIN32)
-  return rc;  // the command's exit code (POSIX quoting above, like the other commands that run a shell)
+  const int rc = std::system(("\"" + cmd + " > " + q(log.string()) + " 2>&1\"").c_str());
+  return rc;
 #else
+  const int rc = std::system((cmd + " > " + q(log.string()) + " 2>&1").c_str());
   return rc == -1 ? -1 : WEXITSTATUS(rc);
 #endif
 }
@@ -169,9 +176,14 @@ int cmd_build(const BuildOptions& o) {
   step("setup", 0, since(t), {{"board", b1.string()}, {"setup", setup}});
 
   // ---- 2. placement
-  fs::path place_bin = fs::path(o.self).parent_path() / "tracemaker-place";
-  if (!fs::exists(place_bin)) place_bin = fs::path(o.self).parent_path().parent_path() / "place" / "tracemaker-place";
-  const std::string place_cmd_bin = fs::exists(place_bin) ? q(place_bin.string()) : std::string("tracemaker-place");
+#if defined(_WIN32)
+  const std::string place_name = "tracemaker-place.exe";
+#else
+  const std::string place_name = "tracemaker-place";
+#endif
+  fs::path place_bin = fs::path(o.self).parent_path() / place_name;
+  if (!fs::exists(place_bin)) place_bin = fs::path(o.self).parent_path().parent_path() / "place" / place_name;
+  const std::string place_cmd_bin = fs::exists(place_bin) ? q(place_bin.string()) : place_name;
   std::string netlist = o.netlist;
   if (netlist.empty() && fs::exists(in.parent_path() / (stem + ".net"))) netlist = (in.parent_path() / (stem + ".net")).string();
   t = clock::now();
@@ -210,7 +222,12 @@ int cmd_build(const BuildOptions& o) {
   step("silk", 0, since(t), silk);
 
   // ---- 5. KiCad's DRC (with the zone refill KiCad does on save; parity against the schematic)
-  if (!o.drc || std::system("kicad-cli version > /dev/null 2>&1") != 0) {
+#if defined(_WIN32)
+  const char* kicad_probe = "kicad-cli version > nul 2>&1";
+#else
+  const char* kicad_probe = "kicad-cli version > /dev/null 2>&1";
+#endif
+  if (!o.drc || std::system(kicad_probe) != 0) {
     step("drc", -1, 0, {{"skipped", o.drc ? "kicad-cli not found" : "--no-drc"}});
     return finish(rrc == 0 ? 0 : 2);
   }

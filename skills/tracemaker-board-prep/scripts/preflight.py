@@ -781,6 +781,8 @@ def main():
         if planes and not args.soft_zones and all(l in ('F.Cu', 'B.Cu') for z in planes for l in z['layers']):
             finding('Recommended routing', 'info', 'The pours are on outer layers only, where --soft-zones does not always help (KiCad demos at 3M work, unconnected after refill: StickHub 30 → 15, sonde xilinx 0 → 2). Also route without --soft-zones --keep-vias-off-pads and keep the result with the better sign-off.')
         finding('Recommended routing', 'info', 'Resolve block findings first. Review quality/slow findings; then sign off both boards with refilled KiCad DRC.')
+        if hasattr(sys.stdout, 'reconfigure'):
+            sys.stdout.reconfigure(encoding='utf-8')
         print(f'# TraceMaker board preflight: {args.board.name}\n\nUnits: mm. Severity: block / slow / quality / info. Read-only; not an exact geometric DRC.')
         for title, lines in sections.items():
             print(f'\n## {title}\n')
@@ -788,7 +790,7 @@ def main():
         print('\n```sh\n' + report['recommended_command'] + '\n```')
         report['severity_counts'] = dict(sorted(Counter(f['severity'] for f in report['findings']).items()))
         if args.json:
-            args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+            args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
         return 0
     except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
         print(f'Preflight tool error: {exc}', file=sys.stderr)

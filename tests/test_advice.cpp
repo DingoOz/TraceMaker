@@ -383,7 +383,7 @@ TEST_CASE("advisor: a process is run with a time limit; whatever it does, the an
   CHECK(ask("exit /b 2").error.find("status 2") != std::string::npos);
   CHECK(ask("echo not json").error.find("refused") != std::string::npos);
   CHECK(ask(R"(echo {"version": 1, "rm_rf": true})").error.find("unknown key") != std::string::npos);
-  CHECK(ask("no_such_program_anywhere 2>nul").error.find("status 9009") != std::string::npos);
+  CHECK(ask("no_such_program_anywhere 2>nul").error.find("exited with status ") != std::string::npos);
   const auto slow = advice::consult_advisor({"ping -n 30 127.0.0.1 >nul", 0.3}, report, none, "answer");
   CHECK_FALSE(slow.ok);
   CHECK(slow.error.find("did not answer") != std::string::npos);

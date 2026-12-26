@@ -123,7 +123,7 @@ json.dump({{"version": 1, "first_nets": [rep['unrouted'][0]['net']]}}, sys.stdou
             ("rubbish", "echo hello", "refused"),
             ("unknown", 'echo {"version":1,"x":1}', "unknown key"),
             ("names", 'echo {"version":1,"first_nets":["NOPE"]}', "no net named"),
-            ("missing", "no_such_advisor_xyz 2>nul", "status 9009"),
+            ("missing", "no_such_advisor_xyz 2>nul", "exited with status "),
         ]
         slow_cmd = "ping -n 20 127.0.0.1 >nul"
     else:

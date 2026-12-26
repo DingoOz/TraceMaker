@@ -28,7 +28,7 @@ def load_yaml() -> dict:
     except ImportError:
         print("PyYAML not installed: skipped", file=sys.stderr)
         raise SystemExit(77)
-    return yaml.safe_load(YAML.read_text())
+    return yaml.safe_load(YAML.read_text(encoding="utf-8"))
 
 
 def render(cat: dict) -> str:
@@ -39,7 +39,7 @@ def render(cat: dict) -> str:
 
 
 def doc_rule_ids(prefixes: set) -> set:
-    text = DOC.read_text()
+    text = DOC.read_text(encoding="utf-8")
     ids = set()
     for m in re.finditer(r"\b([A-Z][A-Z0-9]*)-(\d{2})\b", text):
         if m.group(1) in prefixes:
@@ -51,7 +51,7 @@ def check(cat: dict) -> int:
     errors, warnings = [], []
     if not JSON.exists():
         errors.append(f"{JSON} missing: run scripts/crules_catalogue.py")
-    elif json.loads(JSON.read_text()) != cat:
+    elif json.loads(JSON.read_text(encoding="utf-8")) != cat:
         errors.append(f"{JSON.relative_to(ROOT)} differs from {YAML.relative_to(ROOT)}: run scripts/crules_catalogue.py")
     yaml_ids = [r["id"] for c in cat["categories"] for r in c["rules"]]
     if len(yaml_ids) != len(set(yaml_ids)):
@@ -103,7 +103,7 @@ def main() -> int:
     if a.check:
         return check(cat)
     JSON.parent.mkdir(parents=True, exist_ok=True)
-    JSON.write_text(render(cat))
+    JSON.write_text(render(cat), encoding="utf-8", newline="\n")
     print(f"wrote {JSON.relative_to(ROOT)}")
     return check(cat)
 

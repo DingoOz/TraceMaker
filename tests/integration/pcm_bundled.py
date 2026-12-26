@@ -34,14 +34,16 @@ def main() -> int:
     bad = []
     if r.returncode != 0:
         bad.append("validate_pcm.py: " + (r.stdout + r.stderr)[-300:])
+    ext = ".exe" if sys.platform == "win32" else ""
+    tm_bin, place_bin = f"plugins/bin/tracemaker{ext}", f"plugins/bin/tracemaker-place{ext}"
     with zipfile.ZipFile(pkg) as z:
         names = set(z.namelist())
-        for need in ("plugins/bin/tracemaker", "plugins/bin/tracemaker-place", "plugins/share/tracemaker/viewer/index.html", "plugins/share/tracemaker/viewer/assets/app.js"):
+        for need in (tm_bin, place_bin, "plugins/share/tracemaker/viewer/index.html", "plugins/share/tracemaker/viewer/assets/app.js"):
             if need not in names:
                 bad.append(f"missing {need}")
         if "plugins/share/tracemaker/viewer/assets/app.js.map" in names:
             bad.append("a source map was bundled")
-        for exe in ("plugins/bin/tracemaker", "plugins/bin/tracemaker-place"):
+        for exe in (tm_bin, place_bin):
             if exe in names and not (z.getinfo(exe).external_attr >> 16) & 0o111:
                 bad.append(f"{exe} has no executable bit")
         if json.loads(z.read("metadata.json"))["versions"][0].get("platforms") != [default_platform()]:

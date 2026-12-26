@@ -14,7 +14,10 @@ A claim only bridges the moment between choosing a port and the router binding i
 """
 from __future__ import annotations
 
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows: no POSIX file locking
+    fcntl = None
 import json
 import pathlib
 import secrets
@@ -61,7 +64,8 @@ def _claims(change) -> int | None:
     """Runs change(claims, now) on the live claims (port -> time) under the file lock and saves the result."""
     RES.mkdir(parents=True, exist_ok=True)
     with open(RES / ".view-claims", "a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if fcntl is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
         lock.seek(0)
         try:
             claims = {int(k): v for k, v in json.loads(lock.read() or "{}").items()}
