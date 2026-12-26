@@ -40,7 +40,17 @@ def _stat(pid: int) -> list[str] | None:
 
 
 def _exists(pid: int) -> bool:
-    """Whether a process with this pid exists, where there is no /proc (POSIX only: on Windows os.kill(pid, 0) sends Ctrl-C)."""
+    """Whether a process with this pid exists, where there is no /proc."""
+    if os.name == "nt":
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            return bool(ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code)) and code.value == 259)  # STILL_ACTIVE
+        finally:
+            ctypes.windll.kernel32.CloseHandle(h)
     try:
         os.kill(pid, 0)
     except PermissionError:
@@ -51,9 +61,9 @@ def _exists(pid: int) -> bool:
 
 
 def _alive(pid: int, start) -> list[str] | None:
-    """The process's /proc stat fields while it lives, [] if it lives where there is no /proc (macOS), else None."""
+    """The process's /proc stat fields while it lives, [] if it lives where there is no /proc (macOS/Windows), else None."""
     if not _HAS_PROC:
-        return [] if os.name == "posix" and _exists(pid) else None
+        return [] if _exists(pid) else None
     st = _stat(pid)
     if st is None or (start is not None and st[19] != str(start)):  # field 22: a later process given the same pid is not it
         return None
@@ -140,7 +150,7 @@ def snapshot(keep_s: float = 1800) -> dict:
     for r in runs:
         r["procs"].sort(key=key)
     try:
-        load = os.getloadavg()
+        load = os.getloadavg() if hasattr(os, "getloadavg") else (0, 0, 0)
     except OSError:
         load = (0, 0, 0)
     mem = {}
