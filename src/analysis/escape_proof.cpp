@@ -18,7 +18,7 @@ namespace tmk::analysis {
 namespace {
 
 using geom::Point;
-using LD = long double;
+using LD = double;  // 53-bit significand (~1e-7 nm precision on a 1 m board), 3-5x faster than x87 long double on x86-64
 
 std::string mm(Coord c) {
   char buf[32];
@@ -27,10 +27,13 @@ std::string mm(Coord c) {
 }
 
 // A wall: copper of another net (or a hole, or the edge) and how far a probe's centre must stay from it.
+// Wall labels are formatted lazily only for walls that actually enclose a pin (99% of pins escape).
+enum class WallKind : std::uint8_t { Item, Hole, Edge };
 struct Wall {
   const geom::Shape* shape;
   Coord keep;        // clearance plus the probe's half width (the shape's own radius is added when marking)
-  std::string what;  // for the user: "U3.6", "the GND zone fill", "the board edge"
+  WallKind kind = WallKind::Edge;
+  int ref = -1;      // cm.items index (Item) or cm.holes index (Hole)
   bool zone = false;
   Point pos;         // where it is, to list the nearest first
 };
@@ -144,9 +147,28 @@ struct EscapeAnalyser::Impl {
     item_grid = std::make_unique<index::UniformGrid>(all, 1'000'000, cm.items.size());
     for (std::size_t i = 0; i < cm.items.size(); ++i)
       if (!cm.items[i].removed && !cm.items[i].shapes.empty()) item_grid->insert(static_cast<int>(i), cm.items[i].box);
+    item_grid->freeze();
     hole_grid = std::make_unique<index::UniformGrid>(all, 1'000'000, cm.holes.size());
     for (std::size_t i = 0; i < cm.holes.size(); ++i)
       if (!cm.holes[i].removed) hole_grid->insert(static_cast<int>(i), cm.holes[i].shape.box);
+    hole_grid->freeze();
+  }
+
+  std::string wall_label(const Wall& w) const {
+    if (w.kind == WallKind::Edge) return "the board edge";
+    if (w.kind == WallKind::Hole) {
+      const auto& h = cm.holes[static_cast<std::size_t>(w.ref)];
+      return h.pad >= 0 ? pad_label(b, h.pad) + "'s hole" : std::string("a hole");
+    }
+    const auto& it = cm.items[static_cast<std::size_t>(w.ref)];
+    const std::string nn = it.net > 0 && static_cast<std::size_t>(it.net) < b.nets.size() ? b.nets[static_cast<std::size_t>(it.net)].name : "no-net";
+    switch (it.kind) {
+      case drc::ItemKind::Pad: return pad_label(b, it.bare_of >= 0 ? cm.items[static_cast<std::size_t>(it.bare_of)].index : it.index);
+      case drc::ItemKind::Zone: return "the " + nn + " zone fill";
+      case drc::ItemKind::Via: return "a " + nn + " via";
+      case drc::ItemKind::Graphic: return "copper graphics";
+      default: return "a " + nn + " track";
+    }
   }
 
   // The walls a probe (a track of `width`, or a via of diameter `width` when `via`) of `net` meets on `layer` near `box`.
@@ -170,17 +192,8 @@ struct EscapeAnalyser::Impl {
       if (soft && it.kind == drc::ItemKind::Graphic && it.net == 0 && pin && touches(*pin, it)) continue;
       if (it.box.x1 < near.x0 || it.box.x0 > near.x1 || it.box.y1 < near.y0 || it.box.y0 > near.y1) continue;
       const Coord keep = width / 2 + re.clearance(probe, it, layer);
-      const std::string nn = it.net > 0 && static_cast<std::size_t>(it.net) < b.nets.size() ? b.nets[static_cast<std::size_t>(it.net)].name : "no-net";
-      std::string what;
-      switch (it.kind) {
-        case drc::ItemKind::Pad: what = pad_label(b, it.bare_of >= 0 ? cm.items[static_cast<std::size_t>(it.bare_of)].index : it.index); break;
-        case drc::ItemKind::Zone: what = "the " + nn + " zone fill"; break;
-        case drc::ItemKind::Via: what = "a " + nn + " via"; break;
-        case drc::ItemKind::Graphic: what = "copper graphics"; break;
-        default: what = "a " + nn + " track"; break;
-      }
       const bool soft_wall = it.kind == drc::ItemKind::Zone || (it.kind == drc::ItemKind::Graphic && it.net == 0 && pin && touches(*pin, it));
-      for (const auto& s : it.shapes) out.push_back({&s, keep, what, soft_wall, it.pos});
+      for (const auto& s : it.shapes) out.push_back({&s, keep, WallKind::Item, id, soft_wall, it.pos});
     }
     const Coord hole_reach = std::max(reach, drill / 2 + rules.minimums.hole_to_hole + 1'000'000);
     const geom::Box near_hole{box.x0 - hole_reach, box.y0 - hole_reach, box.x1 + hole_reach, box.y1 + hole_reach};
@@ -191,10 +204,10 @@ struct EscapeAnalyser::Impl {
       const drc::CopperItem* owner = h.item >= 0 ? &cm.items[static_cast<std::size_t>(h.item)] : nullptr;
       Coord keep = width / 2 + re.hole_clearance(owner, probe, layer);
       if (via) keep = std::max(keep, drill / 2 + rules.minimums.hole_to_hole);  // the via's own hole against this one
-      out.push_back({&h.shape, keep, h.pad >= 0 ? pad_label(b, h.pad) + "'s hole" : std::string("a hole"), false, h.pos});
+      out.push_back({&h.shape, keep, WallKind::Hole, id, false, h.pos});
     }
     for (const auto* list : {&cm.edges, &cm.margins})
-      for (const auto& e : *list) out.push_back({&e, width / 2 + re.edge_clearance(probe, layer), "the board edge", false, e.pts.empty() ? Point{} : e.pts[0]});
+      for (const auto& e : *list) out.push_back({&e, width / 2 + re.edge_clearance(probe, layer), WallKind::Edge, -1, false, e.pts.empty() ? Point{} : e.pts[0]});
     return out;
   }
 
@@ -226,10 +239,10 @@ struct EscapeAnalyser::Impl {
     std::vector<std::uint8_t> reached;
     bool out = false;
   };
-  Flood flood(const Grid& g, const drc::CopperItem& pin, const Grid& goal, Coord half_width) const {
-    Flood f;
+  void flood(const Grid& g, const drc::CopperItem& pin, const Grid& goal, Coord half_width, Flood& f, std::vector<int>& q) const {
     f.reached.assign(g.owner.size(), 0);
-    std::deque<int> q;
+    f.out = false;
+    q.clear();
     const Coord slack = g.cell * 7072 / 10000;
     const Coord pad_grow = half_width + slack + g.cell;
     const int i0 = std::max(0, static_cast<int>(std::floor(LD(pin.box.x0 - pad_grow - g.x0) / LD(g.cell))));
@@ -247,7 +260,7 @@ struct EscapeAnalyser::Impl {
           const LD lim2 = lim * lim;
           if ((s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) ||
               [&] {
-                LD best = 1e60L;
+                LD best = 1e60;
                 if (s.pts.size() == 1) best = point_seg_dist_sq(c, s.pts[0], s.pts[0]);
                 for (std::size_t m = 0; m + 1 < s.pts.size(); ++m) best = std::min(best, point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]));
                 if (s.closed && s.pts.size() > 2) best = std::min(best, point_seg_dist_sq(c, s.pts.back(), s.pts.front()));
@@ -262,23 +275,27 @@ struct EscapeAnalyser::Impl {
           q.push_back(k);
         }
       }
-    while (!q.empty()) {
-      const int k = q.front();
-      q.pop_front();
-      const int i = k % g.n, j = k / g.n;
-      if (i == 0 || j == 0 || i == g.n - 1 || j == g.n - 1 || goal.owner[static_cast<std::size_t>(k)] >= 0) {
+    const int n = g.n;
+    const std::int32_t* const own = g.owner.data();
+    const std::int32_t* const g_own = goal.owner.data();
+    std::uint8_t* const rch = f.reached.data();
+    for (std::size_t head = 0; head < q.size(); ++head) {
+      const int k = q[head];
+      const int j = k / n, i = k - j * n;
+      if (i == 0 || j == 0 || i == n - 1 || j == n - 1 || g_own[k] >= 0) {
         f.out = true;
-        return f;
+        return;
       }
-      for (int dj = -1; dj <= 1; ++dj)
+      for (int dj = -1; dj <= 1; ++dj) {
+        const int row = k + dj * n;
         for (int di = -1; di <= 1; ++di) {
-          const int m = g.at(i + di, j + dj);
-          if (f.reached[static_cast<std::size_t>(m)] || g.owner[static_cast<std::size_t>(m)] >= 0) continue;
-          f.reached[static_cast<std::size_t>(m)] = 1;
+          const int m = row + di;
+          if (rch[m] || own[m] >= 0) continue;
+          rch[m] = 1;
           q.push_back(m);
         }
+      }
     }
-    return f;
   }
 
   PinEscape analyse(int pad, bool soft) const;
@@ -303,11 +320,17 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
   const Coord slack = std::max<Coord>(m.opt.cell, 1'000) * 7072 / 10000;
   const int nl = m.b.copper_count();
 
+  // Reusable per-analyse buffers to avoid repeated allocations across layers and binary-search steps.
+  Grid goal_buf;
+  std::vector<int> flood_q;
   // Goal cells: other copper of the net (reaching it, the net goes on from there).
-  auto goal_grid = [&](const Grid& like, int layer, Coord half_width) {
-    Grid g = like;
-    std::fill(g.owner.begin(), g.owner.end(), -1);
-    const geom::Box gb = m.box_of(g).inflated(half_width + slack + g.cell);
+  auto fill_goal_grid = [&](const Grid& like, int layer, Coord half_width) {
+    goal_buf.x0 = like.x0;
+    goal_buf.y0 = like.y0;
+    goal_buf.cell = like.cell;
+    goal_buf.n = like.n;
+    goal_buf.owner.assign(like.owner.size(), -1);
+    const geom::Box gb = m.box_of(goal_buf).inflated(half_width + slack + goal_buf.cell);
     std::vector<int> ids;
     m.item_grid->query_sorted(gb, ids);
     for (const int id : ids) {
@@ -316,9 +339,8 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
       if (it.kind == drc::ItemKind::Pad && it.index >= 0 && m.b.pads[static_cast<std::size_t>(it.index)].footprint == P.footprint &&
           m.b.pads[static_cast<std::size_t>(it.index)].number == P.number)
         continue;  // the same pin's other copper (a padstack split): not another connection point
-      for (const auto& s : it.shapes) mark(g, s, half_width, -slack, 0);  // touching it connects
+      for (const auto& s : it.shapes) mark(goal_buf, s, half_width, -slack, 0);  // touching it connects
     }
-    return g;
   };
 
   // Does a track of `width` get out of the pin on `layer`? (reached cells kept for the via test)
@@ -326,8 +348,8 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
     g = m.grid_around(P.pos, pin);
     const auto ws = m.walls(P.net, layer, width, false, m.box_of(g), soft, &pin);
     for (std::size_t w = 0; w < ws.size(); ++w) mark(g, *ws[w].shape, ws[w].keep, slack, static_cast<int>(w));
-    const Grid goal = goal_grid(g, layer, width / 2);
-    f = m.flood(g, pin, goal, width / 2);
+    fill_goal_grid(g, layer, width / 2);
+    m.flood(g, pin, goal_buf, width / 2, f, flood_q);
     return std::make_pair(f.out, ws);
   };
 
@@ -357,19 +379,23 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
         return res;
       }
       res.layers.push_back(L);
-      if (want_walls)  // what blocks the cells next to the reached space
+      if (want_walls) {  // what blocks the cells next to the reached space
+        std::vector<std::uint8_t> seen_wall(ws.size(), 0);
         for (int j = 1; j + 1 < g.n; ++j)
           for (int i = 1; i + 1 < g.n; ++i) {
             if (!f.reached[static_cast<std::size_t>(g.at(i, j))]) continue;
             for (const int k : {g.at(i + 1, j), g.at(i - 1, j), g.at(i, j + 1), g.at(i, j - 1)}) {
               const int o = g.owner[static_cast<std::size_t>(k)];
-              if (o < 0) continue;
+              if (o < 0 || seen_wall[static_cast<std::size_t>(o)]) continue;
+              seen_wall[static_cast<std::size_t>(o)] = 1;
               const Wall& wl = ws[static_cast<std::size_t>(o)];
               const LD d = std::hypot(LD(wl.pos.x - P.pos.x), LD(wl.pos.y - P.pos.y));
-              auto it = res.walls.find(wl.what);
-              if (it == res.walls.end() || d < it->second.first) res.walls[wl.what] = {d, wl.zone};
+              const std::string what = m.wall_label(wl);
+              auto it = res.walls.find(what);
+              if (it == res.walls.end() || d < it->second.first) res.walls[what] = {d, wl.zone};
             }
           }
+      }
       if (!via_grid_built) {  // cells where the via keeps its clearances on every copper layer
         via_ok = m.grid_around(P.pos, pin);
         for (int V = 0; V < nl; ++V) {

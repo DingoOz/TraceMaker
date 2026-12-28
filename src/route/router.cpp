@@ -134,10 +134,57 @@ struct Router::Impl {
   std::vector<std::uint8_t> cell_state, via_state;  // 0 unknown, 1 free, 2 blocked (valid when stamp matches)
   std::vector<std::int64_t> cell_cached_cost, via_cached_cost;  // final cell_cost / via_cost_at per search gen
   std::uint32_t gen = 0;
-  // Reusable A* open list (keeps backing vector capacity across searches without changing pop order or re-keying).
+  // Reusable 4-ary min-heap for A* (packs 4 x 16-byte children into one 64-byte cache line and halves tree
+  // height vs binary priority_queue; strict total order on (f, key) preserves identical pop order).
   using OpenQE = std::pair<std::int64_t, std::uint64_t>;
-  struct OpenList : std::priority_queue<OpenQE, std::vector<OpenQE>, std::greater<>> {
-    using std::priority_queue<OpenQE, std::vector<OpenQE>, std::greater<>>::c;
+  struct OpenList {
+    std::vector<OpenQE> c;
+    bool empty() const { return c.empty(); }
+    std::size_t size() const { return c.size(); }
+    const OpenQE& top() const { return c[0]; }
+    void emplace(std::int64_t f, std::uint64_t key) {
+      std::size_t i = c.size();
+      c.emplace_back(f, key);
+      const OpenQE v = c[i];
+      while (i > 0) {
+        const std::size_t p = (i - 1) >> 2;
+        if (!(v < c[p])) break;
+        c[i] = c[p];
+        i = p;
+      }
+      c[i] = v;
+    }
+    void sift_down(std::size_t i) {
+      const std::size_t n = c.size();
+      const OpenQE v = c[i];
+      for (;;) {
+        const std::size_t ch = (i << 2) + 1;
+        if (ch >= n) break;
+        std::size_t best = ch;
+        const std::size_t end = std::min(ch + 4, n);
+        for (std::size_t k = ch + 1; k < end; ++k)
+          if (c[k] < c[best]) best = k;
+        if (!(c[best] < v)) break;
+        c[i] = c[best];
+        i = best;
+      }
+      c[i] = v;
+    }
+    void pop() {
+      const OpenQE last = c.back();
+      c.pop_back();
+      if (!c.empty()) {
+        c[0] = last;
+        sift_down(0);
+      }
+    }
+    void rebuild() {
+      if (c.size() <= 1) return;
+      for (std::size_t i = (c.size() - 2) >> 2;; --i) {
+        sift_down(i);
+        if (i == 0) break;
+      }
+    }
   } open_list;
   // (net and width, layer-cell key) blocked by FIXED copper after exact-check failures (routed copper changes,
   // so conflicts with it are not learned permanently).
@@ -1536,6 +1583,7 @@ struct Router::Impl {
   // ---- cost-to-go field ----
   static constexpr std::int64_t kUnreachable = std::int64_t{1} << 60;
   std::vector<std::int32_t> field;
+  const std::int32_t* field_ptr = nullptr;  // points into `field` or directly into `fcache` (zero copy on cache hit)
   std::vector<std::uint8_t> f_pass, f_via, f_tgt;
   bool field_ok = false;
   long field_runs = 0, field_gpu_fail = 0, field_cpu_runs = 0, field_hits = 0;
@@ -1645,7 +1693,7 @@ struct Router::Impl {
       if (it != fcache.end()) {
         const auto& e = it->second;
         if (std::memcmp(e.dims, dims, sizeof dims) == 0 && e.pass == f_pass && e.via == f_via && e.tgt == f_tgt) {
-          field = e.field;
+          field_ptr = e.field.data();
           field_ok = true;
           ++field_hits;
           field_seconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0f).count();
@@ -1665,6 +1713,7 @@ struct Router::Impl {
       if (opt.gpu_device >= 0 && !small) ++field_gpu_fail;
       ++field_cpu_runs;
     }
+    field_ptr = field.data();
     field_ok = true;
     if (opt.field_cache_mb > 0) {
       const std::size_t bytes = field.size() * sizeof(std::int32_t) + f_pass.size() + f_via.size() + f_tgt.size();
@@ -1703,6 +1752,7 @@ struct Router::Impl {
   // of a search, in a buffer reused between searches.
   std::vector<std::uint32_t> bstamp;
   std::vector<std::uint8_t> is_target;  // per lattice cell of the search window: 1 target, 2 not (zone checks are lazy), 0 otherwise
+  std::vector<std::size_t> is_target_dirty;  // indices written to non-zero in the current search, cleared in O(|touched|)
   std::vector<std::size_t> reach_bq;
   long late_checks = 0, late_proved = 0, late_cells = 0;
   bool miss_target = false;  // the last search's miss was proved at its target end (the target is boxed in)
@@ -1952,12 +2002,16 @@ struct Router::Impl {
     const Endpoint src = pad_cells(w, c.pad_a);
     const Endpoint dst = c.pad_b >= 0 ? pad_cells(w, c.pad_b) : Endpoint{};
     if (src.cells.empty() || (c.pad_b >= 0 && dst.cells.empty())) return false;
-    // Target marks per lattice cell of the window: 1 target, 2 not (zone checks are lazy), 0 otherwise. The buffer is reused
-    // between searches and cleared for this window: one byte per cell, read on every move.
-    if (is_target.size() < cells * static_cast<std::size_t>(nl)) is_target.resize(cells * static_cast<std::size_t>(nl));
-    std::fill_n(is_target.begin(), static_cast<std::ptrdiff_t>(cells * static_cast<std::size_t>(nl)), std::uint8_t{0});
+    // Target marks per lattice cell of the window: 1 target, 2 not (zone checks are lazy), 0 otherwise. Only
+    // touched entries from the previous search are cleared (O(|targets|) instead of O(cells * nl)).
+    if (is_target.size() < cells * static_cast<std::size_t>(nl)) is_target.resize(cells * static_cast<std::size_t>(nl), std::uint8_t{0});
+    for (const std::size_t idx : is_target_dirty) is_target[idx] = 0;
+    is_target_dirty.clear();
     auto tgt_of = [&](std::size_t i) -> std::uint8_t { return is_target[i]; };
-    auto tgt_set = [&](std::size_t i, std::uint8_t v) { is_target[i] = v; };
+    auto tgt_set = [&](std::size_t i, std::uint8_t v) {
+      if (is_target[i] == 0 && v != 0) is_target_dirty.push_back(i);
+      is_target[i] = v;
+    };
     for (auto [l, ci] : dst.cells) tgt_set(static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci), 1);
     miss_target = false;
     // Via-in-pad target cells carry their penalty (the source side pays it through src.cost): charged on entry.
@@ -2126,13 +2180,15 @@ struct Router::Impl {
     // --long-weight (D156): a negotiated search of a long connection is weighted A* (Pohl 1970), at most that factor above the cheapest path: on a
     // congested board the optimal search floods the window round every crossing before it reaches a target hundreds of mm away.
     const double hweight = soft && opt.long_weight > 1.0 && c.length >= mm_to_nm(opt.long_weight_mm) ? std::max(opt.heuristic_weight, opt.long_weight) : opt.heuristic_weight;
+    const bool unit_hweight = (hweight == 1.0);
+    const index::FastDivU64 step_div(static_cast<std::uint64_t>(step));
     auto h = [&](int fl, int gx, int gy) -> std::int64_t {
       if (have_field) {
-        const std::int32_t v = field[static_cast<std::size_t>(fl) * cells + static_cast<std::size_t>(gy - w.y0) * static_cast<std::size_t>(w.w) +
-                                     static_cast<std::size_t>(gx - w.x0)];
+        const std::int32_t v = field_ptr[static_cast<std::size_t>(fl) * cells + static_cast<std::size_t>(gy - w.y0) * static_cast<std::size_t>(w.w) +
+                                         static_cast<std::size_t>(gx - w.x0)];
         // Never prune on the field: where it claims "unreachable" fall back to the octile bound, so the search
         // stays complete even if the field's view of blocked cells is stale or wrong.
-        if (v < gpu::kFieldInf) return static_cast<std::int64_t>(static_cast<double>(v) * hweight);
+        if (v < gpu::kFieldInf) return unit_hweight ? static_cast<std::int64_t>(v) : static_cast<std::int64_t>(static_cast<double>(v) * hweight);
       }
       const Point p = at(gx, gy);
       if (zone_target) {
@@ -2144,11 +2200,13 @@ struct Router::Impl {
         const std::int64_t by = std::max<std::int64_t>({0, zone_box.y0 - p.y, p.y - zone_box.y1});
         const std::int64_t zmn = std::min(bx, by), zmx = std::max(bx, by);
         const std::int64_t off_layer = fl != zone_layer ? via_cost : 0;
-        return static_cast<std::int64_t>(static_cast<double>((zmx - zmn) + zmn * diag / step + off_layer) * hweight);
+        const std::int64_t raw = (zmx - zmn) + static_cast<std::int64_t>(step_div(static_cast<std::uint64_t>(zmn) * static_cast<std::uint64_t>(diag))) + off_layer;
+        return unit_hweight ? raw : static_cast<std::int64_t>(static_cast<double>(raw) * hweight);
       }
       const std::int64_t dx = std::llabs(p.x - tp.x), dy = std::llabs(p.y - tp.y);
       const std::int64_t mn = std::min(dx, dy), mx = std::max(dx, dy);
-      return static_cast<std::int64_t>(static_cast<double>((mx - mn) + mn * diag / step) * hweight);  // octile distance
+      const std::int64_t raw = (mx - mn) + static_cast<std::int64_t>(step_div(static_cast<std::uint64_t>(mn) * static_cast<std::uint64_t>(diag)));
+      return unit_hweight ? raw : static_cast<std::int64_t>(static_cast<double>(raw) * hweight);  // octile distance
     };
     auto sidx = [&](int l, std::int64_t ci, int dir) {
       return ((static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci)) * D) + (D == 9 ? static_cast<std::size_t>(dir) : 0);
@@ -2283,7 +2341,7 @@ struct Router::Impl {
           e.first = sn[es].g + h(static_cast<int>(elc / cells), w.x0 + static_cast<int>(ci2 % w.w), w.y0 + static_cast<int>(ci2 / w.w));
         }
         open.c = std::move(kept);
-        std::make_heap(open.c.begin(), open.c.end(), std::greater<>{});
+        open.rebuild();
         --expanded;  // the state was not expanded
         continue;
       }
