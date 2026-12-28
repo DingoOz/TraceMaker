@@ -118,6 +118,7 @@ var hierarchy =
     [ "tmk::route::FanoutHead", "structtmk_1_1route_1_1FanoutHead.html", null ],
     [ "tmk::route::FanoutHeadHooks", "structtmk_1_1route_1_1FanoutHeadHooks.html", null ],
     [ "tmk::route::FanoutHeadOptions", "structtmk_1_1route_1_1FanoutHeadOptions.html", null ],
+    [ "tmk::index::FastDivU64", "structtmk_1_1index_1_1FastDivU64.html", null ],
     [ "tmk::app::tui::Field", "structtmk_1_1app_1_1tui_1_1Field.html", null ],
     [ "tmk::gpu::FieldProblem", "structtmk_1_1gpu_1_1FieldProblem.html", null ],
     [ "tmk::drc::FitOptions", "structtmk_1_1drc_1_1FitOptions.html", null ],

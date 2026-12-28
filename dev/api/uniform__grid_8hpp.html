@@ -96,6 +96,7 @@ $(function(){initNavTree('uniform__grid_8hpp.html','',''); });
 <p>Uniform spatial hash grid over a bounding box (design doc 03 §2): O(1) insert, box queries return each id at most once per query via a generation stamp.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;bit&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 <code>#include &quot;<a class="el" href="point_8hpp_source.html">geom/point.hpp</a>&quot;</code><br />
@@ -104,6 +105,8 @@ $(function(){initNavTree('uniform__grid_8hpp.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:tmk_3A_3Aindex_3A_3AFastDivU64" id="r_tmk_3A_3Aindex_3A_3AFastDivU64"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1index_1_1FastDivU64.html">tmk::index::FastDivU64</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exact unsigned integer division by a runtime-constant divisor d &gt;= 1 for dividends x &lt; 2^63 (Granlund-Montgomery multiply-shift: 2 cycles instead of 40-90 cycles for 64-bit idiv).  <a href="structtmk_1_1index_1_1FastDivU64.html#details">More...</a><br /></td></tr>
 <tr class="memitem:tmk_3A_3Aindex_3A_3AUniformGrid" id="r_tmk_3A_3Aindex_3A_3AUniformGrid"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1index_1_1UniformGrid.html">tmk::index::UniformGrid</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
