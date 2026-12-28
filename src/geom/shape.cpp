@@ -75,6 +75,10 @@ bool segments_intersect(Point a, Point b, Point c, Point d) {
 }
 
 bool point_seg_closer(Point p, Point a, Point b, Coord t) {
+  if (t <= 0) return false;
+  if (p.x + t <= std::min(a.x, b.x) || p.x - t >= std::max(a.x, b.x) ||
+      p.y + t <= std::min(a.y, b.y) || p.y - t >= std::max(a.y, b.y))
+    return false;
   const i128 t2 = static_cast<i128>(t) * t;
   const i128 len2 = sq(a, b);
   if (len2 == 0) return sq(a, p) < t2;
@@ -86,11 +90,14 @@ bool point_seg_closer(Point p, Point a, Point b, Coord t) {
 }
 
 bool seg_seg_closer(Point a, Point b, Point c, Point d, Coord t) {
+  if (t <= 0) return false;
+  if (std::max(a.x, b.x) + t <= std::min(c.x, d.x) || std::max(c.x, d.x) + t <= std::min(a.x, b.x) ||
+      std::max(a.y, b.y) + t <= std::min(c.y, d.y) || std::max(c.y, d.y) + t <= std::min(a.y, b.y))
+    return false;
   // A degenerate segment reduces to point-to-segment distance; its endpoint distances cannot be smaller.
-  // Keep t > 0: point_seg_closer squares t.
-  if (t > 0 && c == d) return point_seg_closer(c, a, b, t);
-  if (t > 0 && a == b) return point_seg_closer(a, c, d, t);
-  if (t > 0 && segments_intersect(a, b, c, d)) return true;
+  if (c == d) return point_seg_closer(c, a, b, t);
+  if (a == b) return point_seg_closer(a, c, d, t);
+  if (segments_intersect(a, b, c, d)) return true;
   return point_seg_closer(a, c, d, t) || point_seg_closer(b, c, d, t) || point_seg_closer(c, a, b, t) ||
          point_seg_closer(d, a, b, t);
 }
@@ -171,6 +178,14 @@ bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
     // Negative thresholds (deep overlap tests) are not used by DRC; treat as "overlap by more than |t|" = never.
     return false;
   }
+  if (a.pts.size() == 1) {
+    const Point p = a.pts[0];
+    return any_edge(b, [&](Point u, Point v) { return point_seg_closer(p, u, v, t); });
+  }
+  if (b.pts.size() == 1) {
+    const Point u = b.pts[0];
+    return any_edge(a, [&](Point p, Point q) { return point_seg_closer(u, p, q, t); });
+  }
   return any_edge(a, [&](Point p, Point q) {
     return any_edge(b, [&](Point u, Point v) { return seg_seg_closer(p, q, u, v, t); });
   });
@@ -182,7 +197,7 @@ bool closer_than_disk(const Shape& a, Point c, Coord r, Coord clearance) {
   if (!a.box.inflated(clearance).intersects(Box{c.x - r, c.y - r, c.x + r, c.y + r})) return false;
   if (t > 0 && a.closed && point_in_polygon(c, a.pts)) return true;
   if (t <= 0) return false;
-  return any_edge(a, [&](Point p, Point q) { return seg_seg_closer(p, q, c, c, t); });
+  return any_edge(a, [&](Point p, Point q) { return point_seg_closer(c, p, q, t); });
 }
 
 double gap(const Shape& a, const Shape& b) {

@@ -63,6 +63,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
       for (std::size_t k = 0; k + 1 < e.pts.size(); ++k) edge_segs_.push_back(Shape::segment(e.pts[k], e.pts[k + 1], e.r));
   egrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, edge_segs_.size() + 16);
   for (std::size_t i = 0; i < edge_segs_.size(); ++i) egrid_->insert(static_cast<int>(i), edge_segs_[i].box);
+  egrid_->freeze();
   // Board outline: chain all Edge.Cuts pieces into closed loops; the loop with the largest area is the
   // outline, the others are cut-outs. If any pad centre falls outside, the outline is not trusted (edge
   // clearance still applies through the edge segments).
@@ -289,6 +290,8 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     agrid_[side]->insert(static_cast<int>(apertures_[side].size()), a.box);
     apertures_[side].push_back(std::move(a));
   }
+  agrid_[0]->freeze();
+  agrid_[1]->freeze();
   // Copper text: one rectangle per line, sized from KiCad's stroke-font advances (measured with `kicad-cli pcb export svg` on a board
   // of 20 repeats of each printable ASCII character: advance in 1/21 of the text height, space included; the old estimate was 10 to 50 %
   // too narrow, so a track could run under a line with long runs of spaces: PCBench domotics_base-board-arranged), line pitch 1.62 x
