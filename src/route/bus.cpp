@@ -307,7 +307,7 @@ BusStats measure_bus(const model::Board& b, const ViaHeights& vh, const std::vec
 std::vector<std::uint8_t> nets_joined(const model::Board& b, const model::DesignRules& rules) {
   model::Board copy = b;
   Obstacles obs(copy, rules);
-  const auto con = drc::compute_connectivity(copy, obs.copper(), obs.grid());
+  const auto con = drc::compute_connectivity_frozen(copy, obs.copper(), obs.fixed_grid_all(), false, &obs.zone_fills());
   std::vector<std::uint8_t> joined(b.nets.size(), 1);
   std::vector<int> root(b.nets.size(), -1);
   const auto& items = obs.copper().items;

@@ -665,6 +665,43 @@ RuleEngine::RuleEngine(const model::Board& b, const model::DesignRules& r) : b_(
   for (const auto& rule : r_.custom)
     for (const auto& k : rule.constraints)
       if (k.type == "clearance") any_custom_clearance_ = true;
+  // Precompute flat per-net clearance + diff-pair partner and local-override flags for inline clearance().
+  const int nl_fast = b_.copper_count();
+  net_fast_.resize(b_.nets.size());
+  for (std::size_t n = 0; n < b_.nets.size(); ++n) {
+    const Coord nc_clr = net_class_[n] ? net_class_[n]->clearance : r_.default_class().clearance;
+    net_fast_[n] = {std::max(nc_clr, r_.minimums.clearance), dp_partner_[n]};
+    if (dp_partner_[n] != 0) any_dp_ = true;
+  }
+  for (const auto& p : b_.pads) {
+    if (p.clearance >= 0) {
+      any_pad_local_ = true;
+      break;
+    }
+  }
+  if (!any_pad_local_) {
+    for (const auto& fp : b_.footprints) {
+      if (fp.clearance >= 0) {
+        any_pad_local_ = true;
+        break;
+      }
+    }
+  }
+  if (any_custom_clearance_) {
+    for (std::size_t ri = 0; ri < rules_.size(); ++ri) {
+      const auto& c = rules_[ri];
+      if (!c.valid) continue;
+      const model::Constraint* k = nullptr;
+      for (const auto& x : c.rule->constraints)
+        if (x.type == "clearance" && x.min) k = &x;
+      if (!k) continue;
+      model::LayerMask lmask = 0;
+      for (int l = 0; l < nl_fast; ++l)
+        if (layer_matches(c.rule->layer, l)) lmask |= model::layer_bit(l);
+      clearance_rules_.push_back({ri, *k->min, lmask});
+    }
+  }
+  fast_clearance_ = !any_custom_clearance_ && !zone_overrides_;
   for (const auto& p : b_.pads) max_clearance_ = std::max(max_clearance_, p.clearance);
   max_clearance_ = std::max({max_clearance_, r_.minimums.clearance, r_.minimums.copper_edge_clearance, r_.minimums.hole_clearance,
                              r_.minimums.hole_to_hole});
@@ -734,6 +771,7 @@ RuleEngine::~RuleEngine() = default;
 
 void RuleEngine::use_zone_clearance_overrides() {
   zone_overrides_ = true;
+  fast_clearance_ = false;
   for (const auto& z : b_.zones)
     if (!z.rule_area) max_clearance_ = std::max(max_clearance_, z.clearance);
 }
@@ -1002,8 +1040,27 @@ Coord RuleEngine::clearance_rules(const CopperItem& a, const CopperItem& b, int 
   };
   const Coord la = local(a), lb = local(b);
   if (la >= 0 || lb >= 0) return std::max(std::max(la, lb), r_.minimums.clearance);
-  if (any_custom_clearance_)
-    if (auto c = custom_min("clearance", &a, &b, layer)) return *c;
+  if (any_custom_clearance_ && !clearance_rules_.empty()) {
+    std::optional<Coord> out;
+    const model::LayerMask lbit = layer >= 0 ? model::layer_bit(layer) : ~model::LayerMask{0};
+    for (const auto& cr : clearance_rules_) {
+      if (layer >= 0 && !(cr.layers & lbit)) continue;
+      const auto& c = rules_[cr.rule_idx];
+      bool match = true;
+      if (c.cond && c.kind_only && kind_tables_) {
+        match = c.by_kind[kind_slot(&a, &b)] || c.by_kind[kind_slot(&b, &a)];
+      } else if (c.cond) {
+        EvalCtx ctx{this, &a, &b, layer};
+        match = c.cond->eval(ctx);
+        if (!match) {
+          EvalCtx ctx2{this, &b, &a, layer};
+          match = c.cond->eval(ctx2);
+        }
+      }
+      if (match) out = cr.min_val;
+    }
+    if (out) return *out;
+  }
   Coord req = std::max(netclass(a).clearance, netclass(b).clearance);
   // KiCad's implicit diff-pair rule: between the two halves of a coupled pair, the class's diff-pair gap
   // replaces the clearance (verified on CM5_MINIMA_3: PCIe P/N at 0.177 mm under a 0.2 mm class clearance).

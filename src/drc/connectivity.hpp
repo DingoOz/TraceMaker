@@ -41,6 +41,8 @@ struct Connectivity {
 struct ZoneFills;
 Connectivity compute_connectivity(const model::Board& b, const CopperModel& cm, index::UniformGrid& grid, bool overlap_links = false,
                                   const ZoneFills* fills = nullptr);
+Connectivity compute_connectivity_frozen(const model::Board& b, const CopperModel& cm, const index::UniformGrid& grid, bool overlap_links = false,
+                                         const ZoneFills* fills = nullptr);
 
 // KiCad 10's item graph (pcbnew/connectivity, CN_VISITOR): items of any nets are linked when their copper touches
 // on a common layer, except two items that cannot change net (pads, zone fills, free vias) on different nets.
@@ -65,6 +67,8 @@ struct ZoneFills {
 // ascending item indices.
 std::vector<int> zones_touching(const CopperModel& cm, const ZoneFills& zf, index::UniformGrid& grid, const geom::Shape& s,
                                 model::LayerMask layers, Coord clearance = 0);
+std::vector<int> zones_touching_frozen(const CopperModel& cm, const ZoneFills& zf, const index::UniformGrid& grid, const geom::Shape& s,
+                                       model::LayerMask layers, Coord clearance = 0);
 
 // The nets KiCad's DRC sees after loading a board (CN_CONNECTIVITY_ALGO::PropagateNets, run by every connectivity
 // build): a via touching only zone fills takes a zone's net (its own if one of the zones has it, else the lowest);

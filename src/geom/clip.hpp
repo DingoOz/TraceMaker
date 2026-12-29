@@ -18,6 +18,8 @@ enum class Corners { Round, Chamfer };
 Rings unite(const Rings& a);
 Rings subtract(const Rings& a, const Rings& b);
 Rings intersect(const Rings& a, const Rings& b);
+// Clips `a` to the axis-aligned rectangle `b` (Clipper2::RectClip).
+Rings rect_clip(const Rings& a, const Box& b);
 // Region of closed loops under the even-odd rule (a board outline with cut-outs).
 Rings even_odd(const Rings& loops);
 // Grows (delta > 0) or shrinks a region; round corners stay within max_error of the true arc.
@@ -39,6 +41,10 @@ struct Polygon {
 };
 // The region as separate polygons (a fill's islands), each with its holes.
 std::vector<Polygon> polygons(const Rings& rs);
+// Offset directly into Polygon trees (avoids a second Clipper2 union when callers need Polygon outers/holes).
+std::vector<Polygon> offset_polygons(const Rings& a, Coord delta, Corners corners, Coord max_error);
+// Difference directly into Polygon trees (avoids a second Clipper2 union when callers need Polygon outers/holes).
+std::vector<Polygon> subtract_polygons(const Rings& a, const Rings& b);
 // One ring with zero-width bridges from every hole to the outline, as KiCad writes a zone's filled_polygon
 // (SHAPE_POLY_SET::Fracture). Holes are joined in order of their leftmost point, each by a horizontal bridge to
 // the nearest edge on its left (the hole-elimination step of ear clipping; Eberly, 2002).

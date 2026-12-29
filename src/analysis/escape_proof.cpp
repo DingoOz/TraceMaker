@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <deque>
 #include <map>
 #include <memory>
@@ -42,6 +43,7 @@ struct Wall {
 struct Grid {
   Coord x0 = 0, y0 = 0, cell = 0;
   int n = 0;  // n x n cells
+  index::FastDivU64 cell_div;
   std::vector<std::int32_t> owner;  // -1 free, else the wall index that blocks the cell
   Point centre(int i, int j) const { return {x0 + static_cast<Coord>(i) * cell + cell / 2, y0 + static_cast<Coord>(j) * cell + cell / 2}; }
   int at(int i, int j) const { return j * n + i; }
@@ -63,21 +65,41 @@ LD point_seg_dist_sq(Point p, Point a, Point b) {
 void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
   const LD reach = LD(keep) + LD(s.r) - LD(slack);
   if (reach <= 0 && !s.closed) return;
+  const Coord r_ceil = reach > 0 ? static_cast<Coord>(std::ceil(reach)) : Coord{0};
+  const Coord gx0 = g.x0, gy0 = g.y0;
+  const Coord gx1 = gx0 + static_cast<Coord>(g.n) * g.cell;
+  const Coord gy1 = gy0 + static_cast<Coord>(g.n) * g.cell;
+  if (s.box.x1 + r_ceil < gx0 || s.box.x0 - r_ceil > gx1 || s.box.y1 + r_ceil < gy0 || s.box.y0 - r_ceil > gy1) return;
   const LD reach2 = reach > 0 ? reach * reach : LD(0);
   auto block = [&](int i, int j) {
     auto& o = g.owner[static_cast<std::size_t>(g.at(i, j))];
     if (o < 0) o = id;
   };
   auto cells = [&](Coord lo, Coord hi, Coord origin, int& a, int& b) {
-    a = std::max(0, static_cast<int>(std::floor(LD(lo - origin) / LD(g.cell))));
-    b = std::min(g.n - 1, static_cast<int>(std::floor(LD(hi - origin) / LD(g.cell))));
+    if (hi < origin) {
+      a = 0;
+      b = -1;
+      return;
+    }
+    const std::uint64_t n_lim = static_cast<std::uint64_t>(g.n - 1);
+    if (lo <= origin) {
+      a = 0;
+    } else {
+      const std::uint64_t qa = g.cell_div(static_cast<std::uint64_t>(lo - origin));
+      a = qa > n_lim ? g.n : static_cast<int>(qa);
+    }
+    const std::uint64_t qb = g.cell_div(static_cast<std::uint64_t>(hi - origin));
+    b = qb >= n_lim ? g.n - 1 : static_cast<int>(qb);
   };
   auto seg = [&](Point a, Point b) {
     if (reach <= 0) return;
-    const Coord r = static_cast<Coord>(std::ceil(reach));
+    const Coord r = r_ceil;
+    const Coord sx0 = std::min(a.x, b.x) - r, sx1 = std::max(a.x, b.x) + r;
+    const Coord sy0 = std::min(a.y, b.y) - r, sy1 = std::max(a.y, b.y) + r;
+    if (sx1 < gx0 || sx0 > gx1 || sy1 < gy0 || sy0 > gy1) return;
     int i0, i1, j0, j1;
-    cells(std::min(a.x, b.x) - r, std::max(a.x, b.x) + r, g.x0, i0, i1);
-    cells(std::min(a.y, b.y) - r, std::max(a.y, b.y) + r, g.y0, j0, j1);
+    cells(sx0, sx1, gx0, i0, i1);
+    cells(sy0, sy1, gy0, j0, j1);
     if (i0 > i1 || j0 > j1) return;
     std::int32_t* const own = g.owner.data();
     const LD cell_d = LD(g.cell);
@@ -300,7 +322,8 @@ struct EscapeAnalyser::Impl {
   // The walls a probe (a track of `width`, or a via of diameter `width` when `via`) of `net` meets on `layer` near `box`.
   // `soft`: zone fills of other nets are no walls (route --soft-zones), nor net-less copper graphics that touch `pin` (route
   // --soft-copper-graphics gives them the pin's net).
-  std::vector<Wall> walls(model::NetId net, int layer, Coord width, bool via, const geom::Box& box, bool soft, const drc::CopperItem* pin, Coord drill = 0) const {
+  std::vector<Wall> walls(model::NetId net, int layer, Coord width, bool via, const geom::Box& box, bool soft, const drc::CopperItem* pin,
+                          std::vector<int>& ids, Coord drill = 0) const {
     drc::CopperItem probe;
     probe.kind = via ? drc::ItemKind::Via : drc::ItemKind::Track;
     probe.net = net;
@@ -309,7 +332,6 @@ struct EscapeAnalyser::Impl {
     std::vector<Wall> out;
     const Coord reach = width / 2 + re.max_clearance() + 1'000'000;
     const geom::Box near{box.x0 - reach, box.y0 - reach, box.x1 + reach, box.y1 + reach};
-    std::vector<int> ids;
     item_grid->query_sorted(near, ids);
     for (const int id : ids) {
       const auto& it = cm.items[static_cast<std::size_t>(id)];
@@ -332,8 +354,12 @@ struct EscapeAnalyser::Impl {
       if (via) keep = std::max(keep, drill / 2 + rules.minimums.hole_to_hole);  // the via's own hole against this one
       out.push_back({&h.shape, keep, WallKind::Hole, id, false, h.pos});
     }
+    const Coord edge_keep = width / 2 + re.edge_clearance(probe, layer);
+    const geom::Box near_edge = box.inflated_nonempty(edge_keep + 1'000'000);
     for (const auto* list : {&cm.edges, &cm.margins})
-      for (const auto& e : *list) out.push_back({&e, width / 2 + re.edge_clearance(probe, layer), WallKind::Edge, -1, false, e.pts.empty() ? Point{} : e.pts[0]});
+      for (const auto& e : *list)
+        if (e.box.intersects(near_edge))
+          out.push_back({&e, edge_keep, WallKind::Edge, -1, false, e.pts.empty() ? Point{} : e.pts[0]});
     return out;
   }
 
@@ -346,15 +372,19 @@ struct EscapeAnalyser::Impl {
   }
 
   // The square searched: `opt.window` beyond the pin's copper on every side (a track that gets that far is out).
-  Grid grid_around(Point c, const drc::CopperItem& pin) const {
-    Grid g;
-    g.cell = std::max<Coord>(opt.cell, 1'000);
+  void init_grid_around(Grid& g, Point c, const drc::CopperItem& pin) const {
+    const Coord cell = std::max<Coord>(opt.cell, 1'000);
+    if (g.cell != cell) {
+      g.cell = cell;
+      g.cell_div = index::FastDivU64(static_cast<std::uint64_t>(cell));
+    }
     const Coord half = std::max({c.x - pin.box.x0, pin.box.x1 - c.x, c.y - pin.box.y0, pin.box.y1 - c.y, Coord{0}}) + opt.window;
     g.n = static_cast<int>(2 * half / g.cell) + 1;
     g.x0 = c.x - static_cast<Coord>(g.n / 2) * g.cell - g.cell / 2;
     g.y0 = c.y - static_cast<Coord>(g.n / 2) * g.cell - g.cell / 2;
-    g.owner.assign(static_cast<std::size_t>(g.n) * static_cast<std::size_t>(g.n), -1);
-    return g;
+    const std::size_t sz = static_cast<std::size_t>(g.n) * static_cast<std::size_t>(g.n);
+    g.owner.resize(sz);
+    std::memset(g.owner.data(), 0xFF, sz * sizeof(std::int32_t));
   }
 
   geom::Box box_of(const Grid& g) const { return {g.x0, g.y0, g.x0 + static_cast<Coord>(g.n) * g.cell, g.y0 + static_cast<Coord>(g.n) * g.cell}; }
@@ -375,49 +405,114 @@ struct EscapeAnalyser::Impl {
     const int i1 = std::min(g.n - 1, static_cast<int>(std::floor(LD(pin.box.x1 + pad_grow - g.x0) / LD(g.cell))));
     const int j0 = std::max(0, static_cast<int>(std::floor(LD(pin.box.y0 - pad_grow - g.y0) / LD(g.cell))));
     const int j1 = std::min(g.n - 1, static_cast<int>(std::floor(LD(pin.box.y1 + pad_grow - g.y0) / LD(g.cell))));
-    for (int j = j0; j <= j1; ++j)
+    // Precompute per-shape constants outside the pixel loop (hot on rotated/oval/custom pads).
+    struct SeedShape {
+      const geom::Shape* s;
+      LD lim, lim2;
+      LD rx0, ry0, rx1, ry1;
+      LD ax, ay, dx, dy, inv_l2;
+      Coord bx0, by0, bx1, by1;
+      int kind;  // 0 = axis_rect, 1 = disk, 2 = capsule (2 pts), 3 = general
+    };
+    SeedShape ss_stack[8];
+    std::vector<SeedShape> ss_heap;
+    SeedShape* ss = pin.shapes.size() <= 8 ? ss_stack : (ss_heap.resize(pin.shapes.size()), ss_heap.data());
+    const std::size_t nss = pin.shapes.size();
+    for (std::size_t si = 0; si < nss; ++si) {
+      const auto& s = pin.shapes[si];
+      SeedShape& d = ss[si];
+      d.s = &s;
+      d.lim = LD(s.r) + LD(half_width) + LD(slack);
+      d.lim2 = d.lim * d.lim;
+      const Coord grow = static_cast<Coord>(std::ceil(d.lim)) + 1;
+      d.bx0 = s.box.x0 - grow;
+      d.by0 = s.box.y0 - grow;
+      d.bx1 = s.box.x1 + grow;
+      d.by1 = s.box.y1 + grow;
+      if (s.axis_rect) {
+        d.kind = 0;
+        d.rx0 = LD(s.box.x0 + s.r);
+        d.ry0 = LD(s.box.y0 + s.r);
+        d.rx1 = LD(s.box.x1 - s.r);
+        d.ry1 = LD(s.box.y1 - s.r);
+      } else if (s.pts.size() == 1) {
+        d.kind = 1;
+        d.ax = LD(s.pts[0].x);
+        d.ay = LD(s.pts[0].y);
+      } else if (!s.closed && s.pts.size() == 2) {
+        d.ax = LD(s.pts[0].x);
+        d.ay = LD(s.pts[0].y);
+        d.dx = LD(s.pts[1].x - s.pts[0].x);
+        d.dy = LD(s.pts[1].y - s.pts[0].y);
+        const LD l2 = d.dx * d.dx + d.dy * d.dy;
+        if (l2 == 0) {
+          d.kind = 1;
+        } else {
+          d.kind = 2;
+          d.inv_l2 = 1.0 / l2;
+        }
+      } else {
+        d.kind = 3;
+      }
+    }
+    const std::int32_t* const own0 = g.owner.data();
+    const Coord cell_c = g.cell, x0_c = g.x0 + g.cell / 2, y0_c = g.y0 + g.cell / 2;
+    for (int j = j0; j <= j1; ++j) {
+      const Coord cy = y0_c + static_cast<Coord>(j) * cell_c;
+      const LD cy_d = LD(cy);
+      const int row_base = j * g.n;
       for (int i = i0; i <= i1; ++i) {
-        const int k = g.at(i, j);
-        if (g.owner[static_cast<std::size_t>(k)] >= 0) continue;
+        const int k = row_base + i;
+        if (own0[k] >= 0) continue;
+        const Coord cx = x0_c + static_cast<Coord>(i) * cell_c;
+        const LD cx_d = LD(cx);
         bool in = false;
-        const Point c = g.centre(i, j);
-        for (const auto& s : pin.shapes) {
-          const LD lim = LD(s.r) + LD(half_width) + LD(slack);
-          const LD lim2 = lim * lim;
-          if (s.axis_rect) {
-            const LD rx0 = LD(s.box.x0 + s.r), ry0 = LD(s.box.y0 + s.r), rx1 = LD(s.box.x1 - s.r), ry1 = LD(s.box.y1 - s.r);
-            const LD dx = LD(c.x) < rx0 ? (rx0 - LD(c.x)) : (LD(c.x) > rx1 ? (LD(c.x) - rx1) : 0.0);
-            const LD dy = LD(c.y) < ry0 ? (ry0 - LD(c.y)) : (LD(c.y) > ry1 ? (LD(c.y) - ry1) : 0.0);
-            if (dx * dx + dy * dy <= lim2) {
+        for (std::size_t si = 0; si < nss; ++si) {
+          const SeedShape& d = ss[si];
+          if (cx < d.bx0 || cx > d.bx1 || cy < d.by0 || cy > d.by1) continue;
+          if (d.kind == 0) {
+            const LD dx = cx_d < d.rx0 ? (d.rx0 - cx_d) : (cx_d > d.rx1 ? (cx_d - d.rx1) : 0.0);
+            const LD dy = cy_d < d.ry0 ? (d.ry0 - cy_d) : (cy_d > d.ry1 ? (cy_d - d.ry1) : 0.0);
+            if (dx * dx + dy * dy <= d.lim2) {
               in = true;
               break;
             }
-            continue;
-          }
-          if (s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) {
-            in = true;
-            break;
-          }
-          if (s.pts.size() == 1) {
-            if (point_seg_dist_sq(c, s.pts[0], s.pts[0]) <= lim2) {
+          } else if (d.kind == 1) {
+            const LD ex = cx_d - d.ax, ey = cy_d - d.ay;
+            if (ex * ex + ey * ey <= d.lim2) {
               in = true;
               break;
             }
-            continue;
-          }
-          for (std::size_t m = 0; m + 1 < s.pts.size(); ++m)
-            if (point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]) <= lim2) {
+          } else if (d.kind == 2) {
+            const LD px = cx_d - d.ax, py = cy_d - d.ay;
+            const LD t = std::clamp((px * d.dx + py * d.dy) * d.inv_l2, 0.0, 1.0);
+            const LD ex = px - t * d.dx, ey = py - t * d.dy;
+            if (ex * ex + ey * ey <= d.lim2) {
               in = true;
               break;
             }
-          if (!in && s.closed && s.pts.size() > 2 && point_seg_dist_sq(c, s.pts.back(), s.pts.front()) <= lim2) in = true;
-          if (in) break;
+          } else {
+            const auto& s = *d.s;
+            const Point c{cx, cy};
+            if (s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) {
+              in = true;
+              break;
+            }
+            for (std::size_t m = 0; m + 1 < s.pts.size(); ++m)
+              if (point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]) <= d.lim2) {
+                in = true;
+                break;
+              }
+            if (!in && s.closed && s.pts.size() > 2 && point_seg_dist_sq(c, s.pts.back(), s.pts.front()) <= d.lim2) in = true;
+            if (in) break;
+          }
         }
         if (in) {
           f.reached[static_cast<std::size_t>(k)] = 1;
           q.push_back(k);
         }
       }
+    }
     const int n = g.n;
     const std::int32_t* const own = g.owner.data();
     const std::int32_t* const g_own = goal.owner.data();
@@ -471,15 +566,19 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
   const int nl = m.b.copper_count();
 
   // Reusable per-analyse buffers to avoid repeated allocations across layers and binary-search steps.
-  Grid goal_buf;
-  std::vector<int> flood_q;
+  Grid goal_buf, work_g, via_ok_buf;
+  Impl::Flood work_f;
+  std::vector<int> flood_q, query_ids;
   // Goal cells: other copper of the net (reaching it, the net goes on from there).
   auto fill_goal_grid = [&](const Grid& like, int layer, Coord half_width) {
     goal_buf.x0 = like.x0;
     goal_buf.y0 = like.y0;
     goal_buf.cell = like.cell;
+    goal_buf.cell_div = like.cell_div;
     goal_buf.n = like.n;
-    goal_buf.owner.assign(like.owner.size(), -1);
+    const std::size_t sz = like.owner.size();
+    goal_buf.owner.resize(sz);
+    std::memset(goal_buf.owner.data(), 0xFF, sz * sizeof(std::int32_t));
     // Mark all 4 border edges as goal cells so flood() exits on any border cell without k / n division.
     if (goal_buf.n > 0) {
       const int gn = goal_buf.n;
@@ -493,9 +592,8 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
       }
     }
     const geom::Box gb = m.box_of(goal_buf).inflated(half_width + slack + goal_buf.cell);
-    std::vector<int> ids;
-    m.item_grid->query_sorted(gb, ids);
-    for (const int id : ids) {
+    m.item_grid->query_sorted(gb, query_ids);
+    for (const int id : query_ids) {
       const auto& it = m.cm.items[static_cast<std::size_t>(id)];
       if (it.removed || it.net != P.net || &it == &pin || !(it.layers & model::layer_bit(layer))) continue;
       if (it.kind == drc::ItemKind::Pad && it.index >= 0 && m.b.pads[static_cast<std::size_t>(it.index)].footprint == P.footprint &&
@@ -507,8 +605,8 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
 
   // Does a track of `width` get out of the pin on `layer`? (reached cells kept for the via test)
   auto try_layer = [&](int layer, Coord width, Grid& g, Impl::Flood& f) {
-    g = m.grid_around(P.pos, pin);
-    const auto ws = m.walls(P.net, layer, width, false, m.box_of(g), soft, &pin);
+    m.init_grid_around(g, P.pos, pin);
+    const auto ws = m.walls(P.net, layer, width, false, m.box_of(g), soft, &pin, query_ids);
     for (std::size_t w = 0; w < ws.size(); ++w) mark(g, *ws[w].shape, ws[w].keep, slack, static_cast<int>(w));
     fill_goal_grid(g, layer, width / 2);
     m.flood(g, pin, goal_buf, width / 2, f, flood_q);
@@ -527,14 +625,11 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
   };
   auto walled = [&](Coord w, Coord via_d, Coord drill, bool want_walls) {
     Walled res;
-    Grid via_ok;
     bool via_grid_built = false;
     for (int L = 0; L < nl; ++L) {
       if (!(pin.layers & model::layer_bit(L))) continue;
       res.any_layer = true;
-      Grid g;
-      Impl::Flood f;
-      const auto [out, ws] = try_layer(L, w, g, f);
+      const auto [out, ws] = try_layer(L, w, work_g, work_f);
       if (out) {
         res.out = true;
         res.out_layer = L;
@@ -543,11 +638,11 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
       res.layers.push_back(L);
       if (want_walls) {  // what blocks the cells next to the reached space
         std::vector<std::uint8_t> seen_wall(ws.size(), 0);
-        for (int j = 1; j + 1 < g.n; ++j)
-          for (int i = 1; i + 1 < g.n; ++i) {
-            if (!f.reached[static_cast<std::size_t>(g.at(i, j))]) continue;
-            for (const int k : {g.at(i + 1, j), g.at(i - 1, j), g.at(i, j + 1), g.at(i, j - 1)}) {
-              const int o = g.owner[static_cast<std::size_t>(k)];
+        for (int j = 1; j + 1 < work_g.n; ++j)
+          for (int i = 1; i + 1 < work_g.n; ++i) {
+            if (!work_f.reached[static_cast<std::size_t>(work_g.at(i, j))]) continue;
+            for (const int k : {work_g.at(i + 1, j), work_g.at(i - 1, j), work_g.at(i, j + 1), work_g.at(i, j - 1)}) {
+              const int o = work_g.owner[static_cast<std::size_t>(k)];
               if (o < 0 || seen_wall[static_cast<std::size_t>(o)]) continue;
               seen_wall[static_cast<std::size_t>(o)] = 1;
               const Wall& wl = ws[static_cast<std::size_t>(o)];
@@ -559,18 +654,18 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
           }
       }
       if (!via_grid_built) {  // cells where the via keeps its clearances on every copper layer
-        via_ok = m.grid_around(P.pos, pin);
+        m.init_grid_around(via_ok_buf, P.pos, pin);
         for (int V = 0; V < nl; ++V) {
-          const auto vs = m.walls(P.net, V, via_d, true, m.box_of(via_ok), soft, &pin, drill);
-          for (std::size_t v = 0; v < vs.size(); ++v) mark(via_ok, *vs[v].shape, vs[v].keep, slack, static_cast<int>(v));
+          const auto vs = m.walls(P.net, V, via_d, true, m.box_of(via_ok_buf), soft, &pin, query_ids, drill);
+          for (std::size_t v = 0; v < vs.size(); ++v) mark(via_ok_buf, *vs[v].shape, vs[v].keep, slack, static_cast<int>(v));
         }
         via_grid_built = true;
       }
-      for (int j = 0; j < g.n && !res.via; ++j)
-        for (int i = 0; i < g.n; ++i) {
-          const int k = g.at(i, j);
-          if (!f.reached[static_cast<std::size_t>(k)] || via_ok.owner[static_cast<std::size_t>(k)] >= 0) continue;
-          const Point c = g.centre(i, j);
+      for (int j = 0; j < work_g.n && !res.via; ++j)
+        for (int i = 0; i < work_g.n; ++i) {
+          const int k = work_g.at(i, j);
+          if (!work_f.reached[static_cast<std::size_t>(k)] || via_ok_buf.owner[static_cast<std::size_t>(k)] >= 0) continue;
+          const Point c = work_g.centre(i, j);
           bool in_pad = false;
           for (const auto& sh : pin.shapes)
             if (sh.closed && sh.pts.size() > 2 && geom::point_in_polygon(c, sh.pts)) in_pad = true;

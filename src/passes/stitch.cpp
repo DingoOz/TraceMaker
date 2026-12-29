@@ -141,7 +141,7 @@ StitchResult stitch_vias(const model::Board& board, const model::DesignRules& ru
   auto fills_allow = [&](NetId net, Point p, Coord r) {
     near.clear();
     const geom::Shape disk = geom::Shape::point(p, r);
-    obs.grid().query(disk.box.inflated(reach + 1), [&](int id) {
+    obs.fixed_grid_all().query_frozen(disk.box.inflated(reach + 1), [&](int id) {
       const auto& it = obs.copper().items[static_cast<std::size_t>(id)];
       if (it.kind == drc::ItemKind::Zone && it.net != net && !it.removed) near.push_back(id);
     });
@@ -202,7 +202,7 @@ StitchResult stitch_vias(const model::Board& board, const model::DesignRules& ru
 
   if (opt.islands) {
     // KiCad's item graph on the refilled board: a piece of fill is joined to whatever copper of its net it touches.
-    const auto con = drc::compute_connectivity(w, obs.copper(), obs.grid(), true);
+    const auto con = drc::compute_connectivity_frozen(w, obs.copper(), obs.fixed_grid_all(), true, &obs.zone_fills());
     const auto& items = obs.copper().items;
     // Per net: the main cluster, the one with the most pads (ties: the lower root, so the choice is stable).
     std::map<NetId, std::map<int, int>> pads_in;  // net -> root -> pads

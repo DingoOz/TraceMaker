@@ -102,8 +102,109 @@ class UniformGrid {
     for (const auto& c : cells_) {
       for (int id : c) flat_items_[pos++] = id;
     }
+    max_id_ = stamp_.size();
     std::vector<std::vector<int>>().swap(cells_);
     frozen_ = true;
+  }
+
+  bool is_frozen() const { return frozen_; }
+
+  // Thread-safe const query on a frozen UniformGrid using a flat per-thread stamp buffer.
+  template <class F>
+  void query_frozen(const geom::Box& box, F&& f) const {
+    for (const int id : big_items_) f(id);
+    int x0, y0, x1, y1;
+    range(box, x0, y0, x1, y1);
+    const std::uint32_t* const off = flat_off_.data();
+    const int* const items = flat_items_.data();
+    if (x0 == x1 && y0 == y1) {
+      const std::size_t c = idx(x0, y0);
+      const std::uint32_t a = off[c], b = off[c + 1];
+      for (std::uint32_t k = a; k < b; ++k) f(items[k]);
+      return;
+    }
+    auto& ts = tls_frozen_stamp();
+    if (ts.stamp.size() < max_id_) ts.stamp.resize(max_id_, 0);
+    if (++ts.gen == 0) {
+      std::fill(ts.stamp.begin(), ts.stamp.end(), std::uint16_t{0});
+      ts.gen = 1;
+    }
+    std::uint16_t* const st = ts.stamp.data();
+    const std::uint16_t g = ts.gen;
+    for (int y = y0; y <= y1; ++y) {
+      const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
+      for (int x = x0; x <= x1; ++x) {
+        const std::size_t c = row + static_cast<std::size_t>(x);
+        const std::uint32_t a = off[c], b = off[c + 1];
+        for (std::uint32_t k = a; k < b; ++k) {
+          const int id = items[k];
+          if (st[static_cast<std::size_t>(id)] == g) continue;
+          st[static_cast<std::size_t>(id)] = g;
+          f(id);
+        }
+      }
+    }
+  }
+
+  // Thread-safe const query_until on a frozen UniformGrid using a flat per-thread stamp buffer.
+  template <class F>
+  void query_until_frozen(const geom::Box& box, F&& f) const {
+    for (const int id : big_items_)
+      if (f(id)) return;
+    int x0, y0, x1, y1;
+    range(box, x0, y0, x1, y1);
+    const std::uint32_t* const off = flat_off_.data();
+    const int* const items = flat_items_.data();
+    if (x0 == x1 && y0 == y1) {
+      const std::size_t c = idx(x0, y0);
+      const std::uint32_t a = off[c], b = off[c + 1];
+      for (std::uint32_t k = a; k < b; ++k)
+        if (f(items[k])) return;
+      return;
+    }
+    const int nspan = (x1 - x0 + 1) * (y1 - y0 + 1);
+    if (nspan <= 9) {
+      int occ = 0;
+      std::size_t only_c = 0;
+      for (int y = y0; y <= y1; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
+        for (int x = x0; x <= x1; ++x) {
+          const std::size_t c = row + static_cast<std::size_t>(x);
+          if (off[c] != off[c + 1]) {
+            only_c = c;
+            ++occ;
+          }
+        }
+      }
+      if (occ == 0) return;
+      if (occ == 1) {
+        const std::uint32_t a = off[only_c], b = off[only_c + 1];
+        for (std::uint32_t k = a; k < b; ++k)
+          if (f(items[k])) return;
+        return;
+      }
+    }
+    auto& ts = tls_frozen_stamp();
+    if (ts.stamp.size() < max_id_) ts.stamp.resize(max_id_, 0);
+    if (++ts.gen == 0) {
+      std::fill(ts.stamp.begin(), ts.stamp.end(), std::uint16_t{0});
+      ts.gen = 1;
+    }
+    std::uint16_t* const st = ts.stamp.data();
+    const std::uint16_t g = ts.gen;
+    for (int y = y0; y <= y1; ++y) {
+      const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
+      for (int x = x0; x <= x1; ++x) {
+        const std::size_t c = row + static_cast<std::size_t>(x);
+        const std::uint32_t a = off[c], b = off[c + 1];
+        for (std::uint32_t k = a; k < b; ++k) {
+          const int id = items[k];
+          if (st[static_cast<std::size_t>(id)] == g) continue;
+          st[static_cast<std::size_t>(id)] = g;
+          if (f(id)) return;
+        }
+      }
+    }
   }
 
   // Calls f(id) once for every id whose inserted box shares a cell with `box`.
@@ -287,6 +388,14 @@ class UniformGrid {
   }
 
  private:
+  struct TlsFrozenStamp {
+    std::vector<std::uint16_t> stamp;
+    std::uint16_t gen = 0;
+  };
+  static TlsFrozenStamp& tls_frozen_stamp() {
+    static thread_local TlsFrozenStamp ts;
+    return ts;
+  }
   void unfreeze() {
     cells_.assign(static_cast<std::size_t>(nx_) * static_cast<std::size_t>(ny_), {});
     for (std::size_t i = 0; i < cells_.size(); ++i) {
@@ -321,6 +430,7 @@ class UniformGrid {
   std::vector<int> big_items_;
   std::vector<std::uint32_t> flat_off_;
   std::vector<int> flat_items_;
+  std::size_t max_id_ = 0;
   bool frozen_ = false;
   std::vector<std::uint16_t> stamp_;
   std::uint16_t gen_ = 0;

@@ -17,10 +17,17 @@
 
 namespace tmk::route {
 
+struct FixedBoardData;
+
 class Obstacles {
  public:
+  // Builds the immutable fixed-board obstacle structures (copper model, zone fill edge indices, frozen spatial
+  // grids, inside-board raster, apertures, keepouts, texts) once so portfolio variants can share them read-only.
+  static std::shared_ptr<const FixedBoardData> build_fixed(const model::Board& board, bool infer_graphic_nets);
+
   // `board` is the router's working copy; items added later must also be appended to it.
-  Obstacles(model::Board& board, const model::DesignRules& rules);
+  // Optional `shared_fixed` reuses prebuilt immutable fixed-board data across portfolio variants.
+  Obstacles(model::Board& board, const model::DesignRules& rules, std::shared_ptr<const FixedBoardData> shared_fixed = nullptr);
 
   // Legality of a probe shape. Result: 0 = free, 1 = only conflicts with rippable routed copper (owners are
   // appended to `owners` when given), 2 = blocked by fixed copper, holes, edges or keepouts.
@@ -84,20 +91,17 @@ class Obstacles {
   void routed_items_in(const geom::Box& box, std::vector<int>& out) const;
 
   const drc::CopperModel& copper() const { return cm_; }
-  const drc::ZoneFills& zone_fills() const { return *fills_; }
+  const drc::ZoneFills& zone_fills() const;
   // Edge index of a zone fill item present at construction (or null if none).
-  const geom::PolygonIndex* zone_fill_index(int item) const {
-    if (!fills_ || item < 0 || static_cast<std::size_t>(item) >= fills_->slot.size()) return nullptr;
-    const int s = fills_->slot[static_cast<std::size_t>(item)];
-    return s >= 0 ? &fills_->index[static_cast<std::size_t>(s)] : nullptr;
-  }
+  const geom::PolygonIndex* zone_fill_index(int item) const;
   // Copper text as the model holds it: one estimated rectangle per line (copper index, rectangle).
-  const std::vector<std::pair<int, geom::Shape>>& copper_texts() const { return texts_; }
+  const std::vector<std::pair<int, geom::Shape>>& copper_texts() const;
   const drc::RuleEngine& rules() const { return *re_; }
-  index::UniformGrid& grid() { return *grid_; }
-  geom::Box bounds() const { return bounds_; }
+  // Frozen spatial grid of all initial (fixed) copper items; thread-safe read-only.
+  const index::UniformGrid& fixed_grid_all() const;
+  geom::Box bounds() const;
   // Board outline polygon (largest Edge.Cuts loop) when it could be assembled; empty otherwise.
-  const std::vector<geom::Point>& outline() const { return outline_; }
+  const std::vector<geom::Point>& outline() const;
   bool inside_board(geom::Point p, Coord margin) const;
   // Exact inside test against the outline and cut-outs: by the edges of the point's raster row, and the reference that
   // tests every edge (the two must agree; test "[geom][route]" inside board).
@@ -200,35 +204,20 @@ class Obstacles {
 
   model::Board& b_;
   const model::DesignRules& r_;
+  std::shared_ptr<const FixedBoardData> fx_;  // immutable fixed-board grids, raster, fills, apertures, keepouts
   drc::CopperModel cm_;
   std::unique_ptr<drc::RuleEngine> re_;
-  std::unique_ptr<drc::ZoneFills> fills_;     // edge index of every zone fill present at construction
   bool linear_zone_tests_ = false;
-  std::unique_ptr<index::UniformGrid> grid_;   // copper items (fixed and routed)
-  std::unique_ptr<index::UniformGrid> rgrid_;  // routed copper items only
-  std::vector<std::unique_ptr<index::UniformGrid>> fgrid_;  // fixed copper items per layer (for fixed_code)
-  std::unique_ptr<index::UniformGrid> fgrid_all_;  // all fixed copper items (for fixed_via_code / via_hole_code)
-  std::unique_ptr<index::UniformGrid> hgrid_;  // holes (fixed and routed)
-  std::unique_ptr<index::UniformGrid> fhgrid_;  // fixed holes only (for fixed_code / fixed_via_code / via_hole_code)
-  std::vector<int> item_hole_;                 // copper item id -> hole id in cm_.holes (or -1) for O(1) removal
-  std::unique_ptr<index::UniformGrid> egrid_;  // board-edge segments
-  std::vector<geom::Shape> edge_segs_;
-  geom::Box bounds_;
+  std::unique_ptr<index::UniformGrid> rgrid_;   // routed copper items only
+  std::unique_ptr<index::UniformGrid> rhgrid_;  // routed holes only
+  // Lazy per-instance overlay grids for unrippable routed items (owner < 0); null on almost all runs.
+  std::vector<std::unique_ptr<index::UniformGrid>> extra_fgrid_;
+  std::unique_ptr<index::UniformGrid> extra_fgrid_all_;
+  std::unique_ptr<index::UniformGrid> extra_fhgrid_;
+  std::vector<int> item_hole_;                  // copper item id -> hole id in cm_.holes (or -1) for O(1) removal
   Coord reach_ = 0;
-  std::vector<geom::Point> outline_;
-  std::vector<std::vector<geom::Point>> cutouts_;
-  // Inside-board raster: 0 outside, 1 inside, 2 boundary cell (exact test needed).
-  std::vector<std::uint8_t> inside_raster_;
-  int ir_w_ = 0, ir_h_ = 0;
   static constexpr int kIrShift = 18;  // 2^18 = 262,144 nm (~0.262 mm): turns inside_board/inside_exact division into a shift
   static constexpr Coord ir_cell_ = Coord{1} << kIrShift;
-  // Edges of each loop (outline first, then the cut-outs) by raster row: the exact test of a point in a boundary cell
-  // needs only the edges whose y-range meets the point's row (LeeChee_1800: 572 outline edges, 28% of the run before).
-  struct LoopBands {
-    std::vector<std::uint32_t> start;  // ir_h_ + 1 offsets into edges
-    std::vector<std::uint32_t> edges;  // edge indices, ascending within a row
-  };
-  std::vector<LoopBands> loop_bands_;
 
   bool soft_zones_ = false;
   bool soft_mask_graphics_ = false;
@@ -245,53 +234,14 @@ class Obstacles {
     return owner >= 0 && (!unrippable_ || static_cast<std::size_t>(owner) >= unrippable_->size() || (*unrippable_)[static_cast<std::size_t>(owner)] == 0);
   }
   bool via_keeps_off(const drc::CopperItem& it) const;
-  std::vector<std::pair<geom::Shape, const model::Zone*>> keepouts_;
-  std::vector<geom::Shape> mask_open_[2];  // solder-mask openings drawn as graphics (front, back)
-  struct Aperture {
-    std::vector<geom::Shape> shapes;  // pad copper shape; the opening is this inflated by `margin`
-    Coord margin = 0;
-    model::NetId net = 0;
-    geom::Box box;
-    bool pad = false;      // a pad's opening (not one drawn as a graphic)
-    bool bridged = false;  // another net's pad copper already lies in the opening on this side (a card-edge finger behind another)
-  };
   bool soft_bridged_masks_ = false;
   bool soft_pad_masks_ = false;
-  std::vector<Aperture> apertures_[2];               // pad solder-mask openings per side
-  std::unique_ptr<index::UniformGrid> agrid_[2];
-  std::vector<std::pair<int, geom::Shape>> texts_;   // copper text boxes (copper index, rectangle)
   Coord via_mask_ = 0;
-  Coord max_hole_local_ = 0;                         // largest local (pad/footprint) clearance on a hole                               // mask expansion of untented vias (0 when tented)
+  Coord max_hole_local_ = 0;  // largest local (pad/footprint) clearance on a hole
   // Mask-opening and copper-text conflicts for new copper on `layer` (fixed obstacles only).
   // Callback `hit(net)` returns true to stop scanning early.
   template <class F>
-  void aperture_codes(const geom::Shape& s, int layer, bool via_probe, F&& hit) const {
-    const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
-    if (side >= 0 && !apertures_[side].empty()) {
-      const Coord extra = 1'000 + (via_probe ? via_mask_ : 0);
-      const geom::Box qbox = s.box.inflated(extra + 1);
-      bool stop = false;
-      agrid_[side]->query_until(qbox, [&](int id) {
-        const auto& a = apertures_[side][static_cast<std::size_t>(id)];
-        if (a.bridged && soft_bridged_masks_) return false;
-        if (a.pad && soft_pad_masks_) return false;
-        if (!a.box.intersects(qbox)) return false;
-        for (const auto& u : a.shapes)
-          if (geom::closer_than(s, u, a.margin + extra)) {
-            stop = hit(a.net);
-            return stop;
-          }
-        return false;
-      });
-      if (stop) return;
-    }
-    if (!texts_.empty()) {
-      const Coord tc = std::max(r_.minimums.clearance, r_.default_class().clearance);
-      for (const auto& [l, t] : texts_)
-        if (l == layer && t.box.inflated(tc).intersects(s.box) && geom::closer_than(s, t, tc))
-          if (hit(0)) return;
-    }
-  }
+  void aperture_codes(const geom::Shape& s, int layer, bool via_probe, F&& hit) const;
 };
 
 // Filled area of zone fill items (nm^2), shoelace over each item's outline.
