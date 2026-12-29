@@ -239,18 +239,41 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     }
   }
   // Pad solder-mask openings per board side (independent of the pad's copper layers: an edge-connector pad on
-  // B.Cu can still open the front mask).
+  // B.Cu can still open the front mask). Cache pad shapes once and index outer-layer pads in a UniformGrid
+  // so bridged-opening detection is O(P) instead of O(P^2).
   via_mask_ = b_.vias_tented ? 0 : b_.pad_to_mask_clearance;
+  std::vector<std::vector<Shape>> pad_sh_cache(b_.pads.size());
+  auto get_pad_shapes = [&](std::size_t pi) -> const std::vector<Shape>& {
+    if (pad_sh_cache[pi].empty()) pad_sh_cache[pi] = drc::pad_shapes(b_.pads[pi]);
+    return pad_sh_cache[pi];
+  };
+  const model::LayerMask outer_masks[2] = {model::layer_bit(0), model::layer_bit(b_.copper_count() - 1)};
+  std::unique_ptr<index::UniformGrid> outer_pad_grid[2];
+  for (int side = 0; side < 2; ++side) {
+    outer_pad_grid[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16);
+    const model::LayerMask om = outer_masks[side];
+    for (std::size_t qi = 0; qi < b_.pads.size(); ++qi) {
+      const auto& q = b_.pads[qi];
+      if (q.net <= 0 || !(q.copper & om)) continue;
+      const Coord reach = std::max(q.size_x, q.size_y);
+      outer_pad_grid[side]->insert(static_cast<int>(qi), geom::Box{q.pos.x - reach, q.pos.y - reach, q.pos.x + reach, q.pos.y + reach});
+    }
+    outer_pad_grid[side]->freeze();
+  }
   for (int side = 0; side < 2; ++side) {
     agrid_[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16);
     const char* mask = side == 0 ? "F.Mask" : "B.Mask";
-    for (const auto& pad : b_.pads) {
+    for (std::size_t pi = 0; pi < b_.pads.size(); ++pi) {
+      const auto& pad = b_.pads[pi];
       bool has = false;
       for (const auto& ln : pad.layers)
-        if (ln == mask || ln == "*.Mask" || ln == "F&B.Mask") has = true;
+        if (ln == mask || ln == "*.Mask" || ln == "F&B.Mask") {
+          has = true;
+          break;
+        }
       if (!has) continue;
       Aperture a;
-      a.shapes = drc::pad_shapes(pad);
+      a.shapes = get_pad_shapes(pi);
       Coord mm = pad.mask_margin;
       if (mm == INT64_MIN) mm = b_.footprints[static_cast<std::size_t>(pad.footprint)].mask_margin;
       if (mm == INT64_MIN) mm = b_.pad_to_mask_clearance;
@@ -265,21 +288,20 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
       for (const auto& sh : a.shapes) a.box.add(sh.box);
       a.box = a.box.inflated(a.margin);
       // Does the opening already expose another net's pad copper on this side's outer layer?
-      const model::LayerMask outer = model::layer_bit(side == 0 ? 0 : b_.copper_count() - 1);
-      for (const auto& q : b_.pads) {
-        if (a.bridged) break;
-        if (q.net <= 0 || q.net == pad.net || !(q.copper & outer)) continue;
+      outer_pad_grid[side]->query_until(a.box.inflated(1), [&](int qid) {
+        const auto& q = b_.pads[static_cast<std::size_t>(qid)];
+        if (q.net == pad.net) return false;
         const Coord reach = std::max(q.size_x, q.size_y);
-        if (const geom::Box near = a.box.inflated(reach); q.pos.x < near.x0 || q.pos.x > near.x1 || q.pos.y < near.y0 || q.pos.y > near.y1) continue;
-        for (const auto& qs : drc::pad_shapes(q)) {
+        if (const geom::Box near = a.box.inflated(reach); q.pos.x < near.x0 || q.pos.x > near.x1 || q.pos.y < near.y0 || q.pos.y > near.y1) return false;
+        for (const auto& qs : get_pad_shapes(static_cast<std::size_t>(qid))) {
           for (const auto& u : a.shapes)
             if (geom::closer_than(qs, u, a.margin)) {
               a.bridged = true;
-              break;
+              return true;
             }
-          if (a.bridged) break;
         }
-      }
+        return false;
+      });
       agrid_[side]->insert(static_cast<int>(apertures_[side].size()), a.box);
       apertures_[side].push_back(std::move(a));
     }
@@ -866,6 +888,7 @@ int Obstacles::add_track(int index, int owner) {
   grid_->insert(id, it.box);
   rgrid_->insert(id, it.box);
   if (owner < 0) {
+    has_unrippable_routed_ = true;
     fgrid_all_->insert(id, it.box);
     if (t.layer >= 0 && static_cast<std::size_t>(t.layer) < fgrid_.size()) fgrid_[static_cast<std::size_t>(t.layer)]->insert(id, it.box);
   }
@@ -898,6 +921,7 @@ int Obstacles::add_via(int index, int owner) {
   grid_->insert(id, it.box);
   rgrid_->insert(id, it.box);
   if (owner < 0) {
+    has_unrippable_routed_ = true;
     fgrid_all_->insert(id, it.box);
     for (int l = v.layer_top; l <= v.layer_bottom; ++l)
       if (l >= 0 && static_cast<std::size_t>(l) < fgrid_.size()) fgrid_[static_cast<std::size_t>(l)]->insert(id, it.box);
@@ -1315,6 +1339,8 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
   geom::Box cbox = outer ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
   if (via_hole) cbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
+  const bool stop_on_soft = soft && !owners && !unrippable_ && !has_unrippable_routed_;
+  const bool is_disk = s.pts.size() == 1;
   // Single fused rgrid_ pass covering routed copper, routed via holes, hole-to-copper, and hole-to-hole.
   rgrid_->query_until(qbox, [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
@@ -1327,18 +1353,30 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
         if (it.kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + (kind == drc::ItemKind::Via ? via_mask_ : 0) + 1'000);
         else if (kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + 1'000);
       }
-      for (const auto& u : it.shapes)
-        if (geom::closer_than(s, u, req)) {
-          hit = true;
-          break;
-        }
+      if (is_disk) {
+        const Point sp = s.pts[0];
+        const Coord sr = s.r;
+        for (const auto& u : it.shapes)
+          if (geom::closer_than_disk(u, sp, sr, req)) {
+            hit = true;
+            break;
+          }
+      } else {
+        for (const auto& u : it.shapes)
+          if (geom::closer_than(s, u, req)) {
+            hit = true;
+            break;
+          }
+      }
     }
     if (!hit && hc > 0 && other_net && it.kind == drc::ItemKind::Via) {
       if (geom::closer_than_disk(s, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, hc)) hit = true;
     }
     if (!hit && via_hole && hc > 0 && other_net && (it.layers & lbit)) {
+      const Point hp = hole->pts[0];
+      const Coord hr = hole->r;
       for (const auto& u : it.shapes)
-        if (geom::closer_than(*hole, u, hc)) {
+        if (geom::closer_than_disk(u, hp, hr, hc)) {
           hit = true;
           break;
         }
@@ -1350,7 +1388,7 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
     if (soft && is_rippable(it.owner)) {
       state = 1;
       if (owners) owners->push_back(it.owner);
-      return false;
+      return stop_on_soft;
     }
     state = 2;
     return true;
@@ -1373,6 +1411,8 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
   geom::Box cbox = via_mask_ > 0 ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
   cbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
+  const bool stop_on_soft = soft && !unrippable_ && !has_unrippable_routed_;
+  const bool is_disk = s.pts.size() == 1;
   {
     std::optional<Probe> probe;
     // Single fused rgrid_ pass across all active layers and via-hole checks.
@@ -1391,14 +1431,26 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
           Coord req = re_->clearance(**probe, it, l);
           if (via_mask_ > 0 && (l == 0 || l == nl - 1))
             req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
-          for (const auto& u : it.shapes)
-            if (geom::closer_than(s, u, req)) {
-              hit = true;
-              break;
-            }
-          if (!hit && hc > 0) {
+          if (is_disk) {
+            const Point sp = s.pts[0];
+            const Coord sr = s.r;
             for (const auto& u : it.shapes)
-              if (geom::closer_than(hole, u, hc)) {
+              if (geom::closer_than_disk(u, sp, sr, req)) {
+                hit = true;
+                break;
+              }
+          } else {
+            for (const auto& u : it.shapes)
+              if (geom::closer_than(s, u, req)) {
+                hit = true;
+                break;
+              }
+          }
+          if (!hit && hc > 0) {
+            const Point hp = hole.pts[0];
+            const Coord hr = hole.r;
+            for (const auto& u : it.shapes)
+              if (geom::closer_than_disk(u, hp, hr, hc)) {
                 hit = true;
                 break;
               }
@@ -1414,7 +1466,7 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
       if (!hit) return false;
       if (soft && is_rippable(it.owner)) {
         state = 1;
-        return false;
+        return stop_on_soft;
       }
       state = 2;
       return true;

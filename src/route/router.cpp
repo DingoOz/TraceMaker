@@ -319,27 +319,22 @@ struct Router::Impl {
         const int bi = std::countr_zero(mask) + 1;
         mask &= ~(std::uint64_t{1} << (bi - 1));
         auto& src = b[static_cast<std::size_t>(bi)];
-        // Purge already-closed stale entries in place while finding min_f over live entries.
-        std::size_t live_n = 0;
-        std::int64_t min_f = INT64_MAX;
-        for (std::size_t i = 0; i < src.size(); ++i) {
-          if (is_closed(src[i].second)) {
-            --count;
-            continue;
-          }
+        if (src.empty()) continue;
+        // Pure sequential min_f scan (zero random snode cache misses on entries that only move buckets).
+        std::int64_t min_f = src[0].first;
+        for (std::size_t i = 1; i < src.size(); ++i)
           if (src[i].first < min_f) min_f = src[i].first;
-          src[live_n++] = src[i];
-        }
-        if (live_n == 0) {
-          src.clear();
-          continue;
-        }
         last_f = min_f;
         last_k = key_of(min_f);
-        for (std::size_t i = 0; i < live_n; ++i) {
-          const auto& e = src[i];
+        // Only test is_closed on entries entering b_eq (about to be popped anyway), skipping closed
+        // entries before heapify without causing repeated random snode misses across redistributions.
+        for (const auto& e : src) {
           if (e.first == min_f) {
-            b_eq.push_back(e.second);
+            if (is_closed(e.second)) {
+              --count;
+            } else {
+              b_eq.push_back(e.second);
+            }
           } else {
             const int dst = std::bit_width(key_of(e.first) ^ last_k);
             b[static_cast<std::size_t>(dst)].push_back(e);
@@ -452,7 +447,7 @@ struct Router::Impl {
   // With soft zones: routed copper item -> initial clusters of the same-net plane fills it touches, so a via that
   // passes through several planes of its net joins all of them (`joined`). Teardrops are no planes.
   std::vector<std::vector<int>> plane_contacts;
-  std::unique_ptr<drc::ZoneFills> soft_fills;
+  const drc::ZoneFills* soft_fills = nullptr;
   bool soft = false;                 // current search may cross routed copper
   // Persistent fixed-obstacle caches per net class (codes from Obstacles::fixed_code), lattice-indexed.
   struct ClassCache {
@@ -644,7 +639,7 @@ struct Router::Impl {
     obs->set_soft_bridged_masks(opt.soft_bridged_masks);
     obs->set_soft_pad_masks(opt.soft_pad_masks);
     obs->set_soft_copper_graphics(opt.soft_copper_graphics);
-    if (opt.soft_zones) soft_fills = std::make_unique<drc::ZoneFills>(obs->copper());
+    if (opt.soft_zones) soft_fills = &obs->zone_fills();
     for (std::size_t n = 0; n < b.nets.size(); ++n)
       if (const auto it = std::find(opt.first_nets.begin(), opt.first_nets.end(), b.nets[n].name); it != opt.first_nets.end()) {
         first_net_ids.insert(static_cast<NetId>(n));
@@ -1810,11 +1805,13 @@ struct Router::Impl {
   std::vector<std::int32_t> field;
   const std::int32_t* field_ptr = nullptr;  // points into `field` or directly into `fcache` (zero copy on cache hit)
   std::vector<std::uint8_t> f_pass, f_via, f_tgt;
+  std::vector<std::uint32_t> f_tgt_idx;
   bool field_ok = false;
   long field_runs = 0, field_gpu_fail = 0, field_cpu_runs = 0, field_hits = 0;
   struct FieldEntry {
     std::int64_t dims[6];
-    std::vector<std::uint8_t> pass, via, tgt;
+    std::vector<std::uint8_t> pass, via;
+    std::vector<std::uint32_t> tgt_idx;
     std::vector<std::int32_t> field;
   };
   std::unordered_map<std::uint64_t, FieldEntry> fcache;
@@ -1857,9 +1854,15 @@ struct Router::Impl {
           }
         }
     }
-    f_pass.assign(cells * static_cast<std::size_t>(nl), 1);
+    const std::size_t f_total = cells * static_cast<std::size_t>(nl);
+    f_pass.assign(f_total, 1);
     f_via.assign(cells, 1);
-    f_tgt.assign(cells * static_cast<std::size_t>(nl), 0);
+    if (f_tgt.size() == f_total) {
+      for (const std::uint32_t idx : f_tgt_idx) f_tgt[idx] = 0;
+    } else {
+      f_tgt.assign(f_total, 0);
+    }
+    f_tgt_idx.clear();
     for (int l = 0; l < nl; ++l) {
       if (!layer_ok(net, l)) {  // disallowed layer: no track may run there
         std::fill_n(f_pass.begin() + static_cast<std::ptrdiff_t>(static_cast<std::size_t>(l) * cells), cells, std::uint8_t{0});
@@ -1888,9 +1891,13 @@ struct Router::Impl {
     }
     for (const auto& [l, ci] : dst.cells) {
       const std::size_t i = static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci);
-      f_tgt[i] = 1;
+      if (f_tgt[i] == 0) {
+        f_tgt[i] = 1;
+        f_tgt_idx.push_back(static_cast<std::uint32_t>(i));
+      }
       f_pass[i] = 1;
     }
+    std::sort(f_tgt_idx.begin(), f_tgt_idx.end());
     gpu::FieldProblem fp{w.w, w.h, nl, static_cast<std::int32_t>(step), static_cast<std::int32_t>(diag), static_cast<std::int32_t>(std::min<std::int64_t>(viac, 1'000'000'000)),
                          f_pass.data(), f_via.data(), f_tgt.data()};
     // Field cache: the field is a pure function of (window, costs, pass/via/target masks), so a stored field with identical
@@ -1912,12 +1919,12 @@ struct Router::Impl {
       mix(dims, sizeof dims);
       mix(f_pass.data(), f_pass.size());
       mix(f_via.data(), f_via.size());
-      mix(f_tgt.data(), f_tgt.size());
+      mix(f_tgt_idx.data(), f_tgt_idx.size() * sizeof(std::uint32_t));
       fkey = h;
       const auto it = fcache.find(fkey);
       if (it != fcache.end()) {
         const auto& e = it->second;
-        if (std::memcmp(e.dims, dims, sizeof dims) == 0 && e.pass == f_pass && e.via == f_via && e.tgt == f_tgt) {
+        if (std::memcmp(e.dims, dims, sizeof dims) == 0 && e.tgt_idx == f_tgt_idx && e.pass == f_pass && e.via == f_via) {
           field_ptr = e.field.data();
           field_ok = true;
           ++field_hits;
@@ -1941,11 +1948,11 @@ struct Router::Impl {
     field_ptr = field.data();
     field_ok = true;
     if (opt.field_cache_mb > 0) {
-      const std::size_t bytes = field.size() * sizeof(std::int32_t) + f_pass.size() + f_via.size() + f_tgt.size();
+      const std::size_t bytes = field.size() * sizeof(std::int32_t) + f_pass.size() + f_via.size() + f_tgt_idx.size() * sizeof(std::uint32_t);
       while (!fcache_order.empty() && fcache_bytes + bytes > static_cast<std::size_t>(opt.field_cache_mb) * 1'000'000) {
         const auto old = fcache.find(fcache_order.front());
         if (old != fcache.end()) {
-          fcache_bytes -= old->second.field.size() * sizeof(std::int32_t) + old->second.pass.size() + old->second.via.size() + old->second.tgt.size();
+          fcache_bytes -= old->second.field.size() * sizeof(std::int32_t) + old->second.pass.size() + old->second.via.size() + old->second.tgt_idx.size() * sizeof(std::uint32_t);
           fcache.erase(old);
         }
         fcache_order.pop_front();
@@ -1956,7 +1963,7 @@ struct Router::Impl {
         std::memcpy(e.dims, dims, sizeof dims);
         e.pass = f_pass;
         e.via = f_via;
-        e.tgt = f_tgt;
+        e.tgt_idx = f_tgt_idx;
         e.field = field;
         fcache_bytes += bytes;
         fcache_order.push_back(fkey);
@@ -2245,11 +2252,13 @@ struct Router::Impl {
     // Zone target: any cell inside the fill on its layer, with room for the track (tested lazily when reached).
     int zone_layer = -1;
     const std::vector<Point>* zone_poly = nullptr;
+    const geom::PolygonIndex* zone_idx = nullptr;
     geom::Box zone_box;
     if (c.zone_b >= 0) {
       const auto& z = obs->copper().items[static_cast<std::size_t>(c.zone_b)];
       zone_layer = std::countr_zero(z.layers);
       zone_poly = &z.shapes.front().pts;
+      zone_idx = obs->zone_fill_index(c.zone_b);
       zone_box = z.shapes.front().box;
     }
     auto target = [&](int l, std::int64_t ci) -> bool {
@@ -2258,13 +2267,20 @@ struct Router::Impl {
       if (t == 1) return true;
       if (t == 2 || l != zone_layer) return false;
       const int cx = static_cast<int>(ci % w.w), cy = static_cast<int>(ci / w.w);
-      const geom::Shape pt = geom::Shape::point(at(w.x0 + cx, w.y0 + cy), hw);
-      // Inside the fill and the whole track end disk on copper: no fill edge within hw.
-      bool inside = geom::point_in_polygon(pt.pts[0], *zone_poly);
-      if (inside) {
-        const auto& poly = *zone_poly;
-        for (std::size_t i = 0, j = poly.size() - 1; i < poly.size() && inside; j = i++)
-          if (geom::point_seg_closer(pt.pts[0], poly[j], poly[i], hw + pitch)) inside = false;
+      const Point p = at(w.x0 + cx, w.y0 + cy);
+      // Inside the fill and the whole track end disk on copper: no fill edge within hw + pitch.
+      bool inside = false;
+      if (p.x >= zone_box.x0 && p.x <= zone_box.x1 && p.y >= zone_box.y0 && p.y <= zone_box.y1) {
+        if (zone_idx) {
+          inside = zone_idx->inside(p) && !zone_idx->any_edge_closer_disk(p, hw + pitch);
+        } else {
+          inside = geom::point_in_polygon(p, *zone_poly);
+          if (inside) {
+            const auto& poly = *zone_poly;
+            for (std::size_t i = 0, j = poly.size() - 1; i < poly.size() && inside; j = i++)
+              if (geom::point_seg_closer(p, poly[j], poly[i], hw + pitch)) inside = false;
+          }
+        }
       }
       tgt_set(ti, inside ? 1 : 2);
       return inside;
@@ -2515,6 +2531,15 @@ struct Router::Impl {
     const bool can_blind = allow_vias_here && blind_for(net);
     const bool can_micro = allow_vias_here && micro_for(net);
     const bool can_vias_net = allow_vias_here && vias_ok(net);
+    const bool has_target_extra = !target_extra.empty();
+    model::LayerMask net_layer_ok = 0;
+    for (int ll = 0; ll < nl; ++ll)
+      if (layer_ok(net, ll)) net_layer_ok |= model::layer_bit(ll);
+    const std::int64_t dci[8] = {
+        kDx[0] + static_cast<std::int64_t>(kDy[0]) * w.w, kDx[1] + static_cast<std::int64_t>(kDy[1]) * w.w,
+        kDx[2] + static_cast<std::int64_t>(kDy[2]) * w.w, kDx[3] + static_cast<std::int64_t>(kDy[3]) * w.w,
+        kDx[4] + static_cast<std::int64_t>(kDy[4]) * w.w, kDx[5] + static_cast<std::int64_t>(kDy[5]) * w.w,
+        kDx[6] + static_cast<std::int64_t>(kDy[6]) * w.w, kDx[7] + static_cast<std::int64_t>(kDy[7]) * w.w};
     auto h_at = [&](int fl, int cx_, int cy_, std::size_t flat_idx) -> std::int64_t {
       if (have_field) {
         const std::int32_t v = field_ptr[flat_idx];
@@ -2547,7 +2572,8 @@ struct Router::Impl {
       const std::uint32_t ci_u32 = static_cast<std::uint32_t>(rem);
       const int cy = static_cast<int>(ww_div(ci_u32));
       const int cx = static_cast<int>(ci_u32 - static_cast<std::uint32_t>(cy) * ww_u32);
-      if (cx == 0 || cy == 0 || cx == w.w - 1 || cy == w.h - 1) touched_edge = true;
+      const bool on_edge = (cx == 0 || cy == 0 || cx == w.w - 1 || cy == w.h - 1);
+      if (on_edge) touched_edge = true;
       if (target(l, ci)) {
         goal = s;
         break;
@@ -2604,6 +2630,18 @@ struct Router::Impl {
       const int pref = dir_pen > 0 ? layer_pref(l) : route::kLayerDirNone;
       const std::int64_t step_l = on_layer(step, l);
       const std::int64_t diag_l = on_layer(diag, l) + (diag_pen_on ? diag_pen[static_cast<std::size_t>(l)] : 0);
+      // Prefetch via cache + cross-layer target snode/field before planar expansion so L3/DRAM latency overlaps.
+#if defined(__GNUC__) || defined(__clang__)
+      if (can_vias_net) {
+        __builtin_prefetch(&vcache[static_cast<std::size_t>(ci)], 0, 1);
+        for (int l2 = 0; l2 < nl; ++l2) {
+          if (l2 == l || !(net_layer_ok & model::layer_bit(l2))) continue;
+          const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
+          __builtin_prefetch(&snode[D == 9 ? l2_ci * 9 + static_cast<std::size_t>(kNoDir) : l2_ci], 1, 1);
+          if (have_field) __builtin_prefetch(&field_ptr[l2_ci], 0, 1);
+        }
+      }
+#endif
       // Planar moves: gather valid neighbours and issue prefetches so L2/L3 fills overlap across directions.
       struct Nbr {
         int d, turn, ncx, ncy;
@@ -2612,18 +2650,33 @@ struct Router::Impl {
       Nbr nbrs[8];
       int nnbr = 0;
       const int ndirs = (dir == kNoDir) ? 8 : 5;
-      for (int di = 0; di < ndirs; ++di) {
-        const int d = (dir == kNoDir) ? di : ((dir + di + 6) & 7);
-        const int ncx = cx + kDx[d], ncy = cy + kDy[d];
-        if (ncx < 0 || ncy < 0 || ncx >= w.w || ncy >= w.h) continue;
-        const std::int64_t nci = static_cast<std::int64_t>(ncy) * w.w + ncx;
-        const std::size_t l_nci = l_off + static_cast<std::size_t>(nci);
-        const std::size_t ns = sidx(l, nci, d);
-        nbrs[nnbr++] = {d, (dir == kNoDir) ? 0 : std::abs(di - 2), ncx, ncy, l_nci, ns};
+      if (!on_edge) {
+        for (int di = 0; di < ndirs; ++di) {
+          const int d = (dir == kNoDir) ? di : ((dir + di + 6) & 7);
+          const int ncx = cx + kDx[d], ncy = cy + kDy[d];
+          const std::size_t l_nci = l_off + static_cast<std::size_t>(ci + dci[d]);
+          const std::size_t ns = (D == 9) ? (l_nci * 9 + static_cast<std::size_t>(d)) : l_nci;
+          nbrs[nnbr++] = {d, (dir == kNoDir) ? 0 : std::abs(di - 2), ncx, ncy, l_nci, ns};
 #if defined(__GNUC__) || defined(__clang__)
-        __builtin_prefetch(&ccache[l_nci], 0, 1);
-        __builtin_prefetch(&snode[ns], 1, 1);
+          __builtin_prefetch(&ccache[l_nci], 0, 1);
+          __builtin_prefetch(&snode[ns], 1, 1);
+          if (have_field) __builtin_prefetch(&field_ptr[l_nci], 0, 1);
 #endif
+        }
+      } else {
+        for (int di = 0; di < ndirs; ++di) {
+          const int d = (dir == kNoDir) ? di : ((dir + di + 6) & 7);
+          const int ncx = cx + kDx[d], ncy = cy + kDy[d];
+          if (ncx < 0 || ncy < 0 || ncx >= w.w || ncy >= w.h) continue;
+          const std::size_t l_nci = l_off + static_cast<std::size_t>(ci + dci[d]);
+          const std::size_t ns = (D == 9) ? (l_nci * 9 + static_cast<std::size_t>(d)) : l_nci;
+          nbrs[nnbr++] = {d, (dir == kNoDir) ? 0 : std::abs(di - 2), ncx, ncy, l_nci, ns};
+#if defined(__GNUC__) || defined(__clang__)
+          __builtin_prefetch(&ccache[l_nci], 0, 1);
+          __builtin_prefetch(&snode[ns], 1, 1);
+          if (have_field) __builtin_prefetch(&field_ptr[l_nci], 0, 1);
+#endif
+        }
       }
       for (int ni = 0; ni < nnbr; ++ni) {
         const Nbr& nb = nbrs[ni];
@@ -2633,7 +2686,7 @@ struct Router::Impl {
         if (!tgt) {
           extra = (ce.stamp == gen) ? ce.cost : cell_cost_miss(w, l, nb.ncx, nb.ncy, nb.l_nci, net, hw);
           if (extra < 0) continue;
-        } else {
+        } else if (has_target_extra) {
           extra = textra(nb.l_nci);
         }
         if (coupled_net && obs->coupling_state(at(w.x0 + cx, w.y0 + cy), at(w.x0 + nb.ncx, w.y0 + nb.ncy), l, 2 * hw, net, soft, nullptr) == 2) continue;
@@ -2656,8 +2709,9 @@ struct Router::Impl {
       // search, read it directly and skip via_useful() (the l2 loop below performs the same g check once).
       auto via_useful = [&] {
         for (int l2 = 0; l2 < nl; ++l2) {
-          if (l2 == l || (!layer_ok(net, l2) && !target(l2, ci))) continue;
-          const SNode& sn_v = snode[sidx(l2, ci, kNoDir)];
+          if (l2 == l || (!(net_layer_ok & model::layer_bit(l2)) && !target(l2, ci))) continue;
+          const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
+          const SNode& sn_v = snode[D == 9 ? l2_ci * 9 + static_cast<std::size_t>(kNoDir) : l2_ci];
           if ((sn_v.tag & kGenMask) != gen || sn_v.g > gs + via_cost) return true;
         }
         return false;
@@ -2679,18 +2733,18 @@ struct Router::Impl {
         const Coord vm = tight_ok() ? 0 : pitch * 71 / 100 + 1;
         for (int l2 = 0; l2 < nl; ++l2) {
           // A layer without tracks is a landing only where the via itself ends the connection (in a zone fill).
-          if (l2 == l || (!layer_ok(net, l2) && !target(l2, ci))) continue;
+          if (l2 == l || (!(net_layer_ok & model::layer_bit(l2)) && !target(l2, ci))) continue;
           int vs = 2;
           if (can_micro && micro_span(l, l2))
             vs = obs->via_state_span(vp, micro_diameter(net), micro_drill(net), net, vm, soft, nullptr, std::min(l, l2), std::max(l, l2), model::ViaType::Micro);
           if (vs == 2 && can_blind) vs = obs->via_state_span(vp, vd, vdrill, net, vm, soft, nullptr, std::min(l, l2), std::max(l, l2));
           if (vs == 2) continue;
-          const std::size_t ns = sidx(l2, ci, kNoDir);
-          const std::int64_t ng = gs + via_cost * 3 / 2 + (vs == 1 ? soft_unit : 0) +
-                                  textra(static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
+          const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
+          const std::size_t ns = (D == 9) ? (l2_ci * 9 + static_cast<std::size_t>(kNoDir)) : l2_ci;
+          const std::int64_t ng = gs + via_cost * 3 / 2 + (vs == 1 ? soft_unit : 0) + (has_target_extra ? textra(l2_ci) : 0);
           SNode& sn_n = snode[ns];
           if ((sn_n.tag & kGenMask) == gen && sn_n.g <= ng) continue;
-          const std::int64_t hn = h_at(l2, cx, cy, static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
+          const std::int64_t hn = h_at(l2, cx, cy, l2_ci);
           if (hn >= kUnreachable) continue;
           sn_n.g = ng;
           sn_n.tag = gen | (static_cast<std::uint32_t>(kNoDir) << 28);
@@ -2701,12 +2755,13 @@ struct Router::Impl {
       if (vextra >= 0) {
         for (int l2 = 0; l2 < nl; ++l2) {
           // A layer without tracks is a landing only where the via itself ends the connection (in a zone fill).
-          if (l2 == l || (!layer_ok(net, l2) && !target(l2, ci))) continue;
-          const std::size_t ns = sidx(l2, ci, kNoDir);
-          const std::int64_t ng = gs + via_cost + vextra + textra(static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
+          if (l2 == l || (!(net_layer_ok & model::layer_bit(l2)) && !target(l2, ci))) continue;
+          const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
+          const std::size_t ns = (D == 9) ? (l2_ci * 9 + static_cast<std::size_t>(kNoDir)) : l2_ci;
+          const std::int64_t ng = gs + via_cost + vextra + (has_target_extra ? textra(l2_ci) : 0);
           SNode& sn_n = snode[ns];
           if ((sn_n.tag & kGenMask) == gen && sn_n.g <= ng) continue;
-          const std::int64_t hn = h_at(l2, cx, cy, static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
+          const std::int64_t hn = h_at(l2, cx, cy, l2_ci);
           if (hn >= kUnreachable) continue;
           sn_n.g = ng;
           sn_n.tag = gen | (static_cast<std::uint32_t>(kNoDir) << 28);

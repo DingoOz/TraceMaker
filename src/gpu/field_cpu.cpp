@@ -208,13 +208,24 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   out.assign(n * static_cast<std::size_t>(L), kFieldInf);
   if (w <= 0 || h <= 0 || L <= 0) return 0;
   const auto H = static_cast<std::size_t>(h);
-  std::vector<std::size_t> blocked_targets;
+  struct FastScratch {
+    std::vector<std::size_t> blocked_targets;
+    std::vector<int> row_lo, row_hi, via_lo, via_hi;
+    std::vector<std::int32_t> best;
+  };
+  static thread_local FastScratch sc;
+  auto& blocked_targets = sc.blocked_targets;
+  blocked_targets.clear();
   // Per-row dirty column spans [lo, hi] (empty when lo > hi) restrict both vertical/diagonal sweeps,
   // horizontal early-exit scans, and via relaxation to columns that can actually change.
-  std::vector<int> row_lo(static_cast<std::size_t>(L) * H, w);
-  std::vector<int> row_hi(static_cast<std::size_t>(L) * H, -1);
-  std::vector<int> via_lo(H, w);
-  std::vector<int> via_hi(H, -1);
+  auto& row_lo = sc.row_lo;
+  auto& row_hi = sc.row_hi;
+  auto& via_lo = sc.via_lo;
+  auto& via_hi = sc.via_hi;
+  row_lo.assign(static_cast<std::size_t>(L) * H, w);
+  row_hi.assign(static_cast<std::size_t>(L) * H, -1);
+  via_lo.assign(H, w);
+  via_hi.assign(H, -1);
   bool any_via_dirty = false;
   for (int l = 0; l < L; ++l) {
     const std::size_t loff = static_cast<std::size_t>(l) * n;
@@ -261,8 +272,11 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   const std::int32_t step = std::min(p.step, kFieldInf);
   const std::int32_t diag = std::min(p.diag, kFieldInf);
   const std::int32_t via = std::min(p.via, kFieldInf);
-  std::vector<std::int32_t> best(static_cast<std::size_t>(w));
-  std::int32_t* TM_RESTRICT best_p = best.data();
+  std::int32_t* TM_RESTRICT best_p = nullptr;
+  if (L > 1 && L != 2 && L != 4) {
+    if (sc.best.size() < static_cast<std::size_t>(w)) sc.best.resize(static_cast<std::size_t>(w));
+    best_p = sc.best.data();
+  }
   int rounds = 0;
   for (bool any_changed = true; any_changed;) {
     any_changed = false;
