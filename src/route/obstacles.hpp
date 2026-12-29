@@ -84,6 +84,13 @@ class Obstacles {
   void routed_items_in(const geom::Box& box, std::vector<int>& out) const;
 
   const drc::CopperModel& copper() const { return cm_; }
+  const drc::ZoneFills& zone_fills() const { return *fills_; }
+  // Edge index of a zone fill item present at construction (or null if none).
+  const geom::PolygonIndex* zone_fill_index(int item) const {
+    if (!fills_ || item < 0 || static_cast<std::size_t>(item) >= fills_->slot.size()) return nullptr;
+    const int s = fills_->slot[static_cast<std::size_t>(item)];
+    return s >= 0 ? &fills_->index[static_cast<std::size_t>(s)] : nullptr;
+  }
   // Copper text as the model holds it: one estimated rectangle per line (copper index, rectangle).
   const std::vector<std::pair<int, geom::Shape>>& copper_texts() const { return texts_; }
   const drc::RuleEngine& rules() const { return *re_; }
@@ -213,7 +220,8 @@ class Obstacles {
   // Inside-board raster: 0 outside, 1 inside, 2 boundary cell (exact test needed).
   std::vector<std::uint8_t> inside_raster_;
   int ir_w_ = 0, ir_h_ = 0;
-  Coord ir_cell_ = 250'000;
+  static constexpr int kIrShift = 18;  // 2^18 = 262,144 nm (~0.262 mm): turns inside_board/inside_exact division into a shift
+  static constexpr Coord ir_cell_ = Coord{1} << kIrShift;
   // Edges of each loop (outline first, then the cut-outs) by raster row: the exact test of a point in a boundary cell
   // needs only the edges whose y-range meets the point's row (LeeChee_1800: 572 outline edges, 28% of the run before).
   struct LoopBands {
@@ -225,6 +233,7 @@ class Obstacles {
   bool soft_zones_ = false;
   bool soft_mask_graphics_ = false;
   bool soft_copper_graphics_ = false;
+  bool has_unrippable_routed_ = false;
   bool soft_item(const drc::CopperItem& it) const {
     return soft_zones_ && it.kind == drc::ItemKind::Zone;
   }
@@ -260,11 +269,13 @@ class Obstacles {
     const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
     if (side >= 0 && !apertures_[side].empty()) {
       const Coord extra = 1'000 + (via_probe ? via_mask_ : 0);
+      const geom::Box qbox = s.box.inflated(extra + 1);
       bool stop = false;
-      agrid_[side]->query_until(s.box.inflated(extra + 1), [&](int id) {
+      agrid_[side]->query_until(qbox, [&](int id) {
         const auto& a = apertures_[side][static_cast<std::size_t>(id)];
         if (a.bridged && soft_bridged_masks_) return false;
         if (a.pad && soft_pad_masks_) return false;
+        if (!a.box.intersects(qbox)) return false;
         for (const auto& u : a.shapes)
           if (geom::closer_than(s, u, a.margin + extra)) {
             stop = hit(a.net);

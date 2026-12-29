@@ -270,7 +270,14 @@ class Filler {
       if (c == ZoneConnect::Thermal) {
         if (pi == pad_item_.end()) continue;
         const auto& shapes = cm_.items[static_cast<std::size_t>(pi->second)].shapes;
-        if (geom::intersect(shapes_rings(shapes, 0), fill).empty()) continue;
+        // Fast containment check avoids a full Clipper2::intersect when the pad already lies inside `fill`.
+        bool hits = false;
+        for (const auto& sh : shapes)
+          if (!sh.pts.empty() && geom::contains(fill, sh.pts[0])) {
+            hits = true;
+            break;
+          }
+        if (!hits && geom::intersect(shapes_rings(shapes, 0), fill).empty()) continue;
         thermal_pads.push_back(static_cast<int>(i));
         append(relief, shapes_rings(shapes, thermal_gap(pad, zone)));
       } else if (c == ZoneConnect::None) {

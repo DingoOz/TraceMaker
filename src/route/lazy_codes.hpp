@@ -13,9 +13,21 @@
 
 namespace tmk::route {
 
+// Allocates an uninitialised array of trivial elements (no redundant zero-fill before overwriting or stamped writes).
+template <class T>
+std::unique_ptr<T[]> alloc_uninit(std::size_t n) {
+#if defined(__cpp_lib_smart_ptr_for_overwrite) && __cpp_lib_smart_ptr_for_overwrite >= 202002L
+  return std::make_unique_for_overwrite<T[]>(n);
+#else
+  return std::unique_ptr<T[]>(new T[n]);
+#endif
+}
+
 class LazyCodes {
  public:
   static constexpr std::int32_t kUnknown = INT32_MIN;
+  static constexpr std::size_t kShift = 9;  // 512 entries (2 KB): matches narrow search windows without over-allocating wide rows
+  static constexpr std::size_t kChunk = std::size_t{1} << kShift;
 
   // n entries, all unknown; drops any earlier contents. `counter`, if given, is kept equal to the bytes held, summed
   // with any other LazyCodes sharing it (the router bounds its caches' total, issue #54).
@@ -41,8 +53,8 @@ class LazyCodes {
   std::int32_t& operator[](std::size_t i) {
     auto& c = chunks_[i >> kShift];
     if (!c) {
-      c = std::make_unique<std::int32_t[]>(kChunk);
-      for (std::size_t k = 0; k < kChunk; ++k) c[k] = kUnknown;
+      c = alloc_uninit<std::int32_t>(kChunk);
+      std::fill_n(c.get(), kChunk, kUnknown);
       if (counter_) *counter_ += kChunk * sizeof(std::int32_t);
     }
     return c[i & (kChunk - 1)];
@@ -77,11 +89,49 @@ class LazyCodes {
   }
 
  private:
-  static constexpr std::size_t kShift = 12;  // 4,096 entries (16 KB): a few lattice rows of a window
-  static constexpr std::size_t kChunk = std::size_t{1} << kShift;
   std::size_t n_ = 0;
   std::size_t* counter_ = nullptr;
   std::vector<std::unique_ptr<std::int32_t[]>> chunks_;
+};
+
+// Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.
+// Avoids allocating and zeroing tens or hundreds of megabytes in Router::setup() when most lattice cells
+// never have routed copper nearby.
+class LazyCounts {
+ public:
+  void init(std::size_t n) {
+    chunks_.clear();
+    chunks_.resize((n + kChunk - 1) >> kShift);
+  }
+  std::uint16_t get(std::size_t i) const {
+    const std::uint16_t* p = chunks_[i >> kShift].get();
+    return p ? p[i & (kChunk - 1)] : std::uint16_t{0};
+  }
+  void add_range(std::size_t base, std::size_t count, int delta) {
+    std::size_t pos = 0;
+    while (pos < count) {
+      const std::size_t idx = base + pos;
+      const std::size_t ci = idx >> kShift;
+      const std::size_t off = idx & (kChunk - 1);
+      const std::size_t take = std::min(count - pos, kChunk - off);
+      auto& c = chunks_[ci];
+      if (!c) {
+        if (delta <= 0) {
+          pos += take;
+          continue;
+        }
+        c = std::make_unique<std::uint16_t[]>(kChunk);
+      }
+      std::uint16_t* p = c.get() + off;
+      for (std::size_t k = 0; k < take; ++k) p[k] = static_cast<std::uint16_t>(p[k] + delta);
+      pos += take;
+    }
+  }
+
+ private:
+  static constexpr std::size_t kShift = 9;  // 512 uint16_t entries (1 KB)
+  static constexpr std::size_t kChunk = std::size_t{1} << kShift;
+  std::vector<std::unique_ptr<std::uint16_t[]>> chunks_;
 };
 
 }  // namespace tmk::route

@@ -19,6 +19,7 @@ struct Shape {
   std::vector<Point> pts;  // 1 point, open polyline (>= 2), or closed polygon (>= 3)
   Coord r = 0;             // inflation radius
   bool closed = false;     // polygon interior is part of the shape
+  bool axis_rect = false;  // closed 4-vertex axis-aligned rectangle (core = [box.x0+r..box.x1-r] x [box.y0+r..box.y1-r])
   Box box;                 // bounding box including r
 
   static Shape point(Point p, Coord r);

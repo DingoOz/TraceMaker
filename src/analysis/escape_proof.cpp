@@ -85,10 +85,10 @@ void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
     const LD y_base = LD(g.y0) + cell_d * 0.5;
     const LD dx = LD(b.x - a.x), dy = LD(b.y - a.y);
     const LD l2 = dx * dx + dy * dy;
+    const LD ax = LD(a.x), ay = LD(a.y);
+    const LD inv_cell = 1.0 / cell_d;
     if (l2 == 0) {
       // Circle fast path: compute exact x-span per row instead of testing every pixel in the bounding square.
-      const LD ax = LD(a.x), ay = LD(a.y);
-      const LD inv_cell = 1.0 / cell_d;
       for (int j = j0; j <= j1; ++j) {
         const LD ey = (y_base + LD(j) * cell_d) - ay;
         const LD rem = reach2 - ey * ey;
@@ -102,14 +102,106 @@ void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
       }
       return;
     }
+    if (a.y == b.y) {
+      // Horizontal capsule fast path: exact x-span per row.
+      const LD xlo = LD(std::min(a.x, b.x)), xhi = LD(std::max(a.x, b.x));
+      for (int j = j0; j <= j1; ++j) {
+        const LD ey = (y_base + LD(j) * cell_d) - ay;
+        const LD rem = reach2 - ey * ey;
+        if (rem <= 0) continue;
+        const LD dx_lim = std::sqrt(rem);
+        int r_i0 = std::max(i0, static_cast<int>(std::ceil((xlo - dx_lim - x_base) * inv_cell)));
+        int r_i1 = std::min(i1, static_cast<int>(std::floor((xhi + dx_lim - x_base) * inv_cell)));
+        while (r_i0 <= r_i1) {
+          const LD ex = (x_base + LD(r_i0) * cell_d) - xlo;
+          if (ex >= 0 || ex * ex < rem) break;
+          ++r_i0;
+        }
+        while (r_i1 >= r_i0) {
+          const LD ex = (x_base + LD(r_i1) * cell_d) - xhi;
+          if (ex <= 0 || ex * ex < rem) break;
+          --r_i1;
+        }
+        std::int32_t* const row = own + j * g.n;
+        for (int i = r_i0; i <= r_i1; ++i)
+          if (row[i] < 0) row[i] = id;
+      }
+      return;
+    }
+    if (a.x == b.x) {
+      // Vertical capsule fast path: exact x-span per row.
+      const LD ylo = LD(std::min(a.y, b.y)), yhi = LD(std::max(a.y, b.y));
+      for (int j = j0; j <= j1; ++j) {
+        const LD py = y_base + LD(j) * cell_d;
+        const LD ey = py - std::clamp(py, ylo, yhi);
+        const LD rem = reach2 - ey * ey;
+        if (rem <= 0) continue;
+        const LD dx_lim = std::sqrt(rem);
+        int r_i0 = std::max(i0, static_cast<int>(std::ceil((ax - dx_lim - x_base) * inv_cell)));
+        int r_i1 = std::min(i1, static_cast<int>(std::floor((ax + dx_lim - x_base) * inv_cell)));
+        while (r_i0 <= r_i1) {
+          const LD ex = (x_base + LD(r_i0) * cell_d) - ax;
+          if (ex * ex < rem) break;
+          ++r_i0;
+        }
+        while (r_i1 >= r_i0) {
+          const LD ex = (x_base + LD(r_i1) * cell_d) - ax;
+          if (ex * ex < rem) break;
+          --r_i1;
+        }
+        std::int32_t* const row = own + j * g.n;
+        for (int i = r_i0; i <= r_i1; ++i)
+          if (row[i] < 0) row[i] = id;
+      }
+      return;
+    }
+    // General diagonal capsule: narrow x-range to the convex scanline intersection [x_min, x_max],
+    // filling strictly interior pixels directly and verifying boundary pixels exactly.
     const LD inv_l2 = 1.0 / l2;
-    const LD ax = LD(a.x), ay = LD(a.y);
+    const LD bx = LD(b.x), by = LD(b.y);
+    const LD half_x = reach * std::sqrt(l2) / std::fabs(dy);
+    const LD slope = dx / dy;
     for (int j = j0; j <= j1; ++j) {
-      const LD py = (y_base + LD(j) * cell_d) - ay;
+      const LD y = y_base + LD(j) * cell_d;
+      const LD py = y - ay;
       const LD py_dy = py * dy;
+      LD xmin = LD(std::max(a.x, b.x)) + reach + cell_d;
+      LD xmax = LD(std::min(a.x, b.x)) - reach - cell_d;
+      // Endpoint circles.
+      const LD rema = reach2 - py * py;
+      if (rema > 0) {
+        const LD da = std::sqrt(rema);
+        xmin = std::min(xmin, ax - da);
+        xmax = std::max(xmax, ax + da);
+      }
+      const LD pyb = y - by;
+      const LD remb = reach2 - pyb * pyb;
+      if (remb > 0) {
+        const LD db = std::sqrt(remb);
+        xmin = std::min(xmin, bx - db);
+        xmax = std::max(xmax, bx + db);
+      }
+      // Line strip intersected with the segment's perpendicular slab 0 <= (x-ax)*dx + py*dy <= l2.
+      const LD xc = ax + py * slope;
+      LD s0 = xc - half_x, s1 = xc + half_x;
+      const LD t0 = -py_dy / dx, t1 = (l2 - py_dy) / dx;
+      const LD p0 = ax + std::min(t0, t1), p1 = ax + std::max(t0, t1);
+      s0 = std::max(s0, p0);
+      s1 = std::min(s1, p1);
+      if (s0 <= s1) {
+        xmin = std::min(xmin, s0);
+        xmax = std::max(xmax, s1);
+      }
+      if (xmin > xmax) continue;
+      const int r_i0 = std::max(i0, static_cast<int>(std::floor((xmin - x_base) * inv_cell)));
+      const int r_i1 = std::min(i1, static_cast<int>(std::ceil((xmax - x_base) * inv_cell)));
       std::int32_t* const row = own + j * g.n;
-      for (int i = i0; i <= i1; ++i) {
+      for (int i = r_i0; i <= r_i1; ++i) {
         if (row[i] >= 0) continue;
+        if (i > r_i0 + 1 && i < r_i1 - 1) {
+          row[i] = id;
+          continue;
+        }
         const LD px = (x_base + LD(i) * cell_d) - ax;
         const LD t = std::clamp((px * dx + py_dy) * inv_l2, 0.0, 1.0);
         const LD ex = px - t * dx, ey = py - t * dy;
@@ -292,17 +384,34 @@ struct EscapeAnalyser::Impl {
         for (const auto& s : pin.shapes) {
           const LD lim = LD(s.r) + LD(half_width) + LD(slack);
           const LD lim2 = lim * lim;
-          if ((s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) ||
-              [&] {
-                LD best = 1e60;
-                if (s.pts.size() == 1) best = point_seg_dist_sq(c, s.pts[0], s.pts[0]);
-                for (std::size_t m = 0; m + 1 < s.pts.size(); ++m) best = std::min(best, point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]));
-                if (s.closed && s.pts.size() > 2) best = std::min(best, point_seg_dist_sq(c, s.pts.back(), s.pts.front()));
-                return best <= lim2;
-              }()) {
+          if (s.axis_rect) {
+            const LD rx0 = LD(s.box.x0 + s.r), ry0 = LD(s.box.y0 + s.r), rx1 = LD(s.box.x1 - s.r), ry1 = LD(s.box.y1 - s.r);
+            const LD dx = LD(c.x) < rx0 ? (rx0 - LD(c.x)) : (LD(c.x) > rx1 ? (LD(c.x) - rx1) : 0.0);
+            const LD dy = LD(c.y) < ry0 ? (ry0 - LD(c.y)) : (LD(c.y) > ry1 ? (LD(c.y) - ry1) : 0.0);
+            if (dx * dx + dy * dy <= lim2) {
+              in = true;
+              break;
+            }
+            continue;
+          }
+          if (s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) {
             in = true;
             break;
           }
+          if (s.pts.size() == 1) {
+            if (point_seg_dist_sq(c, s.pts[0], s.pts[0]) <= lim2) {
+              in = true;
+              break;
+            }
+            continue;
+          }
+          for (std::size_t m = 0; m + 1 < s.pts.size(); ++m)
+            if (point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]) <= lim2) {
+              in = true;
+              break;
+            }
+          if (!in && s.closed && s.pts.size() > 2 && point_seg_dist_sq(c, s.pts.back(), s.pts.front()) <= lim2) in = true;
+          if (in) break;
         }
         if (in) {
           f.reached[static_cast<std::size_t>(k)] = 1;

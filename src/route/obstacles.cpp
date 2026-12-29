@@ -28,12 +28,12 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
   for (const auto& it : cm_.items) bounds_.add(it.box);
   if (bounds_.empty()) bounds_ = geom::Box{0, 0, 100'000'000, 100'000'000};
   bounds_ = bounds_.inflated(5'000'000);
-  const Coord cell = 1'000'000;
+  const Coord cell = 1'048'576;  // 2^20 nm (~1.05 mm): power-of-two cell size turns UniformGrid::range into shifts
   grid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 1024);
   const int nl_init = b_.copper_count();
   fgrid_.resize(static_cast<std::size_t>(nl_init));
-  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)] = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16);
-  fgrid_all_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16);
+  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)] = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16, true);
+  fgrid_all_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16, true);
   for (std::size_t i = 0; i < cm_.items.size(); ++i) {
     grid_->insert(static_cast<int>(i), cm_.items[i].box);
     if (cm_.items[i].owner < 0) {
@@ -42,13 +42,15 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
         if (cm_.items[i].layers & model::layer_bit(l)) fgrid_[static_cast<std::size_t>(l)]->insert(static_cast<int>(i), cm_.items[i].box);
     }
   }
+  fgrid_all_->freeze();
+  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)]->freeze();
   rgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, 1024);
   // Non-plated holes are board edges for KiCad's copper_edge_clearance (verified on PCBench ErgoDone).
   for (auto& h : cm_.holes)
     if (!h.plated) h.clearance = std::max(h.clearance, re_->router_edge_clearance());
   for (const auto& h : cm_.holes) max_hole_local_ = std::max(max_hole_local_, h.clearance);
   hgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 1024);
-  fhgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 16);
+  fhgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 16, true);
   item_hole_.assign(cm_.items.size(), -1);
   for (std::size_t i = 0; i < cm_.holes.size(); ++i) {
     hgrid_->insert(static_cast<int>(i), cm_.holes[i].shape.box);
@@ -57,11 +59,12 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     if (cm_.holes[i].item >= 0 && static_cast<std::size_t>(cm_.holes[i].item) < item_hole_.size())
       item_hole_[static_cast<std::size_t>(cm_.holes[i].item)] = static_cast<int>(i);
   }
+  fhgrid_->freeze();
   // Board edge as individual segments in a grid, so edge tests cost O(nearby segments).
   for (const auto* list : {&cm_.edges, &cm_.margins})  // Margin graphics keep copper away like the edge (KiCad)
     for (const auto& e : *list)
       for (std::size_t k = 0; k + 1 < e.pts.size(); ++k) edge_segs_.push_back(Shape::segment(e.pts[k], e.pts[k + 1], e.r));
-  egrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, edge_segs_.size() + 16);
+  egrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, edge_segs_.size() + 16, true);
   for (std::size_t i = 0; i < edge_segs_.size(); ++i) egrid_->insert(static_cast<int>(i), edge_segs_[i].box);
   egrid_->freeze();
   // Board outline: chain all Edge.Cuts pieces into closed loops; the loop with the largest area is the
@@ -200,54 +203,99 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     };
     band_loop(outline_);
     for (const auto& c : cutouts_) band_loop(c);
-    // Interior cells by scanline parity (an exact point-in-polygon per cell was O(cells x vertices): minutes on
-    // PCBench LeeChee_1800, 378 x 157 mm with a 572-line outline). Cells near an edge are marked 2 above and
-    // tested exactly per query, so the parity here only has to be right at cell centres far from edges.
+    // Interior cells by scanline parity using the per-row edge bands built above (an O(cells * cutouts)
+    // scan took >6 s on PCBench LeeChee_1800 with hundreds of cutouts). Cells near an edge are marked 2 above
+    // and tested exactly per query, so the parity here only has to be right at cell centres far from edges.
     std::vector<const std::vector<Point>*> loops{&outline_};
     for (const auto& c : cutouts_) loops.push_back(&c);
-    std::vector<std::vector<double>> xs(loops.size());
-    std::vector<std::size_t> at(loops.size());
+    std::vector<double> xs;
+    const double cell_d = static_cast<double>(ir_cell_);
+    const double x_base = static_cast<double>(bounds_.x0) + cell_d * 0.5;
+    const double inv_cell = 1.0 / cell_d;
     for (int y = 0; y < ir_h_; ++y) {
       const double yc = static_cast<double>(bounds_.y0 + static_cast<Coord>(y) * ir_cell_ + ir_cell_ / 2);
-      for (std::size_t li = 0; li < loops.size(); ++li) {
+      std::uint8_t* const rrow = inside_raster_.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(ir_w_);
+      auto scan_loop = [&](std::size_t li) {
+        xs.clear();
+        const auto& lb = loop_bands_[li];
+        const std::uint32_t a = lb.start[static_cast<std::size_t>(y)], b = lb.start[static_cast<std::size_t>(y) + 1];
+        if (a == b) return;
         const auto& lp = *loops[li];
-        auto& v = xs[li];
-        v.clear();
-        for (std::size_t i = 0, j = lp.size() - 1; i < lp.size(); j = i++) {
-          const Point a = lp[j], c = lp[i];
-          if ((static_cast<double>(a.y) > yc) != (static_cast<double>(c.y) > yc))
-            v.push_back(static_cast<double>(a.x) + (yc - static_cast<double>(a.y)) * static_cast<double>(c.x - a.x) / static_cast<double>(c.y - a.y));
+        const std::size_t n = lp.size();
+        for (std::uint32_t k = a; k < b; ++k) {
+          const std::size_t i = lb.edges[k];
+          const Point pa = lp[i == 0 ? n - 1 : i - 1], pc = lp[i];
+          if ((static_cast<double>(pa.y) > yc) != (static_cast<double>(pc.y) > yc))
+            xs.push_back(static_cast<double>(pa.x) + (yc - static_cast<double>(pa.y)) * static_cast<double>(pc.x - pa.x) / static_cast<double>(pc.y - pa.y));
         }
-        std::sort(v.begin(), v.end());
-        at[li] = 0;
-      }
+        std::sort(xs.begin(), xs.end());
+      };
+      // 1. Board outline (li = 0): mark interior cells 1, exterior cells 0.
+      scan_loop(0);
+      std::size_t k = 0;
       for (int x = 0; x < ir_w_; ++x) {
-        const double xc = static_cast<double>(bounds_.x0 + static_cast<Coord>(x) * ir_cell_ + ir_cell_ / 2);
-        bool in = true;
-        for (std::size_t li = 0; li < loops.size(); ++li) {
-          auto& k = at[li];
-          while (k < xs[li].size() && xs[li][k] <= xc) ++k;
-          const bool odd = ((xs[li].size() - k) & 1u) != 0;  // crossings to the right of the centre
-          if (li == 0 ? !odd : odd) in = false;
+        const double xc = x_base + static_cast<double>(x) * cell_d;
+        while (k < xs.size() && xs[k] <= xc) ++k;
+        if (rrow[x] == 255) rrow[x] = ((xs.size() - k) & 1u) != 0 ? 1 : 0;
+      }
+      // 2. Cut-outs (li >= 1): skip loops with no edges in row y, and clear only the cutout's interior spans.
+      for (std::size_t li = 1; li < loops.size(); ++li) {
+        scan_loop(li);
+        if (xs.empty()) continue;
+        const std::size_t s0 = xs.size() & 1u;
+        if (s0 == 1) {
+          int x1 = std::min(ir_w_ - 1, static_cast<int>(std::ceil((xs[0] - x_base) * inv_cell)));
+          while (x1 >= 0 && x_base + static_cast<double>(x1) * cell_d >= xs[0]) --x1;
+          for (int x = 0; x <= x1; ++x)
+            if (rrow[x] == 1) rrow[x] = 0;
         }
-        auto& v = inside_raster_[static_cast<std::size_t>(y) * static_cast<std::size_t>(ir_w_) + static_cast<std::size_t>(x)];
-        if (v == 255) v = in ? 1 : 0;
+        for (std::size_t m = s0; m + 1 < xs.size(); m += 2) {
+          int x0 = std::max(0, static_cast<int>(std::floor((xs[m] - x_base) * inv_cell)));
+          int x1 = std::min(ir_w_ - 1, static_cast<int>(std::ceil((xs[m + 1] - x_base) * inv_cell)));
+          while (x0 <= x1 && x_base + static_cast<double>(x0) * cell_d < xs[m]) ++x0;
+          while (x1 >= x0 && x_base + static_cast<double>(x1) * cell_d >= xs[m + 1]) --x1;
+          for (int x = x0; x <= x1; ++x)
+            if (rrow[x] == 1) rrow[x] = 0;
+        }
       }
     }
   }
   // Pad solder-mask openings per board side (independent of the pad's copper layers: an edge-connector pad on
-  // B.Cu can still open the front mask).
+  // B.Cu can still open the front mask). Cache pad shapes once and index outer-layer pads in a UniformGrid
+  // so bridged-opening detection is O(P) instead of O(P^2).
   via_mask_ = b_.vias_tented ? 0 : b_.pad_to_mask_clearance;
+  std::vector<std::vector<Shape>> pad_sh_cache(b_.pads.size());
+  auto get_pad_shapes = [&](std::size_t pi) -> const std::vector<Shape>& {
+    if (pad_sh_cache[pi].empty()) pad_sh_cache[pi] = drc::pad_shapes(b_.pads[pi]);
+    return pad_sh_cache[pi];
+  };
+  const model::LayerMask outer_masks[2] = {model::layer_bit(0), model::layer_bit(b_.copper_count() - 1)};
+  std::unique_ptr<index::UniformGrid> outer_pad_grid[2];
   for (int side = 0; side < 2; ++side) {
-    agrid_[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16);
+    outer_pad_grid[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16);
+    const model::LayerMask om = outer_masks[side];
+    for (std::size_t qi = 0; qi < b_.pads.size(); ++qi) {
+      const auto& q = b_.pads[qi];
+      if (q.net <= 0 || !(q.copper & om)) continue;
+      const Coord reach = std::max(q.size_x, q.size_y);
+      outer_pad_grid[side]->insert(static_cast<int>(qi), geom::Box{q.pos.x - reach, q.pos.y - reach, q.pos.x + reach, q.pos.y + reach});
+    }
+    outer_pad_grid[side]->freeze();
+  }
+  for (int side = 0; side < 2; ++side) {
+    agrid_[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16, true);
     const char* mask = side == 0 ? "F.Mask" : "B.Mask";
-    for (const auto& pad : b_.pads) {
+    for (std::size_t pi = 0; pi < b_.pads.size(); ++pi) {
+      const auto& pad = b_.pads[pi];
       bool has = false;
       for (const auto& ln : pad.layers)
-        if (ln == mask || ln == "*.Mask" || ln == "F&B.Mask") has = true;
+        if (ln == mask || ln == "*.Mask" || ln == "F&B.Mask") {
+          has = true;
+          break;
+        }
       if (!has) continue;
       Aperture a;
-      a.shapes = drc::pad_shapes(pad);
+      a.shapes = get_pad_shapes(pi);
       Coord mm = pad.mask_margin;
       if (mm == INT64_MIN) mm = b_.footprints[static_cast<std::size_t>(pad.footprint)].mask_margin;
       if (mm == INT64_MIN) mm = b_.pad_to_mask_clearance;
@@ -262,21 +310,20 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
       for (const auto& sh : a.shapes) a.box.add(sh.box);
       a.box = a.box.inflated(a.margin);
       // Does the opening already expose another net's pad copper on this side's outer layer?
-      const model::LayerMask outer = model::layer_bit(side == 0 ? 0 : b_.copper_count() - 1);
-      for (const auto& q : b_.pads) {
-        if (a.bridged) break;
-        if (q.net <= 0 || q.net == pad.net || !(q.copper & outer)) continue;
+      outer_pad_grid[side]->query_until(a.box.inflated(1), [&](int qid) {
+        const auto& q = b_.pads[static_cast<std::size_t>(qid)];
+        if (q.net == pad.net) return false;
         const Coord reach = std::max(q.size_x, q.size_y);
-        if (const geom::Box near = a.box.inflated(reach); q.pos.x < near.x0 || q.pos.x > near.x1 || q.pos.y < near.y0 || q.pos.y > near.y1) continue;
-        for (const auto& qs : drc::pad_shapes(q)) {
+        if (const geom::Box near = a.box.inflated(reach); q.pos.x < near.x0 || q.pos.x > near.x1 || q.pos.y < near.y0 || q.pos.y > near.y1) return false;
+        for (const auto& qs : get_pad_shapes(static_cast<std::size_t>(qid))) {
           for (const auto& u : a.shapes)
             if (geom::closer_than(qs, u, a.margin)) {
               a.bridged = true;
-              break;
+              return true;
             }
-          if (a.bridged) break;
         }
-      }
+        return false;
+      });
       agrid_[side]->insert(static_cast<int>(apertures_[side].size()), a.box);
       apertures_[side].push_back(std::move(a));
     }
@@ -447,8 +494,9 @@ bool Obstacles::inside_exact_linear(Point p) const {
 
 bool Obstacles::inside_exact(Point p) const {
   const Coord off = p.y - bounds_.y0;
-  if (loop_bands_.empty() || off < 0 || off / ir_cell_ >= ir_h_) return inside_exact_linear(p);
-  const std::size_t row = static_cast<std::size_t>(off / ir_cell_);
+  if (loop_bands_.empty() || off < 0) return inside_exact_linear(p);
+  const std::size_t row = static_cast<std::size_t>(static_cast<std::uint64_t>(off) >> kIrShift);
+  if (row >= static_cast<std::size_t>(ir_h_)) return inside_exact_linear(p);
   for (std::size_t li = 0; li < loop_bands_.size(); ++li) {
     const auto& lb = loop_bands_[li];
     const bool in = geom::point_in_polygon_edges(p, li == 0 ? outline_ : cutouts_[li - 1], lb.edges.data() + lb.start[row], lb.start[row + 1] - lb.start[row]);
@@ -460,8 +508,11 @@ bool Obstacles::inside_exact(Point p) const {
 bool Obstacles::inside_board(Point p, Coord margin) const {
   if (outline_.empty()) return true;
   if (!inside_raster_.empty()) {
-    const Coord cx = (p.x - bounds_.x0) / ir_cell_, cy = (p.y - bounds_.y0) / ir_cell_;
-    if (cx < 0 || cy < 0 || cx >= ir_w_ || cy >= ir_h_) return false;
+    const Coord dx = p.x - bounds_.x0, dy = p.y - bounds_.y0;
+    if (dx < 0 || dy < 0) return false;
+    const Coord cx = static_cast<Coord>(static_cast<std::uint64_t>(dx) >> kIrShift);
+    const Coord cy = static_cast<Coord>(static_cast<std::uint64_t>(dy) >> kIrShift);
+    if (cx >= ir_w_ || cy >= ir_h_) return false;
     const std::uint8_t st = inside_raster_[static_cast<std::size_t>(cy) * static_cast<std::size_t>(ir_w_) + static_cast<std::size_t>(cx)];
     if (st == 0) return false;
     if (st == 2 && !inside_exact(p)) return false;
@@ -623,23 +674,31 @@ namespace {
 class Probe {
  public:
   Probe(drc::ItemKind kind, const Shape& s, model::NetId net, int layer, Coord width, Point pos) {
-    if (depth_ == pool_.size()) pool_.push_back(std::make_unique<drc::CopperItem>());
+    if (depth_ == pool_.size()) {
+      auto item = std::make_unique<drc::CopperItem>();
+      item->shapes.resize(1);
+      item->shapes[0].pts.reserve(2);
+      item->index = -1;
+      item->sub = 0;
+      item->footprint = -1;
+      item->owner = -1;
+      item->removed = false;
+      item->free_via = false;
+      pool_.push_back(std::move(item));
+    }
     item_ = pool_[depth_++].get();
     drc::CopperItem& p = *item_;
     p.kind = kind;
-    p.index = -1;
-    p.sub = 0;
     p.net = net;
     p.layers = layer >= 0 ? model::layer_bit(layer) : 0;
-    p.shapes.resize(1);
-    p.shapes[0] = s;  // reuses the pooled shape's point storage
+    if (s.pts.size() == 1) {
+      p.shapes[0].set_point(s.pts[0], s.r);
+    } else {
+      p.shapes[0] = s;
+    }
     p.box = s.box;
-    p.footprint = -1;
     p.pos = pos;
     p.width = width;
-    p.owner = -1;
-    p.removed = false;
-    p.free_via = false;
   }
   ~Probe() { --depth_; }
   Probe(const Probe&) = delete;
@@ -863,6 +922,7 @@ int Obstacles::add_track(int index, int owner) {
   grid_->insert(id, it.box);
   rgrid_->insert(id, it.box);
   if (owner < 0) {
+    has_unrippable_routed_ = true;
     fgrid_all_->insert(id, it.box);
     if (t.layer >= 0 && static_cast<std::size_t>(t.layer) < fgrid_.size()) fgrid_[static_cast<std::size_t>(t.layer)]->insert(id, it.box);
   }
@@ -895,6 +955,7 @@ int Obstacles::add_via(int index, int owner) {
   grid_->insert(id, it.box);
   rgrid_->insert(id, it.box);
   if (owner < 0) {
+    has_unrippable_routed_ = true;
     fgrid_all_->insert(id, it.box);
     for (int l = v.layer_top; l <= v.layer_bottom; ++l)
       if (l >= 0 && static_cast<std::size_t>(l) < fgrid_.size()) fgrid_[static_cast<std::size_t>(l)]->insert(id, it.box);
@@ -1001,9 +1062,11 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
     return code == kBlocked;
   };
   const Coord vfx = via_probe ? std::max<Coord>(r_.via_fixed_clearance_extra, 0) : 0;  // fixed copper only (doc 20 §2.6)
+  const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
+  const geom::Box fbox = s.box.inflated(fpad);
   fgrid_[static_cast<std::size_t>(layer)]->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
-    if (it.removed) return false;
+    if (it.removed || !it.box.intersects(fbox)) return false;
     if (soft_item(it)) return false;
     if (via_probe && via_keeps_off(it)) {
       const Coord rq = re_->clearance(probe, it, layer) + vfx;
@@ -1077,9 +1140,11 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
     const Probe pp(drc::ItemKind::Via, s, probe_net, 0, 2 * hw, p);
     const model::LayerMask all = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
     const Coord vfx = std::max<Coord>(r_.via_fixed_clearance_extra, 0);  // a via against fixed copper (doc 20 §2.6)
+    const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
+    const geom::Box fbox = s.box.inflated(fpad);
     fgrid_all_->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
-      if (it.removed || !(it.layers & all)) return false;
+      if (it.removed || !(it.layers & all) || !it.box.intersects(fbox)) return false;
       // Same order as fixed_code, so the two paths agree with the plane-aware options on (doc 05 §26): soft
       // zone fills are no obstacle, and a pad that vias keep off blocks the via whatever its net.
       if (soft_item(it)) return false;
@@ -1305,11 +1370,15 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
   const bool outer = via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1);
   geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
   if (via_hole) qbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
+  geom::Box cbox = outer ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  if (via_hole) cbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
+  const bool stop_on_soft = soft && !owners && !unrippable_ && !has_unrippable_routed_;
+  const bool is_disk = s.pts.size() == 1;
   // Single fused rgrid_ pass covering routed copper, routed via holes, hole-to-copper, and hole-to-hole.
   rgrid_->query_until(qbox, [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
-    if (it.removed) return false;
+    if (it.removed || !it.box.intersects(cbox)) return false;
     const bool other_net = !(it.net == net && net != 0);
     bool hit = false;
     if (other_net && (it.layers & lbit)) {
@@ -1318,18 +1387,30 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
         if (it.kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + (kind == drc::ItemKind::Via ? via_mask_ : 0) + 1'000);
         else if (kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + 1'000);
       }
-      for (const auto& u : it.shapes)
-        if (geom::closer_than(s, u, req)) {
-          hit = true;
-          break;
-        }
+      if (is_disk) {
+        const Point sp = s.pts[0];
+        const Coord sr = s.r;
+        for (const auto& u : it.shapes)
+          if (geom::closer_than_disk(u, sp, sr, req)) {
+            hit = true;
+            break;
+          }
+      } else {
+        for (const auto& u : it.shapes)
+          if (geom::closer_than(s, u, req)) {
+            hit = true;
+            break;
+          }
+      }
     }
     if (!hit && hc > 0 && other_net && it.kind == drc::ItemKind::Via) {
       if (geom::closer_than_disk(s, it.pos, b_.vias[static_cast<std::size_t>(it.index)].drill / 2, hc)) hit = true;
     }
     if (!hit && via_hole && hc > 0 && other_net && (it.layers & lbit)) {
+      const Point hp = hole->pts[0];
+      const Coord hr = hole->r;
       for (const auto& u : it.shapes)
-        if (geom::closer_than(*hole, u, hc)) {
+        if (geom::closer_than_disk(u, hp, hr, hc)) {
           hit = true;
           break;
         }
@@ -1341,7 +1422,7 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
     if (soft && is_rippable(it.owner)) {
       state = 1;
       if (owners) owners->push_back(it.owner);
-      return false;
+      return stop_on_soft;
     }
     state = 2;
     return true;
@@ -1361,35 +1442,49 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
   const Shape& hole = scratch_hole(s.pts[0], hole_r);
   geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
   qbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
+  geom::Box cbox = via_mask_ > 0 ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  cbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
+  const bool stop_on_soft = soft && !unrippable_ && !has_unrippable_routed_;
+  const bool is_disk = s.pts.size() == 1;
   {
-    std::array<std::optional<Probe>, 64> probes;
-    for (model::LayerMask m = layers; m; m &= m - 1) {
-      const int l = std::countr_zero(m);
-      if (l < nl) probes[static_cast<std::size_t>(l)].emplace(drc::ItemKind::Via, s, net, l, 2 * s.r, s.pts[0]);
-    }
+    std::optional<Probe> probe;
     // Single fused rgrid_ pass across all active layers and via-hole checks.
     rgrid_->query_until(qbox, [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
-      if (it.removed) return false;
+      if (it.removed || !it.box.intersects(cbox)) return false;
       const bool other_net = !(it.net == net && net != 0);
       bool hit = false;
       const model::LayerMask overlap = it.layers & layers;
       if (other_net && overlap) {
+        if (!probe) probe.emplace(drc::ItemKind::Via, s, net, 0, 2 * s.r, s.pts[0]);
         for (model::LayerMask m = overlap; m && !hit; m &= m - 1) {
           const int l = std::countr_zero(m);
           if (l >= nl) break;
-          Coord req = re_->clearance(**probes[static_cast<std::size_t>(l)], it, l);
+          probe->set_layers(model::layer_bit(l));
+          Coord req = re_->clearance(**probe, it, l);
           if (via_mask_ > 0 && (l == 0 || l == nl - 1))
             req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
-          for (const auto& u : it.shapes)
-            if (geom::closer_than(s, u, req)) {
-              hit = true;
-              break;
-            }
-          if (!hit && hc > 0) {
+          if (is_disk) {
+            const Point sp = s.pts[0];
+            const Coord sr = s.r;
             for (const auto& u : it.shapes)
-              if (geom::closer_than(hole, u, hc)) {
+              if (geom::closer_than_disk(u, sp, sr, req)) {
+                hit = true;
+                break;
+              }
+          } else {
+            for (const auto& u : it.shapes)
+              if (geom::closer_than(s, u, req)) {
+                hit = true;
+                break;
+              }
+          }
+          if (!hit && hc > 0) {
+            const Point hp = hole.pts[0];
+            const Coord hr = hole.r;
+            for (const auto& u : it.shapes)
+              if (geom::closer_than_disk(u, hp, hr, hc)) {
                 hit = true;
                 break;
               }
@@ -1405,7 +1500,7 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
       if (!hit) return false;
       if (soft && is_rippable(it.owner)) {
         state = 1;
-        return false;
+        return stop_on_soft;
       }
       state = 2;
       return true;

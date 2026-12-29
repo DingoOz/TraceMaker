@@ -40,6 +40,11 @@ Shape Shape::polygon(std::vector<Point> pts, Coord r) {
 void Shape::update_box() {
   box = Box{};
   for (const auto& p : pts) box.add(p);
+  axis_rect = closed && pts.size() == 4 &&
+              ((pts[0].x == pts[1].x && pts[1].y == pts[2].y && pts[2].x == pts[3].x && pts[3].y == pts[0].y &&
+                pts[0].y != pts[1].y && pts[1].x != pts[2].x) ||
+               (pts[0].y == pts[1].y && pts[1].x == pts[2].x && pts[2].y == pts[3].y && pts[3].x == pts[0].x &&
+                pts[0].x != pts[1].x && pts[1].y != pts[2].y));
   box = box.inflated(r);
 }
 void Shape::set_point(Point p, Coord radius) {
@@ -47,8 +52,28 @@ void Shape::set_point(Point p, Coord radius) {
   pts[0] = p;
   r = radius;
   closed = false;
+  axis_rect = false;
   box = Box{p.x - radius, p.y - radius, p.x + radius, p.y + radius};
 }
+
+namespace {
+inline bool box_box_closer(Coord ax0, Coord ay0, Coord ax1, Coord ay1, Coord bx0, Coord by0, Coord bx1, Coord by1, Coord t) {
+  const Coord dx = ax1 < bx0 ? (bx0 - ax1) : (ax0 > bx1 ? (ax0 - bx1) : 0);
+  const Coord dy = ay1 < by0 ? (by0 - ay1) : (ay0 > by1 ? (ay0 - by1) : 0);
+  if (dx == 0 && dy == 0) return true;
+  if (dx >= t || dy >= t) return false;
+  if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+  return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+}
+inline bool point_rect_closer(Point p, Coord rx0, Coord ry0, Coord rx1, Coord ry1, Coord t) {
+  const Coord dx = p.x < rx0 ? (rx0 - p.x) : (p.x > rx1 ? (p.x - rx1) : 0);
+  const Coord dy = p.y < ry0 ? (ry0 - p.y) : (p.y > ry1 ? (p.y - ry1) : 0);
+  if (dx == 0 && dy == 0) return true;
+  if (dx >= t || dy >= t) return false;
+  if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+  return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+}
+}  // namespace
 
 namespace {
 inline i128 dot(Point a, Point b, Point c, Point d) {  // (b-a)·(d-c)
@@ -76,9 +101,38 @@ bool segments_intersect(Point a, Point b, Point c, Point d) {
 
 bool point_seg_closer(Point p, Point a, Point b, Coord t) {
   if (t <= 0) return false;
-  if (p.x + t <= std::min(a.x, b.x) || p.x - t >= std::max(a.x, b.x) ||
-      p.y + t <= std::min(a.y, b.y) || p.y - t >= std::max(a.y, b.y))
-    return false;
+  const Coord xlo = std::min(a.x, b.x), xhi = std::max(a.x, b.x);
+  if (p.x + t <= xlo || p.x - t >= xhi) return false;
+  const Coord ylo = std::min(a.y, b.y), yhi = std::max(a.y, b.y);
+  if (p.y + t <= ylo || p.y - t >= yhi) return false;
+  // Axis-aligned segments (most pad edges and H/V tracks): AABB check already guarantees |perp| < t.
+  if (a.x == b.x) {
+    if (p.y >= ylo && p.y <= yhi) return true;
+    const Coord dx = p.x - a.x, dy = p.y - (p.y < ylo ? ylo : yhi);
+    if ((std::llabs(dx) | std::llabs(dy) | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  if (a.y == b.y) {
+    if (p.x >= xlo && p.x <= xhi) return true;
+    const Coord dx = p.x - (p.x < xlo ? xlo : xhi), dy = p.y - a.y;
+    if ((std::llabs(dx) | std::llabs(dy) | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  const Coord dx = b.x - a.x, dy = b.y - a.y;
+  const Coord px = p.x - a.x, py = p.y - a.y;
+  // Fast 64-bit exact path when deltas < 2^30 (~1.07 m): avoids 128x128 multiplies.
+  if ((std::llabs(dx) | std::llabs(dy) | std::llabs(px) | std::llabs(py) | t) < (Coord{1} << 30)) {
+    const std::int64_t t2 = t * t;
+    const std::int64_t len2 = dx * dx + dy * dy;
+    const std::int64_t proj = dx * px + dy * py;
+    if (proj <= 0) return px * px + py * py < t2;
+    if (proj >= len2) {
+      const Coord qx = p.x - b.x, qy = p.y - b.y;
+      return qx * qx + qy * qy < t2;
+    }
+    const std::int64_t cr = dx * py - dy * px;
+    return static_cast<i128>(cr) * cr < static_cast<i128>(t2) * len2;
+  }
   const i128 t2 = static_cast<i128>(t) * t;
   const i128 len2 = sq(a, b);
   if (len2 == 0) return sq(a, p) < t2;
@@ -91,13 +145,20 @@ bool point_seg_closer(Point p, Point a, Point b, Coord t) {
 
 bool seg_seg_closer(Point a, Point b, Point c, Point d, Coord t) {
   if (t <= 0) return false;
-  if (std::max(a.x, b.x) + t <= std::min(c.x, d.x) || std::max(c.x, d.x) + t <= std::min(a.x, b.x) ||
-      std::max(a.y, b.y) + t <= std::min(c.y, d.y) || std::max(c.y, d.y) + t <= std::min(a.y, b.y))
-    return false;
+  const Coord ax0 = std::min(a.x, b.x), ax1 = std::max(a.x, b.x);
+  const Coord cx0 = std::min(c.x, d.x), cx1 = std::max(c.x, d.x);
+  if (ax1 + t <= cx0 || cx1 + t <= ax0) return false;
+  const Coord ay0 = std::min(a.y, b.y), ay1 = std::max(a.y, b.y);
+  const Coord cy0 = std::min(c.y, d.y), cy1 = std::max(c.y, d.y);
+  if (ay1 + t <= cy0 || cy1 + t <= ay0) return false;
+  // Two axis-aligned segments are degenerate axis-aligned boxes: exact distance in O(1) without orient/project.
+  if ((ax0 == ax1 || ay0 == ay1) && (cx0 == cx1 || cy0 == cy1))
+    return box_box_closer(ax0, ay0, ax1, ay1, cx0, cy0, cx1, cy1, t);
   // A degenerate segment reduces to point-to-segment distance; its endpoint distances cannot be smaller.
   if (c == d) return point_seg_closer(c, a, b, t);
   if (a == b) return point_seg_closer(a, c, d, t);
-  if (segments_intersect(a, b, c, d)) return true;
+  // Skip segments_intersect (4x orient) when the segments' zero-margin bounding boxes do not overlap.
+  if (ax1 >= cx0 && cx1 >= ax0 && ay1 >= cy0 && cy1 >= ay0 && segments_intersect(a, b, c, d)) return true;
   return point_seg_closer(a, c, d, t) || point_seg_closer(b, c, d, t) || point_seg_closer(c, a, b, t) ||
          point_seg_closer(d, a, b, t);
 }
@@ -117,15 +178,25 @@ long double seg_seg_dist(Point a, Point b, Point c, Point d) {
 }
 
 namespace {
-// One edge of the crossing-number test: -1 when p lies on the edge, 1 when the edge crosses p's ray to the left, else 0.
-int pip_edge(Point p, Point a, Point b) {
-  if (orient(a, b, p) == 0 && on_segment(a, b, p)) return -1;  // on the boundary
-  if ((a.y > p.y) != (b.y > p.y)) {
-    // x-coordinate of the edge at p.y, compared exactly: p.x < a.x + (p.y-a.y)(b.x-a.x)/(b.y-a.y)
-    const i128 lhs = static_cast<i128>(p.x - a.x) * (b.y - a.y);
-    const i128 rhs = static_cast<i128>(p.y - a.y) * (b.x - a.x);
-    if ((b.y > a.y) ? lhs < rhs : lhs > rhs) return 1;
+// One edge of the crossing-number test: -1 when p lies on the edge, 1 when the edge crosses p's ray to +x, else 0.
+inline int pip_edge(Point p, Point a, Point b) {
+  if ((a.y > p.y && b.y > p.y) || (a.y < p.y && b.y < p.y)) return 0;
+  const Coord xmin = std::min(a.x, b.x), xmax = std::max(a.x, b.x);
+  if (a.y == b.y) return (p.x >= xmin && p.x <= xmax) ? -1 : 0;
+  if (p.x > xmax) return 0;
+  const bool straddle = (a.y > p.y) != (b.y > p.y);
+  if (p.x < xmin) return straddle ? 1 : 0;
+  // p lies inside the edge's bounding box: one exact orient decides both boundary and crossing.
+  const Coord dx = b.x - a.x, dy = b.y - a.y, px = p.x - a.x, py = p.y - a.y;
+  if ((std::llabs(dx) | std::llabs(dy) | std::llabs(px) | std::llabs(py)) < (Coord{1} << 30)) {
+    const std::int64_t o = dx * py - dy * px;
+    if (o == 0) return -1;
+    if (straddle && ((b.y > a.y) ? (o > 0) : (o < 0))) return 1;
+    return 0;
   }
+  const i128 o = orient(a, b, p);
+  if (o == 0) return -1;
+  if (straddle && ((b.y > a.y) ? (o > 0) : (o < 0))) return 1;
   return 0;
 }
 }  // namespace
@@ -169,34 +240,86 @@ bool any_edge(const Shape& s, F&& f) {
 bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
   const Coord t = clearance + a.r + b.r;  // distance threshold between cores
   if (!a.box.inflated(clearance).intersects(b.box)) return false;
-  // Containment: a core point inside the other polygon means the cores overlap.
-  if (t > 0) {
-    if (a.closed && point_in_polygon(b.pts[0], a.pts)) return true;
-    if (b.closed && point_in_polygon(a.pts[0], b.pts)) return true;
-  }
   if (t <= 0) {
     // Negative thresholds (deep overlap tests) are not used by DRC; treat as "overlap by more than |t|" = never.
     return false;
   }
-  if (a.pts.size() == 1) {
+  const std::size_t na = a.pts.size(), nb = b.pts.size();
+  // Exact O(1) fast paths for the most frequent shape pairs: disk-disk, disk-segment, and axis-aligned rects.
+  if (na == 1) {
+    const Point p = a.pts[0];
+    if (nb == 1) {
+      const Coord dx = std::llabs(p.x - b.pts[0].x), dy = std::llabs(p.y - b.pts[0].y);
+      if (dx >= t || dy >= t) return false;
+      if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+      return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+    }
+    if (nb == 2) return point_seg_closer(p, b.pts[0], b.pts[1], t);
+    if (b.axis_rect) return point_rect_closer(p, b.box.x0 + b.r, b.box.y0 + b.r, b.box.x1 - b.r, b.box.y1 - b.r, t);
+  } else if (nb == 1) {
+    const Point u = b.pts[0];
+    if (na == 2) return point_seg_closer(u, a.pts[0], a.pts[1], t);
+    if (a.axis_rect) return point_rect_closer(u, a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, t);
+  } else {
+    if (b.axis_rect) {
+      const Coord rx0 = b.box.x0 + b.r, ry0 = b.box.y0 + b.r, rx1 = b.box.x1 - b.r, ry1 = b.box.y1 - b.r;
+      if (a.axis_rect) return box_box_closer(a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, rx0, ry0, rx1, ry1, t);
+      if (na == 2 && (a.pts[0].x == a.pts[1].x || a.pts[0].y == a.pts[1].y))
+        return box_box_closer(std::min(a.pts[0].x, a.pts[1].x), std::min(a.pts[0].y, a.pts[1].y),
+                              std::max(a.pts[0].x, a.pts[1].x), std::max(a.pts[0].y, a.pts[1].y), rx0, ry0, rx1, ry1, t);
+    }
+    if (a.axis_rect && nb == 2 && (b.pts[0].x == b.pts[1].x || b.pts[0].y == b.pts[1].y)) {
+      const Coord rx0 = a.box.x0 + a.r, ry0 = a.box.y0 + a.r, rx1 = a.box.x1 - a.r, ry1 = a.box.y1 - a.r;
+      return box_box_closer(std::min(b.pts[0].x, b.pts[1].x), std::min(b.pts[0].y, b.pts[1].y),
+                            std::max(b.pts[0].x, b.pts[1].x), std::max(b.pts[0].y, b.pts[1].y), rx0, ry0, rx1, ry1, t);
+    }
+  }
+  // Containment: a core point inside the other polygon means the cores overlap.
+  if (a.closed) {
+    const Point bp = b.pts[0];
+    if (bp.x >= a.box.x0 && bp.x <= a.box.x1 && bp.y >= a.box.y0 && bp.y <= a.box.y1 && point_in_polygon(bp, a.pts)) return true;
+  }
+  if (b.closed) {
+    const Point ap = a.pts[0];
+    if (ap.x >= b.box.x0 && ap.x <= b.box.x1 && ap.y >= b.box.y0 && ap.y <= b.box.y1 && point_in_polygon(ap, b.pts)) return true;
+  }
+  if (na == 1) {
     const Point p = a.pts[0];
     return any_edge(b, [&](Point u, Point v) { return point_seg_closer(p, u, v, t); });
   }
-  if (b.pts.size() == 1) {
+  if (nb == 1) {
     const Point u = b.pts[0];
     return any_edge(a, [&](Point p, Point q) { return point_seg_closer(u, p, q, t); });
   }
+  const Box b_near = b.box.inflated(clearance + a.r);
   return any_edge(a, [&](Point p, Point q) {
-    return any_edge(b, [&](Point u, Point v) { return seg_seg_closer(p, q, u, v, t); });
+    const Coord ax0 = std::min(p.x, q.x), ax1 = std::max(p.x, q.x);
+    if (ax1 <= b_near.x0 || ax0 >= b_near.x1) return false;
+    const Coord ay0 = std::min(p.y, q.y), ay1 = std::max(p.y, q.y);
+    if (ay1 <= b_near.y0 || ay0 >= b_near.y1) return false;
+    const Coord px0 = ax0 - t, px1 = ax1 + t, py0 = ay0 - t, py1 = ay1 + t;
+    return any_edge(b, [&](Point u, Point v) {
+      if (std::max(u.x, v.x) <= px0 || std::min(u.x, v.x) >= px1) return false;
+      if (std::max(u.y, v.y) <= py0 || std::min(u.y, v.y) >= py1) return false;
+      return seg_seg_closer(p, q, u, v, t);
+    });
   });
 }
 
 bool closer_than_disk(const Shape& a, Point c, Coord r, Coord clearance) {
   // Disk-specialised closer_than: one degenerate edge and no closed interior.
   const Coord t = clearance + a.r + r;
-  if (!a.box.inflated(clearance).intersects(Box{c.x - r, c.y - r, c.x + r, c.y + r})) return false;
-  if (t > 0 && a.closed && point_in_polygon(c, a.pts)) return true;
-  if (t <= 0) return false;
+  if (t <= 0 || !a.box.inflated(clearance).intersects(Box{c.x - r, c.y - r, c.x + r, c.y + r})) return false;
+  const std::size_t na = a.pts.size();
+  if (na == 1) {
+    const Coord dx = std::llabs(c.x - a.pts[0].x), dy = std::llabs(c.y - a.pts[0].y);
+    if (dx >= t || dy >= t) return false;
+    if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  if (na == 2) return point_seg_closer(c, a.pts[0], a.pts[1], t);
+  if (a.axis_rect) return point_rect_closer(c, a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, t);
+  if (a.closed && point_in_polygon(c, a.pts)) return true;
   return any_edge(a, [&](Point p, Point q) { return point_seg_closer(c, p, q, t); });
 }
 
