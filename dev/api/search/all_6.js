@@ -12,7 +12,7 @@ var searchData=
   ['generatedkeepout_9',['GeneratedKeepout',['../structtmk_1_1crules_1_1GeneratedKeepout.html',1,'tmk::crules']]],
   ['generator_10',['generator',['../structtmk_1_1model_1_1Board.html#a08b775538b381e375712b9d185ef58d6',1,'tmk::model::Board']]],
   ['geom_11',['geom',['../structtmk_1_1place_1_1Part.html#acd5007f9948a0af3d3c257afacc1d441',1,'tmk::place::Part']]],
-  ['get_12',['get',['../classtmk_1_1route_1_1LazyCodes.html#a1f9b329164ec928e52b7d71177c18011',1,'tmk::route::LazyCodes']]],
+  ['get_12',['get',['../classtmk_1_1route_1_1LazyCodes.html#a1f9b329164ec928e52b7d71177c18011',1,'tmk::route::LazyCodes::get()'],['../classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7',1,'tmk::route::LazyCounts::get()']]],
   ['global_13',['global',['../namespacetmk_1_1app_1_1tui.html#af62e91e46c12f1d7ccab33f622156c41a9c70933aff6b2a6d08c687a6cbb6b765',1,'tmk::app::tui::global'],['../namespacetmk_1_1app_1_1tui.html#a9294a8294e512f4e91903f5f6fdf101ea9c70933aff6b2a6d08c687a6cbb6b765',1,'tmk::app::tui::global']]],
   ['global_2ehpp_14',['global.hpp',['../global_8hpp.html',1,'']]],
   ['global_5fconfine_15',['global_confine',['../structtmk_1_1route_1_1RouterOptions.html#a29baf69e8f593438e9cea26a5ad5c385',1,'tmk::route::RouterOptions']]],

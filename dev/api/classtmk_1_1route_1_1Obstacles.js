@@ -50,6 +50,8 @@ var classtmk_1_1route_1_1Obstacles =
     [ "via_ok", "classtmk_1_1route_1_1Obstacles.html#a962d182c7ada181e8c809e99825b11ae", null ],
     [ "via_state", "classtmk_1_1route_1_1Obstacles.html#ad733541576fe5d04f69ba4f831569232", null ],
     [ "via_state_span", "classtmk_1_1route_1_1Obstacles.html#af1a43f160f1faff09854f80cba7a3851", null ],
+    [ "zone_fill_index", "classtmk_1_1route_1_1Obstacles.html#a0ba583b575b2d87ed6a3ac410a1ab4dc", null ],
+    [ "zone_fills", "classtmk_1_1route_1_1Obstacles.html#ad9af388d8c17efa8299161f279e7d6c5", null ],
     [ "checks", "classtmk_1_1route_1_1Obstacles.html#a894f5a7b341eda2509122c96704a42ec", null ],
     [ "kBlocked", "classtmk_1_1route_1_1Obstacles.html#a69e434b633b448e04134ebf940705c7d", null ],
     [ "kFree", "classtmk_1_1route_1_1Obstacles.html#a20f74b4937d5119b1d723d7d11cec011", null ],

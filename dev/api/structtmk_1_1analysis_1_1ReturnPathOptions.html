@@ -121,6 +121,9 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a5624d425e92339bb8a5f9959a5e2108a"><td class="mdescLeft">&#160;</td><td class="mdescRight">refill every zone: the fills in the file predate copper that was just routed  <br /></td></tr>
 <tr class="memitem:a34e5b90fd39efbed482dc18794533483" id="r_a34e5b90fd39efbed482dc18794533483"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34e5b90fd39efbed482dc18794533483">follow_xsignals</a> = false</td></tr>
 <tr class="memdesc:a34e5b90fd39efbed482dc18794533483"><td class="mdescLeft">&#160;</td><td class="mdescRight">also include series-passive continuation nets (<a class="el" href="xsignal_8hpp.html" title="xSignals (cross-passive pin-to-pin signal paths): stitches signal nets across two-pin series passive ...">route/xsignal.hpp</a>)  <br /></td></tr>
+<tr class="memitem:a363e24f2a1742df4a816ee23132ebb02" id="r_a363e24f2a1742df4a816ee23132ebb02"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a363e24f2a1742df4a816ee23132ebb02">pre_refilled</a> = nullptr</td></tr>
+<tr class="memdesc:a363e24f2a1742df4a816ee23132ebb02"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional already-refilled board matching <span class="tt">b</span> (avoids repeating refill_zones when the caller just refilled it).  <br /></td></tr>
+<tr class="memitem:a7fd610c20814cfe088f0e8059301fe7f" id="r_a7fd610c20814cfe088f0e8059301fe7f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fd610c20814cfe088f0e8059301fe7f">pre_refilled_zones</a> = -1</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
@@ -229,6 +232,40 @@ Public Attributes</h2></td></tr>
 <p>differential pairs, resolved by the caller (<a class="el" href="namespacetmk_1_1route.html#ab95dac11e866369f65ca38af2b48ac24" title="Net pairs KiCad treats as differential pairs (names ending in P/N or +/-), in net order.">route::named_pairs</a>) </p>
 
 <p class="definition">Definition at line <a class="el" href="return__path_8hpp_source.html#l00032">32</a> of file <a class="el" href="return__path_8hpp_source.html">return_path.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a363e24f2a1742df4a816ee23132ebb02" name="a363e24f2a1742df4a816ee23132ebb02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a363e24f2a1742df4a816ee23132ebb02">&#9670;&#160;</a></span>pre_refilled</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a>* tmk::analysis::ReturnPathOptions::pre_refilled = nullptr</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optional already-refilled board matching <span class="tt">b</span> (avoids repeating refill_zones when the caller just refilled it). </p>
+
+<p class="definition">Definition at line <a class="el" href="return__path_8hpp_source.html#l00045">45</a> of file <a class="el" href="return__path_8hpp_source.html">return_path.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a7fd610c20814cfe088f0e8059301fe7f" name="a7fd610c20814cfe088f0e8059301fe7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7fd610c20814cfe088f0e8059301fe7f">&#9670;&#160;</a></span>pre_refilled_zones</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::analysis::ReturnPathOptions::pre_refilled_zones = -1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="return__path_8hpp_source.html#l00046">46</a> of file <a class="el" href="return__path_8hpp_source.html">return_path.hpp</a>.</p>
 
 </div>
 </div>

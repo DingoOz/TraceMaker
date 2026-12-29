@@ -143,6 +143,8 @@ Classes</h2></td></tr>
 <tr class="memitem:LayerDirections" id="r_LayerDirections"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1LayerDirections.html">LayerDirections</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Per-layer directions and diagonal penalties (<span class="tt">--layer-dir</span>, <span class="tt">--layer-diag-pen</span>; doc 05 §29, D174) resolved against a board.  <a href="structtmk_1_1route_1_1LayerDirections.html#details">More...</a><br /></td></tr>
 <tr class="memitem:LazyCodes" id="r_LazyCodes"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1LazyCodes.html">LazyCodes</a></td></tr>
+<tr class="memitem:LazyCounts" id="r_LazyCounts"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1LazyCounts.html">LazyCounts</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.  <a href="classtmk_1_1route_1_1LazyCounts.html#details">More...</a><br /></td></tr>
 <tr class="memitem:LegalizeOptions" id="r_LegalizeOptions"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1LegalizeOptions.html">LegalizeOptions</a></td></tr>
 <tr class="memitem:LegalizeResult" id="r_LegalizeResult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1route_1_1LegalizeResult.html">LegalizeResult</a></td></tr>
 <tr class="memitem:Obstacles" id="r_Obstacles"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1Obstacles.html">Obstacles</a></td></tr>
@@ -239,6 +241,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a18dc7ce4a7e30269cb141e28e25739a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Syntax check without a board, for the command line: <span class="tt">dir_specs</span> are "LAYER=h|v|none" entries, <span class="tt">diag_specs</span> are "LAYER=P" entries or one bare "P" for every copper layer (0 &lt;= P &lt;= kMaxDiagPen).  <br /></td></tr>
 <tr class="memitem:a194c96da380bdc7400b2df1cbe63a63d" id="r_a194c96da380bdc7400b2df1cbe63a63d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1LayerDirections.html">LayerDirections</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a194c96da380bdc7400b2df1cbe63a63d">layer_directions</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::vector&lt; std::string &gt; &amp;dir_specs, const std::vector&lt; std::string &gt; &amp;diag_specs)</td></tr>
 <tr class="memdesc:a194c96da380bdc7400b2df1cbe63a63d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The entries resolved against <span class="tt">b</span> (names as for layer_limits).  <br /></td></tr>
+<tr class="memitem:a36d1daabaf1f40cab771fae1904b310d" id="r_a36d1daabaf1f40cab771fae1904b310d"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
+<tr class="memitem:a36d1daabaf1f40cab771fae1904b310d template"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; T[]&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36d1daabaf1f40cab771fae1904b310d">alloc_uninit</a> (std::size_t n)</td></tr>
+<tr class="memdesc:a36d1daabaf1f40cab771fae1904b310d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates an uninitialised array of trivial elements (no redundant zero-fill before overwriting or stamped writes).  <br /></td></tr>
 <tr class="memitem:a20ec5a7f9b10e3cf8edf34ac9888ca49" id="r_a20ec5a7f9b10e3cf8edf34ac9888ca49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1route_1_1LegalizeResult.html">LegalizeResult</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20ec5a7f9b10e3cf8edf34ac9888ca49">legalize_routes</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;board, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;rules, std::vector&lt; <a class="el" href="structtmk_1_1route_1_1ConnRoute.html">ConnRoute</a> &gt; &amp;routes, const <a class="el" href="structtmk_1_1route_1_1LegalizeOptions.html">LegalizeOptions</a> &amp;opt={})</td></tr>
 <tr class="memdesc:a20ec5a7f9b10e3cf8edf34ac9888ca49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the vertices of <span class="tt">routes</span> (tracks and vias of the connections) so that the clearances of <span class="tt">rules</span> hold between nets, to the pads of <span class="tt">board</span> and to its fixed tracks and vias.  <br /></td></tr>
 <tr class="memitem:a70cc99cb4e45c31015a4b330a96a0291" id="r_a70cc99cb4e45c31015a4b330a96a0291"><td class="memItemLeft" align="right" valign="top">long double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70cc99cb4e45c31015a4b330a96a0291">zone_fill_area</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">drc::CopperModel</a> &amp;cm, const std::vector&lt; int &gt; &amp;items)</td></tr>
@@ -338,6 +343,29 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a36d1daabaf1f40cab771fae1904b310d" name="a36d1daabaf1f40cab771fae1904b310d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a36d1daabaf1f40cab771fae1904b310d">&#9670;&#160;</a></span>alloc_uninit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::unique_ptr&lt; T[]&gt; tmk::route::alloc_uninit </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>n</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Allocates an uninitialised array of trivial elements (no redundant zero-fill before overwriting or stamped writes). </p>
+
+<p class="definition">Definition at line <a class="el" href="lazy__codes_8hpp_source.html#l00018">18</a> of file <a class="el" href="lazy__codes_8hpp_source.html">lazy_codes.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a48ee4c1c6a78a74033e49c8b92f0a0d0" name="a48ee4c1c6a78a74033e49c8b92f0a0d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a48ee4c1c6a78a74033e49c8b92f0a0d0">&#9670;&#160;</a></span>analyse_escapes()</h2>
 
@@ -1945,7 +1973,7 @@ Variables</h2></td></tr>
 <p>With soft zones a fill of at least this area that no pad touches is its net's plane: a connection target of its own (doc 05 §26). </p>
 <p>Smaller ones are slivers of a stale fill, which a refill may drop or reshape. 1 mm^2 </p>
 
-<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00290">290</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="obstacles_8hpp_source.html#l00301">301</a> of file <a class="el" href="obstacles_8hpp_source.html">obstacles.hpp</a>.</p>
 
 </div>
 </div>

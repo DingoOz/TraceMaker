@@ -6,6 +6,8 @@ var structtmk_1_1analysis_1_1ReturnPathOptions =
     [ "name_patterns", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a6b1eb8a25ebf68c9fdc6ddeb61f20aa6", null ],
     [ "net_classes", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a8efdd43239326ccd3e61136dc3a66b6b", null ],
     [ "pair_nets", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a98d5908a23504eaf2a3a6033ec71f6bf", null ],
+    [ "pre_refilled", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a363e24f2a1742df4a816ee23132ebb02", null ],
+    [ "pre_refilled_zones", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a7fd610c20814cfe088f0e8059301fe7f", null ],
     [ "reference_layers", "structtmk_1_1analysis_1_1ReturnPathOptions.html#aa45fc66353e8822ece6faa09275c2a30", null ],
     [ "refill", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a9b180fd5c51b398642a8e0699694b7c2", null ],
     [ "refill_always", "structtmk_1_1analysis_1_1ReturnPathOptions.html#a5624d425e92339bb8a5f9959a5e2108a", null ],

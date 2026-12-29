@@ -8,5 +8,7 @@ var classtmk_1_1route_1_1LazyCodes =
     [ "operator[]", "classtmk_1_1route_1_1LazyCodes.html#a9c2d5c0c974e92b8d8f5483cc5897e5f", null ],
     [ "release", "classtmk_1_1route_1_1LazyCodes.html#a3ae5fa904f9337151319e23d71669b7c", null ],
     [ "size", "classtmk_1_1route_1_1LazyCodes.html#a9dba03a962eeb34f288037a0ca01b542", null ],
+    [ "kChunk", "classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0", null ],
+    [ "kShift", "classtmk_1_1route_1_1LazyCodes.html#af1bb75ce29ec554ee1f5c6ef934ba01a", null ],
     [ "kUnknown", "classtmk_1_1route_1_1LazyCodes.html#a7f6a740a653fd875606bc7bd2a23fc8c", null ]
 ];

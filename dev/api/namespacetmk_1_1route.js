@@ -38,6 +38,7 @@ var namespacetmk_1_1route =
     [ "LayerLimits", "structtmk_1_1route_1_1LayerLimits.html", "structtmk_1_1route_1_1LayerLimits" ],
     [ "LayerDirections", "structtmk_1_1route_1_1LayerDirections.html", "structtmk_1_1route_1_1LayerDirections" ],
     [ "LazyCodes", "classtmk_1_1route_1_1LazyCodes.html", "classtmk_1_1route_1_1LazyCodes" ],
+    [ "LazyCounts", "classtmk_1_1route_1_1LazyCounts.html", "classtmk_1_1route_1_1LazyCounts" ],
     [ "LegalizeOptions", "structtmk_1_1route_1_1LegalizeOptions.html", "structtmk_1_1route_1_1LegalizeOptions" ],
     [ "LegalizeResult", "structtmk_1_1route_1_1LegalizeResult.html", "structtmk_1_1route_1_1LegalizeResult" ],
     [ "Obstacles", "classtmk_1_1route_1_1Obstacles.html", "classtmk_1_1route_1_1Obstacles" ],
@@ -69,6 +70,7 @@ var namespacetmk_1_1route =
       [ "Negotiation", "namespacetmk_1_1route.html#aa07b2911aa3920d0a70125836a15e71ca016e5686a3e19a16d84129542aa14646", null ],
       [ "Cleanup", "namespacetmk_1_1route.html#aa07b2911aa3920d0a70125836a15e71ca8c6384dda98d8864d00e29dc96179970", null ]
     ] ],
+    [ "alloc_uninit", "namespacetmk_1_1route.html#a36d1daabaf1f40cab771fae1904b310d", null ],
     [ "analyse_escapes", "namespacetmk_1_1route.html#a48ee4c1c6a78a74033e49c8b92f0a0d0", null ],
     [ "array_rings", "namespacetmk_1_1route.html#aa0381eb1b0f11577e1483980c401cb64", null ],
     [ "build_reference_map", "namespacetmk_1_1route.html#ad361dde7177b3e836ac8b52657426eea", null ],

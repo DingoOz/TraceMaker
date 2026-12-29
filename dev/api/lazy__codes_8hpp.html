@@ -107,11 +107,19 @@ $(function(){initNavTree('lazy__codes_8hpp.html','',''); });
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:tmk_3A_3Aroute_3A_3ALazyCodes" id="r_tmk_3A_3Aroute_3A_3ALazyCodes"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1LazyCodes.html">tmk::route::LazyCodes</a></td></tr>
+<tr class="memitem:tmk_3A_3Aroute_3A_3ALazyCounts" id="r_tmk_3A_3Aroute_3A_3ALazyCounts"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1route_1_1LazyCounts.html">tmk::route::LazyCounts</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.  <a href="classtmk_1_1route_1_1LazyCounts.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
 Namespaces</h2></td></tr>
 <tr class="memitem:tmk" id="r_tmk"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk.html">tmk</a></td></tr>
 <tr class="memitem:tmk_3A_3Aroute" id="r_tmk_3A_3Aroute"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1route.html">tmk::route</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a36d1daabaf1f40cab771fae1904b310d" id="r_a36d1daabaf1f40cab771fae1904b310d"><td class="memTemplParams" colspan="2">template&lt;class T&gt; </td></tr>
+<tr class="memitem:a36d1daabaf1f40cab771fae1904b310d template"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; T[]&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacetmk_1_1route.html#a36d1daabaf1f40cab771fae1904b310d">tmk::route::alloc_uninit</a> (std::size_t n)</td></tr>
+<tr class="memdesc:a36d1daabaf1f40cab771fae1904b310d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates an uninitialised array of trivial elements (no redundant zero-fill before overwriting or stamped writes).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Lattice-indexed obstacle codes that start "not computed" (INT32_MIN) and are allocated in chunks on first write. </p>

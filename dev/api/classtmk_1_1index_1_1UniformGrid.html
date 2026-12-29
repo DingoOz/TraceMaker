@@ -97,7 +97,8 @@ $(function(){initNavTree('classtmk_1_1index_1_1UniformGrid.html','','classtmk_1_
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a50b07354edfcc841acbdcef9f38ed5c8" id="r_a50b07354edfcc841acbdcef9f38ed5c8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a50b07354edfcc841acbdcef9f38ed5c8">UniformGrid</a> (<a class="el" href="structtmk_1_1geom_1_1Box.html">geom::Box</a> bounds, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> cell, std::size_t max_ids)</td></tr>
+<tr class="memitem:afbb37a176dad001f8e7e2e65480bd7eb" id="r_afbb37a176dad001f8e7e2e65480bd7eb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbb37a176dad001f8e7e2e65480bd7eb">UniformGrid</a> (<a class="el" href="structtmk_1_1geom_1_1Box.html">geom::Box</a> bounds, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> cell, std::size_t max_ids, bool allow_big=false)</td></tr>
+<tr class="memdesc:afbb37a176dad001f8e7e2e65480bd7eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">When <span class="tt">allow_big</span> is true (order-independent fixed grids), items spanning &gt; 64 cells (e.g.  <br /></td></tr>
 <tr class="memitem:ac493b6e56e7b746d2faf0f59c6fb3536" id="r_ac493b6e56e7b746d2faf0f59c6fb3536"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac493b6e56e7b746d2faf0f59c6fb3536">insert</a> (int id, const <a class="el" href="structtmk_1_1geom_1_1Box.html">geom::Box</a> &amp;box)</td></tr>
 <tr class="memitem:a2f66549665f9b9580a301e182c6657f2" id="r_a2f66549665f9b9580a301e182c6657f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f66549665f9b9580a301e182c6657f2">erase</a> (int id, const <a class="el" href="structtmk_1_1geom_1_1Box.html">geom::Box</a> &amp;box)</td></tr>
 <tr class="memdesc:a2f66549665f9b9580a301e182c6657f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes <span class="tt">id</span> from the cells of <span class="tt">box</span> (the box it was inserted with).  <br /></td></tr>
@@ -116,8 +117,8 @@ Public Member Functions</h2></td></tr>
 <div class="textblock">
 <p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00049">49</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a50b07354edfcc841acbdcef9f38ed5c8" name="a50b07354edfcc841acbdcef9f38ed5c8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a50b07354edfcc841acbdcef9f38ed5c8">&#9670;&#160;</a></span>UniformGrid()</h2>
+<a id="afbb37a176dad001f8e7e2e65480bd7eb" name="afbb37a176dad001f8e7e2e65480bd7eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbb37a176dad001f8e7e2e65480bd7eb">&#9670;&#160;</a></span>UniformGrid()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -138,7 +139,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>max_ids</em></span>&#160;)</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>max_ids</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>allow_big</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -148,7 +154,10 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00051">51</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p>When <span class="tt">allow_big</span> is true (order-independent fixed grids), items spanning &gt; 64 cells (e.g. </p>
+<p>board-spanning zone fills) are stored once in <span class="tt">big_items_</span> instead of duplicating into every grid cell. </p>
+
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00053">53</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -182,7 +191,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Removes <span class="tt">id</span> from the cells of <span class="tt">box</span> (the box it was inserted with). </p>
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00068">68</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00078">78</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -211,7 +220,7 @@ Public Member Functions</h2></td></tr>
 
 <p>Packs per-cell vectors into a single contiguous CSR buffer for cache-friendly read-only queries. </p>
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00077">77</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00091">91</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -242,7 +251,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00058">58</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00064">64</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -277,7 +286,7 @@ template&lt;class F&gt; </div>
 
 <p>Calls f(id) once for every id whose inserted box shares a cell with <span class="tt">box</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00097">97</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00111">111</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -310,7 +319,7 @@ template&lt;class F&gt; </div>
 
 <p>Thread-safe const box query: appends every id whose inserted box shares a cell with <span class="tt">box</span>, sorted and deduplicated. </p>
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00186">186</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00265">265</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>
@@ -345,7 +354,7 @@ template&lt;class F&gt; </div>
 
 <p>Like <a class="el" href="#a02675601088f2fce7d689b52da395426" title="Calls f(id) once for every id whose inserted box shares a cell with box.">query()</a>, but stops scanning immediately when f(id) returns true. </p>
 
-<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00141">141</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="uniform__grid_8hpp_source.html#l00164">164</a> of file <a class="el" href="uniform__grid_8hpp_source.html">uniform_grid.hpp</a>.</p>
 
 </div>
 </div>

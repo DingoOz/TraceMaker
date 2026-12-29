@@ -336,6 +336,7 @@ var annotated_dup =
         [ "LayerLimits", "structtmk_1_1route_1_1LayerLimits.html", "structtmk_1_1route_1_1LayerLimits" ],
         [ "LayerDirections", "structtmk_1_1route_1_1LayerDirections.html", "structtmk_1_1route_1_1LayerDirections" ],
         [ "LazyCodes", "classtmk_1_1route_1_1LazyCodes.html", "classtmk_1_1route_1_1LazyCodes" ],
+        [ "LazyCounts", "classtmk_1_1route_1_1LazyCounts.html", "classtmk_1_1route_1_1LazyCounts" ],
         [ "LegalizeOptions", "structtmk_1_1route_1_1LegalizeOptions.html", "structtmk_1_1route_1_1LegalizeOptions" ],
         [ "LegalizeResult", "structtmk_1_1route_1_1LegalizeResult.html", "structtmk_1_1route_1_1LegalizeResult" ],
         [ "Obstacles", "classtmk_1_1route_1_1Obstacles.html", "classtmk_1_1route_1_1Obstacles" ],

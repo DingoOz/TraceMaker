@@ -163,6 +163,7 @@ var hierarchy =
     [ "tmk::analysis::LayoutAuditReport", "structtmk_1_1analysis_1_1LayoutAuditReport.html", null ],
     [ "tmk::analysis::LayoutFinding", "structtmk_1_1analysis_1_1LayoutFinding.html", null ],
     [ "tmk::route::LazyCodes", "classtmk_1_1route_1_1LazyCodes.html", null ],
+    [ "tmk::route::LazyCounts", "classtmk_1_1route_1_1LazyCounts.html", null ],
     [ "tmk::place::LegaliseStats", "structtmk_1_1place_1_1LegaliseStats.html", null ],
     [ "tmk::place::Legality", "classtmk_1_1place_1_1Legality.html", null ],
     [ "tmk::route::LegalizeOptions", "structtmk_1_1route_1_1LegalizeOptions.html", null ],
