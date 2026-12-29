@@ -32,8 +32,8 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
   grid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 1024);
   const int nl_init = b_.copper_count();
   fgrid_.resize(static_cast<std::size_t>(nl_init));
-  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)] = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16);
-  fgrid_all_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16);
+  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)] = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16, true);
+  fgrid_all_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 16, true);
   for (std::size_t i = 0; i < cm_.items.size(); ++i) {
     grid_->insert(static_cast<int>(i), cm_.items[i].box);
     if (cm_.items[i].owner < 0) {
@@ -50,7 +50,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     if (!h.plated) h.clearance = std::max(h.clearance, re_->router_edge_clearance());
   for (const auto& h : cm_.holes) max_hole_local_ = std::max(max_hole_local_, h.clearance);
   hgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 1024);
-  fhgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 16);
+  fhgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.holes.size() + 16, true);
   item_hole_.assign(cm_.items.size(), -1);
   for (std::size_t i = 0; i < cm_.holes.size(); ++i) {
     hgrid_->insert(static_cast<int>(i), cm_.holes[i].shape.box);
@@ -64,7 +64,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
   for (const auto* list : {&cm_.edges, &cm_.margins})  // Margin graphics keep copper away like the edge (KiCad)
     for (const auto& e : *list)
       for (std::size_t k = 0; k + 1 < e.pts.size(); ++k) edge_segs_.push_back(Shape::segment(e.pts[k], e.pts[k + 1], e.r));
-  egrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, edge_segs_.size() + 16);
+  egrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, edge_segs_.size() + 16, true);
   for (std::size_t i = 0; i < edge_segs_.size(); ++i) egrid_->insert(static_cast<int>(i), edge_segs_[i].box);
   egrid_->freeze();
   // Board outline: chain all Edge.Cuts pieces into closed loops; the loop with the largest area is the
@@ -261,7 +261,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     outer_pad_grid[side]->freeze();
   }
   for (int side = 0; side < 2; ++side) {
-    agrid_[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16);
+    agrid_[side] = std::make_unique<index::UniformGrid>(bounds_, cell, b_.pads.size() + 16, true);
     const char* mask = side == 0 ? "F.Mask" : "B.Mask";
     for (std::size_t pi = 0; pi < b_.pads.size(); ++pi) {
       const auto& pad = b_.pads[pi];
@@ -472,8 +472,9 @@ bool Obstacles::inside_exact_linear(Point p) const {
 
 bool Obstacles::inside_exact(Point p) const {
   const Coord off = p.y - bounds_.y0;
-  if (loop_bands_.empty() || off < 0 || off / ir_cell_ >= ir_h_) return inside_exact_linear(p);
-  const std::size_t row = static_cast<std::size_t>(off / ir_cell_);
+  if (loop_bands_.empty() || off < 0) return inside_exact_linear(p);
+  const std::size_t row = static_cast<std::size_t>(static_cast<std::uint64_t>(off) >> kIrShift);
+  if (row >= static_cast<std::size_t>(ir_h_)) return inside_exact_linear(p);
   for (std::size_t li = 0; li < loop_bands_.size(); ++li) {
     const auto& lb = loop_bands_[li];
     const bool in = geom::point_in_polygon_edges(p, li == 0 ? outline_ : cutouts_[li - 1], lb.edges.data() + lb.start[row], lb.start[row + 1] - lb.start[row]);
@@ -485,8 +486,11 @@ bool Obstacles::inside_exact(Point p) const {
 bool Obstacles::inside_board(Point p, Coord margin) const {
   if (outline_.empty()) return true;
   if (!inside_raster_.empty()) {
-    const Coord cx = (p.x - bounds_.x0) / ir_cell_, cy = (p.y - bounds_.y0) / ir_cell_;
-    if (cx < 0 || cy < 0 || cx >= ir_w_ || cy >= ir_h_) return false;
+    const Coord dx = p.x - bounds_.x0, dy = p.y - bounds_.y0;
+    if (dx < 0 || dy < 0) return false;
+    const Coord cx = static_cast<Coord>(static_cast<std::uint64_t>(dx) >> kIrShift);
+    const Coord cy = static_cast<Coord>(static_cast<std::uint64_t>(dy) >> kIrShift);
+    if (cx >= ir_w_ || cy >= ir_h_) return false;
     const std::uint8_t st = inside_raster_[static_cast<std::size_t>(cy) * static_cast<std::size_t>(ir_w_) + static_cast<std::size_t>(cx)];
     if (st == 0) return false;
     if (st == 2 && !inside_exact(p)) return false;
@@ -648,23 +652,31 @@ namespace {
 class Probe {
  public:
   Probe(drc::ItemKind kind, const Shape& s, model::NetId net, int layer, Coord width, Point pos) {
-    if (depth_ == pool_.size()) pool_.push_back(std::make_unique<drc::CopperItem>());
+    if (depth_ == pool_.size()) {
+      auto item = std::make_unique<drc::CopperItem>();
+      item->shapes.resize(1);
+      item->shapes[0].pts.reserve(2);
+      item->index = -1;
+      item->sub = 0;
+      item->footprint = -1;
+      item->owner = -1;
+      item->removed = false;
+      item->free_via = false;
+      pool_.push_back(std::move(item));
+    }
     item_ = pool_[depth_++].get();
     drc::CopperItem& p = *item_;
     p.kind = kind;
-    p.index = -1;
-    p.sub = 0;
     p.net = net;
     p.layers = layer >= 0 ? model::layer_bit(layer) : 0;
-    p.shapes.resize(1);
-    p.shapes[0] = s;  // reuses the pooled shape's point storage
+    if (s.pts.size() == 1) {
+      p.shapes[0].set_point(s.pts[0], s.r);
+    } else {
+      p.shapes[0] = s;
+    }
     p.box = s.box;
-    p.footprint = -1;
     p.pos = pos;
     p.width = width;
-    p.owner = -1;
-    p.removed = false;
-    p.free_via = false;
   }
   ~Probe() { --depth_; }
   Probe(const Probe&) = delete;

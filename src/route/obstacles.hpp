@@ -220,7 +220,8 @@ class Obstacles {
   // Inside-board raster: 0 outside, 1 inside, 2 boundary cell (exact test needed).
   std::vector<std::uint8_t> inside_raster_;
   int ir_w_ = 0, ir_h_ = 0;
-  Coord ir_cell_ = 250'000;
+  static constexpr int kIrShift = 18;  // 2^18 = 262,144 nm (~0.262 mm): turns inside_board/inside_exact division into a shift
+  static constexpr Coord ir_cell_ = Coord{1} << kIrShift;
   // Edges of each loop (outline first, then the cut-outs) by raster row: the exact test of a point in a boundary cell
   // needs only the edges whose y-range meets the point's row (LeeChee_1800: 572 outline edges, 28% of the run before).
   struct LoopBands {

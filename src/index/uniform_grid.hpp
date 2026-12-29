@@ -48,10 +48,13 @@ struct FastDivU64 {
 
 class UniformGrid {
  public:
-  UniformGrid(geom::Box bounds, Coord cell, std::size_t max_ids)
+  // When `allow_big` is true (order-independent fixed grids), items spanning > 64 cells (e.g. board-spanning
+  // zone fills) are stored once in `big_items_` instead of duplicating into every grid cell.
+  UniformGrid(geom::Box bounds, Coord cell, std::size_t max_ids, bool allow_big = false)
       : b_(bounds),
         cell_(static_cast<Coord>(std::bit_ceil(static_cast<std::uint64_t>(std::max<Coord>(cell, 1))))),
         shift_(std::countr_zero(static_cast<std::uint64_t>(cell_))),
+        allow_big_(allow_big),
         stamp_(max_ids, 0) {
     nx_ = static_cast<int>(static_cast<std::uint64_t>(b_.x1 - b_.x0) >> shift_) + 1;
     ny_ = static_cast<int>(static_cast<std::uint64_t>(b_.y1 - b_.y0) >> shift_) + 1;
@@ -63,6 +66,10 @@ class UniformGrid {
     if (static_cast<std::size_t>(id) >= stamp_.size()) stamp_.resize(static_cast<std::size_t>(id) * 2 + 16, 0);
     int x0, y0, x1, y1;
     range(box, x0, y0, x1, y1);
+    if (allow_big_ && static_cast<std::int64_t>(x1 - x0 + 1) * static_cast<std::int64_t>(y1 - y0 + 1) > 64) {
+      big_items_.push_back(id);
+      return;
+    }
     for (int y = y0; y <= y1; ++y)
       for (int x = x0; x <= x1; ++x) cells_[idx(x, y)].push_back(id);
   }
@@ -72,6 +79,10 @@ class UniformGrid {
     if (frozen_) unfreeze();
     int x0, y0, x1, y1;
     range(box, x0, y0, x1, y1);
+    if (allow_big_ && static_cast<std::int64_t>(x1 - x0 + 1) * static_cast<std::int64_t>(y1 - y0 + 1) > 64) {
+      std::erase(big_items_, id);
+      return;
+    }
     for (int y = y0; y <= y1; ++y)
       for (int x = x0; x <= x1; ++x) std::erase(cells_[idx(x, y)], id);
   }
@@ -98,6 +109,7 @@ class UniformGrid {
   // Calls f(id) once for every id whose inserted box shares a cell with `box`.
   template <class F>
   void query(const geom::Box& box, F&& f) {
+    for (const int id : big_items_) f(id);
     int x0, y0, x1, y1;
     range(box, x0, y0, x1, y1);
     if (x0 == x1 && y0 == y1) {
@@ -150,6 +162,8 @@ class UniformGrid {
   // Like query(), but stops scanning immediately when f(id) returns true.
   template <class F>
   void query_until(const geom::Box& box, F&& f) {
+    for (const int id : big_items_)
+      if (f(id)) return;
     int x0, y0, x1, y1;
     range(box, x0, y0, x1, y1);
     if (x0 == x1 && y0 == y1) {
@@ -164,13 +178,35 @@ class UniformGrid {
       }
       return;
     }
-    if (++gen_ == 0) {
-      std::fill(stamp_.begin(), stamp_.end(), std::uint16_t{0});
-      gen_ = 1;
-    }
+    const int nspan = (x1 - x0 + 1) * (y1 - y0 + 1);
     if (frozen_) {
       const std::uint32_t* const off = flat_off_.data();
       const int* const items = flat_items_.data();
+      if (nspan <= 9) {
+        int occ = 0;
+        std::size_t only_c = 0;
+        for (int y = y0; y <= y1; ++y) {
+          const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
+          for (int x = x0; x <= x1; ++x) {
+            const std::size_t c = row + static_cast<std::size_t>(x);
+            if (off[c] != off[c + 1]) {
+              only_c = c;
+              ++occ;
+            }
+          }
+        }
+        if (occ == 0) return;
+        if (occ == 1) {
+          const std::uint32_t a = off[only_c], b = off[only_c + 1];
+          for (std::uint32_t k = a; k < b; ++k)
+            if (f(items[k])) return;
+          return;
+        }
+      }
+      if (++gen_ == 0) {
+        std::fill(stamp_.begin(), stamp_.end(), std::uint16_t{0});
+        gen_ = 1;
+      }
       std::uint16_t* const st = stamp_.data();
       const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
@@ -187,6 +223,30 @@ class UniformGrid {
         }
       }
     } else {
+      if (nspan <= 9) {
+        int occ = 0;
+        std::size_t only_c = 0;
+        for (int y = y0; y <= y1; ++y) {
+          const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
+          for (int x = x0; x <= x1; ++x) {
+            const std::size_t c = row + static_cast<std::size_t>(x);
+            if (!cells_[c].empty()) {
+              only_c = c;
+              ++occ;
+            }
+          }
+        }
+        if (occ == 0) return;
+        if (occ == 1) {
+          for (int id : cells_[only_c])
+            if (f(id)) return;
+          return;
+        }
+      }
+      if (++gen_ == 0) {
+        std::fill(stamp_.begin(), stamp_.end(), std::uint16_t{0});
+        gen_ = 1;
+      }
       std::uint16_t* const st = stamp_.data();
       const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
@@ -204,6 +264,7 @@ class UniformGrid {
   // Thread-safe const box query: appends every id whose inserted box shares a cell with `box`, sorted and deduplicated.
   void query_sorted(const geom::Box& box, std::vector<int>& out) const {
     out.clear();
+    out.insert(out.end(), big_items_.begin(), big_items_.end());
     int x0, y0, x1, y1;
     range(box, x0, y0, x1, y1);
     if (frozen_) {
@@ -255,7 +316,9 @@ class UniformGrid {
   Coord cell_;
   int shift_ = 0;
   int nx_ = 1, ny_ = 1;
+  bool allow_big_ = false;
   std::vector<std::vector<int>> cells_;
+  std::vector<int> big_items_;
   std::vector<std::uint32_t> flat_off_;
   std::vector<int> flat_items_;
   bool frozen_ = false;

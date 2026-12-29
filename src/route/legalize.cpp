@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -514,11 +515,42 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
     }
     return false;
   };
-  // Track per-node move versions so non-violated constraints whose nodes have not moved since their last
-  // evaluation can be skipped in O(1) without changing any evaluation or floating-point move.
-  std::uint64_t move_ver = 1;
-  std::vector<std::uint64_t> node_ver(n, 1);
-  std::vector<std::uint64_t> con_clean(cons.size(), 0);
+  // Build CSR mapping each movable node -> constraints referencing it, and drive sweeps with a 64-bit
+  // dirty bitset so clean constraints are skipped 64 at a time while preserving exact ascending evaluation order.
+  std::vector<std::uint32_t> node_off(n + 1, 0);
+  auto count_node = [&](int idx) {
+    if (idx >= 0 && !fixed[static_cast<std::size_t>(idx)]) ++node_off[static_cast<std::size_t>(idx) + 1];
+  };
+  for (const auto& c : cons) {
+    switch (c.kind) {
+      case Kind::PointSeg: count_node(c.a); count_node(c.b); count_node(c.c); break;
+      case Kind::PointPoint: count_node(c.a); count_node(c.b); break;
+      case Kind::PointPad: count_node(c.a); break;
+      case Kind::CornerSeg: count_node(c.b); count_node(c.c); break;
+    }
+  }
+  for (std::size_t i = 1; i <= n; ++i) node_off[i] += node_off[i - 1];
+  std::vector<std::uint32_t> node_adj(node_off[n]);
+  std::vector<std::uint32_t> cur_pos = node_off;
+  auto push_node = [&](int idx, std::uint32_t ci) {
+    if (idx >= 0 && !fixed[static_cast<std::size_t>(idx)]) node_adj[cur_pos[static_cast<std::size_t>(idx)]++] = ci;
+  };
+  for (std::size_t ci = 0; ci < cons.size(); ++ci) {
+    const auto& c = cons[ci];
+    const auto uci = static_cast<std::uint32_t>(ci);
+    switch (c.kind) {
+      case Kind::PointSeg: push_node(c.a, uci); push_node(c.b, uci); push_node(c.c, uci); break;
+      case Kind::PointPoint: push_node(c.a, uci); push_node(c.b, uci); break;
+      case Kind::PointPad: push_node(c.a, uci); break;
+      case Kind::CornerSeg: push_node(c.b, uci); push_node(c.c, uci); break;
+    }
+  }
+  const std::size_t nwords = (cons.size() + 63) >> 6;
+  std::vector<std::uint64_t> dirty_bits(nwords, ~std::uint64_t{0});
+  std::vector<std::uint64_t> next_dirty(nwords, 0);
+  if (nwords > 0 && (cons.size() & 63) != 0)
+    dirty_bits[nwords - 1] = (std::uint64_t{1} << (cons.size() & 63)) - 1;
+  std::size_t active_ci = 0;
   auto move_node = [&](int i, double dx, double dy) {
     const auto k = static_cast<std::size_t>(i);
     if (fixed[k]) return;
@@ -527,7 +559,12 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
     if (nx != px[k] || ny != py[k]) {
       px[k] = nx;
       py[k] = ny;
-      node_ver[k] = ++move_ver;
+      const std::uint32_t a = node_off[k], b = node_off[k + 1];
+      for (std::uint32_t p = a; p < b; ++p) {
+        const std::size_t cj = node_adj[p];
+        if (cj > active_ci) dirty_bits[cj >> 6] |= (std::uint64_t{1} << (cj & 63));
+        else next_dirty[cj >> 6] |= (std::uint64_t{1} << (cj & 63));
+      }
     }
   };
   auto violated = [&](const Con& c) {
@@ -538,67 +575,52 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
 
   for (int sweep = 0; sweep < opt.sweeps; ++sweep) {
     double worst = 0;
-    for (std::size_t ci = 0; ci < cons.size(); ++ci) {
-      const auto& c = cons[ci];
-      const std::uint64_t cv = con_clean[ci];
-      if (cv != 0) {
-        std::uint64_t nv = 0;
+    for (std::size_t w = 0; w < nwords; ++w) {
+      while (dirty_bits[w] != 0) {
+        const int bit = std::countr_zero(dirty_bits[w]);
+        dirty_bits[w] &= ~(std::uint64_t{1} << bit);
+        const std::size_t ci = (w << 6) + static_cast<std::size_t>(bit);
+        const auto& c = cons[ci];
+        Geo g{};
+        if (!eval_within(c, c.req, g)) continue;
+        next_dirty[w] |= (std::uint64_t{1} << bit);
+        active_ci = ci;
+        const double miss = c.req - g.d;
+        worst = std::max(worst, miss);
+        auto weight = [&](int i) { return i >= 0 && !fixed[static_cast<std::size_t>(i)] ? 1.0 : 0.0; };
         switch (c.kind) {
-          case Kind::PointSeg:
-            nv = std::max({node_ver[static_cast<std::size_t>(c.a)], node_ver[static_cast<std::size_t>(c.b)], node_ver[static_cast<std::size_t>(c.c)]});
+          case Kind::PointSeg: {
+            const double wp = weight(c.a), wa = weight(c.b) * (1 - g.t) * (1 - g.t), wb = weight(c.c) * g.t * g.t, den = wp + wa + wb;
+            if (den == 0) break;
+            const double lam = miss / den;
+            if (wp > 0) move_node(c.a, g.nx * lam, g.ny * lam);
+            if (wa > 0) move_node(c.b, -g.nx * lam * (1 - g.t), -g.ny * lam * (1 - g.t));
+            if (wb > 0) move_node(c.c, -g.nx * lam * g.t, -g.ny * lam * g.t);
             break;
-          case Kind::PointPoint:
-            nv = std::max(node_ver[static_cast<std::size_t>(c.a)], node_ver[static_cast<std::size_t>(c.b)]);
+          }
+          case Kind::PointPoint: {
+            const double wa = weight(c.a), wb = weight(c.b), den = wa + wb;
+            if (den == 0) break;
+            const double lam = miss / den;
+            if (wa > 0) move_node(c.a, g.nx * lam, g.ny * lam);
+            if (wb > 0) move_node(c.b, -g.nx * lam, -g.ny * lam);
             break;
+          }
           case Kind::PointPad:
-            nv = node_ver[static_cast<std::size_t>(c.a)];
+            if (weight(c.a) > 0) move_node(c.a, g.nx * miss, g.ny * miss);
             break;
-          case Kind::CornerSeg:
-            nv = std::max(node_ver[static_cast<std::size_t>(c.b)], node_ver[static_cast<std::size_t>(c.c)]);
+          case Kind::CornerSeg: {
+            const double wa = weight(c.b) * (1 - g.t) * (1 - g.t), wb = weight(c.c) * g.t * g.t, den = wa + wb;
+            if (den == 0) break;
+            const double lam = miss / den;
+            if (wa > 0) move_node(c.b, g.nx * lam * (1 - g.t), g.ny * lam * (1 - g.t));
+            if (wb > 0) move_node(c.c, g.nx * lam * g.t, g.ny * lam * g.t);
             break;
-        }
-        if (nv <= cv) continue;
-      }
-      Geo g{};
-      if (!eval_within(c, c.req, g)) {
-        con_clean[ci] = move_ver;
-        continue;
-      }
-      con_clean[ci] = 0;
-      const double miss = c.req - g.d;
-      worst = std::max(worst, miss);
-      auto weight = [&](int i) { return i >= 0 && !fixed[static_cast<std::size_t>(i)] ? 1.0 : 0.0; };
-      switch (c.kind) {
-        case Kind::PointSeg: {
-          const double wp = weight(c.a), wa = weight(c.b) * (1 - g.t) * (1 - g.t), wb = weight(c.c) * g.t * g.t, den = wp + wa + wb;
-          if (den == 0) break;
-          const double lam = miss / den;
-          if (wp > 0) move_node(c.a, g.nx * lam, g.ny * lam);
-          if (wa > 0) move_node(c.b, -g.nx * lam * (1 - g.t), -g.ny * lam * (1 - g.t));
-          if (wb > 0) move_node(c.c, -g.nx * lam * g.t, -g.ny * lam * g.t);
-          break;
-        }
-        case Kind::PointPoint: {
-          const double wa = weight(c.a), wb = weight(c.b), den = wa + wb;
-          if (den == 0) break;
-          const double lam = miss / den;
-          if (wa > 0) move_node(c.a, g.nx * lam, g.ny * lam);
-          if (wb > 0) move_node(c.b, -g.nx * lam, -g.ny * lam);
-          break;
-        }
-        case Kind::PointPad:
-          if (weight(c.a) > 0) move_node(c.a, g.nx * miss, g.ny * miss);
-          break;
-        case Kind::CornerSeg: {
-          const double wa = weight(c.b) * (1 - g.t) * (1 - g.t), wb = weight(c.c) * g.t * g.t, den = wa + wb;
-          if (den == 0) break;
-          const double lam = miss / den;
-          if (wa > 0) move_node(c.b, g.nx * lam * (1 - g.t), g.ny * lam * (1 - g.t));
-          if (wb > 0) move_node(c.c, g.nx * lam * g.t, g.ny * lam * g.t);
-          break;
+          }
         }
       }
     }
+    dirty_bits.swap(next_dirty);
     res.sweeps_used = sweep + 1;
     if (worst <= margin) break;  // everything within the margin of its target: the next sweeps would only chase it
   }

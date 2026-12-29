@@ -2238,7 +2238,15 @@ struct Router::Impl {
       if (ccache[i].target == 0 && v != 0) is_target_dirty.push_back(i);
       ccache[i].target = v;
     };
-    for (auto [l, ci] : dst.cells) tgt_set(static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci), 1);
+    int tgt_x0 = INT_MAX, tgt_y0 = INT_MAX, tgt_x1 = INT_MIN, tgt_y1 = INT_MIN;
+    for (auto [l, ci] : dst.cells) {
+      tgt_set(static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci), 1);
+      const int tcx = static_cast<int>(ci % w.w), tcy = static_cast<int>(ci / w.w);
+      if (tcx < tgt_x0) tgt_x0 = tcx;
+      if (tcx > tgt_x1) tgt_x1 = tcx;
+      if (tcy < tgt_y0) tgt_y0 = tcy;
+      if (tcy > tgt_y1) tgt_y1 = tcy;
+    }
     miss_target = false;
     // Via-in-pad target cells carry their penalty (the source side pays it through src.cost): charged on entry.
     std::unordered_map<std::size_t, std::int64_t> target_extra;
@@ -2574,7 +2582,7 @@ struct Router::Impl {
       const int cx = static_cast<int>(ci_u32 - static_cast<std::uint32_t>(cy) * ww_u32);
       const bool on_edge = (cx == 0 || cy == 0 || cx == w.w - 1 || cy == w.h - 1);
       if (on_edge) touched_edge = true;
-      if (target(l, ci)) {
+      if ((zone_target || (cx >= tgt_x0 && cx <= tgt_x1 && cy >= tgt_y0 && cy <= tgt_y1)) && target(l, ci)) {
         goal = s;
         break;
       }
@@ -2630,7 +2638,7 @@ struct Router::Impl {
       const int pref = dir_pen > 0 ? layer_pref(l) : route::kLayerDirNone;
       const std::int64_t step_l = on_layer(step, l);
       const std::int64_t diag_l = on_layer(diag, l) + (diag_pen_on ? diag_pen[static_cast<std::size_t>(l)] : 0);
-      // Prefetch via cache + cross-layer target snode/field before planar expansion so L3/DRAM latency overlaps.
+      // Prefetch via cache + cross-layer target snode before planar expansion so L3/DRAM latency overlaps.
 #if defined(__GNUC__) || defined(__clang__)
       if (can_vias_net) {
         __builtin_prefetch(&vcache[static_cast<std::size_t>(ci)], 0, 1);
@@ -2638,7 +2646,6 @@ struct Router::Impl {
           if (l2 == l || !(net_layer_ok & model::layer_bit(l2))) continue;
           const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
           __builtin_prefetch(&snode[D == 9 ? l2_ci * 9 + static_cast<std::size_t>(kNoDir) : l2_ci], 1, 1);
-          if (have_field) __builtin_prefetch(&field_ptr[l2_ci], 0, 1);
         }
       }
 #endif
@@ -2660,7 +2667,6 @@ struct Router::Impl {
 #if defined(__GNUC__) || defined(__clang__)
           __builtin_prefetch(&ccache[l_nci], 0, 1);
           __builtin_prefetch(&snode[ns], 1, 1);
-          if (have_field) __builtin_prefetch(&field_ptr[l_nci], 0, 1);
 #endif
         }
       } else {
@@ -2674,7 +2680,6 @@ struct Router::Impl {
 #if defined(__GNUC__) || defined(__clang__)
           __builtin_prefetch(&ccache[l_nci], 0, 1);
           __builtin_prefetch(&snode[ns], 1, 1);
-          if (have_field) __builtin_prefetch(&field_ptr[l_nci], 0, 1);
 #endif
         }
       }

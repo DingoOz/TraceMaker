@@ -384,17 +384,34 @@ struct EscapeAnalyser::Impl {
         for (const auto& s : pin.shapes) {
           const LD lim = LD(s.r) + LD(half_width) + LD(slack);
           const LD lim2 = lim * lim;
-          if ((s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) ||
-              [&] {
-                LD best = 1e60;
-                if (s.pts.size() == 1) best = point_seg_dist_sq(c, s.pts[0], s.pts[0]);
-                for (std::size_t m = 0; m + 1 < s.pts.size(); ++m) best = std::min(best, point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]));
-                if (s.closed && s.pts.size() > 2) best = std::min(best, point_seg_dist_sq(c, s.pts.back(), s.pts.front()));
-                return best <= lim2;
-              }()) {
+          if (s.axis_rect) {
+            const LD rx0 = LD(s.box.x0 + s.r), ry0 = LD(s.box.y0 + s.r), rx1 = LD(s.box.x1 - s.r), ry1 = LD(s.box.y1 - s.r);
+            const LD dx = LD(c.x) < rx0 ? (rx0 - LD(c.x)) : (LD(c.x) > rx1 ? (LD(c.x) - rx1) : 0.0);
+            const LD dy = LD(c.y) < ry0 ? (ry0 - LD(c.y)) : (LD(c.y) > ry1 ? (LD(c.y) - ry1) : 0.0);
+            if (dx * dx + dy * dy <= lim2) {
+              in = true;
+              break;
+            }
+            continue;
+          }
+          if (s.closed && s.pts.size() > 2 && geom::point_in_polygon(c, s.pts)) {
             in = true;
             break;
           }
+          if (s.pts.size() == 1) {
+            if (point_seg_dist_sq(c, s.pts[0], s.pts[0]) <= lim2) {
+              in = true;
+              break;
+            }
+            continue;
+          }
+          for (std::size_t m = 0; m + 1 < s.pts.size(); ++m)
+            if (point_seg_dist_sq(c, s.pts[m], s.pts[m + 1]) <= lim2) {
+              in = true;
+              break;
+            }
+          if (!in && s.closed && s.pts.size() > 2 && point_seg_dist_sq(c, s.pts.back(), s.pts.front()) <= lim2) in = true;
+          if (in) break;
         }
         if (in) {
           f.reached[static_cast<std::size_t>(k)] = 1;
