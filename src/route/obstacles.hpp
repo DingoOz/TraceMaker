@@ -269,7 +269,7 @@ class Obstacles {
     const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
     if (side >= 0 && !apertures_[side].empty()) {
       const Coord extra = 1'000 + (via_probe ? via_mask_ : 0);
-      const geom::Box qbox = s.box.inflated(extra + 1);
+      const geom::Box qbox = s.box.inflated_nonempty(extra + 1);
       bool stop = false;
       agrid_[side]->query_until(qbox, [&](int id) {
         const auto& a = apertures_[side][static_cast<std::size_t>(id)];

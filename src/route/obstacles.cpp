@@ -523,7 +523,7 @@ bool Obstacles::inside_board(Point p, Coord margin) const {
   static thread_local Shape pt;
   pt.set_point(p, 0);
   bool ok = true;
-  egrid_->query_until(pt.box.inflated(margin + 1), [&](int id) {
+  egrid_->query_until(pt.box.inflated_nonempty(margin + 1), [&](int id) {
     if (geom::closer_than(pt, edge_segs_[static_cast<std::size_t>(id)], margin)) {
       ok = false;
       return true;
@@ -640,7 +640,7 @@ int Obstacles::holes_edges_state(const Shape& s, model::NetId net, int layer, bo
   // Board edge.
   const Coord ec = re_->router_edge_clearance();
   bool edge_ok = true;
-  egrid_->query_until(s.box.inflated(ec + 1), [&](int id) {
+  egrid_->query_until(s.box.inflated_nonempty(ec + 1), [&](int id) {
     if (geom::closer_than(s, edge_segs_[static_cast<std::size_t>(id)], ec)) {
       edge_ok = false;
       return true;
@@ -1063,8 +1063,8 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
   };
   const Coord vfx = via_probe ? std::max<Coord>(r_.via_fixed_clearance_extra, 0) : 0;  // fixed copper only (doc 20 §2.6)
   const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
-  const geom::Box fbox = s.box.inflated(fpad);
-  fgrid_[static_cast<std::size_t>(layer)]->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
+  const geom::Box fbox = s.box.inflated_nonempty(fpad);
+  fgrid_[static_cast<std::size_t>(layer)]->query_until(s.box.inflated_nonempty(re_->max_clearance() + vfx + 1), [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
     if (it.removed || !it.box.intersects(fbox)) return false;
     if (soft_item(it)) return false;
@@ -1088,7 +1088,7 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
   aperture_codes(s, layer, via_probe, add_net);
   if (code == kBlocked) return code;
   const Coord hc = re_->router_hole_clearance();
-  fhgrid_->query_until(s.box.inflated(std::max(hc, max_hole_local_) + 1), [&](int id) {
+  fhgrid_->query_until(s.box.inflated_nonempty(std::max(hc, max_hole_local_) + 1), [&](int id) {
     const auto& h = cm_.holes[static_cast<std::size_t>(id)];
     if (h.removed) return false;
     if (geom::closer_than(s, h.shape, std::max(hc, h.clearance))) {
@@ -1104,7 +1104,7 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
   if (code == kBlocked) return code;
   const Coord ec = re_->router_edge_clearance();
   bool edge_ok = true;
-  egrid_->query_until(s.box.inflated(ec + 1), [&](int id) {
+  egrid_->query_until(s.box.inflated_nonempty(ec + 1), [&](int id) {
     if (geom::closer_than(s, edge_segs_[static_cast<std::size_t>(id)], ec)) {
       edge_ok = false;
       return true;
@@ -1141,8 +1141,8 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
     const model::LayerMask all = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
     const Coord vfx = std::max<Coord>(r_.via_fixed_clearance_extra, 0);  // a via against fixed copper (doc 20 §2.6)
     const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
-    const geom::Box fbox = s.box.inflated(fpad);
-    fgrid_all_->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
+    const geom::Box fbox = s.box.inflated_nonempty(fpad);
+    fgrid_all_->query_until(s.box.inflated_nonempty(re_->max_clearance() + vfx + 1), [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
       if (it.removed || !(it.layers & all) || !it.box.intersects(fbox)) return false;
       // Same order as fixed_code, so the two paths agree with the plane-aware options on (doc 05 §26): soft
@@ -1181,7 +1181,7 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
   for (int l = 0; l < nl && code != kBlocked; ++l) aperture_codes(s, l, true, add_net);
   if (code == kBlocked) return code;
   const Coord hc = re_->router_hole_clearance();
-  fhgrid_->query_until(s.box.inflated(std::max(hc, max_hole_local_) + 1), [&](int id) {
+  fhgrid_->query_until(s.box.inflated_nonempty(std::max(hc, max_hole_local_) + 1), [&](int id) {
     const auto& h = cm_.holes[static_cast<std::size_t>(id)];
     if (h.removed) return false;
     if (geom::closer_than(s, h.shape, std::max(hc, h.clearance))) {
@@ -1199,7 +1199,7 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
   if (code == kBlocked) return code;
   const Coord ec = re_->router_edge_clearance();
   bool edge_ok = true;
-  egrid_->query_until(s.box.inflated(ec + 1), [&](int id) {
+  egrid_->query_until(s.box.inflated_nonempty(ec + 1), [&](int id) {
     if (geom::closer_than(s, edge_segs_[static_cast<std::size_t>(id)], ec)) {
       edge_ok = false;
       return true;
@@ -1236,7 +1236,7 @@ std::int32_t Obstacles::via_hole_code(Point p, Coord drill, Coord margin, model:
   static thread_local Shape hole;  // scratch disk: the via's hole
   hole.set_point(p, drill / 2 + margin);
   bool ok = true;
-  fhgrid_->query_until(hole.box.inflated(h2h + 1), [&](int id) {
+  fhgrid_->query_until(hole.box.inflated_nonempty(h2h + 1), [&](int id) {
     const auto& h = cm_.holes[static_cast<std::size_t>(id)];
     if (h.removed) return false;
     if (geom::closer_than(hole, h.shape, h2h) || hole.pts[0] == h.shape.pts[0]) {
@@ -1252,7 +1252,7 @@ std::int32_t Obstacles::via_hole_code(Point p, Coord drill, Coord margin, model:
   const Coord hc = re_->router_hole_clearance();
   if (hc > 0) {
     const Shape& h = hole;
-    fgrid_all_->query_until(h.box.inflated(hc + 1), [&](int id) {
+    fgrid_all_->query_until(h.box.inflated_nonempty(hc + 1), [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
       if (it.removed || it.kind == drc::ItemKind::Zone) return false;
       if (it.net != 0 && code == it.net) return false;
@@ -1368,10 +1368,10 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
   const drc::CopperItem& probe = *pp;
   const model::LayerMask lbit = model::layer_bit(layer);
   const bool outer = via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1);
-  geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
-  if (via_hole) qbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
-  geom::Box cbox = outer ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
-  if (via_hole) cbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
+  geom::Box qbox = s.box.inflated_nonempty(std::max(re_->max_clearance(), hc) + 1);
+  if (via_hole) qbox.add(hole->box.inflated_nonempty(std::max(hc, h2h) + 1));
+  geom::Box cbox = outer ? s.box.inflated_nonempty(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  if (via_hole) cbox.add(hole->box.inflated_nonempty(std::max(hc, h2h) + 1));
   int state = 0;
   const bool stop_on_soft = soft && !owners && !unrippable_ && !has_unrippable_routed_;
   const bool is_disk = s.pts.size() == 1;
@@ -1440,10 +1440,10 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
   const Coord hc = re_->router_hole_clearance();
   const Coord h2h = re_->router_hole_to_hole();
   const Shape& hole = scratch_hole(s.pts[0], hole_r);
-  geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
-  qbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
-  geom::Box cbox = via_mask_ > 0 ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
-  cbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
+  geom::Box qbox = s.box.inflated_nonempty(std::max(re_->max_clearance(), hc) + 1);
+  qbox.add(hole.box.inflated_nonempty(std::max(hc, h2h) + 1));
+  geom::Box cbox = via_mask_ > 0 ? s.box.inflated_nonempty(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  cbox.add(hole.box.inflated_nonempty(std::max(hc, h2h) + 1));
   int state = 0;
   const bool stop_on_soft = soft && !unrippable_ && !has_unrippable_routed_;
   const bool is_disk = s.pts.size() == 1;

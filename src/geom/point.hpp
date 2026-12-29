@@ -29,10 +29,14 @@ struct Box {
   }
   constexpr void add(const Box& b) {
     if (b.empty()) return;
-    add(Point{b.x0, b.y0});
-    add(Point{b.x1, b.y1});
+    if (empty()) { *this = b; return; }
+    if (b.x0 < x0) x0 = b.x0;
+    if (b.x1 > x1) x1 = b.x1;
+    if (b.y0 < y0) y0 = b.y0;
+    if (b.y1 > y1) y1 = b.y1;
   }
   constexpr Box inflated(Coord d) const { return empty() ? *this : Box{x0 - d, y0 - d, x1 + d, y1 + d}; }
+  constexpr Box inflated_nonempty(Coord d) const { return {x0 - d, y0 - d, x1 + d, y1 + d}; }
   constexpr bool intersects(const Box& b) const { return !(b.x0 > x1 || b.x1 < x0 || b.y0 > y1 || b.y1 < y0); }
 };
 
