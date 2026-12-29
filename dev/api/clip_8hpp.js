@@ -15,8 +15,11 @@ var clip_8hpp =
     [ "tmk::geom::fracture", "namespacetmk_1_1geom.html#a381171ca3fbe5e8760338c1ae143a016", null ],
     [ "tmk::geom::intersect", "namespacetmk_1_1geom.html#ad77be150528059f053748eae975e7061", null ],
     [ "tmk::geom::offset", "namespacetmk_1_1geom.html#a903460cc1a23bedf39b6eca9d329ed40", null ],
+    [ "tmk::geom::offset_polygons", "namespacetmk_1_1geom.html#a61b779eaba3f603d702b46df6edb3c1a", null ],
     [ "tmk::geom::polygons", "namespacetmk_1_1geom.html#a06c5d5a998405da41d4b10504f91727a", null ],
+    [ "tmk::geom::rect_clip", "namespacetmk_1_1geom.html#aaef622671246096e24b6d1b1a74bb46e", null ],
     [ "tmk::geom::shape_rings", "namespacetmk_1_1geom.html#a03ad46efe55b5197eab1954945629f14", null ],
     [ "tmk::geom::subtract", "namespacetmk_1_1geom.html#aba7a462e238b1700e7e1a14df9a1ad2a", null ],
+    [ "tmk::geom::subtract_polygons", "namespacetmk_1_1geom.html#aa620d4a4f092acaa87cb3d01b34b359c", null ],
     [ "tmk::geom::unite", "namespacetmk_1_1geom.html#a60ad15fe6cc00a371996321d5a216e22", null ]
 ];

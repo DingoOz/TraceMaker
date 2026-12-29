@@ -99,6 +99,9 @@ $(function(){initNavTree('classtmk_1_1drc_1_1RuleEngine.html','','classtmk_1_1dr
 Public Member Functions</h2></td></tr>
 <tr class="memitem:af8263289ab08f200ed3cb41516c029c0" id="r_af8263289ab08f200ed3cb41516c029c0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8263289ab08f200ed3cb41516c029c0">RuleEngine</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1model_1_1DesignRules.html">model::DesignRules</a> &amp;r)</td></tr>
 <tr class="memitem:a89a3b3a3c85164812179bc2e04388419" id="r_a89a3b3a3c85164812179bc2e04388419"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89a3b3a3c85164812179bc2e04388419">~RuleEngine</a> ()</td></tr>
+<tr class="memitem:a14fba5a6b7a5017776b474dc4e81d021" id="r_a14fba5a6b7a5017776b474dc4e81d021"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14fba5a6b7a5017776b474dc4e81d021">fast_clearance</a> () const</td></tr>
+<tr class="memitem:a625fe8ce3abc7caa353d7f5b10418215" id="r_a625fe8ce3abc7caa353d7f5b10418215"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a625fe8ce3abc7caa353d7f5b10418215">clearance_fast_probe</a> (<a class="el" href="namespacetmk_1_1drc.html#a6fc83dc7c644ce6ebc9afc6b6dc67038">ItemKind</a> pk, <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> pnet, const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;b, int layer) const</td></tr>
+<tr class="memdesc:a625fe8ce3abc7caa353d7f5b10418215"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fast probe clearance when !any_custom_clearance_ &amp;&amp; !zone_overrides_: avoids constructing a Probe <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a>.  <br /></td></tr>
 <tr class="memitem:a92e14349228a7c249b1b27b3f68b887d" id="r_a92e14349228a7c249b1b27b3f68b887d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92e14349228a7c249b1b27b3f68b887d">clearance</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;a, const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;b, int layer) const</td></tr>
 <tr class="memdesc:a92e14349228a7c249b1b27b3f68b887d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Required copper-to-copper clearance between two items on a copper layer (with the router's via_clearance_extra when either item is a via).  <br /></td></tr>
 <tr class="memitem:a7bd845136653703c75471b5c8d2eb092" id="r_a7bd845136653703c75471b5c8d2eb092"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bd845136653703c75471b5c8d2eb092">clearance_rules</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;a, const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;b, int layer) const</td></tr>
@@ -256,7 +259,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00109">109</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00138">138</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -283,7 +286,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00105">105</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00134">134</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -312,7 +315,7 @@ Friends</h2></td></tr>
 
 <p>Some applied rule's condition reads a net class by name (NetClass, hasNetclass, hasExactNetclass): two classes with the same values may then be judged differently, so the router's obstacle caches stay per class (issue #54). </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00129">129</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00158">158</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -349,6 +352,49 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Required copper-to-copper clearance between two items on a copper layer (with the router's via_clearance_extra when either item is a via). </p>
+
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00057">57</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+
+</div>
+</div>
+<a id="a625fe8ce3abc7caa353d7f5b10418215" name="a625fe8ce3abc7caa353d7f5b10418215"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a625fe8ce3abc7caa353d7f5b10418215">&#9670;&#160;</a></span>clearance_fast_probe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> tmk::drc::RuleEngine::clearance_fast_probe </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1drc.html#a6fc83dc7c644ce6ebc9afc6b6dc67038">ItemKind</a></td>          <td class="paramname"><span class="paramname"><em>pk</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a></td>          <td class="paramname"><span class="paramname"><em>pnet</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>layer</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Fast probe clearance when !any_custom_clearance_ &amp;&amp; !zone_overrides_: avoids constructing a Probe <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a>. </p>
 
 <p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00040">40</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
@@ -453,7 +499,7 @@ Friends</h2></td></tr>
 
 <p>The other half of <span class="tt">net</span>'s differential pair (KiCad's DpCoupledNet), or 0. </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00082">82</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00111">111</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -482,7 +528,7 @@ Friends</h2></td></tr>
 
 <p>True when <span class="tt">net</span> is the positive half of a pair (P or +, match_dp_suffix); only meaningful when dp_partner(net) is set. </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00086">86</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00115">115</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -504,6 +550,33 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a14fba5a6b7a5017776b474dc4e81d021" name="a14fba5a6b7a5017776b474dc4e81d021"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14fba5a6b7a5017776b474dc4e81d021">&#9670;&#160;</a></span>fast_clearance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tmk::drc::RuleEngine::fast_clearance </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00038">38</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -646,7 +719,7 @@ Friends</h2></td></tr>
 
 <p>Largest clearance any pair could need (for spatial-index inflation). </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00059">59</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00088">88</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -673,7 +746,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00110">110</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00139">139</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -700,7 +773,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00114">114</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00143">143</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -729,7 +802,7 @@ Friends</h2></td></tr>
 
 <p>Custom rules that the per-class obstacle cache cannot represent require exact per-point checks. </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00126">126</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00155">155</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -883,7 +956,7 @@ Friends</h2></td></tr>
 
 <p>A disallow rule on tracks or vias depends on position, size or footprint: the router asks probe_disallowed. </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00099">99</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00128">128</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -933,7 +1006,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00124">124</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00153">153</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -963,7 +1036,7 @@ Friends</h2></td></tr>
 <p>Hole-to-copper clearance the router keeps between a hole and other nets' copper: the board minimum raised to every applied custom hole_clearance rule. </p>
 <p>The router's checks and caches have no per-pair hole rule, so a rule with a condition or a layer is kept everywhere (conservative, rule 6; a warning says so). The DRC stays exact (hole_clearance above). </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00119">119</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00148">148</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -993,7 +1066,7 @@ Friends</h2></td></tr>
 <p>Hole-to-hole distance the router keeps round a new via's hole, and the copper-to-edge clearance of new tracks and vias: the board minimums raised to every applied custom hole_to_hole rule, and to every edge_clearance rule that can hold for a track or via (issue #52). </p>
 <p>As with hole clearance, a rule with a condition or a layer is kept everywhere, with a warning; the DRC stays exact. </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00123">123</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00152">152</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -1020,7 +1093,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00078">78</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00107">107</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -1138,7 +1211,7 @@ Friends</h2></td></tr>
 <p>Reference path for the per-kind tables of conditions that read only the items' types (issue #53): off, every custom_min evaluates the condition itself. </p>
 <p>The answers are the same (test "[drc][rules]" kind tables). </p>
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00133">133</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00162">162</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -1245,7 +1318,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00130">130</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00159">159</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>
@@ -1270,7 +1343,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00191">191</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="rule__engine_8hpp_source.html#l00234">234</a> of file <a class="el" href="rule__engine_8hpp_source.html">rule_engine.hpp</a>.</p>
 
 </div>
 </div>

@@ -4,6 +4,7 @@ var structtmk_1_1model_1_1Box =
     [ "add", "structtmk_1_1model_1_1Box.html#ae72de6ea64b1f8bfbe685109e6c878a3", null ],
     [ "empty", "structtmk_1_1model_1_1Box.html#ae32f4017ce745dfd7eb5cab644794cdd", null ],
     [ "inflated", "structtmk_1_1model_1_1Box.html#a3cdd3d6da316d572e269290ae03a09c3", null ],
+    [ "inflated_nonempty", "structtmk_1_1model_1_1Box.html#aeb8515ef1579493edb7b31a2321b5574", null ],
     [ "intersects", "structtmk_1_1model_1_1Box.html#aee5b10f573943aa9a15f2345d1996710", null ],
     [ "x0", "structtmk_1_1model_1_1Box.html#ac53d2247b5b42f95a348e7332a7fa198", null ],
     [ "x1", "structtmk_1_1model_1_1Box.html#a55d358b0fc4694c619d11cea74d7dd10", null ],

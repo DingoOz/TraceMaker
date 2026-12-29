@@ -37,7 +37,7 @@ var searchData=
   ['gpustatus_34',['GpuStatus',['../structtmk_1_1gpu_1_1GpuStatus.html',1,'tmk::gpu']]],
   ['graphic_35',['Graphic',['../structtmk_1_1model_1_1Graphic.html',1,'tmk::model::Graphic'],['../namespacetmk_1_1drc.html#a6fc83dc7c644ce6ebc9afc6b6dc67038aaabf434277385d39ebb16ef7ad6b0e7a',1,'tmk::drc::Graphic']]],
   ['graphics_36',['graphics',['../structtmk_1_1model_1_1Footprint.html#a8b877ba795f2f5b456b6c33ac8a3492a',1,'tmk::model::Footprint::graphics'],['../structtmk_1_1model_1_1Board.html#a2b9a5f0600152dfbf71729f7d183478e',1,'tmk::model::Board::graphics']]],
-  ['grid_37',['grid',['../structtmk_1_1route_1_1BundleOptions.html#a215ede1258feb7b94ec45238f1a46100',1,'tmk::route::BundleOptions::grid'],['../classtmk_1_1route_1_1Obstacles.html#ac042e49f24afcf2818b906289fb4c00b',1,'tmk::route::Obstacles::grid()']]],
+  ['grid_37',['grid',['../structtmk_1_1route_1_1BundleOptions.html#a215ede1258feb7b94ec45238f1a46100',1,'tmk::route::BundleOptions']]],
   ['ground_38',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
   ['ground_5flike_5fname_39',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]],
   ['groups_40',['groups',['../structtmk_1_1analysis_1_1TrustedBrands.html#a45bfb63cb1cdf00c4c604544535a9cd5',1,'tmk::analysis::TrustedBrands::groups'],['../structtmk_1_1passes_1_1PinSwapOptions.html#a9341df95e5c7682fecf2175ab4f28740',1,'tmk::passes::PinSwapOptions::groups'],['../structtmk_1_1route_1_1BundleStats.html#ac0b3a36a9ded49009d1ef61d2aab46ba',1,'tmk::route::BundleStats::groups']]],

@@ -16,5 +16,6 @@ var searchData=
   ['zoneconnect_13',['ZoneConnect',['../namespacetmk_1_1model.html#a2141efc76521ae3d0c5a990313ab5bf0',1,'tmk::model']]],
   ['zonefills_14',['ZoneFills',['../structtmk_1_1drc_1_1ZoneFills.html',1,'tmk::drc::ZoneFills'],['../structtmk_1_1drc_1_1ZoneFills.html#ae6b6a56bf3dd080982e0ff45b3b9c714',1,'tmk::drc::ZoneFills::ZoneFills()']]],
   ['zones_15',['zones',['../structtmk_1_1drc_1_1RefillResult.html#a18bf2bcf6dbc7cf9aea93520056d7f46',1,'tmk::drc::RefillResult::zones'],['../structtmk_1_1model_1_1Board.html#a92a9feaef3cb34b8810627f8743d343f',1,'tmk::model::Board::zones'],['../structtmk_1_1passes_1_1ThermalLanes.html#abbda0023a50961d3505e0db09d8e540e',1,'tmk::passes::ThermalLanes::zones'],['../structtmk_1_1route_1_1RouterOptions_1_1AdviceSet.html#acb0cc0713ac7469d4a09dc42aa435ee5',1,'tmk::route::RouterOptions::AdviceSet::zones']]],
-  ['zones_5ftouching_16',['zones_touching',['../namespacetmk_1_1drc.html#aa5d8aa9a8b376b374b142ef04c01f85f',1,'tmk::drc']]]
+  ['zones_5ftouching_16',['zones_touching',['../namespacetmk_1_1drc.html#aa5d8aa9a8b376b374b142ef04c01f85f',1,'tmk::drc']]],
+  ['zones_5ftouching_5ffrozen_17',['zones_touching_frozen',['../namespacetmk_1_1drc.html#a9e3241e887842afaa823c175d3fae560',1,'tmk::drc']]]
 ];

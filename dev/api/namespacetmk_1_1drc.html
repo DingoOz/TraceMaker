@@ -153,11 +153,13 @@ Enumerations</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:acb43bd92c2ee0fb616f27691e6822909" id="r_acb43bd92c2ee0fb616f27691e6822909"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1Connectivity.html">Connectivity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acb43bd92c2ee0fb616f27691e6822909">compute_connectivity</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid, bool overlap_links=false, const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> *fills=nullptr)</td></tr>
+<tr class="memitem:a6bace777acb2bc885970689602eb2924" id="r_a6bace777acb2bc885970689602eb2924"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1Connectivity.html">Connectivity</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6bace777acb2bc885970689602eb2924">compute_connectivity_frozen</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, const <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid, bool overlap_links=false, const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> *fills=nullptr)</td></tr>
 <tr class="memitem:a8375e84e2246503b95fe9939e94e4541" id="r_a8375e84e2246503b95fe9939e94e4541"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8375e84e2246503b95fe9939e94e4541">in_item_graph</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;it)</td></tr>
 <tr class="memitem:a3d64a236c16d3b894cbf73ff3d29f779" id="r_a3d64a236c16d3b894cbf73ff3d29f779"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d64a236c16d3b894cbf73ff3d29f779">can_change_net</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperItem.html">CopperItem</a> &amp;it)</td></tr>
 <tr class="memitem:a6904c5ab7d24b8b55c4127a423e6bd81" id="r_a6904c5ab7d24b8b55c4127a423e6bd81"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1drc_1_1ItemGraph.html">ItemGraph</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6904c5ab7d24b8b55c4127a423e6bd81">item_graph</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid)</td></tr>
 <tr class="memitem:aa5d8aa9a8b376b374b142ef04c01f85f" id="r_aa5d8aa9a8b376b374b142ef04c01f85f"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5d8aa9a8b376b374b142ef04c01f85f">zones_touching</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> &amp;zf, <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid, const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;s, <a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a> layers, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> clearance=0)</td></tr>
 <tr class="memdesc:aa5d8aa9a8b376b374b142ef04c01f85f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zone-fill items on <span class="tt">layers</span> whose copper is closer than <span class="tt">clearance</span> to <span class="tt">s</span> (0, the default: overlap only, as KiCad's SHAPE::Collide; 1: touching counts), ascending item indices.  <br /></td></tr>
+<tr class="memitem:a9e3241e887842afaa823c175d3fae560" id="r_a9e3241e887842afaa823c175d3fae560"><td class="memItemLeft" align="right" valign="top">std::vector&lt; int &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e3241e887842afaa823c175d3fae560">zones_touching_frozen</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> &amp;zf, const <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid, const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;s, <a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a> layers, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> clearance=0)</td></tr>
 <tr class="memitem:a09362386988fefd8f99cea52226debfc" id="r_a09362386988fefd8f99cea52226debfc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="namespacetmk_1_1model.html#a61db1ff7bad5e8c323a7f6c48aa8407c">model::NetId</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09362386988fefd8f99cea52226debfc">propagate_nets</a> (const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;cm, const <a class="el" href="structtmk_1_1drc_1_1ItemGraph.html">ItemGraph</a> &amp;g, const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> &amp;zf, <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;grid)</td></tr>
 <tr class="memdesc:a09362386988fefd8f99cea52226debfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">The nets KiCad's DRC sees after loading a board (CN_CONNECTIVITY_ALGO::PropagateNets, run by every connectivity build): a via touching only zone fills takes a zone's net (its own if one of the zones has it, else the lowest); then in every cluster of the graph without zones whose pads carry one net only, tracks, arcs, vias and board graphics take that net (a stray via on a track joins the track's net; a track bridging two nets keeps its own).  <br /></td></tr>
 <tr class="memitem:ac213504480f42a0bd88a184b315ececd" id="r_ac213504480f42a0bd88a184b315ececd"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac213504480f42a0bd88a184b315ececd">kind_name</a> (<a class="el" href="#a6fc83dc7c644ce6ebc9afc6b6dc67038">ItemKind</a> k)</td></tr>
@@ -439,6 +441,42 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>grid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>overlap_links</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> *</td>          <td class="paramname"><span class="paramname"><em>fills</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6bace777acb2bc885970689602eb2924" name="a6bace777acb2bc885970689602eb2924"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6bace777acb2bc885970689602eb2924">&#9670;&#160;</a></span>compute_connectivity_frozen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1drc_1_1Connectivity.html">Connectivity</a> tmk::drc::compute_connectivity_frozen </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>grid</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1168,6 +1206,47 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Zone-fill items on <span class="tt">layers</span> whose copper is closer than <span class="tt">clearance</span> to <span class="tt">s</span> (0, the default: overlap only, as KiCad's SHAPE::Collide; 1: touching counts), ascending item indices. </p>
+
+</div>
+</div>
+<a id="a9e3241e887842afaa823c175d3fae560" name="a9e3241e887842afaa823c175d3fae560"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e3241e887842afaa823c175d3fae560">&#9670;&#160;</a></span>zones_touching_frozen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; int &gt; tmk::drc::zones_touching_frozen </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1CopperModel.html">CopperModel</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>cm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1drc_1_1ZoneFills.html">ZoneFills</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>zf</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="classtmk_1_1index_1_1UniformGrid.html">index::UniformGrid</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>grid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1geom_1_1Shape.html">geom::Shape</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk_1_1model.html#a93040ef7a08f62c7ebfd97681c58e51d">model::LayerMask</a></td>          <td class="paramname"><span class="paramname"><em>layers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>clearance</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

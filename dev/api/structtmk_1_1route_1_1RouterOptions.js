@@ -154,6 +154,7 @@ var structtmk_1_1route_1_1RouterOptions =
     [ "route_guides", "structtmk_1_1route_1_1RouterOptions.html#affac7920f5367ef02ef2f0de6ea2779b", null ],
     [ "search_mem_mb", "structtmk_1_1route_1_1RouterOptions.html#a84c1c3309ced1664acae0974fb4b6cb0", null ],
     [ "seed", "structtmk_1_1route_1_1RouterOptions.html#acaa0798be81536b89327860cb8d5375e", null ],
+    [ "shared_fixed", "structtmk_1_1route_1_1RouterOptions.html#a67c468384237c3f5c410005348a044ea", null ],
     [ "sink", "structtmk_1_1route_1_1RouterOptions.html#adb09d94af3f7e9ed37c05e777abd3b91", null ],
     [ "skip_nets", "structtmk_1_1route_1_1RouterOptions.html#a5d74e212af9c53617c333e6f8c8b8dc2", null ],
     [ "soft_attempts", "structtmk_1_1route_1_1RouterOptions.html#a105952195abda52fcda27c94980044a6", null ],

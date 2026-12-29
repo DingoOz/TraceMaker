@@ -121,6 +121,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a60ad15fe6cc00a371996321d5a216e22" id="r_a60ad15fe6cc00a371996321d5a216e22"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a60ad15fe6cc00a371996321d5a216e22">unite</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a)</td></tr>
 <tr class="memitem:aba7a462e238b1700e7e1a14df9a1ad2a" id="r_aba7a462e238b1700e7e1a14df9a1ad2a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba7a462e238b1700e7e1a14df9a1ad2a">subtract</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;b)</td></tr>
 <tr class="memitem:ad77be150528059f053748eae975e7061" id="r_ad77be150528059f053748eae975e7061"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad77be150528059f053748eae975e7061">intersect</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;b)</td></tr>
+<tr class="memitem:aaef622671246096e24b6d1b1a74bb46e" id="r_aaef622671246096e24b6d1b1a74bb46e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaef622671246096e24b6d1b1a74bb46e">rect_clip</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, const <a class="el" href="structtmk_1_1geom_1_1Box.html">Box</a> &amp;b)</td></tr>
+<tr class="memdesc:aaef622671246096e24b6d1b1a74bb46e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Clips <span class="tt">a</span> to the axis-aligned rectangle <span class="tt">b</span> (Clipper2::RectClip).  <br /></td></tr>
 <tr class="memitem:ace003f29d7932a1cdf13788320cc8b99" id="r_ace003f29d7932a1cdf13788320cc8b99"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace003f29d7932a1cdf13788320cc8b99">even_odd</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;loops)</td></tr>
 <tr class="memdesc:ace003f29d7932a1cdf13788320cc8b99"><td class="mdescLeft">&#160;</td><td class="mdescRight">Region of closed loops under the even-odd rule (a board outline with cut-outs).  <br /></td></tr>
 <tr class="memitem:a903460cc1a23bedf39b6eca9d329ed40" id="r_a903460cc1a23bedf39b6eca9d329ed40"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a903460cc1a23bedf39b6eca9d329ed40">offset</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> delta, <a class="el" href="#a3d14df409a57d347c5d599ecc4c032d0">Corners</a> corners, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> max_error)</td></tr>
@@ -136,6 +138,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:aa208de5a8ac9f6417257481617091b33"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inside the region or on its boundary.  <br /></td></tr>
 <tr class="memitem:a06c5d5a998405da41d4b10504f91727a" id="r_a06c5d5a998405da41d4b10504f91727a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06c5d5a998405da41d4b10504f91727a">polygons</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;rs)</td></tr>
 <tr class="memdesc:a06c5d5a998405da41d4b10504f91727a"><td class="mdescLeft">&#160;</td><td class="mdescRight">The region as separate polygons (a fill's islands), each with its holes.  <br /></td></tr>
+<tr class="memitem:a61b779eaba3f603d702b46df6edb3c1a" id="r_a61b779eaba3f603d702b46df6edb3c1a"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a61b779eaba3f603d702b46df6edb3c1a">offset_polygons</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> delta, <a class="el" href="#a3d14df409a57d347c5d599ecc4c032d0">Corners</a> corners, <a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> max_error)</td></tr>
+<tr class="memdesc:a61b779eaba3f603d702b46df6edb3c1a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Offset directly into <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> trees (avoids a second Clipper2 union when callers need <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> outers/holes).  <br /></td></tr>
+<tr class="memitem:aa620d4a4f092acaa87cb3d01b34b359c" id="r_aa620d4a4f092acaa87cb3d01b34b359c"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa620d4a4f092acaa87cb3d01b34b359c">subtract_polygons</a> (const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;a, const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;b)</td></tr>
+<tr class="memdesc:aa620d4a4f092acaa87cb3d01b34b359c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Difference directly into <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> trees (avoids a second Clipper2 union when callers need <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> outers/holes).  <br /></td></tr>
 <tr class="memitem:a381171ca3fbe5e8760338c1ae143a016" id="r_a381171ca3fbe5e8760338c1ae143a016"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#aae06d019a16d5bd35eb338477d09182c">Ring</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a381171ca3fbe5e8760338c1ae143a016">fracture</a> (const <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &amp;p)</td></tr>
 <tr class="memdesc:a381171ca3fbe5e8760338c1ae143a016"><td class="mdescLeft">&#160;</td><td class="mdescRight">One ring with zero-width bridges from every hole to the outline, as KiCad writes a zone's filled_polygon (SHAPE_POLY_SET::Fracture).  <br /></td></tr>
 <tr class="memitem:a780b85edaaa82e74a1d1f70a6f3b5907" id="r_a780b85edaaa82e74a1d1f70a6f3b5907"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a780b85edaaa82e74a1d1f70a6f3b5907">kiround</a> (double v)</td></tr>
@@ -595,7 +601,7 @@ Functions</h2></td></tr>
 
 <p>Rounds half away from zero, like KiCad's KiROUND. </p>
 
-<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00040">40</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00044">44</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
 
 </div>
 </div>
@@ -624,7 +630,7 @@ Functions</h2></td></tr>
 
 <p>Normalises degrees to [0, 360). </p>
 
-<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00043">43</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00047">47</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
 
 </div>
 </div>
@@ -658,6 +664,39 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Grows (delta &gt; 0) or shrinks a region; round corners stay within max_error of the true arc. </p>
+
+</div>
+</div>
+<a id="a61b779eaba3f603d702b46df6edb3c1a" name="a61b779eaba3f603d702b46df6edb3c1a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a61b779eaba3f603d702b46df6edb3c1a">&#9670;&#160;</a></span>offset_polygons()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &gt; tmk::geom::offset_polygons </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>delta</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a3d14df409a57d347c5d599ecc4c032d0">Corners</a></td>          <td class="paramname"><span class="paramname"><em>corners</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>max_error</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Offset directly into <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> trees (avoids a second Clipper2 union when callers need <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> outers/holes). </p>
 
 </div>
 </div>
@@ -836,6 +875,29 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aaef622671246096e24b6d1b1a74bb46e" name="aaef622671246096e24b6d1b1a74bb46e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaef622671246096e24b6d1b1a74bb46e">&#9670;&#160;</a></span>rect_clip()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> tmk::geom::rect_clip </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1geom_1_1Box.html">Box</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Clips <span class="tt">a</span> to the axis-aligned rectangle <span class="tt">b</span> (Clipper2::RectClip). </p>
+
+</div>
+</div>
 <a id="a547dd26a68bb7f65137d82b8a88e21be" name="a547dd26a68bb7f65137d82b8a88e21be"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a547dd26a68bb7f65137d82b8a88e21be">&#9670;&#160;</a></span>rotate()</h2>
 
@@ -866,7 +928,7 @@ Functions</h2></td></tr>
 <p>Rotates p by <span class="tt">deg</span> degrees the way KiCad does: positive angles turn counter-clockwise on screen in KiCad's y-down coordinates. </p>
 <p>Multiples of 90° are exact. </p>
 
-<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00052">52</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="point_8hpp_source.html#l00056">56</a> of file <a class="el" href="point_8hpp_source.html">point.hpp</a>.</p>
 
 </div>
 </div>
@@ -1018,6 +1080,29 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa620d4a4f092acaa87cb3d01b34b359c" name="aa620d4a4f092acaa87cb3d01b34b359c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa620d4a4f092acaa87cb3d01b34b359c">&#9670;&#160;</a></span>subtract_polygons()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> &gt; tmk::geom::subtract_polygons </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>a</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a64d6daaa3b38b7ed78a2bd6dd0ad3c83">Rings</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Difference directly into <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> trees (avoids a second Clipper2 union when callers need <a class="el" href="structtmk_1_1geom_1_1Polygon.html">Polygon</a> outers/holes). </p>
 
 </div>
 </div>

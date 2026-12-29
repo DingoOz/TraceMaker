@@ -45,6 +45,7 @@ var namespacetmk_1_1drc =
     [ "can_change_net", "namespacetmk_1_1drc.html#a3d64a236c16d3b894cbf73ff3d29f779", null ],
     [ "check_fab_dfm", "namespacetmk_1_1drc.html#a3860c7ab0a49dd455810134bd0f93088", null ],
     [ "compute_connectivity", "namespacetmk_1_1drc.html#acb43bd92c2ee0fb616f27691e6822909", null ],
+    [ "compute_connectivity_frozen", "namespacetmk_1_1drc.html#a6bace777acb2bc885970689602eb2924", null ],
     [ "conditional_layers", "namespacetmk_1_1drc.html#af03fa6258a09733f430e467f792ecaf8", null ],
     [ "conditional_layers", "namespacetmk_1_1drc.html#a67e9bc3bae28d9852d16c98b06f12594", null ],
     [ "couple", "namespacetmk_1_1drc.html#a6f7a87f85ac92d11c2e2177bcfd7b761", null ],
@@ -72,5 +73,6 @@ var namespacetmk_1_1drc =
     [ "thermal_spokes", "namespacetmk_1_1drc.html#a3e1ec7ee4383d9084ff52b123f6eadd1", null ],
     [ "via_heights", "namespacetmk_1_1drc.html#a1a7db7bba9f75137230a69fa3a34307f", null ],
     [ "write_drc_json", "namespacetmk_1_1drc.html#a4550789200edec8ef61885cb80b481f5", null ],
-    [ "zones_touching", "namespacetmk_1_1drc.html#aa5d8aa9a8b376b374b142ef04c01f85f", null ]
+    [ "zones_touching", "namespacetmk_1_1drc.html#aa5d8aa9a8b376b374b142ef04c01f85f", null ],
+    [ "zones_touching_frozen", "namespacetmk_1_1drc.html#a9e3241e887842afaa823c175d3fae560", null ]
 ];

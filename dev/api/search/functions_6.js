@@ -6,7 +6,6 @@ var searchData=
   ['get_3',['get',['../classtmk_1_1route_1_1LazyCodes.html#a1f9b329164ec928e52b7d71177c18011',1,'tmk::route::LazyCodes::get()'],['../classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7',1,'tmk::route::LazyCounts::get()']]],
   ['global_5froute_4',['global_route',['../namespacetmk_1_1route.html#aafa940c00e9d22feda5b349df9d8971a',1,'tmk::route']]],
   ['gloss_5froutes_5',['gloss_routes',['../namespacetmk_1_1passes.html#a2c1d4381e91ebe36b84d068c5b05b912',1,'tmk::passes']]],
-  ['grid_6',['grid',['../classtmk_1_1route_1_1Obstacles.html#ac042e49f24afcf2818b906289fb4c00b',1,'tmk::route::Obstacles']]],
-  ['ground_7',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
-  ['ground_5flike_5fname_8',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]]
+  ['ground_6',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
+  ['ground_5flike_5fname_7',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]]
 ];
