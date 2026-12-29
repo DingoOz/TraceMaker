@@ -131,9 +131,19 @@ struct Router::Impl {
   std::vector<std::uint32_t> sn_tag;
   std::vector<std::int64_t> sn_g;
   std::vector<std::int32_t> sn_parent;
-  std::vector<std::uint32_t> cstamp, vstamp;
-  std::vector<std::uint8_t> cell_state, via_state;  // 0 unknown, 1 free, 2 blocked (valid when stamp matches)
-  std::vector<std::int64_t> cell_cached_cost, via_cached_cost;  // final cell_cost / via_cost_at per search gen
+  // Packed 16-byte per-cell cache (cost, generation stamp, point state, target flag) so each planar
+  // neighbour check touches a single cache line instead of four separate arrays.
+  struct CellCache {
+    std::int64_t cost = 0;
+    std::uint32_t stamp = 0;
+    std::uint8_t state = 0;   // 0 unknown, 1 free, 2 blocked (valid when stamp == gen)
+    std::uint8_t target = 0;  // 1 target, 2 not (zone checks are lazy), 0 otherwise
+  };
+  static_assert(sizeof(CellCache) == 16);
+  std::vector<CellCache> ccache;
+  std::vector<std::uint32_t> vstamp;
+  std::vector<std::uint8_t> via_state;
+  std::vector<std::int64_t> via_cached_cost;  // final via_cost_at per search gen
   std::uint32_t gen = 0;
   // Reusable Radix Heap (buckets 1..64: O(1) push with zero comparisons) + L1-resident 4-ary min-heap on
   // bucket 0 (entries with f <= last_f). Handles both monotone and weighted A* while preserving the exact
@@ -1176,22 +1186,21 @@ struct Router::Impl {
   }
 
   // Extra cost of entering a cell: -1 blocked, 0 free, > 0 crossing routed copper (soft mode only).
-  std::int64_t cell_cost(const Window& w, int layer, int cx, int cy, NetId net, Coord hw) {
-    const std::size_t idx = (static_cast<std::size_t>(layer) * static_cast<std::size_t>(w.h) + static_cast<std::size_t>(cy)) * static_cast<std::size_t>(w.w) + static_cast<std::size_t>(cx);
-    if (cstamp[idx] == gen) return cell_cached_cost[idx];
-    cstamp[idx] = gen;
+  std::int64_t cell_cost_miss(const Window& w, int layer, int cx, int cy, std::size_t idx, NetId net, Coord hw) {
+    CellCache& ce = ccache[idx];
+    ce.stamp = gen;
     const int gx = w.x0 + cx, gy = w.y0 + cy;
     const std::int64_t key = cell_key(layer, gx, gy);
     ++obs->checks;
     ++wc().cell_checks;
     const int st = !learned_block.empty() && learned_block.count({block_owner(net), key}) ? 2 : point_state(layer, gx, gy, net, hw);
-    cell_state[idx] = static_cast<std::uint8_t>(st);
-    if (st == 2) return cell_cached_cost[idx] = -1;
+    ce.state = static_cast<std::uint8_t>(st);
+    if (st == 2) return ce.cost = -1;
     const std::int64_t rc = reserved_cost(layer, gx, gy, net);
-    if (rc < 0) return cell_cached_cost[idx] = -1;
+    if (rc < 0) return ce.cost = -1;
     std::int64_t hc = hist_cost(layer, gx, gy) + rc;
     if (bus_mode != 0 && !bus_guide[lat_index(layer, gx, gy)]) {  // bus lane: off the neighbour lane's guide (doc 05 §38)
-      if (bus_mode == 2) return cell_cached_cost[idx] = -1;
+      if (bus_mode == 2) return ce.cost = -1;
       hc += bus_pen;
     }
     if (pkg_on) {  // inside a ball-grid package, tracks on its pad layer cost more: escapes take a dog-bone via early (doc 16 F3)
@@ -1212,11 +1221,11 @@ struct Router::Impl {
     }
     if (lp_on && layer != lp_layer) hc += lp_pen;  // layer assignment: tracks off the preferred layer (doc 16 F2)
     if (split_on && crit_split[static_cast<std::size_t>(net)] && refmap.over_void[lat_index(layer, gx, gy)]) {  // a critical net over a void of its reference plane (issue #24)
-      if (opt.split_hard) return cell_cached_cost[idx] = -1;
+      if (opt.split_hard) return ce.cost = -1;
       hc += split_pen;
     }
     if (gd_on && !gd_mask[lat_index(layer, gx, gy)]) {  // preferred path of the connection (doc 16 F1)
-      if (gd_hard) return cell_cached_cost[idx] = -1;
+      if (gd_hard) return ce.cost = -1;
       hc += gd_pen;
     }
     if (corr || cong_pen > 0) {
@@ -1224,7 +1233,7 @@ struct Router::Impl {
       const int tx = std::clamp(global.tile_of_x(p.x), 0, global.tiles_x - 1), ty = std::clamp(global.tile_of_y(p.y), 0, global.tiles_y - 1);
       const std::size_t ti = (static_cast<std::size_t>(layer) * static_cast<std::size_t>(global.tiles_y) + static_cast<std::size_t>(ty)) * static_cast<std::size_t>(global.tiles_x) + static_cast<std::size_t>(tx);
       if (corr && !(*corr)[ti]) {  // soft guidance: leaving the global corridor (or its layer) costs half a pitch per lattice step
-        if (corr_hard) return cell_cached_cost[idx] = -1;
+        if (corr_hard) return ce.cost = -1;
         hc += corridor_pen;
       }
       // Congestion map: through traffic pays in tiles the global plan fills; a connection's own end tiles (and
@@ -1237,7 +1246,12 @@ struct Router::Impl {
     if (st == 1) out = soft_unit + hc * 4;
     else if (st == 3) out = 3 * pitch + hc;
     else if (st == 4) out = (soft ? 3 : 12) * pitch + hc;
-    return cell_cached_cost[idx] = out;
+    return ce.cost = out;
+  }
+  std::int64_t cell_cost(const Window& w, int layer, int cx, int cy, NetId net, Coord hw) {
+    const std::size_t idx = (static_cast<std::size_t>(layer) * static_cast<std::size_t>(w.h) + static_cast<std::size_t>(cy)) * static_cast<std::size_t>(w.w) + static_cast<std::size_t>(cx);
+    if (ccache[idx].stamp == gen) return ccache[idx].cost;
+    return cell_cost_miss(w, layer, cx, cy, idx, net, hw);
   }
   std::int64_t via_cost_at(const Window& w, int cx, int cy, NetId net, Coord d, Coord drill) {
     if (!vias_ok(net)) return -1;
@@ -1820,8 +1834,7 @@ struct Router::Impl {
   // Late reachability proof (RouterOptions::reach_after): marks and queue of the flood from the targets; and the target marks
   // of a search, in a buffer reused between searches.
   std::vector<std::uint32_t> bstamp;
-  std::vector<std::uint8_t> is_target;  // per lattice cell of the search window: 1 target, 2 not (zone checks are lazy), 0 otherwise
-  std::vector<std::size_t> is_target_dirty;  // indices written to non-zero in the current search, cleared in O(|touched|)
+  std::vector<std::size_t> is_target_dirty;  // ccache indices whose target flag was set non-zero, cleared in O(|touched|)
   std::vector<std::size_t> reach_bq;
   long late_checks = 0, late_proved = 0, late_cells = 0;
   bool miss_target = false;  // the last search's miss was proved at its target end (the target is boxed in)
@@ -1862,7 +1875,7 @@ struct Router::Impl {
     const bool zmode = static_cast<bool>(zone_tgt);
     const NetId net = c.net;
     const std::size_t cells = static_cast<std::size_t>(w.w) * static_cast<std::size_t>(w.h);
-    auto tgt_of = [&](std::size_t i) -> std::uint8_t { return is_target[i]; };
+    auto tgt_of = [&](std::size_t i) -> std::uint8_t { return ccache[i].target; };
     int proved = 0;
     proved_edge = false;
     const std::size_t lcells = cells * static_cast<std::size_t>(nl);
@@ -2051,14 +2064,14 @@ struct Router::Impl {
     const std::size_t D = opt.bend_states && !mem_fast_bends ? 9 : 1;  // direction states per lattice point
     const std::size_t states = cells * static_cast<std::size_t>(nl) * D;
     // Grow search buffers geometrically (1.5x) without re-zeroing existing entries (gen invalidates them).
-    auto grow_zero = [](std::vector<std::uint32_t>& v, std::size_t need) {
+    auto grow_zero = [](auto& v, std::size_t need) {
       if (v.size() >= need) return;
       if (v.capacity() < need) {
         const std::size_t cap = v.capacity();
         v.clear();
         v.reserve(std::max(need, cap + cap / 2));
       }
-      v.resize(need, 0u);
+      v.resize(need);
     };
     auto grow_raw = [](auto& v, std::size_t need) {
       if (v.size() >= need) return;
@@ -2073,15 +2086,16 @@ struct Router::Impl {
     grow_raw(sn_g, states);
     grow_raw(sn_parent, states);
     const std::size_t lcells_need = cells * static_cast<std::size_t>(nl);
-    grow_zero(cstamp, lcells_need);
-    grow_raw(cell_state, lcells_need);
-    grow_raw(cell_cached_cost, lcells_need);
+    // Clear previous search's target flags before potentially reallocating ccache.
+    for (const std::size_t idx : is_target_dirty) ccache[idx].target = 0;
+    is_target_dirty.clear();
+    grow_zero(ccache, lcells_need);
     grow_zero(vstamp, cells);
     grow_raw(via_state, cells);
     grow_raw(via_cached_cost, cells);
     if (++gen > kGenMask) {
       std::fill(sn_tag.begin(), sn_tag.end(), 0u);
-      std::fill(cstamp.begin(), cstamp.end(), 0u);
+      for (auto& e : ccache) e.stamp = 0u;
       std::fill(vstamp.begin(), vstamp.end(), 0u);
       std::fill(rstamp.begin(), rstamp.end(), 0u);
       std::fill(bstamp.begin(), bstamp.end(), 0u);
@@ -2092,13 +2106,10 @@ struct Router::Impl {
     if (src.cells.empty() || (c.pad_b >= 0 && dst.cells.empty())) return false;
     // Target marks per lattice cell of the window: 1 target, 2 not (zone checks are lazy), 0 otherwise. Only
     // touched entries from the previous search are cleared (O(|targets|) instead of O(cells * nl)).
-    if (is_target.size() < cells * static_cast<std::size_t>(nl)) is_target.resize(cells * static_cast<std::size_t>(nl), std::uint8_t{0});
-    for (const std::size_t idx : is_target_dirty) is_target[idx] = 0;
-    is_target_dirty.clear();
-    auto tgt_of = [&](std::size_t i) -> std::uint8_t { return is_target[i]; };
+    auto tgt_of = [&](std::size_t i) -> std::uint8_t { return ccache[i].target; };
     auto tgt_set = [&](std::size_t i, std::uint8_t v) {
-      if (is_target[i] == 0 && v != 0) is_target_dirty.push_back(i);
-      is_target[i] = v;
+      if (ccache[i].target == 0 && v != 0) is_target_dirty.push_back(i);
+      ccache[i].target = v;
     };
     for (auto [l, ci] : dst.cells) tgt_set(static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(ci), 1);
     miss_target = false;
@@ -2466,10 +2477,11 @@ struct Router::Impl {
         if (ncx < 0 || ncy < 0 || ncx >= w.w || ncy >= w.h) continue;
         const std::int64_t nci = static_cast<std::int64_t>(ncy) * w.w + ncx;
         const std::size_t l_nci = l_off + static_cast<std::size_t>(nci);
-        const bool tgt = is_target[l_nci] == 1;
+        const CellCache& ce = ccache[l_nci];
+        const bool tgt = ce.target == 1;
         std::int64_t extra = 0;
         if (!tgt) {
-          extra = cell_cost(w, l, ncx, ncy, net, hw);
+          extra = (ce.stamp == gen) ? ce.cost : cell_cost_miss(w, l, ncx, ncy, l_nci, net, hw);
           if (extra < 0) continue;
         } else {
           extra = textra(l_nci);
@@ -2589,8 +2601,8 @@ struct Router::Impl {
         // Classify the rejected neighbours of every expanded cell (diagnostics).
         long fixed = 0, learned = 0, other = 0, startcells = static_cast<long>(src.cells.size());
         for (std::size_t lc = 0; lc < cells * static_cast<std::size_t>(nl); ++lc) {
-          if (cstamp[lc] != gen) continue;
-          if (cell_state[lc] != 2) continue;
+          if (ccache[lc].stamp != gen) continue;
+          if (ccache[lc].state != 2) continue;
           const int l = static_cast<int>(lc / cells);
           const std::int64_t ci = static_cast<std::int64_t>(lc % cells);
           const int gx = w.x0 + static_cast<int>(ci % w.w), gy = w.y0 + static_cast<int>(ci / w.w);

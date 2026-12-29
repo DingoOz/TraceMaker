@@ -79,9 +79,43 @@ void mark(Grid& g, const geom::Shape& s, Coord keep, Coord slack, int id) {
     cells(std::min(a.x, b.x) - r, std::max(a.x, b.x) + r, g.x0, i0, i1);
     cells(std::min(a.y, b.y) - r, std::max(a.y, b.y) + r, g.y0, j0, j1);
     if (i0 > i1 || j0 > j1) return;
-    for (int j = j0; j <= j1; ++j)
-      for (int i = i0; i <= i1; ++i)
-        if (g.owner[static_cast<std::size_t>(g.at(i, j))] < 0 && point_seg_dist_sq(g.centre(i, j), a, b) < reach2) block(i, j);
+    std::int32_t* const own = g.owner.data();
+    const LD cell_d = LD(g.cell);
+    const LD x_base = LD(g.x0) + cell_d * 0.5;
+    const LD y_base = LD(g.y0) + cell_d * 0.5;
+    const LD dx = LD(b.x - a.x), dy = LD(b.y - a.y);
+    const LD l2 = dx * dx + dy * dy;
+    if (l2 == 0) {
+      // Circle fast path: compute exact x-span per row instead of testing every pixel in the bounding square.
+      const LD ax = LD(a.x), ay = LD(a.y);
+      const LD inv_cell = 1.0 / cell_d;
+      for (int j = j0; j <= j1; ++j) {
+        const LD ey = (y_base + LD(j) * cell_d) - ay;
+        const LD rem = reach2 - ey * ey;
+        if (rem <= 0) continue;
+        const LD dx_lim = std::sqrt(rem);
+        const int r_i0 = std::max(i0, static_cast<int>(std::ceil((ax - dx_lim - x_base) * inv_cell)));
+        const int r_i1 = std::min(i1, static_cast<int>(std::floor((ax + dx_lim - x_base) * inv_cell)));
+        std::int32_t* const row = own + j * g.n;
+        for (int i = r_i0; i <= r_i1; ++i)
+          if (row[i] < 0) row[i] = id;
+      }
+      return;
+    }
+    const LD inv_l2 = 1.0 / l2;
+    const LD ax = LD(a.x), ay = LD(a.y);
+    for (int j = j0; j <= j1; ++j) {
+      const LD py = (y_base + LD(j) * cell_d) - ay;
+      const LD py_dy = py * dy;
+      std::int32_t* const row = own + j * g.n;
+      for (int i = i0; i <= i1; ++i) {
+        if (row[i] >= 0) continue;
+        const LD px = (x_base + LD(i) * cell_d) - ax;
+        const LD t = std::clamp((px * dx + py_dy) * inv_l2, 0.0, 1.0);
+        const LD ex = px - t * dx, ey = py - t * dy;
+        if (ex * ex + ey * ey < reach2) row[i] = id;
+      }
+    }
   };
   if (s.pts.size() == 1) {
     seg(s.pts[0], s.pts[0]);
@@ -279,18 +313,26 @@ struct EscapeAnalyser::Impl {
     const std::int32_t* const own = g.owner.data();
     const std::int32_t* const g_own = goal.owner.data();
     std::uint8_t* const rch = f.reached.data();
-    // Border cells are marked in goal.owner by fill_goal_grid, so every cell that passes g_own[k] < 0
-    // is strictly interior and needs no k / n division or boundary checks.
-    for (std::size_t head = 0; head < q.size(); ++head) {
-      const int k = q[head];
+    // Check seeded pad cells against goal/border immediately, then run LIFO DFS: escaping pins walk
+    // straight out to the window boundary in O(R) instead of filling O(R^2) BFS circles, while enclosed
+    // pins still visit the exact same connected component in `f.reached`.
+    for (const int k : q) {
       if (g_own[k] >= 0) {
         f.out = true;
         return;
       }
+    }
+    while (!q.empty()) {
+      const int k = q.back();
+      q.pop_back();
       const int r0 = k - n, r2 = k + n;
-      const int nbrs[8] = {r0 - 1, r0, r0 + 1, k - 1, k + 1, r2 - 1, r2, r2 + 1};
+      const int nbrs[8] = {r0 - 1, r0 + 1, r2 - 1, r2 + 1, r0, r2, k - 1, k + 1};
       for (const int m : nbrs) {
         if (rch[m] || own[m] >= 0) continue;
+        if (g_own[m] >= 0) {
+          f.out = true;
+          return;
+        }
         rch[m] = 1;
         q.push_back(m);
       }
