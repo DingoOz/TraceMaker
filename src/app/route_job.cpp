@@ -1588,6 +1588,39 @@ RouteJobResult run_route_job(RouteJob job) {
   // Soft zones (doc 05 §36): the router cut through stale fills and trusted them for connectivity. Refill them for
   // the new copper as KiCad will, count what is still unconnected, and route those connections again with the
   // refilled fills as fixed copper (pass 2, its own budget equal to the first pass's).
+  // Cache the last refilled board + exact copper snapshot so post-route write, return-path and critical audits
+  // do not repeat expensive Clipper2 zone refills on the exact same board.
+  struct RefillCache {
+    bool valid = false;
+    const model::Board* base = nullptr;
+    std::vector<model::Track> tracks;
+    std::vector<model::Via> vias;
+    model::Board board;
+    int zones = 0;
+
+    bool matches(const model::Board* b, const std::vector<model::Track>& ts, const std::vector<model::Via>& vs) const {
+      if (!valid || base != b || tracks.size() != ts.size() || vias.size() != vs.size()) return false;
+      for (std::size_t i = 0; i < ts.size(); ++i)
+        if (tracks[i].a != ts[i].a || tracks[i].b != ts[i].b || tracks[i].width != ts[i].width ||
+            tracks[i].layer != ts[i].layer || tracks[i].net != ts[i].net)
+          return false;
+      for (std::size_t i = 0; i < vs.size(); ++i)
+        if (vias[i].pos != vs[i].pos || vias[i].size != vs[i].size || vias[i].drill != vs[i].drill ||
+            vias[i].layer_top != vs[i].layer_top || vias[i].layer_bottom != vs[i].layer_bottom ||
+            vias[i].net != vs[i].net || vias[i].type != vs[i].type)
+          return false;
+      return true;
+    }
+    void store(const model::Board* b, const std::vector<model::Track>& ts, const std::vector<model::Via>& vs,
+               const model::Board& refilled, int nzones) {
+      base = b;
+      tracks = ts;
+      vias = vs;
+      board = refilled;
+      zones = nzones;
+      valid = true;
+    }
+  } refill_cache;
   nlohmann::json refill_summary;
   int unconnected_after_refill = -1;
   if (opt.soft_zones) {
@@ -1606,6 +1639,7 @@ RouteJobResult run_route_job(RouteJob job) {
     add_copper(routed, res);
     auto rf = drc::refill_zones(routed, rules);
     model::Board filled_now = rf.board;  // the refilled board for the copper res holds (judged for thermal reliefs below)
+    refill_cache.store(route_board, res.tracks, res.vias, filled_now, rf.zones);
     for (const auto& w : rf.warnings) log("warning: " + w);
     const int before = unconnected(rf.board);
     log(fmt("soft zones: after refilling %d zones, %d items unconnected", rf.zones, before));
@@ -1624,28 +1658,36 @@ RouteJobResult run_route_job(RouteJob job) {
               r2.vias.size(), r2.expansions));
       // The repair's copper changes the fills once more. It is kept only if the count after that refill is lower
       // (rule 4); otherwise the first pass stands.
-      add_copper(routed, r2);
-      model::Board refilled_again = drc::refill_zones(routed, rules).board;
-      const int after = unconnected(refilled_again);
-      bool kept = after < before;
-      bool lengths_kept = true;
-      if (kept) {
-        auto t1 = res.tracks;
-        auto v1 = res.vias;
-        t1.insert(t1.end(), r2.tracks.begin(), r2.tracks.end());
-        v1.insert(v1.end(), r2.vias.begin(), r2.vias.end());
-        kept = lengths_kept = lengths_no_worse(res.tracks, res.vias, t1, v1);
+      if (r2.tracks.empty() && r2.vias.empty()) {
+        log(fmt("refill repair: %d items unconnected after refilling again (no better: repair discarded)", before));
+        refill_summary["repair"] = {{"connections", r2.connections}, {"routed", r2.routed}, {"tracks", r2.tracks.size()},
+                                    {"vias", r2.vias.size()}, {"expansions", r2.expansions}, {"unconnected", before}, {"kept", false}};
+      } else {
+        add_copper(routed, r2);
+        auto rf2 = drc::refill_zones(routed, rules);
+        model::Board refilled_again = std::move(rf2.board);
+        const int after = unconnected(refilled_again);
+        bool kept = after < before;
+        bool lengths_kept = true;
+        if (kept) {
+          auto t1 = res.tracks;
+          auto v1 = res.vias;
+          t1.insert(t1.end(), r2.tracks.begin(), r2.tracks.end());
+          v1.insert(v1.end(), r2.vias.begin(), r2.vias.end());
+          kept = lengths_kept = lengths_no_worse(res.tracks, res.vias, t1, v1);
+        }
+        log(fmt("refill repair: %d items unconnected after refilling again%s", after,
+                kept ? "" : lengths_kept ? " (no better: repair discarded)" : " (a net is further outside its length or skew rule: repair discarded)"));
+        if (kept) {
+          res.tracks.insert(res.tracks.end(), r2.tracks.begin(), r2.tracks.end());
+          res.vias.insert(res.vias.end(), r2.vias.begin(), r2.vias.end());
+          unconnected_after_refill = after;
+          filled_now = std::move(refilled_again);
+          refill_cache.store(route_board, res.tracks, res.vias, filled_now, rf2.zones);
+        }
+        refill_summary["repair"] = {{"connections", r2.connections}, {"routed", r2.routed}, {"tracks", r2.tracks.size()},
+                                    {"vias", r2.vias.size()}, {"expansions", r2.expansions}, {"unconnected", after}, {"kept", kept}};
       }
-      log(fmt("refill repair: %d items unconnected after refilling again%s", after,
-              kept ? "" : lengths_kept ? " (no better: repair discarded)" : " (a net is further outside its length or skew rule: repair discarded)"));
-      if (kept) {
-        res.tracks.insert(res.tracks.end(), r2.tracks.begin(), r2.tracks.end());
-        res.vias.insert(res.vias.end(), r2.vias.begin(), r2.vias.end());
-        unconnected_after_refill = after;
-        filled_now = std::move(refilled_again);
-      }
-      refill_summary["repair"] = {{"connections", r2.connections}, {"routed", r2.routed}, {"tracks", r2.tracks.size()},
-                                  {"vias", r2.vias.size()}, {"expansions", r2.expansions}, {"unconnected", after}, {"kept", kept}};
     }
     // Thermal reliefs (KiCad's starved_thermal). New copper of other nets can cut a pad's spokes off the pour, or leave them
     // in an island only that pad reaches: the soak of 2026-10-25 found six on interf_u, which the unconnected count above
@@ -2300,14 +2342,22 @@ RouteJobResult run_route_job(RouteJob job) {
   std::vector<std::pair<std::size_t, std::vector<std::pair<int, std::vector<geom::Point>>>>> refilled_saved;
   if (!pours.empty() || !saved_filled.empty()) {
     // Refill generated pours and saved-fill zones routed softly (issue #98) for the final copper before writing.
-    model::Board routed = lb.board;
-    routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
-    routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
-    const auto filled = drc::refill_zones(routed, rules);
+    const model::Board* filled_board = nullptr;
+    drc::RefillResult filled;
+    if (refill_cache.matches(&lb.board, res.tracks, res.vias)) {
+      filled_board = &refill_cache.board;
+    } else {
+      model::Board routed = lb.board;
+      routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
+      routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
+      filled = drc::refill_zones(routed, rules);
+      refill_cache.store(&lb.board, res.tracks, res.vias, filled.board, filled.zones);
+      filled_board = &filled.board;
+    }
     if (!pours.empty()) {
       pour_summary = nlohmann::json::array();
       for (auto& [i, p] : pours) {
-        p.zone.fills = filled.board.zones[i].fills;
+        p.zone.fills = filled_board->zones[i].fills;
         double area = 0;
         for (const auto& [l, ring] : p.zone.fills) area += std::abs(geom::area(ring));
         const int layer = std::countr_zero(p.zone.copper);
@@ -2318,7 +2368,7 @@ RouteJobResult run_route_job(RouteJob job) {
                                 {"area_mm2", std::round(area / 1e10) / 100.0}});
       }
     }
-    for (const std::size_t i : saved_filled) refilled_saved.emplace_back(i, filled.board.zones[i].fills);
+    for (const std::size_t i : saved_filled) refilled_saved.emplace_back(i, filled_board->zones[i].fills);
   }
   if (!job.out.empty()) {
     live::field("stage", "writing the board");
@@ -2345,6 +2395,10 @@ RouteJobResult run_route_job(RouteJob job) {
       model::Board routed = *route_board;
       routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
       routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
+      if (refill_cache.matches(route_board, res.tracks, res.vias)) {
+        ro.pre_refilled = &refill_cache.board;
+        ro.pre_refilled_zones = refill_cache.zones;
+      }
       const auto rpr = analysis::analyse_return_paths(routed, rules, ro);
       log(fmt("return paths: %zu net%s analysed", rpr.nets.size(), rpr.nets.size() == 1 ? "" : "s"));
       for (const auto& l : analysis::return_path_lines(routed, rpr)) log("  " + l);
@@ -2371,6 +2425,10 @@ RouteJobResult run_route_job(RouteJob job) {
       model::Board routed = *route_board;
       routed.tracks.insert(routed.tracks.end(), res.tracks.begin(), res.tracks.end());
       routed.vias.insert(routed.vias.end(), res.vias.begin(), res.vias.end());
+      if (refill_cache.matches(route_board, res.tracks, res.vias)) {
+        ro.pre_refilled = &refill_cache.board;
+        ro.pre_refilled_zones = refill_cache.zones;
+      }
       for (auto& n : analysis::analyse_return_paths(routed, rules, ro).nets) {
         audit_messages.push_back(analysis::return_path_message(routed, n));
         audit[n.name] = std::move(n);

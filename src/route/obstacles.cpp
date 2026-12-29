@@ -28,7 +28,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
   for (const auto& it : cm_.items) bounds_.add(it.box);
   if (bounds_.empty()) bounds_ = geom::Box{0, 0, 100'000'000, 100'000'000};
   bounds_ = bounds_.inflated(5'000'000);
-  const Coord cell = 1'000'000;
+  const Coord cell = 1'048'576;  // 2^20 nm (~1.05 mm): power-of-two cell size turns UniformGrid::range into shifts
   grid_ = std::make_unique<index::UniformGrid>(bounds_, cell, cm_.items.size() + 1024);
   const int nl_init = b_.copper_count();
   fgrid_.resize(static_cast<std::size_t>(nl_init));

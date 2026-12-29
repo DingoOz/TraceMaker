@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
+#include <cstring>
 
 #include "gpu/field.hpp"
 
@@ -219,12 +220,30 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
     const std::size_t loff = static_cast<std::size_t>(l) * n;
     for (int y = 0; y < h; ++y) {
       const std::size_t roff = loff + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+      const std::uint8_t* TM_RESTRICT trow = p.target + roff;
+      const std::uint8_t* TM_RESTRICT prow = p.pass + roff;
+      std::int32_t* TM_RESTRICT orow = out.data() + roff;
       int tlo = w, thi = -1;
-      for (int x = 0; x < w; ++x) {
-        if (p.target[roff + static_cast<std::size_t>(x)]) {
+      int x = 0;
+      for (; x + 8 <= w; x += 8) {
+        std::uint64_t word;
+        std::memcpy(&word, trow + x, 8);
+        if (word == 0) continue;
+        for (int k = 0; k < 8; ++k) {
+          if (trow[x + k]) {
+            const int cx = x + k;
+            if (cx < tlo) tlo = cx;
+            thi = cx;
+            if (prow[cx]) orow[cx] = 0;
+            else blocked_targets.push_back(roff + static_cast<std::size_t>(cx));
+          }
+        }
+      }
+      for (; x < w; ++x) {
+        if (trow[x]) {
           if (x < tlo) tlo = x;
           thi = x;
-          if (p.pass[roff + static_cast<std::size_t>(x)]) out[roff + static_cast<std::size_t>(x)] = 0;
+          if (prow[x]) orow[x] = 0;
           else blocked_targets.push_back(roff + static_cast<std::size_t>(x));
         }
       }
@@ -269,27 +288,30 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
           const std::int32_t* TM_RESTRICT pr = dl + static_cast<std::size_t>(y - 1) * static_cast<std::size_t>(w);
           const int sx0 = std::max(0, prev_lo - 1);
           const int sx1 = std::min(w - 1, prev_hi + 1);
-          int vrc = 0;
           if (sx0 == 0 && cp[0]) {
             std::int32_t b = pr[0] + step;
             if (w > 1) b = std::min(b, pr[1] + diag);
-            if (b < cr[0]) { cr[0] = b; vrc = 1; }
+            if (b < cr[0]) { cr[0] = b; v_lo = 0; v_hi = 0; }
           }
           const int vx0 = std::max(1, sx0);
           const int vx1 = std::min(w - 2, sx1);
-          for (int x = vx0; x <= vx1; ++x) {
-            const std::int32_t b = std::min(pr[x] + step, std::min(pr[x - 1], pr[x + 1]) + diag);
-            const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
-            cr[x] = better ? b : cr[x];
-            vrc |= better;
+          for (int bx = vx0; bx <= vx1; bx += 32) {
+            const int be = std::min(bx + 31, vx1);
+            int brc = 0;
+            for (int x = bx; x <= be; ++x) {
+              const std::int32_t b = std::min(pr[x] + step, std::min(pr[x - 1], pr[x + 1]) + diag);
+              const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
+              cr[x] = better ? b : cr[x];
+              brc |= better;
+            }
+            if (brc) {
+              if (bx < v_lo) v_lo = bx;
+              v_hi = be;
+            }
           }
           if (w > 1 && sx1 == w - 1 && cp[w - 1]) {
             const std::int32_t b = std::min(pr[w - 1] + step, pr[w - 2] + diag);
-            if (b < cr[w - 1]) { cr[w - 1] = b; vrc = 1; }
-          }
-          if (vrc) {
-            v_lo = sx0;
-            v_hi = sx1;
+            if (b < cr[w - 1]) { cr[w - 1] = b; if (w - 1 < v_lo) v_lo = w - 1; v_hi = w - 1; }
           }
         }
         int ch_lo = v_lo, ch_hi = v_hi;
@@ -298,7 +320,8 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         if (h_lo <= h_hi && h_lo + 1 < w) {
           std::int32_t prev = cr[h_lo];
           int h_first = w, h_last = -1;
-          for (int x = h_lo + 1; x < w; ++x) {
+          const int mid_end = std::min(h_hi, w - 1);
+          for (int x = h_lo + 1; x <= mid_end; ++x) {
             const std::int32_t cur = cr[x];
             const std::int32_t cand = prev + step;
             if (cp[x] && cand < cur) {
@@ -308,8 +331,15 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
               h_last = x;
             } else {
               prev = cur;
-              if (x > h_hi) break;
             }
+          }
+          for (int x = mid_end + 1; x < w; ++x) {
+            const std::int32_t cand = prev + step;
+            if (!cp[x] || cand >= cr[x]) break;
+            cr[x] = cand;
+            prev = cand;
+            if (x < h_first) h_first = x;
+            h_last = x;
           }
           if (h_first <= h_last) {
             if (h_first < ch_lo) ch_lo = h_first;
@@ -351,27 +381,30 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
           const std::int32_t* TM_RESTRICT nr = dl + static_cast<std::size_t>(y + 1) * static_cast<std::size_t>(w);
           const int sx0 = std::max(0, next_lo - 1);
           const int sx1 = std::min(w - 1, next_hi + 1);
-          int vrc = 0;
           if (sx0 == 0 && cp[0]) {
             std::int32_t b = nr[0] + step;
             if (w > 1) b = std::min(b, nr[1] + diag);
-            if (b < cr[0]) { cr[0] = b; vrc = 1; }
+            if (b < cr[0]) { cr[0] = b; v_lo = 0; v_hi = 0; }
           }
           const int vx0 = std::max(1, sx0);
           const int vx1 = std::min(w - 2, sx1);
-          for (int x = vx0; x <= vx1; ++x) {
-            const std::int32_t b = std::min(nr[x] + step, std::min(nr[x - 1], nr[x + 1]) + diag);
-            const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
-            cr[x] = better ? b : cr[x];
-            vrc |= better;
+          for (int bx = vx0; bx <= vx1; bx += 32) {
+            const int be = std::min(bx + 31, vx1);
+            int brc = 0;
+            for (int x = bx; x <= be; ++x) {
+              const std::int32_t b = std::min(nr[x] + step, std::min(nr[x - 1], nr[x + 1]) + diag);
+              const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
+              cr[x] = better ? b : cr[x];
+              brc |= better;
+            }
+            if (brc) {
+              if (bx < v_lo) v_lo = bx;
+              v_hi = be;
+            }
           }
           if (w > 1 && sx1 == w - 1 && cp[w - 1]) {
             const std::int32_t b = std::min(nr[w - 1] + step, nr[w - 2] + diag);
-            if (b < cr[w - 1]) { cr[w - 1] = b; vrc = 1; }
-          }
-          if (vrc) {
-            v_lo = sx0;
-            v_hi = sx1;
+            if (b < cr[w - 1]) { cr[w - 1] = b; if (w - 1 < v_lo) v_lo = w - 1; v_hi = w - 1; }
           }
         }
         int ch_lo = v_lo, ch_hi = v_hi;
@@ -380,7 +413,8 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         if (h_lo <= h_hi && h_hi > 0) {
           std::int32_t prev = cr[h_hi];
           int h_first = w, h_last = -1;
-          for (int x = h_hi - 1; x >= 0; --x) {
+          const int mid_start = std::max(h_lo, 0);
+          for (int x = h_hi - 1; x >= mid_start; --x) {
             const std::int32_t cur = cr[x];
             const std::int32_t cand = prev + step;
             if (cp[x] && cand < cur) {
@@ -390,8 +424,15 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
               if (x > h_last) h_last = x;
             } else {
               prev = cur;
-              if (x < h_lo) break;
             }
+          }
+          for (int x = mid_start - 1; x >= 0; --x) {
+            const std::int32_t cand = prev + step;
+            if (!cp[x] || cand >= cr[x]) break;
+            cr[x] = cand;
+            prev = cand;
+            h_first = x;
+            if (x > h_last) h_last = x;
           }
           if (h_first <= h_last) {
             if (h_first < ch_lo) ch_lo = h_first;
@@ -434,17 +475,25 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         for (int l = 0; l < L; ++l) {
           std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
           const std::uint8_t* TM_RESTRICT pl = p.pass + static_cast<std::size_t>(l) * n + r0;
-          int rc = 0;
-          for (int x = vlo; x <= vhi; ++x) {
-            const std::int32_t c = best_p[x] + via;
-            const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
-            dl[x] = better ? c : dl[x];
-            rc |= better;
+          int llo = w, lhi = -1;
+          for (int bx = vlo; bx <= vhi; bx += 32) {
+            const int be = std::min(bx + 31, vhi);
+            int brc = 0;
+            for (int x = bx; x <= be; ++x) {
+              const std::int32_t c = best_p[x] + via;
+              const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
+              dl[x] = better ? c : dl[x];
+              brc |= better;
+            }
+            if (brc) {
+              if (bx < llo) llo = bx;
+              lhi = be;
+            }
           }
-          if (rc) {
+          if (llo <= lhi) {
             const std::size_t ry = static_cast<std::size_t>(l) * H + uy;
-            if (vlo < row_lo[ry]) row_lo[ry] = vlo;
-            if (vhi > row_hi[ry]) row_hi[ry] = vhi;
+            if (llo < row_lo[ry]) row_lo[ry] = llo;
+            if (lhi > row_hi[ry]) row_hi[ry] = lhi;
             any_changed = true;
           }
         }

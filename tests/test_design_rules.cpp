@@ -751,7 +751,7 @@ TEST_CASE("lazy codes: unknown until written, allocated by chunk", "[route]") {
   CHECK(c.get(5) == 7);
   CHECK(c.get(6) == route::LazyCodes::kUnknown);
   CHECK(c.get(9'999) == -3);
-  CHECK(c.bytes() == 2 * 4096 * sizeof(std::int32_t));
+  CHECK(c.bytes() == 2 * route::LazyCodes::kChunk * sizeof(std::int32_t));
   c.init(10);
   CHECK(c.get(5) == route::LazyCodes::kUnknown);
   std::size_t held = 0;  // a counter shared by several, kept equal to the bytes they hold
@@ -761,9 +761,9 @@ TEST_CASE("lazy codes: unknown until written, allocated by chunk", "[route]") {
   d[1] = 1;
   d[9'000] = 2;
   e[3] = 3;
-  CHECK(held == 3 * 4096 * sizeof(std::int32_t));
+  CHECK(held == 3 * route::LazyCodes::kChunk * sizeof(std::int32_t));
   d.release();
-  CHECK(held == 4096 * sizeof(std::int32_t));
+  CHECK(held == route::LazyCodes::kChunk * sizeof(std::int32_t));
   CHECK(d.get(1) == route::LazyCodes::kUnknown);
   CHECK(e.get(3) == 3);
   // for_each_known matches per-index get() across chunk boundaries and unallocated chunks.

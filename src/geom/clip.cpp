@@ -96,10 +96,12 @@ Rings shape_rings(const Shape& s, Coord grow, Coord max_error) {
 }
 
 double area(const Ring& r) {
-  c2::Path64 p;
-  p.reserve(r.size());
-  for (const auto& q : r) p.emplace_back(q.x, q.y);
-  return c2::Area(p);
+  const std::size_t n = r.size();
+  if (n < 3) return 0.0;
+  double a = 0.0;
+  for (std::size_t i = 0, j = n - 1; i < n; j = i++)
+    a += static_cast<double>(r[j].y + r[i].y) * static_cast<double>(r[j].x - r[i].x);
+  return a * 0.5;
 }
 
 double area(const Rings& rs) {
@@ -109,15 +111,39 @@ double area(const Rings& rs) {
 }
 
 bool contains(const Rings& rs, Point p) {
+  // Direct AABB + exact crossing test without allocating/copying Clipper2 Path64 buffers.
   int winding = 0;
-  const c2::Point64 q(p.x, p.y);
   for (const auto& r : rs) {
-    c2::Path64 path;
-    path.reserve(r.size());
-    for (const auto& v : r) path.emplace_back(v.x, v.y);
-    const auto res = c2::PointInPolygon(q, path);
-    if (res == c2::PointInPolygonResult::IsOn) return true;
-    if (res == c2::PointInPolygonResult::IsInside) winding += c2::Area(path) > 0 ? 1 : -1;
+    const std::size_t n = r.size();
+    if (n < 3) continue;
+    Coord x0 = r[0].x, x1 = r[0].x, y0 = r[0].y, y1 = r[0].y;
+    for (std::size_t i = 1; i < n; ++i) {
+      if (r[i].x < x0) x0 = r[i].x;
+      if (r[i].x > x1) x1 = r[i].x;
+      if (r[i].y < y0) y0 = r[i].y;
+      if (r[i].y > y1) y1 = r[i].y;
+    }
+    if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
+    bool in = false;
+    for (std::size_t i = 0, j = n - 1; i < n; j = i++) {
+      const Point a = r[j], b = r[i];
+      if ((a.y > p.y && b.y > p.y) || (a.y < p.y && b.y < p.y)) continue;
+      const Coord xmin = std::min(a.x, b.x), xmax = std::max(a.x, b.x);
+      if (a.y == b.y) {
+        if (p.x >= xmin && p.x <= xmax) return true;
+        continue;
+      }
+      if (p.x > xmax) continue;
+      const bool straddle = (a.y > p.y) != (b.y > p.y);
+      if (p.x < xmin) {
+        if (straddle) in = !in;
+        continue;
+      }
+      const i128 o = orient(a, b, p);
+      if (o == 0) return true;
+      if (straddle && ((b.y > a.y) ? (o > 0) : (o < 0))) in = !in;
+    }
+    if (in) winding += area(r) > 0 ? 1 : -1;
   }
   return winding > 0;
 }
@@ -147,8 +173,14 @@ std::vector<Polygon> polygons(const Rings& rs) {
 }
 
 Ring fracture(const Polygon& p) {
-  Ring ring = p.outer;
+  if (p.holes.empty() || p.outer.empty()) {
+    Ring ring = p.outer;
+    ring.erase(std::unique(ring.begin(), ring.end()), ring.end());
+    while (ring.size() > 1 && ring.front() == ring.back()) ring.pop_back();
+    return ring;
+  }
   std::vector<std::pair<std::size_t, std::size_t>> order;  // (hole, index of its leftmost vertex)
+  std::size_t extra_pts = 0;
   for (std::size_t h = 0; h < p.holes.size(); ++h) {
     const auto& hole = p.holes[h];
     if (hole.size() < 3) continue;
@@ -156,43 +188,70 @@ Ring fracture(const Polygon& p) {
     for (std::size_t i = 1; i < hole.size(); ++i)
       if (hole[i].x < hole[lm].x || (hole[i].x == hole[lm].x && hole[i].y < hole[lm].y)) lm = i;
     order.emplace_back(h, lm);
+    extra_pts += hole.size() + 3;
   }
   std::stable_sort(order.begin(), order.end(), [&](const auto& a, const auto& b) {
     const Point pa = p.holes[a.first][a.second], pb = p.holes[b.first][b.second];
     return pa.x != pb.x ? pa.x < pb.x : pa.y < pb.y;
   });
+  // Index-linked ring avoids O(|ring|) vector reallocations and copies per hole while preserving exact vertex order.
+  std::vector<Point> pts;
+  std::vector<std::size_t> next_v;
+  pts.reserve(p.outer.size() + extra_pts);
+  next_v.reserve(p.outer.size() + extra_pts);
+  for (std::size_t i = 0; i < p.outer.size(); ++i) {
+    pts.push_back(p.outer[i]);
+    next_v.push_back(i + 1 < p.outer.size() ? i + 1 : 0);
+  }
+  std::size_t len = p.outer.size();
   for (const auto& [h, lm] : order) {
     const auto& hole = p.holes[h];
     const Point s = hole[lm];
-    // Nearest crossing of the ray from s towards -x with the current ring.
-    std::size_t best = ring.size();
+    const Coord sy = s.y;
+    const double sxd = static_cast<double>(s.x);
+    // Nearest crossing of the ray from s towards -x with the current ring (strict '>' preserves earliest-edge tie-break).
+    std::size_t best_u = SIZE_MAX;
     double best_x = 0;
-    for (std::size_t i = 0; i < ring.size(); ++i) {
-      const Point a = ring[i], b = ring[(i + 1) % ring.size()];
-      if ((a.y > s.y) == (b.y > s.y) && a.y != s.y && b.y != s.y) continue;
-      double x;
-      if (a.y == b.y) {
-        if (a.y != s.y) continue;
-        x = static_cast<double>(std::min(std::max(a.x, b.x), s.x));
-        if (x < static_cast<double>(std::min(a.x, b.x))) continue;
-      } else {
-        if ((s.y < std::min(a.y, b.y)) || (s.y > std::max(a.y, b.y))) continue;
-        x = static_cast<double>(a.x) + static_cast<double>(s.y - a.y) * static_cast<double>(b.x - a.x) / static_cast<double>(b.y - a.y);
+    std::size_t cur = 0;
+    for (std::size_t step = 0; step < len; ++step) {
+      const std::size_t nxt = next_v[cur];
+      const Point a = pts[cur], b = pts[nxt];
+      if (!((a.y > sy && b.y > sy) || (a.y < sy && b.y < sy))) {
+        double x;
+        bool ok = true;
+        if (a.y == b.y) {
+          x = static_cast<double>(std::min(std::max(a.x, b.x), s.x));
+          if (x < static_cast<double>(std::min(a.x, b.x))) ok = false;
+        } else {
+          x = static_cast<double>(a.x) + static_cast<double>(sy - a.y) * static_cast<double>(b.x - a.x) / static_cast<double>(b.y - a.y);
+        }
+        if (ok && x <= sxd && (best_u == SIZE_MAX || x > best_x)) {
+          best_u = cur;
+          best_x = x;
+        }
       }
-      if (x > static_cast<double>(s.x)) continue;
-      if (best == ring.size() || x > best_x) best = i, best_x = x;
+      cur = nxt;
     }
-    if (best == ring.size()) continue;  // not inside the outline (cannot happen for a valid polygon)
-    const Point q{std::llround(best_x), s.y};
-    // ring[0..best], q, the hole from s round to s, q, ring[best+1..]: both sides of the bridge are one segment.
-    Ring next;
-    next.reserve(ring.size() + hole.size() + 3);
-    next.insert(next.end(), ring.begin(), ring.begin() + static_cast<std::ptrdiff_t>(best + 1));
-    next.push_back(q);
-    for (std::size_t k = 0; k <= hole.size(); ++k) next.push_back(hole[(lm + k) % hole.size()]);
-    next.push_back(q);
-    next.insert(next.end(), ring.begin() + static_cast<std::ptrdiff_t>(best + 1), ring.end());
-    ring = std::move(next);
+    if (best_u == SIZE_MAX) continue;  // not inside the outline (cannot happen for a valid polygon)
+    const Point q{std::llround(best_x), sy};
+    const std::size_t after = next_v[best_u];
+    const std::size_t base = pts.size();
+    pts.push_back(q);
+    for (std::size_t k = 0; k <= hole.size(); ++k) pts.push_back(hole[(lm + k) % hole.size()]);
+    pts.push_back(q);
+    const std::size_t added = hole.size() + 3;
+    next_v.resize(base + added);
+    next_v[best_u] = base;
+    for (std::size_t k = 0; k + 1 < added; ++k) next_v[base + k] = base + k + 1;
+    next_v[base + added - 1] = after;
+    len += added;
+  }
+  Ring ring;
+  ring.reserve(len);
+  std::size_t cur = 0;
+  for (std::size_t step = 0; step < len; ++step) {
+    ring.push_back(pts[cur]);
+    cur = next_v[cur];
   }
   ring.erase(std::unique(ring.begin(), ring.end()), ring.end());
   while (ring.size() > 1 && ring.front() == ring.back()) ring.pop_back();

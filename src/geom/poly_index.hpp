@@ -45,9 +45,7 @@ class PolygonIndex {
   std::vector<Point> pts_;
   Box box_;
   Coord cell_ = 1;
-  std::uint64_t div_mul_ = 1;
   int div_shift_ = 0;
-  bool div_pow2_ = true;
   int nx_ = 0, ny_ = 0;
   std::vector<std::uint32_t> cell_off_;  // CSR offsets into cell_edges_ and cell_edge_ids_ (nx_ * ny_ + 1)
   std::vector<Edge> cell_edges_;

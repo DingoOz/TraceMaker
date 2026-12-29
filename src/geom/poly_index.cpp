@@ -10,24 +10,15 @@ namespace tmk::geom {
 PolygonIndex::PolygonIndex(const std::vector<Point>& pts) : pts_(pts) {
   for (const auto& p : pts_) box_.add(p);
   if (pts_.size() < 3 || box_.empty()) return;
-  // About 8 edges per occupied cell on average; at least 0.1 mm so long edges do not span absurdly many cells.
+  // About 4 edges per occupied cell on average; power-of-two cell size so cell_x/cell_y are a single right shift.
   const double w = static_cast<double>(box_.x1 - box_.x0) + 1, h = static_cast<double>(box_.y1 - box_.y0) + 1;
-  const double target = std::max(1.0, static_cast<double>(pts_.size()) / 8.0);
-  cell_ = std::max<Coord>(100'000, static_cast<Coord>(std::sqrt(w * h / target)));
-  {
-    const std::uint64_t d = static_cast<std::uint64_t>(cell_);
-    if ((d & (d - 1)) == 0) {
-      div_pow2_ = true;
-      div_shift_ = std::countr_zero(d);
-    } else {
-      div_pow2_ = false;
-      div_shift_ = std::bit_width(d) - 1;
-      __extension__ using u128 = unsigned __int128;
-      div_mul_ = static_cast<std::uint64_t>(((u128{1} << (64 + div_shift_)) + d - 1) / d);
-    }
-  }
-  nx_ = static_cast<int>((box_.x1 - box_.x0) / cell_) + 1;
-  ny_ = static_cast<int>((box_.y1 - box_.y0) / cell_) + 1;
+  const double target = std::max(1.0, static_cast<double>(pts_.size()) / 4.0);
+  const std::uint64_t raw_cell = static_cast<std::uint64_t>(std::max<Coord>(131'072, static_cast<Coord>(std::sqrt(w * h / target))));
+  const std::uint64_t pow2_cell = std::bit_ceil(raw_cell);
+  cell_ = static_cast<Coord>(pow2_cell);
+  div_shift_ = std::countr_zero(pow2_cell);
+  nx_ = static_cast<int>((static_cast<std::uint64_t>(box_.x1 - box_.x0)) >> div_shift_) + 1;
+  ny_ = static_cast<int>((static_cast<std::uint64_t>(box_.y1 - box_.y0)) >> div_shift_) + 1;
   const std::size_t ncells = static_cast<std::size_t>(nx_) * static_cast<std::size_t>(ny_);
   std::vector<std::vector<int>> cells(ncells);
   std::vector<std::vector<Edge>> rows(static_cast<std::size_t>(ny_));
@@ -71,8 +62,12 @@ PolygonIndex::PolygonIndex(const std::vector<Point>& pts) : pts_(pts) {
   row_off_[static_cast<std::size_t>(ny_)] = static_cast<std::uint32_t>(total_r);
   row_edges_.resize(total_r);
   pos = 0;
-  for (int y = 0; y < ny_; ++y)
-    for (const auto& e : rows[static_cast<std::size_t>(y)]) row_edges_[pos++] = e;
+  for (int y = 0; y < ny_; ++y) {
+    auto& rv = rows[static_cast<std::size_t>(y)];
+    // Sort row edges by max_x descending so inside() can stop immediately once e.max_x < c.x.
+    std::sort(rv.begin(), rv.end(), [](const Edge& u, const Edge& v) { return u.max_x > v.max_x; });
+    for (const auto& e : rv) row_edges_[pos++] = e;
+  }
 
   // Precompute cell interior state (0 outside, 1 inside, 2 boundary cell with >= 1 edge): any empty cell
   // contains no polygon edge, so all points in it share the parity of its centre.
@@ -114,16 +109,12 @@ PolygonIndex::PolygonIndex(const std::vector<Point>& pts) : pts_(pts) {
 
 int PolygonIndex::cell_x(Coord x) const {
   if (x <= box_.x0) return 0;
-  const std::uint64_t off = static_cast<std::uint64_t>(x - box_.x0);
-  __extension__ using u128 = unsigned __int128;
-  const std::uint64_t q = div_pow2_ ? (off >> div_shift_) : static_cast<std::uint64_t>((static_cast<u128>(off) * div_mul_) >> (64 + div_shift_));
+  const std::uint64_t q = static_cast<std::uint64_t>(x - box_.x0) >> div_shift_;
   return q >= static_cast<std::uint64_t>(nx_ - 1) ? nx_ - 1 : static_cast<int>(q);
 }
 int PolygonIndex::cell_y(Coord y) const {
   if (y <= box_.y0) return 0;
-  const std::uint64_t off = static_cast<std::uint64_t>(y - box_.y0);
-  __extension__ using u128 = unsigned __int128;
-  const std::uint64_t q = div_pow2_ ? (off >> div_shift_) : static_cast<std::uint64_t>((static_cast<u128>(off) * div_mul_) >> (64 + div_shift_));
+  const std::uint64_t q = static_cast<std::uint64_t>(y - box_.y0) >> div_shift_;
   return q >= static_cast<std::uint64_t>(ny_ - 1) ? ny_ - 1 : static_cast<int>(q);
 }
 
@@ -136,16 +127,23 @@ bool PolygonIndex::inside(Point c) const {
   if (st < 2) return st != 0;
   bool in = false;
   const std::uint32_t ra = row_off_[static_cast<std::size_t>(cy)], rb = row_off_[static_cast<std::size_t>(cy) + 1];
+  const Edge* const edges = row_edges_.data();
   for (std::uint32_t k = ra; k < rb; ++k) {
-    const Edge& e = row_edges_[k];
+    const Edge& e = edges[k];
+    if (e.max_x < c.x) break;
     if ((e.a.y > c.y) == (e.b.y > c.y)) continue;
-    if (e.max_x < c.x) continue;
     if (e.min_x > c.x) {
       in = !in;
       continue;
     }
-    const i128 o = orient(e.a, e.b, c);
-    if (e.b.y > e.a.y ? o > 0 : o < 0) in = !in;
+    const Coord dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, px = c.x - e.a.x, py = c.y - e.a.y;
+    if ((std::llabs(dx) | std::llabs(dy) | std::llabs(px) | std::llabs(py)) < (Coord{1} << 30)) {
+      const std::int64_t o = dx * py - dy * px;
+      if (e.b.y > e.a.y ? o > 0 : o < 0) in = !in;
+    } else {
+      const i128 o = orient(e.a, e.b, c);
+      if (e.b.y > e.a.y ? o > 0 : o < 0) in = !in;
+    }
   }
   return in;
 }

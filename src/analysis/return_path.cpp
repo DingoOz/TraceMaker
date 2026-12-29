@@ -249,11 +249,17 @@ ReturnPathReport analyse_return_paths(const model::Board& in, const model::Desig
       unfilled = unfilled || z.fills.empty();
     }
   if ((opt.refill && unfilled) || (opt.refill_always && any_zone)) {
-    auto rf = drc::refill_zones(in, rules);
-    refilled = std::move(rf.board);
-    bp = &refilled;
-    rep.notes.push_back(std::string(unfilled ? "zones without fills were" : "zones were") + " refilled by the engine (" + std::to_string(rf.zones) +
-                        " zones): KiCad's own refill may differ in detail");
+    if (opt.pre_refilled && opt.pre_refilled_zones >= 0) {
+      bp = opt.pre_refilled;
+      rep.notes.push_back(std::string(unfilled ? "zones without fills were" : "zones were") + " refilled by the engine (" +
+                          std::to_string(opt.pre_refilled_zones) + " zones): KiCad's own refill may differ in detail");
+    } else {
+      auto rf = drc::refill_zones(in, rules);
+      refilled = std::move(rf.board);
+      bp = &refilled;
+      rep.notes.push_back(std::string(unfilled ? "zones without fills were" : "zones were") + " refilled by the engine (" + std::to_string(rf.zones) +
+                          " zones): KiCad's own refill may differ in detail");
+    }
   } else if (unfilled) {
     rep.notes.push_back("some zones have no fill and --no-refill was given: they are not reference copper");
   }

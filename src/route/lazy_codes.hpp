@@ -26,6 +26,8 @@ std::unique_ptr<T[]> alloc_uninit(std::size_t n) {
 class LazyCodes {
  public:
   static constexpr std::int32_t kUnknown = INT32_MIN;
+  static constexpr std::size_t kShift = 9;  // 512 entries (2 KB): matches narrow search windows without over-allocating wide rows
+  static constexpr std::size_t kChunk = std::size_t{1} << kShift;
 
   // n entries, all unknown; drops any earlier contents. `counter`, if given, is kept equal to the bytes held, summed
   // with any other LazyCodes sharing it (the router bounds its caches' total, issue #54).
@@ -87,8 +89,6 @@ class LazyCodes {
   }
 
  private:
-  static constexpr std::size_t kShift = 12;  // 4,096 entries (16 KB): a few lattice rows of a window
-  static constexpr std::size_t kChunk = std::size_t{1} << kShift;
   std::size_t n_ = 0;
   std::size_t* counter_ = nullptr;
   std::vector<std::unique_ptr<std::int32_t[]>> chunks_;
@@ -129,7 +129,7 @@ class LazyCounts {
   }
 
  private:
-  static constexpr std::size_t kShift = 12;  // 4,096 uint16_t entries (8 KB)
+  static constexpr std::size_t kShift = 9;  // 512 uint16_t entries (1 KB)
   static constexpr std::size_t kChunk = std::size_t{1} << kShift;
   std::vector<std::unique_ptr<std::uint16_t[]>> chunks_;
 };

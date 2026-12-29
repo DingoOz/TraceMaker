@@ -243,15 +243,20 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
   auto inside_outline = [&](double x, double y, double m) {
     if (outline.size() < 3) return true;
     bool in = false;
-    double dmin = 1e30;
+    const double m2 = m * m;
     for (std::size_t i = 0, j = outline.size() - 1; i < outline.size(); j = i++) {
       const auto [x1, y1] = outline[j];
       const auto [x2, y2] = outline[i];
       if (((y1 > y) != (y2 > y)) && (x < (x2 - x1) * (y - y1) / (y2 - y1) + x1)) in = !in;
-      const double t = seg_param(x, y, x1, y1, x2, y2);
-      dmin = std::min(dmin, std::hypot(x - (x1 + t * (x2 - x1)), y - (y1 + t * (y2 - y1))));
+      const double xlo = x1 < x2 ? x1 : x2, xhi = x1 < x2 ? x2 : x1;
+      const double ylo = y1 < y2 ? y1 : y2, yhi = y1 < y2 ? y2 : y1;
+      if (x + m > xlo && x - m < xhi && y + m > ylo && y - m < yhi) {
+        const double t = seg_param(x, y, x1, y1, x2, y2);
+        const double ex = x - (x1 + t * (x2 - x1)), ey = y - (y1 + t * (y2 - y1));
+        if (ex * ex + ey * ey < m2) return false;
+      }
     }
-    return in && dmin >= m;
+    return in;
   };
 
   // --- candidate pairs ------------------------------------------------------------------------------------------------
@@ -683,9 +688,14 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
   // that left the copper by less than its half width still connects; resetting those cost routes (D159).
   auto in_pad = [&](const PadI& pd, double x, double y, double grow) {
     const double dx = x - pd.cx, dy = y - pd.cy;
-    if (pd.circle) return std::hypot(dx, dy) <= pd.hx + grow + 1e-6;
+    if (pd.circle) {
+      const double r = pd.hx + grow + 1e-6;
+      return dx * dx + dy * dy <= r * r;
+    }
     const double lx = pd.ca * dx + pd.sa * dy, ly = -pd.sa * dx + pd.ca * dy;
-    return std::hypot(lx - std::clamp(lx, -pd.hx, pd.hx), ly - std::clamp(ly, -pd.hy, pd.hy)) <= pd.rr + grow + 1e-6;
+    const double ux = lx - std::clamp(lx, -pd.hx, pd.hx), uy = ly - std::clamp(ly, -pd.hy, pd.hy);
+    const double r = pd.rr + grow + 1e-6;
+    return ux * ux + uy * uy <= r * r;
   };
   for (std::size_t i = 0; i < n; ++i) {
     if (own_pad[i] < 0 || fixed[i]) continue;
