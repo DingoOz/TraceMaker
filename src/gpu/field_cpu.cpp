@@ -195,6 +195,12 @@ int field_cpu(const FieldProblem& p, std::vector<std::int32_t>& out) {
 
 int field_cpu_reference(const FieldProblem& p, std::vector<std::int32_t>& out) { return field_rounds(p, out, sweep, via_relax); }
 
+#if defined(_MSC_VER)
+#define TM_RESTRICT __restrict
+#else
+#define TM_RESTRICT __restrict__
+#endif
+
 int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   const int w = p.w, h = p.h, L = p.layers;
   const std::size_t n = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
@@ -204,6 +210,7 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   std::vector<std::size_t> blocked_targets;
   std::vector<std::uint8_t> row_dirty(static_cast<std::size_t>(L) * H, 0);
   std::vector<std::uint8_t> via_dirty(H, 0);
+  bool any_via_dirty = false;
   for (int l = 0; l < L; ++l) {
     const std::size_t loff = static_cast<std::size_t>(l) * n;
     for (int y = 0; y < h; ++y) {
@@ -219,31 +226,37 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
       if (has_tgt) {
         row_dirty[static_cast<std::size_t>(l) * H + static_cast<std::size_t>(y)] = 1;
         via_dirty[static_cast<std::size_t>(y)] = 1;
+        any_via_dirty = true;
       }
     }
   }
-  const std::int32_t step = p.step, diag = p.diag;
+  // Clamping move costs at kFieldInf guarantees kFieldInf + cost <= INT32_MAX / 2 (no overflow,
+  // so blocked cells at kFieldInf never falsely improve a neighbour without needing extra checks).
+  const std::int32_t step = std::min(p.step, kFieldInf);
+  const std::int32_t diag = std::min(p.diag, kFieldInf);
+  const std::int32_t via = std::min(p.via, kFieldInf);
   std::vector<std::int32_t> best(static_cast<std::size_t>(w));
+  std::int32_t* TM_RESTRICT best_p = best.data();
   int rounds = 0;
   for (bool any_changed = true; any_changed;) {
     any_changed = false;
     ++rounds;
     for (int l = 0; l < L; ++l) {
-      std::int32_t* dl = out.data() + static_cast<std::size_t>(l) * n;
-      const std::uint8_t* pass = p.pass + static_cast<std::size_t>(l) * n;
+      std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n;
+      const std::uint8_t* TM_RESTRICT pass = p.pass + static_cast<std::size_t>(l) * n;
       std::uint8_t* rd = row_dirty.data() + static_cast<std::size_t>(l) * H;
       // Pass 1: top-to-bottom, left-to-right (W, NW, N, NE).
-      // Split each row into a SIMD-vectorizable vertical+diagonal pass (no loop-carried dependency) followed
-      // by a 2-instruction horizontal scan while the row is hot in L1 cache.
+      // Split each row into a SIMD-vectorizable vertical+diagonal pass (explicit __restrict so uint8_t
+      // pass masks do not alias int32_t distances) followed by a branchless register-carried horizontal scan.
       bool prev_dirty = false;
       for (int y = 0; y < h; ++y) {
         const bool cur_dirty = rd[y] != 0;
         if (!cur_dirty && !prev_dirty) continue;
         int rc = 0;
-        std::int32_t* cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-        const std::uint8_t* cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+        std::int32_t* TM_RESTRICT cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+        const std::uint8_t* TM_RESTRICT cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
         if (y > 0) {
-          const std::int32_t* pr = dl + static_cast<std::size_t>(y - 1) * static_cast<std::size_t>(w);
+          const std::int32_t* TM_RESTRICT pr = dl + static_cast<std::size_t>(y - 1) * static_cast<std::size_t>(w);
           if (cp[0]) {
             std::int32_t b = pr[0] + step;
             if (w > 1) b = std::min(b, pr[1] + diag);
@@ -260,14 +273,20 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
             if (b < cr[w - 1]) { cr[w - 1] = b; rc = 1; }
           }
         }
+        std::int32_t prev = cr[0];
         for (int x = 1; x < w; ++x) {
-          if (!cp[x]) continue;
-          const std::int32_t c = cr[x - 1] + step;
-          if (c < cr[x]) { cr[x] = c; rc = 1; }
+          const std::int32_t cur = cr[x];
+          const std::int32_t cand = prev + step;
+          const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(cand < cur);
+          const std::int32_t nv = better ? cand : cur;
+          cr[x] = nv;
+          prev = nv;
+          rc |= better;
         }
         if (rc) {
           rd[y] = 1;
           via_dirty[static_cast<std::size_t>(y)] = 1;
+          any_via_dirty = true;
           any_changed = true;
           prev_dirty = true;
         } else {
@@ -281,10 +300,10 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         rd[y] = 0;  // consumed for this round; set again below if row y changes
         if (!cur_dirty && !next_dirty) continue;
         int rc = 0;
-        std::int32_t* cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-        const std::uint8_t* cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+        std::int32_t* TM_RESTRICT cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+        const std::uint8_t* TM_RESTRICT cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
         if (y + 1 < h) {
-          const std::int32_t* nr = dl + static_cast<std::size_t>(y + 1) * static_cast<std::size_t>(w);
+          const std::int32_t* TM_RESTRICT nr = dl + static_cast<std::size_t>(y + 1) * static_cast<std::size_t>(w);
           if (cp[0]) {
             std::int32_t b = nr[0] + step;
             if (w > 1) b = std::min(b, nr[1] + diag);
@@ -301,14 +320,20 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
             if (b < cr[w - 1]) { cr[w - 1] = b; rc = 1; }
           }
         }
+        std::int32_t prev = cr[w - 1];
         for (int x = w - 2; x >= 0; --x) {
-          if (!cp[x]) continue;
-          const std::int32_t c = cr[x + 1] + step;
-          if (c < cr[x]) { cr[x] = c; rc = 1; }
+          const std::int32_t cur = cr[x];
+          const std::int32_t cand = prev + step;
+          const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(cand < cur);
+          const std::int32_t nv = better ? cand : cur;
+          cr[x] = nv;
+          prev = nv;
+          rc |= better;
         }
         if (rc) {
           rd[y] = 1;
           via_dirty[static_cast<std::size_t>(y)] = 1;
+          any_via_dirty = true;
           any_changed = true;
           next_dirty = true;
         } else {
@@ -316,26 +341,28 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         }
       }
     }
-    if (L > 1) {
+    if (L > 1 && any_via_dirty) {
+      any_via_dirty = false;
       for (const std::size_t idx : blocked_targets) out[idx] = 0;
       for (int y = 0; y < h; ++y) {
         if (!via_dirty[static_cast<std::size_t>(y)]) continue;
         via_dirty[static_cast<std::size_t>(y)] = 0;
         const std::size_t r0 = static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-        std::copy(out.begin() + static_cast<std::ptrdiff_t>(r0), out.begin() + static_cast<std::ptrdiff_t>(r0 + static_cast<std::size_t>(w)), best.begin());
+        const std::int32_t* TM_RESTRICT d0 = out.data() + r0;
+        for (int x = 0; x < w; ++x) best_p[x] = d0[x];
         for (int l = 1; l < L; ++l) {
-          const std::int32_t* dl = out.data() + static_cast<std::size_t>(l) * n + r0;
-          for (int x = 0; x < w; ++x) best[static_cast<std::size_t>(x)] = std::min(best[static_cast<std::size_t>(x)], dl[x]);
+          const std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
+          for (int x = 0; x < w; ++x) best_p[x] = std::min(best_p[x], dl[x]);
         }
-        const std::uint8_t* vp = p.via_pass + r0;
+        const std::uint8_t* TM_RESTRICT vp = p.via_pass + r0;
         for (int l = 0; l < L; ++l) {
-          std::int32_t* dl = out.data() + static_cast<std::size_t>(l) * n + r0;
-          const std::uint8_t* pl = p.pass + static_cast<std::size_t>(l) * n + r0;
+          std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
+          const std::uint8_t* TM_RESTRICT pl = p.pass + static_cast<std::size_t>(l) * n + r0;
           int rc = 0;
           for (int x = 0; x < w; ++x) {
-            const std::int32_t b = best[static_cast<std::size_t>(x)];
-            const int better = static_cast<int>(vp[x] != 0) & static_cast<int>(pl[x] != 0) & static_cast<int>(b < kFieldInf) & static_cast<int>(b + p.via < dl[x]);
-            dl[x] = better ? b + p.via : dl[x];
+            const std::int32_t c = best_p[x] + via;
+            const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
+            dl[x] = better ? c : dl[x];
             rc |= better;
           }
           if (rc) {
@@ -350,6 +377,7 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   for (const std::size_t idx : blocked_targets) out[idx] = 0;
   return rounds;
 }
+#undef TM_RESTRICT
 
 #if !TM_HAVE_CUDA && !TM_HAVE_METAL
 GpuStatus field_gpu(int, const FieldProblem&, std::vector<std::int32_t>& out) {

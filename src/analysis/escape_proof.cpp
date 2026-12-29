@@ -279,21 +279,20 @@ struct EscapeAnalyser::Impl {
     const std::int32_t* const own = g.owner.data();
     const std::int32_t* const g_own = goal.owner.data();
     std::uint8_t* const rch = f.reached.data();
+    // Border cells are marked in goal.owner by fill_goal_grid, so every cell that passes g_own[k] < 0
+    // is strictly interior and needs no k / n division or boundary checks.
     for (std::size_t head = 0; head < q.size(); ++head) {
       const int k = q[head];
-      const int j = k / n, i = k - j * n;
-      if (i == 0 || j == 0 || i == n - 1 || j == n - 1 || g_own[k] >= 0) {
+      if (g_own[k] >= 0) {
         f.out = true;
         return;
       }
-      for (int dj = -1; dj <= 1; ++dj) {
-        const int row = k + dj * n;
-        for (int di = -1; di <= 1; ++di) {
-          const int m = row + di;
-          if (rch[m] || own[m] >= 0) continue;
-          rch[m] = 1;
-          q.push_back(m);
-        }
+      const int r0 = k - n, r2 = k + n;
+      const int nbrs[8] = {r0 - 1, r0, r0 + 1, k - 1, k + 1, r2 - 1, r2, r2 + 1};
+      for (const int m : nbrs) {
+        if (rch[m] || own[m] >= 0) continue;
+        rch[m] = 1;
+        q.push_back(m);
       }
     }
   }
@@ -330,6 +329,18 @@ PinEscape EscapeAnalyser::Impl::analyse(int pad, bool soft) const {
     goal_buf.cell = like.cell;
     goal_buf.n = like.n;
     goal_buf.owner.assign(like.owner.size(), -1);
+    // Mark all 4 border edges as goal cells so flood() exits on any border cell without k / n division.
+    if (goal_buf.n > 0) {
+      const int gn = goal_buf.n;
+      for (int i = 0; i < gn; ++i) {
+        goal_buf.owner[static_cast<std::size_t>(i)] = 0;
+        goal_buf.owner[static_cast<std::size_t>((gn - 1) * gn + i)] = 0;
+      }
+      for (int j = 1; j + 1 < gn; ++j) {
+        goal_buf.owner[static_cast<std::size_t>(j * gn)] = 0;
+        goal_buf.owner[static_cast<std::size_t>(j * gn + gn - 1)] = 0;
+      }
+    }
     const geom::Box gb = m.box_of(goal_buf).inflated(half_width + slack + goal_buf.cell);
     std::vector<int> ids;
     m.item_grid->query_sorted(gb, ids);
