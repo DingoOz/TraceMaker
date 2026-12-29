@@ -30,12 +30,27 @@ std::vector<Point> ring_offsets(Coord h, Coord max_r) {
       }
     inner = b.r;
   }
-  auto len2 = [](Point d) { return static_cast<geom::i128>(d.x) * d.x + static_cast<geom::i128>(d.y) * d.y; };
-  std::sort(out.begin(), out.end(), [&](Point a, Point b) {
-    const auto la = len2(a), lb = len2(b);
-    if (la != lb) return la < lb;
-    return a.y != b.y ? a.y < b.y : a.x < b.x;
-  });
+  if (max_r <= 2'000'000'000) {
+    struct Entry {
+      std::int64_t l2;
+      Point d;
+    };
+    std::vector<Entry> ent;
+    ent.reserve(out.size());
+    for (const Point d : out) ent.push_back(Entry{d.x * d.x + d.y * d.y, d});
+    std::sort(ent.begin(), ent.end(), [](const Entry& a, const Entry& b) {
+      if (a.l2 != b.l2) return a.l2 < b.l2;
+      return a.d.y != b.d.y ? a.d.y < b.d.y : a.d.x < b.d.x;
+    });
+    for (std::size_t i = 0; i < ent.size(); ++i) out[i] = ent[i].d;
+  } else {
+    auto len2 = [](Point d) { return static_cast<geom::i128>(d.x) * d.x + static_cast<geom::i128>(d.y) * d.y; };
+    std::sort(out.begin(), out.end(), [&](Point a, Point b) {
+      const auto la = len2(a), lb = len2(b);
+      if (la != lb) return la < lb;
+      return a.y != b.y ? a.y < b.y : a.x < b.x;
+    });
+  }
   return out;
 }
 
@@ -43,16 +58,10 @@ std::vector<Point> ring_offsets(Coord h, Coord max_r) {
 
 LegaliseStats legalise(const Problem& p, Placement& pl, bool only_illegal, Coord cell, const std::vector<int>* first) {
   LegaliseStats st;
-  const Coord w = p.region.x1 - p.region.x0, h = p.region.y1 - p.region.y0;
-  if (cell <= 0) {
-    cell = 50'000;
-    while ((w / cell + 3) * (h / cell + 3) > 6'000'000) cell *= 2;
-  }
-  Legality L(p);
-  Raster R(p, cell);
   const std::size_t n = p.parts.size();
   std::vector<std::uint8_t> keep(n, 0);
   for (std::size_t i = 0; i < n; ++i) keep[i] = p.parts[i].movable ? 0 : 1;
+  Legality L(p);
   if (only_illegal) {
     L.reset(pl);
     for (std::size_t i = 0; i < n; ++i) {
@@ -61,21 +70,28 @@ LegaliseStats legalise(const Problem& p, Placement& pl, bool only_illegal, Coord
       if (L.inside_ok(ii, pl.pos[i], pl.rot[i]) && L.find_conflict(ii, pl.pos[i], pl.rot[i]) < 0) keep[i] = 1;
     }
   }
+  std::vector<int> order;
+  for (std::size_t i = 0; i < n; ++i)
+    if (!keep[i]) order.push_back(static_cast<int>(i));
+    else if (p.parts[i].movable) ++st.kept;
+  if (order.empty()) return st;
+  const Coord w = p.region.x1 - p.region.x0, h = p.region.y1 - p.region.y0;
+  if (cell <= 0) {
+    cell = 50'000;
+    while ((w / cell + 3) * (h / cell + 3) > 6'000'000) cell *= 2;
+  }
+  Raster R(p, cell);
   L.clear();
   for (std::size_t i = 0; i < n; ++i)
     if (keep[i]) {
       L.insert(static_cast<int>(i), pl.pos[i], pl.rot[i]);
       R.add(static_cast<int>(i), pl.pos[i], pl.rot[i], +1);
-      if (p.parts[i].movable) ++st.kept;
     } else if (only_illegal) {
       // Reserve the current spot of every part still to be re-placed: a part that finds no better position
       // falls back to it, and then conflicts only with what it conflicted with before (nothing new).
       L.insert(static_cast<int>(i), pl.pos[i], pl.rot[i]);
       R.add(static_cast<int>(i), pl.pos[i], pl.rot[i], +1);
     }
-  std::vector<int> order;
-  for (std::size_t i = 0; i < n; ++i)
-    if (!keep[i]) order.push_back(static_cast<int>(i));
   // Largest extent first (a spread-out footprint without courtyard is hard to fit late, whatever its area).
   auto extent = [&](int i) {
     const Box& b = p.parts[z(i)].geom[0].body;
@@ -115,12 +131,25 @@ LegaliseStats legalise(const Problem& p, Placement& pl, bool only_illegal, Coord
   for (int i : order) big[z(i)] = extent(i) >= 0.02L * region_area ? 1 : 0;
   auto has_spot = [&](int j) {
     const Coord step = std::max<Coord>(500'000, cell * 10);
-    for (Coord y = p.region.y0; y <= p.region.y1; y += step)
-      for (Coord x = p.region.x0; x <= p.region.x1; x += step)
-        for (int r = with_turn(pl.rot[z(j)], 0); r < with_turn(pl.rot[z(j)], 0) + 4; ++r)  // same side, four turns
-          if (R.free(j, Point{x, y} - Point{(p.parts[z(j)].geom[z(r)].body.x0 + p.parts[z(j)].geom[z(r)].body.x1) / 2,
-                                            (p.parts[z(j)].geom[z(r)].body.y0 + p.parts[z(j)].geom[z(r)].body.y1) / 2}, r))
-            return true;
+    const int r0 = with_turn(pl.rot[z(j)], 0);
+    for (int r = r0; r < r0 + 4; ++r) {  // same side, four turns
+      const PartGeom& pg = p.parts[z(j)].geom[z(r)];
+      const Point mid{(pg.body.x0 + pg.body.x1) / 2, (pg.body.y0 + pg.body.y1) / 2};
+      const bool check_box = !pg.edge_box.empty() && (!pg.cy[0].empty() || !pg.cy[1].empty());
+      const Coord min_qx = p.region.x0 - pg.edge_box.x0;
+      const Coord max_qx = p.region.x1 - pg.edge_box.x1;
+      const Coord min_qy = p.region.y0 - pg.edge_box.y0;
+      const Coord max_qy = p.region.y1 - pg.edge_box.y1;
+      for (Coord y = p.region.y0; y <= p.region.y1; y += step) {
+        const Coord qy = y - mid.y;
+        if (check_box && (qy < min_qy || qy > max_qy)) continue;
+        for (Coord x = p.region.x0; x <= p.region.x1; x += step) {
+          const Coord qx = x - mid.x;
+          if (check_box && (qx < min_qx || qx > max_qx)) continue;
+          if (R.free(j, Point{qx, qy}, r)) return true;
+        }
+      }
+    }
     return false;
   };
   auto room_for_big = [&](int i, Point q, int r) {
@@ -143,11 +172,18 @@ LegaliseStats legalise(const Problem& p, Placement& pl, bool only_illegal, Coord
     int fallback_rot = 0;
     for (int k = 0; k < 4; ++k) {
       const int r = with_turn(pl.rot[z(i)], pl.rot[z(i)] + k);
+      const PartGeom& pg = p.parts[z(i)].geom[z(r)];
+      const bool check_box = !pg.edge_box.empty() && (!pg.cy[0].empty() || !pg.cy[1].empty());
+      const Coord min_qx = p.region.x0 - pg.edge_box.x0;
+      const Coord max_qx = p.region.x1 - pg.edge_box.x1;
+      const Coord min_qy = p.region.y0 - pg.edge_box.y0;
+      const Coord max_qy = p.region.y1 - pg.edge_box.y1;
       long budget = 400;
       for (const Point d : offs) {
         if (only_illegal && static_cast<geom::i128>(d.x) * d.x + static_cast<geom::i128>(d.y) * d.y > reach2) break;
         const Point q = target[z(i)] + d;
         ++st.raster_checks;
+        if (budget == 0 && check_box && (q.x < min_qx || q.x > max_qx || q.y < min_qy || q.y > max_qy)) continue;
         bool ok = false;
         if (R.free(i, q, r)) {
           ++st.exact_checks;

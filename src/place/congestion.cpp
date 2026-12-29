@@ -7,9 +7,7 @@
 namespace tmk::place {
 
 int CongestionMap::bin(Point q) const {
-  const int x = static_cast<int>(std::clamp<Coord>((q.x - ox) / cell, 0, nx - 1));
-  const int y = static_cast<int>(std::clamp<Coord>((q.y - oy) / cell, 0, ny - 1));
-  return y * nx + x;
+  return bin_axis(q.y - oy, ny) * nx + bin_axis(q.x - ox, nx);
 }
 
 CongestionMap make_congestion_map(const Problem& p, const CongestionOptions& o) {
@@ -17,6 +15,7 @@ CongestionMap make_congestion_map(const Problem& p, const CongestionOptions& o) 
   const Box r = p.region.empty() ? Box{0, 0, 10'000'000, 10'000'000} : p.region;
   const Coord w = std::max<Coord>(r.x1 - r.x0, 1), h = std::max<Coord>(r.y1 - r.y0, 1);
   m.cell = std::max<Coord>(1'000'000, (std::max(w, h) + o.max_bins - 1) / std::max(1, o.max_bins));
+  m.cell_div = index::FastDivU64(static_cast<std::uint64_t>(m.cell));
   m.ox = r.x0;
   m.oy = r.y0;
   m.nx = static_cast<int>((w + m.cell - 1) / m.cell);

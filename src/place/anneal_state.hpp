@@ -6,6 +6,7 @@
 // The state is always legal for the movable parts (every committed move passed the exact test). Its cost is an
 // exact integer, kept incrementally: Σ w·HPWL + α·crossings + β·RUDY overflow.
 #include <array>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -55,6 +56,34 @@ struct WindowStats {
   bool improved = false, proven = false;
   long nodes = 0, leaves = 0;
   std::int64_t delta = 0;
+};
+
+// Canonicalised airwire segment stored in the crossing grid (y0 = ay <= y1 = by; fits in one 64B cache line).
+struct GridSeg {
+  Coord x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+  Coord ax = 0, bx = 0;
+  int net = -1;
+  static GridSeg from(const Seg& s) {
+    GridSeg g;
+    if (s.a.y <= s.b.y) {
+      g.ax = s.a.x;
+      g.y0 = s.a.y;
+      g.bx = s.b.x;
+      g.y1 = s.b.y;
+    } else {
+      g.ax = s.b.x;
+      g.y0 = s.b.y;
+      g.bx = s.a.x;
+      g.y1 = s.a.y;
+    }
+    g.x0 = g.ax < g.bx ? g.ax : g.bx;
+    g.x1 = g.ax < g.bx ? g.bx : g.ax;
+    g.net = s.net;
+    return g;
+  }
+  bool same_geom(const GridSeg& o) const {
+    return x0 == o.x0 && y0 == o.y0 && x1 == o.x1 && y1 == o.y1 && ax == o.ax && bx == o.bx;
+  }
 };
 
 class Annealer {
@@ -107,7 +136,8 @@ class Annealer {
   std::uint64_t next_u64() { return rng_.u64(ctr_++); }
 
   // Move primitives (pl_ is modified by evaluate; follow with revert or commit).
-  std::int64_t evaluate(const Move& m);
+  // `compute_old_c`: populate `last_old_c_` with the exact crossing count of the affected nets (used only by LNS).
+  std::int64_t evaluate(const Move& m, bool compute_old_c = false);
   bool legal(const Move& m) const;  // n ≤ 2 only
   void revert(const Move& m);
   void commit(const Move& m);
@@ -127,12 +157,14 @@ class Annealer {
                   const std::vector<std::uint8_t>& old_rot, std::vector<std::pair<Point, std::uint8_t>>& out) const;
   void restore_window(const std::vector<int>& window, const std::vector<Point>& old_pos, const std::vector<std::uint8_t>& old_rot);
 
-  void mst_of(int n, std::vector<Seg>& out);
-  void cell_range(const Seg& s, int& x0, int& y0, int& x1, int& y1) const;
-  void insert_segs(int n, const std::vector<Seg>& segs);
+  void mst_of(int n, std::vector<GridSeg>& out);
+  int insert_seg(int n, const GridSeg& s);
+  void insert_segs(int n, const std::vector<GridSeg>& segs);
+  void remove_seg(int id);
   void remove_segs(int n);
-  std::int64_t grid_cross(const Seg& s);
-  static std::int64_t within(const std::vector<std::vector<Seg>>& sets);
+  std::int64_t soa_cross(const GridSeg& s) const;
+  std::int64_t within(const std::vector<std::vector<GridSeg>>& sets, std::size_t count) const;
+  std::int64_t within_flat(const std::vector<GridSeg>& segs) const;
   void touch_bin(std::size_t k);
 
   const Problem& p_;
@@ -152,16 +184,20 @@ class Annealer {
   std::vector<Coord> hp_;
   std::int64_t whp_ = 0, cross_ = 0, ovf_ = 0;
   Coord r0_ = 0;
-  // Segment grid.
-  Coord gcell_ = 0, gox_ = 0, goy_ = 0;
-  int gnx_ = 1, gny_ = 1;
-  std::vector<std::vector<int>> cells_;
-  std::vector<Seg> pool_;
-  std::vector<int> free_;
+  // Dense SoA airwire segment store for SIMD AABB + orientation crossing queries.
+  Coord gox_ = 0, goy_ = 0;
+  std::size_t active_n_ = 0;
+  bool exact_rel_ = true;
+  std::vector<std::int32_t> ax0_, ay0_, ax1_, ay1_, a_ax_, a_bx_, anet_;
+  std::vector<GridSeg> a_segs_;
+  std::vector<int> pos_to_id_, id_to_pos_, free_;
   std::vector<std::vector<int>> net_ids_;
-  std::vector<std::uint32_t> stamp_;
-  std::uint32_t epoch_ = 0;
-  std::vector<std::uint8_t> in_c_;
+  std::vector<int> old_diff_ids_;
+  std::vector<GridSeg> old_diff_segs_, new_diff_segs_;
+  std::vector<std::uint8_t> new_matched_;
+  std::vector<std::pair<std::size_t, std::int32_t>> masked_pos_;
+  mutable std::vector<std::int32_t> wx0_, wy0_, wx1_, wy1_, w_ax_, w_bx_, wnet_;
+  bool last_used_diff_ = false;
   // Congestion (RUDY) state.
   CongestionMap cmap_;
   std::vector<std::int64_t> demand_, saved_;
@@ -179,8 +215,11 @@ class Annealer {
   // Scratch.
   std::vector<int> nets_, cnets_, near_;
   std::vector<Coord> new_hp_;
-  std::vector<std::vector<Seg>> old_segs_, new_segs_;
+  std::vector<std::vector<GridSeg>> old_segs_, new_segs_;
+  std::vector<Seg> tmp_segs_;
   std::vector<Point> pts_;
+  mutable std::vector<std::pair<Coord, int>> med_xs_, med_ys_;
+  mutable std::vector<Box> within_boxes_;
   std::int64_t dcross_ = 0, last_old_c_ = 0;
   // Results.
   std::int64_t best_cost_ = 0, start_cost_ = 0;
