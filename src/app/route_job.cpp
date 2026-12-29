@@ -2453,13 +2453,16 @@ RouteJobResult run_route_job(RouteJob job) {
   // beside it, cannot be connected by any router as placed. The proof is a flood fill of the space a track of the net's width
   // has (route/../analysis/escape_proof.hpp); a pin that is not walled in is open through congestion.
   nlohmann::json why_open;
+  std::unique_ptr<analysis::EscapeAnalyser> why_ea;
+  std::unordered_map<int, bool> why_enclosed_cache;
   if (job.why_open && res.routed < res.connections) {
     live::field("stage", "why open: proving the open pins");
     const auto t_why = std::chrono::steady_clock::now();
     analysis::EscapeOptions eo;
     eo.soft = opt.soft_zones;
     eo.via_in_pad = opt.via_in_pad;
-    const analysis::EscapeAnalyser ea(lb.board, rules, eo);
+    why_ea = std::make_unique<analysis::EscapeAnalyser>(lb.board, rules, eo);
+    const analysis::EscapeAnalyser& ea = *why_ea;
     std::vector<int> pads;
     for (const auto& u : res.unrouted)
       for (const int p : {u.pad_a, u.pad_b})
@@ -2487,6 +2490,7 @@ RouteJobResult run_route_job(RouteJob job) {
     for (std::size_t k = 0; k < pads.size(); ++k) {
       const int p = pads[k];
       const auto& e = results[k];
+      why_enclosed_cache[p] = e.analysed && e.enclosed;
       if (!e.analysed) continue;
       if (e.soft_only) {
         ++soft_only;
@@ -2761,14 +2765,19 @@ RouteJobResult run_route_job(RouteJob job) {
       si.soft_zones = opt.soft_zones;
       si.vias_off_pads_below_mm = opt.vias_off_pads ? opt.vias_off_pads_below_mm : 0.0;
       // The package analysis searches a coarse lattice; a pin it calls dead is reported as such only if the exact proof of
-      // why_open agrees (outside review of D3: it listed two USB pins the router had routed).
-      analysis::EscapeOptions eo;
-      eo.soft = opt.soft_zones;
-      eo.via_in_pad = opt.via_in_pad;
-      const analysis::EscapeAnalyser proof(lb.board, rules, eo);
+      // why_open agrees (outside review of D3: it listed two USB pins the router had routed). Reuse why_open's analyser and results.
+      if (!why_ea) {
+        analysis::EscapeOptions eo;
+        eo.soft = opt.soft_zones;
+        eo.via_in_pad = opt.via_in_pad;
+        why_ea = std::make_unique<analysis::EscapeAnalyser>(lb.board, rules, eo);
+      }
       si.confirm_dead = [&](int pad) {
-        const auto e = proof.run(pad);
-        return e.analysed && e.enclosed;
+        if (const auto it = why_enclosed_cache.find(pad); it != why_enclosed_cache.end()) return it->second;
+        const auto e = why_ea->run(pad);
+        const bool dead = e.analysed && e.enclosed;
+        why_enclosed_cache[pad] = dead;
+        return dead;
       };
       auto stuck = advice::build_stuck_report(si).json;
       for (const char* k : {"task", "disclosure", "advice_schema", "tracemaker_stuck_report"}) stuck.erase(k);  // for an advisor, not a designer
