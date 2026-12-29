@@ -235,8 +235,18 @@ bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
     const Point u = b.pts[0];
     return any_edge(a, [&](Point p, Point q) { return point_seg_closer(u, p, q, t); });
   }
+  const Box b_near = b.box.inflated(clearance + a.r);
   return any_edge(a, [&](Point p, Point q) {
-    return any_edge(b, [&](Point u, Point v) { return seg_seg_closer(p, q, u, v, t); });
+    const Coord ax0 = std::min(p.x, q.x), ax1 = std::max(p.x, q.x);
+    if (ax1 <= b_near.x0 || ax0 >= b_near.x1) return false;
+    const Coord ay0 = std::min(p.y, q.y), ay1 = std::max(p.y, q.y);
+    if (ay1 <= b_near.y0 || ay0 >= b_near.y1) return false;
+    const Coord px0 = ax0 - t, px1 = ax1 + t, py0 = ay0 - t, py1 = ay1 + t;
+    return any_edge(b, [&](Point u, Point v) {
+      if (std::max(u.x, v.x) <= px0 || std::min(u.x, v.x) >= px1) return false;
+      if (std::max(u.y, v.y) <= py0 || std::min(u.y, v.y) >= py1) return false;
+      return seg_seg_closer(p, q, u, v, t);
+    });
   });
 }
 

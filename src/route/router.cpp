@@ -156,8 +156,14 @@ struct Router::Impl {
   };
   static_assert(sizeof(CellCache) == 16);
   std::vector<CellCache> ccache;
-  std::vector<std::uint32_t> vstamp;
-  RawBuf<std::int64_t> via_cached_cost;  // final via_cost_at per search gen
+  // Packed 16-byte per-cell via cache (cost + generation stamp) so via checks in search() hit in one cache line
+  // and skip via_useful() whenever the cell's via legality is already cached for the current search.
+  struct ViaCache {
+    std::int64_t cost = 0;
+    std::uint32_t stamp = 0;
+  };
+  static_assert(sizeof(ViaCache) == 16);
+  std::vector<ViaCache> vcache;
   std::uint32_t gen = 0;
   // Reusable Radix Heap (buckets 1..64: O(1) push with zero comparisons) + compact 8-byte 4-ary min-heap
   // for the common f == last_f plateau (`b_eq`) + rare `b_lt` heap for f < last_f in weighted A*.
@@ -1328,11 +1334,9 @@ struct Router::Impl {
     if (ccache[idx].stamp == gen) return ccache[idx].cost;
     return cell_cost_miss(w, layer, cx, cy, idx, net, hw);
   }
-  std::int64_t via_cost_at(const Window& w, int cx, int cy, NetId net, Coord d, Coord drill) {
-    if (!vias_ok(net)) return -1;
-    const std::size_t idx = static_cast<std::size_t>(cy) * static_cast<std::size_t>(w.w) + static_cast<std::size_t>(cx);
-    if (vstamp[idx] == gen) return via_cached_cost[idx];
-    vstamp[idx] = gen;
+  std::int64_t via_cost_miss(const Window& w, int cx, int cy, std::size_t idx, NetId net, Coord d, Coord drill) {
+    ViaCache& vc = vcache[idx];
+    vc.stamp = gen;
     const int gx = w.x0 + cx, gy = w.y0 + cy;
     const Point p = at(gx, gy);
     // Prefer sites that clear neighbours with the lattice margin, falling back to exact (margin = 0) sites
@@ -1388,17 +1392,17 @@ struct Router::Impl {
         }
       }
     }
-    if (st == 2) return via_cached_cost[idx] = -1;
+    if (st == 2) return vc.cost = -1;
     std::int64_t extra = 0;
     for (int l = 0; l < nl && !reserve.empty(); ++l) {
       const std::int64_t rc = reserved_cost(l, gx, gy, net);
-      if (rc < 0) return via_cached_cost[idx] = -1;
+      if (rc < 0) return vc.cost = -1;
       extra = std::max(extra, rc);
     }
     if (!vreserve.empty()) {
       const std::int32_t r = vreserve[static_cast<std::size_t>(gy) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx)];
       if (r != 0 && r != static_cast<std::int32_t>(net)) {
-        if (!soft) return via_cached_cost[idx] = -1;
+        if (!soft) return vc.cost = -1;
         extra = std::max(extra, reserve_pen);
       }
     }
@@ -1407,7 +1411,13 @@ struct Router::Impl {
       if (r != 0 && r != static_cast<std::int32_t>(net)) extra += pin_via_cost;
     }
     const std::int64_t via_pen = st == 1 ? soft_unit : st == 3 ? 12 * pitch : 0;
-    return via_cached_cost[idx] = extra + via_pen;
+    return vc.cost = extra + via_pen;
+  }
+  std::int64_t via_cost_at(const Window& w, int cx, int cy, NetId net, Coord d, Coord drill) {
+    if (!vias_ok(net)) return -1;
+    const std::size_t idx = static_cast<std::size_t>(cy) * static_cast<std::size_t>(w.w) + static_cast<std::size_t>(cx);
+    if (vcache[idx].stamp == gen) return vcache[idx].cost;
+    return via_cost_miss(w, cx, cy, idx, net, d, drill);
   }
   // --pin-via-pen (D156, M22 item 6): lattice point -> net of the dense-package pin whose fan-out region (pin_via_mm past its copper plus a
   // via's radius and clearance) holds it, -1 for two nets' regions, 0 none. Vias of other nets there pay pin_via_cost: on the failing boards
@@ -2155,12 +2165,11 @@ struct Router::Impl {
     for (const std::size_t idx : is_target_dirty) ccache[idx].target = 0;
     is_target_dirty.clear();
     grow_zero(ccache, lcells_need);
-    grow_zero(vstamp, cells);
-    via_cached_cost.ensure(cells);
+    grow_zero(vcache, cells);
     if (++gen > kGenMask) {
       std::fill(sn_tag.begin(), sn_tag.end(), 0u);
       for (auto& e : ccache) e.stamp = 0u;
-      std::fill(vstamp.begin(), vstamp.end(), 0u);
+      for (auto& e : vcache) e.stamp = 0u;
       std::fill(rstamp.begin(), rstamp.end(), 0u);
       std::fill(bstamp.begin(), bstamp.end(), 0u);
       gen = 1;
@@ -2455,6 +2464,17 @@ struct Router::Impl {
     const std::uint32_t ww_u32 = static_cast<std::uint32_t>(w.w);
     const index::FastDivU64 ww_div(ww_u32);
     const std::int64_t turn_cost[3] = {0, step / 2, 2 * step};
+    const bool allow_vias_here = opt.allow_vias && nl > 1;
+    const bool can_blind = allow_vias_here && blind_for(net);
+    const bool can_micro = allow_vias_here && micro_for(net);
+    const bool can_vias_net = allow_vias_here && vias_ok(net);
+    auto h_at = [&](int fl, int cx_, int cy_, std::size_t flat_idx) -> std::int64_t {
+      if (have_field) {
+        const std::int32_t v = field_ptr[flat_idx];
+        if (v < gpu::kFieldInf) return unit_hweight ? static_cast<std::int64_t>(v) : static_cast<std::int64_t>(static_cast<double>(v) * hweight);
+      }
+      return h(fl, w.x0 + cx_, w.y0 + cy_);
+    };
     while (!open.empty()) {
       const QE top_e = open.pop_top();
       const std::int64_t f = top_e.first;
@@ -2558,7 +2578,7 @@ struct Router::Impl {
         cost += turn_cost[turn];
         const std::size_t ns = sidx(l, nci, d);
         if ((sn_tag[ns] & kGenMask) == gen && sn_g[ns] <= gs + cost) continue;
-        const std::int64_t hn = h(l, w.x0 + ncx, w.y0 + ncy);
+        const std::int64_t hn = h_at(l, ncx, ncy, l_nci);
         if (hn >= kUnreachable) continue;  // cannot reach a target from there
         sn_g[ns] = gs + cost;
         sn_tag[ns] = gen | (static_cast<std::uint32_t>(d) << 28);
@@ -2566,8 +2586,8 @@ struct Router::Impl {
         push(gs + cost, gs + cost + hn, ns);
       }
       // Through via: skip legality checks if the bare via cost cannot improve another layer.
-      // Extra via costs are nonnegative. With blind or micro vias the check always runs: they are tried only
-      // where the through via is found blocked, so a skipped check would change which vias the search considers.
+      // Extra via costs are nonnegative. When the cell's via cost is already cached in vcache for this
+      // search, read it directly and skip via_useful() (the l2 loop below performs the same g check once).
       auto via_useful = [&] {
         for (int l2 = 0; l2 < nl; ++l2) {
           if (l2 == l || (!layer_ok(net, l2) && !target(l2, ci))) continue;
@@ -2576,8 +2596,17 @@ struct Router::Impl {
         }
         return false;
       };
-      const std::int64_t vextra = (opt.allow_vias && nl > 1 && (blind_for(net) || micro_for(net) || via_useful())) ? via_cost_at(w, cx, cy, net, vd, vdrill) : -1;
-      if (vextra < 0 && (blind_for(net) || micro_for(net))) {
+      std::int64_t vextra = -1;
+      if (can_vias_net) {
+        const std::size_t vci = static_cast<std::size_t>(ci);
+        const ViaCache& vc = vcache[vci];
+        if (vc.stamp == gen) {
+          vextra = vc.cost;
+        } else if (can_blind || can_micro || via_useful()) {
+          vextra = via_cost_miss(w, cx, cy, vci, net, vd, vdrill);
+        }
+      }
+      if (vextra < 0 && (can_blind || can_micro)) {
         // Through via blocked: a micro via to the next layer from an outer one, or a blind or buried via spanning
         // only the layers between (dearer: costs more to make).
         const Point vp = at(w.x0 + cx, w.y0 + cy);
@@ -2586,15 +2615,15 @@ struct Router::Impl {
           // A layer without tracks is a landing only where the via itself ends the connection (in a zone fill).
           if (l2 == l || (!layer_ok(net, l2) && !target(l2, ci))) continue;
           int vs = 2;
-          if (micro_for(net) && micro_span(l, l2))
+          if (can_micro && micro_span(l, l2))
             vs = obs->via_state_span(vp, micro_diameter(net), micro_drill(net), net, vm, soft, nullptr, std::min(l, l2), std::max(l, l2), model::ViaType::Micro);
-          if (vs == 2 && blind_for(net)) vs = obs->via_state_span(vp, vd, vdrill, net, vm, soft, nullptr, std::min(l, l2), std::max(l, l2));
+          if (vs == 2 && can_blind) vs = obs->via_state_span(vp, vd, vdrill, net, vm, soft, nullptr, std::min(l, l2), std::max(l, l2));
           if (vs == 2) continue;
           const std::size_t ns = sidx(l2, ci, kNoDir);
           const std::int64_t ng = gs + via_cost * 3 / 2 + (vs == 1 ? soft_unit : 0) +
                                   textra(static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
           if ((sn_tag[ns] & kGenMask) == gen && sn_g[ns] <= ng) continue;
-          const std::int64_t hn = h(l2, w.x0 + cx, w.y0 + cy);
+          const std::int64_t hn = h_at(l2, cx, cy, static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
           if (hn >= kUnreachable) continue;
           sn_g[ns] = ng;
           sn_tag[ns] = gen | (static_cast<std::uint32_t>(kNoDir) << 28);
@@ -2609,7 +2638,7 @@ struct Router::Impl {
           const std::size_t ns = sidx(l2, ci, kNoDir);
           const std::int64_t ng = gs + via_cost + vextra + textra(static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
           if ((sn_tag[ns] & kGenMask) == gen && sn_g[ns] <= ng) continue;
-          const std::int64_t hn = h(l2, w.x0 + cx, w.y0 + cy);
+          const std::int64_t hn = h_at(l2, cx, cy, static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci));
           if (hn >= kUnreachable) continue;
           sn_g[ns] = ng;
           sn_tag[ns] = gen | (static_cast<std::uint32_t>(kNoDir) << 28);

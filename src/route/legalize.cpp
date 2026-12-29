@@ -438,9 +438,16 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
     switch (c.kind) {
       case Kind::PointSeg: {
         const auto a = static_cast<std::size_t>(c.b), b = static_cast<std::size_t>(c.c), p = static_cast<std::size_t>(c.a);
-        const double t = seg_param(px[p], py[p], px[a], py[a], px[b], py[b]);
-        const double fx = px[a] + t * (px[b] - px[a]), fy = py[a] + t * (py[b] - py[a]);
-        const double ex = px[p] - fx, ey = py[p] - fy;
+        const double x = px[p], y = py[p], ax = px[a], ay = py[a], bx = px[b], by = py[b];
+        if (limit > 0) {
+          const double xlo = ax < bx ? ax : bx, xhi = ax < bx ? bx : ax;
+          if (x + limit <= xlo || x - limit >= xhi) return false;
+          const double ylo = ay < by ? ay : by, yhi = ay < by ? by : ay;
+          if (y + limit <= ylo || y - limit >= yhi) return false;
+        }
+        const double t = seg_param(x, y, ax, ay, bx, by);
+        const double fx = ax + t * (bx - ax), fy = ay + t * (by - ay);
+        const double ex = x - fx, ey = y - fy;
         const double d2 = ex * ex + ey * ey;
         if (limit > 0 && d2 >= limit * limit) return false;
         const double d = std::sqrt(d2);
@@ -451,6 +458,7 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
       case Kind::PointPoint: {
         const auto a = static_cast<std::size_t>(c.a), b = static_cast<std::size_t>(c.b);
         const double ex = px[a] - px[b], ey = py[a] - py[b];
+        if (limit > 0 && (std::fabs(ex) >= limit || std::fabs(ey) >= limit)) return false;
         const double d2 = ex * ex + ey * ey;
         if (limit > 0 && d2 >= limit * limit) return false;
         const double d = std::sqrt(d2);
@@ -461,14 +469,15 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
       case Kind::PointPad: {
         const auto p = static_cast<std::size_t>(c.a);
         const auto& pd = pads[static_cast<std::size_t>(c.c)];
+        const double dx = px[p] - pd.cx, dy = py[p] - pd.cy;
+        if (limit > 0 && (std::fabs(dx) >= pd.bx + limit || std::fabs(dy) >= pd.by + limit)) return false;
         double ex, ey, pad_r;
         if (pd.circle) {
-          ex = px[p] - pd.cx;
-          ey = py[p] - pd.cy;
+          ex = dx;
+          ey = dy;
           pad_r = pd.hx;
         } else {
           // In the pad's frame: the nearest point of the rectangle, and the offset to it turned back onto the board.
-          const double dx = px[p] - pd.cx, dy = py[p] - pd.cy;
           const double lx = pd.ca * dx + pd.sa * dy, ly = -pd.sa * dx + pd.ca * dy;
           const double fx = lx - std::clamp(lx, -pd.hx, pd.hx), fy = ly - std::clamp(ly, -pd.hy, pd.hy);
           ex = pd.ca * fx - pd.sa * fy;
@@ -485,8 +494,15 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
       }
       case Kind::CornerSeg: {
         const auto a = static_cast<std::size_t>(c.b), b = static_cast<std::size_t>(c.c);
-        const double t = seg_param(c.qx, c.qy, px[a], py[a], px[b], py[b]);
-        const double fx = px[a] + t * (px[b] - px[a]), fy = py[a] + t * (py[b] - py[a]);
+        const double ax = px[a], ay = py[a], bx = px[b], by = py[b];
+        if (limit > 0) {
+          const double xlo = ax < bx ? ax : bx, xhi = ax < bx ? bx : ax;
+          if (c.qx + limit <= xlo || c.qx - limit >= xhi) return false;
+          const double ylo = ay < by ? ay : by, yhi = ay < by ? by : ay;
+          if (c.qy + limit <= ylo || c.qy - limit >= yhi) return false;
+        }
+        const double t = seg_param(c.qx, c.qy, ax, ay, bx, by);
+        const double fx = ax + t * (bx - ax), fy = ay + t * (by - ay);
         const double ex = fx - c.qx, ey = fy - c.qy;
         const double d2 = ex * ex + ey * ey;
         if (limit > 0 && d2 >= limit * limit) return false;
@@ -498,13 +514,21 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
     }
     return false;
   };
+  // Track per-node move versions so non-violated constraints whose nodes have not moved since their last
+  // evaluation can be skipped in O(1) without changing any evaluation or floating-point move.
+  std::uint64_t move_ver = 1;
+  std::vector<std::uint64_t> node_ver(n, 1);
+  std::vector<std::uint64_t> con_clean(cons.size(), 0);
   auto move_node = [&](int i, double dx, double dy) {
     const auto k = static_cast<std::size_t>(i);
     if (fixed[k]) return;
     const double nx = std::clamp(px[k] + dx, lox[k], hix[k]), ny = std::clamp(py[k] + dy, loy[k], hiy[k]);
     if (!outline.empty() && (nx != px[k] || ny != py[k]) && !inside_outline(nx, ny, half[k] + edge)) return;
-    px[k] = nx;
-    py[k] = ny;
+    if (nx != px[k] || ny != py[k]) {
+      px[k] = nx;
+      py[k] = ny;
+      node_ver[k] = ++move_ver;
+    }
   };
   auto violated = [&](const Con& c) {
     Geo g{};
@@ -514,9 +538,33 @@ LegalizeResult legalize_routes(const model::Board& board, const model::DesignRul
 
   for (int sweep = 0; sweep < opt.sweeps; ++sweep) {
     double worst = 0;
-    for (const auto& c : cons) {
+    for (std::size_t ci = 0; ci < cons.size(); ++ci) {
+      const auto& c = cons[ci];
+      const std::uint64_t cv = con_clean[ci];
+      if (cv != 0) {
+        std::uint64_t nv = 0;
+        switch (c.kind) {
+          case Kind::PointSeg:
+            nv = std::max({node_ver[static_cast<std::size_t>(c.a)], node_ver[static_cast<std::size_t>(c.b)], node_ver[static_cast<std::size_t>(c.c)]});
+            break;
+          case Kind::PointPoint:
+            nv = std::max(node_ver[static_cast<std::size_t>(c.a)], node_ver[static_cast<std::size_t>(c.b)]);
+            break;
+          case Kind::PointPad:
+            nv = node_ver[static_cast<std::size_t>(c.a)];
+            break;
+          case Kind::CornerSeg:
+            nv = std::max(node_ver[static_cast<std::size_t>(c.b)], node_ver[static_cast<std::size_t>(c.c)]);
+            break;
+        }
+        if (nv <= cv) continue;
+      }
       Geo g{};
-      if (!eval_within(c, c.req, g)) continue;
+      if (!eval_within(c, c.req, g)) {
+        con_clean[ci] = move_ver;
+        continue;
+      }
+      con_clean[ci] = 0;
       const double miss = c.req - g.d;
       worst = std::max(worst, miss);
       auto weight = [&](int i) { return i >= 0 && !fixed[static_cast<std::size_t>(i)] ? 1.0 : 0.0; };

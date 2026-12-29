@@ -49,9 +49,12 @@ struct FastDivU64 {
 class UniformGrid {
  public:
   UniformGrid(geom::Box bounds, Coord cell, std::size_t max_ids)
-      : b_(bounds), cell_(std::max<Coord>(cell, 1)), div_(static_cast<std::uint64_t>(cell_)), stamp_(max_ids, 0) {
-    nx_ = static_cast<int>((b_.x1 - b_.x0) / cell_) + 1;
-    ny_ = static_cast<int>((b_.y1 - b_.y0) / cell_) + 1;
+      : b_(bounds),
+        cell_(static_cast<Coord>(std::bit_ceil(static_cast<std::uint64_t>(std::max<Coord>(cell, 1))))),
+        shift_(std::countr_zero(static_cast<std::uint64_t>(cell_))),
+        stamp_(max_ids, 0) {
+    nx_ = static_cast<int>(static_cast<std::uint64_t>(b_.x1 - b_.x0) >> shift_) + 1;
+    ny_ = static_cast<int>(static_cast<std::uint64_t>(b_.y1 - b_.y0) >> shift_) + 1;
     cells_.resize(static_cast<std::size_t>(nx_) * static_cast<std::size_t>(ny_));
   }
 
@@ -108,14 +111,14 @@ class UniformGrid {
       return;
     }
     if (++gen_ == 0) {
-      std::fill(stamp_.begin(), stamp_.end(), 0u);
+      std::fill(stamp_.begin(), stamp_.end(), std::uint16_t{0});
       gen_ = 1;
     }
     if (frozen_) {
       const std::uint32_t* const off = flat_off_.data();
       const int* const items = flat_items_.data();
-      std::uint32_t* const st = stamp_.data();
-      const std::uint32_t g = gen_;
+      std::uint16_t* const st = stamp_.data();
+      const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
         const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x) {
@@ -130,8 +133,8 @@ class UniformGrid {
         }
       }
     } else {
-      std::uint32_t* const st = stamp_.data();
-      const std::uint32_t g = gen_;
+      std::uint16_t* const st = stamp_.data();
+      const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
         const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x)
@@ -162,14 +165,14 @@ class UniformGrid {
       return;
     }
     if (++gen_ == 0) {
-      std::fill(stamp_.begin(), stamp_.end(), 0u);
+      std::fill(stamp_.begin(), stamp_.end(), std::uint16_t{0});
       gen_ = 1;
     }
     if (frozen_) {
       const std::uint32_t* const off = flat_off_.data();
       const int* const items = flat_items_.data();
-      std::uint32_t* const st = stamp_.data();
-      const std::uint32_t g = gen_;
+      std::uint16_t* const st = stamp_.data();
+      const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
         const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x) {
@@ -184,8 +187,8 @@ class UniformGrid {
         }
       }
     } else {
-      std::uint32_t* const st = stamp_.data();
-      const std::uint32_t g = gen_;
+      std::uint16_t* const st = stamp_.data();
+      const std::uint16_t g = gen_;
       for (int y = y0; y <= y1; ++y) {
         const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x)
@@ -236,12 +239,12 @@ class UniformGrid {
   std::size_t idx(int x, int y) const { return static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_) + static_cast<std::size_t>(x); }
   int cell_x(Coord v) const {
     if (v <= b_.x0) return 0;
-    const std::uint64_t q = div_(static_cast<std::uint64_t>(v - b_.x0));
+    const std::uint64_t q = static_cast<std::uint64_t>(v - b_.x0) >> shift_;
     return q >= static_cast<std::uint64_t>(nx_ - 1) ? nx_ - 1 : static_cast<int>(q);
   }
   int cell_y(Coord v) const {
     if (v <= b_.y0) return 0;
-    const std::uint64_t q = div_(static_cast<std::uint64_t>(v - b_.y0));
+    const std::uint64_t q = static_cast<std::uint64_t>(v - b_.y0) >> shift_;
     return q >= static_cast<std::uint64_t>(ny_ - 1) ? ny_ - 1 : static_cast<int>(q);
   }
   void range(const geom::Box& box, int& x0, int& y0, int& x1, int& y1) const {
@@ -250,14 +253,14 @@ class UniformGrid {
 
   geom::Box b_;
   Coord cell_;
-  FastDivU64 div_;
+  int shift_ = 0;
   int nx_ = 1, ny_ = 1;
   std::vector<std::vector<int>> cells_;
   std::vector<std::uint32_t> flat_off_;
   std::vector<int> flat_items_;
   bool frozen_ = false;
-  std::vector<std::uint32_t> stamp_;
-  std::uint32_t gen_ = 0;
+  std::vector<std::uint16_t> stamp_;
+  std::uint16_t gen_ = 0;
 };
 
 }  // namespace tmk::index
