@@ -2249,13 +2249,22 @@ struct Router::Impl {
     }
     miss_target = false;
     // Via-in-pad target cells carry their penalty (the source side pays it through src.cost): charged on entry.
-    std::unordered_map<std::size_t, std::int64_t> target_extra;
-    for (std::size_t k = dst.in_pad_from; k < dst.cells.size(); ++k)
-      target_extra[static_cast<std::size_t>(dst.cells[k].first) * cells + static_cast<std::size_t>(dst.cells[k].second)] = dst.cost[k];
+    target_extra_vec.clear();
+    for (std::size_t k = dst.in_pad_from; k < dst.cells.size(); ++k) {
+      const std::size_t tk = static_cast<std::size_t>(dst.cells[k].first) * cells + static_cast<std::size_t>(dst.cells[k].second);
+      bool updated = false;
+      for (auto& [ek, ev] : target_extra_vec)
+        if (ek == tk) {
+          ev = dst.cost[k];
+          updated = true;
+          break;
+        }
+      if (!updated) target_extra_vec.emplace_back(tk, dst.cost[k]);
+    }
     auto textra = [&](std::size_t i) -> std::int64_t {
-      if (target_extra.empty()) return 0;
-      const auto it = target_extra.find(i);
-      return it == target_extra.end() ? 0 : it->second;
+      for (const auto& [ek, ev] : target_extra_vec)
+        if (ek == i) return ev;
+      return 0;
     };
     // Zone target: any cell inside the fill on its layer, with room for the track (tested lazily when reached).
     int zone_layer = -1;
@@ -2471,23 +2480,7 @@ struct Router::Impl {
     auto qstate = [&](const QE& e) -> std::size_t { return tie_deep ? static_cast<std::size_t>(e.second & ((std::uint64_t{1} << 31) - 1)) : static_cast<std::size_t>(e.second); };
     auto push = [&](std::int64_t g, std::int64_t f, std::size_t st) { open.emplace(f, qkey(g, st)); };
     const Point sp = b.pads[static_cast<std::size_t>(c.pad_a)].pos;
-    start_stub.clear();
-    target_stub.clear();
-    start_drop.clear();
-    target_drop.clear();
-    start_direct.clear();
-    target_direct.clear();
-    for (std::size_t k = 0; k < dst.cells.size(); ++k) {
-      const auto key = cell_key(dst.cells[k].first, w.x0 + static_cast<int>(dst.cells[k].second % w.w), w.y0 + static_cast<int>(dst.cells[k].second / w.w));
-      const bool is_dir = k < dst.direct.size() && dst.direct[k] != 0;
-      if (!target_stub.count(key) || (!is_dir && dst.stub[k] == tp)) {
-        target_stub[key] = dst.stub[k];
-        if (k < dst.drop_layer.size() && dst.drop_layer[k] >= 0) target_drop[key] = dst.drop_layer[k];
-        else target_drop.erase(key);
-        if (is_dir) target_direct.insert(key);
-        else target_direct.erase(key);
-      }
-    }
+    start_stubs.clear();
     (void)sp;
     for (std::size_t k = 0; k < src.cells.size(); ++k) {
       const auto [l, ci] = src.cells[k];
@@ -2496,11 +2489,9 @@ struct Router::Impl {
       const std::size_t s = sidx(l, ci, kNoDir);
       if ((snode[s].tag & kGenMask) == gen && snode[s].g <= g0) continue;
       const auto skey = cell_key(l, w.x0 + cx, w.y0 + cy);
-      start_stub[skey] = src.stub[k];
-      if (k < src.drop_layer.size() && src.drop_layer[k] >= 0) start_drop[skey] = src.drop_layer[k];
-      else start_drop.erase(skey);
-      if (k < src.direct.size() && src.direct[k] != 0) start_direct.insert(skey);
-      else start_direct.erase(skey);
+      const int drop = k < src.drop_layer.size() ? src.drop_layer[k] : -1;
+      const bool is_dir = k < src.direct.size() && src.direct[k] != 0;
+      start_stubs.push_back({skey, src.stub[k], drop, is_dir});
       snode[s].g = g0;
       snode[s].tag = gen | (static_cast<std::uint32_t>(kNoDir) << 28);
       snode[s].parent = -1;
@@ -2539,7 +2530,7 @@ struct Router::Impl {
     const bool can_blind = allow_vias_here && blind_for(net);
     const bool can_micro = allow_vias_here && micro_for(net);
     const bool can_vias_net = allow_vias_here && vias_ok(net);
-    const bool has_target_extra = !target_extra.empty();
+    const bool has_target_extra = !target_extra_vec.empty();
     model::LayerMask net_layer_ok = 0;
     for (int ll = 0; ll < nl; ++ll)
       if (layer_ok(net, ll)) net_layer_ok |= model::layer_bit(ll);
@@ -2848,6 +2839,16 @@ struct Router::Impl {
       if (snode[static_cast<std::size_t>(s)].parent < 0) break;
     }
     std::reverse(path.begin(), path.end());
+    target_stubs.clear();
+    if (c.pad_b >= 0) {
+      target_stubs.reserve(dst.cells.size());
+      for (std::size_t k = 0; k < dst.cells.size(); ++k) {
+        const auto key = cell_key(dst.cells[k].first, w.x0 + static_cast<int>(dst.cells[k].second % w.w), w.y0 + static_cast<int>(dst.cells[k].second / w.w));
+        const bool is_dir = k < dst.direct.size() && dst.direct[k] != 0;
+        const int drop = k < dst.drop_layer.size() ? dst.drop_layer[k] : -1;
+        target_stubs.push_back({key, dst.stub[k], drop, is_dir});
+      }
+    }
     return true;
   }
 
@@ -2873,19 +2874,25 @@ struct Router::Impl {
     // or direct start at an already-connected anchor of the pad's island (issue #97).
     bool start_drops = false;
     const auto skey = cell_key(path.front().layer, path.front().gx, path.front().gy);
-    const bool s_direct = start_direct.count(skey) > 0;
+    const StubInfo* sinfo = nullptr;
+    for (std::size_t i = start_stubs.size(); i-- > 0;)
+      if (start_stubs[i].key == skey) {
+        sinfo = &start_stubs[i];
+        break;
+      }
+    const bool s_direct = sinfo && sinfo->direct;
     if (s_direct) {
-      cur = start_stub.at(skey);
-    } else if (auto it = start_stub.find(skey); it != start_stub.end() && !(it->second == pa)) {
-      if (const auto dr = start_drop.find(skey); dr != start_drop.end()) {  // pin -> via on the pad's layer, then on
-        segs.push_back({pa, it->second, dr->second});
-        vias.push_back(it->second);
-        via_span.emplace_back(std::min(layer, dr->second), std::max(layer, dr->second));
+      cur = sinfo->stub;
+    } else if (sinfo && !(sinfo->stub == pa)) {
+      if (sinfo->drop >= 0) {  // pin -> via on the pad's layer, then on
+        segs.push_back({pa, sinfo->stub, sinfo->drop});
+        vias.push_back(sinfo->stub);
+        via_span.emplace_back(std::min(layer, sinfo->drop), std::max(layer, sinfo->drop));
         start_drops = true;
       } else {
-        segs.push_back({pa, it->second, layer});
+        segs.push_back({pa, sinfo->stub, layer});
       }
-      cur = it->second;
+      cur = sinfo->stub;
     }
     for (std::size_t i = 0; i < path.size(); ++i) {
       const Point p = P(path[i]);
@@ -2907,20 +2914,27 @@ struct Router::Impl {
       cur = p;
     }
     const auto tkey = cell_key(path.back().layer, path.back().gx, path.back().gy);
-    const bool t_direct = c.pad_b >= 0 && target_direct.count(tkey) > 0;
+    const StubInfo* tinfo = nullptr;
+    if (c.pad_b >= 0) {
+      for (const auto& e : target_stubs) {
+        if (e.key != tkey) continue;
+        if (!tinfo || (!e.direct && e.stub == pb)) tinfo = &e;
+      }
+    }
+    const bool t_direct = tinfo && tinfo->direct;
     if (c.pad_b >= 0) {
       if (t_direct) {
-        const Point tb = target_stub.at(tkey);
+        const Point tb = tinfo->stub;
         if (!(cur == tb)) segs.push_back({cur, tb, layer});
         cur = tb;
       } else {
-        if (auto it = target_stub.find(tkey); it != target_stub.end() && !(it->second == pb) && !(it->second == cur)) {
-          segs.push_back({cur, it->second, layer});
-          cur = it->second;
-          if (const auto dr = target_drop.find(tkey); dr != target_drop.end()) {  // via, then the pad's layer to the pin
-            vias.push_back(it->second);
-            via_span.emplace_back(std::min(layer, dr->second), std::max(layer, dr->second));
-            layer = dr->second;
+        if (tinfo && !(tinfo->stub == pb) && !(tinfo->stub == cur)) {
+          segs.push_back({cur, tinfo->stub, layer});
+          cur = tinfo->stub;
+          if (tinfo->drop >= 0) {  // via, then the pad's layer to the pin
+            vias.push_back(tinfo->stub);
+            via_span.emplace_back(std::min(layer, tinfo->drop), std::max(layer, tinfo->drop));
+            layer = tinfo->drop;
           }
         }
         if (!(cur == pb)) segs.push_back({cur, pb, layer});
@@ -3438,9 +3452,14 @@ struct Router::Impl {
     for (int id : ids) h = splitmix64(h ^ static_cast<std::uint64_t>(id));
     return h;
   }
-  std::unordered_map<std::int64_t, Point> start_stub, target_stub;  // lattice point -> escape point (pad centre if none)
-  std::unordered_map<std::int64_t, int> start_drop, target_drop;    // lattice point -> the pad's layer, when its stub is the via of a via drop
-  std::unordered_set<std::int64_t> start_direct, target_direct;     // lattice point keys whose stub is a direct island anchor (issue #97)
+  struct StubInfo {
+    std::int64_t key;
+    Point stub;
+    int drop = -1;
+    bool direct = false;
+  };
+  std::vector<StubInfo> start_stubs, target_stubs;  // flat per-search stub records (avoids 6 unordered_maps)
+  std::vector<std::pair<std::size_t, std::int64_t>> target_extra_vec;
   // Routed connections that `net` must not rip in a negotiated search (matching commit()'s victim rules):
   // --first-nets (for non-first nets), buses (for non-bus nets), protected coupled pair halves, bundle lanes/tunnels,
   // active transaction protections, and connections at the rip cap. Blocked during A* instead of failing at commit().

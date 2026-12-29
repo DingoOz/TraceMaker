@@ -10,10 +10,11 @@ namespace tmk::geom {
 PolygonIndex::PolygonIndex(const std::vector<Point>& pts) : pts_(pts) {
   for (const auto& p : pts_) box_.add(p);
   if (pts_.size() < 3 || box_.empty()) return;
-  // About 4 edges per occupied cell on average; power-of-two cell size so cell_x/cell_y are a single right shift.
+  // About 1 edge per occupied cell on average (finer cell_state_ interior grid and shorter row scans);
+  // power-of-two cell size so cell_x/cell_y are a single right shift.
   const double w = static_cast<double>(box_.x1 - box_.x0) + 1, h = static_cast<double>(box_.y1 - box_.y0) + 1;
-  const double target = std::max(1.0, static_cast<double>(pts_.size()) / 4.0);
-  const std::uint64_t raw_cell = static_cast<std::uint64_t>(std::max<Coord>(131'072, static_cast<Coord>(std::sqrt(w * h / target))));
+  const double target = std::max(1.0, static_cast<double>(pts_.size()));
+  const std::uint64_t raw_cell = static_cast<std::uint64_t>(std::max<Coord>(65'536, static_cast<Coord>(std::sqrt(w * h / target))));
   const std::uint64_t pow2_cell = std::bit_ceil(raw_cell);
   cell_ = static_cast<Coord>(pow2_cell);
   div_shift_ = std::countr_zero(pow2_cell);

@@ -203,38 +203,60 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     };
     band_loop(outline_);
     for (const auto& c : cutouts_) band_loop(c);
-    // Interior cells by scanline parity (an exact point-in-polygon per cell was O(cells x vertices): minutes on
-    // PCBench LeeChee_1800, 378 x 157 mm with a 572-line outline). Cells near an edge are marked 2 above and
-    // tested exactly per query, so the parity here only has to be right at cell centres far from edges.
+    // Interior cells by scanline parity using the per-row edge bands built above (an O(cells * cutouts)
+    // scan took >6 s on PCBench LeeChee_1800 with hundreds of cutouts). Cells near an edge are marked 2 above
+    // and tested exactly per query, so the parity here only has to be right at cell centres far from edges.
     std::vector<const std::vector<Point>*> loops{&outline_};
     for (const auto& c : cutouts_) loops.push_back(&c);
-    std::vector<std::vector<double>> xs(loops.size());
-    std::vector<std::size_t> at(loops.size());
+    std::vector<double> xs;
+    const double cell_d = static_cast<double>(ir_cell_);
+    const double x_base = static_cast<double>(bounds_.x0) + cell_d * 0.5;
+    const double inv_cell = 1.0 / cell_d;
     for (int y = 0; y < ir_h_; ++y) {
       const double yc = static_cast<double>(bounds_.y0 + static_cast<Coord>(y) * ir_cell_ + ir_cell_ / 2);
-      for (std::size_t li = 0; li < loops.size(); ++li) {
+      std::uint8_t* const rrow = inside_raster_.data() + static_cast<std::size_t>(y) * static_cast<std::size_t>(ir_w_);
+      auto scan_loop = [&](std::size_t li) {
+        xs.clear();
+        const auto& lb = loop_bands_[li];
+        const std::uint32_t a = lb.start[static_cast<std::size_t>(y)], b = lb.start[static_cast<std::size_t>(y) + 1];
+        if (a == b) return;
         const auto& lp = *loops[li];
-        auto& v = xs[li];
-        v.clear();
-        for (std::size_t i = 0, j = lp.size() - 1; i < lp.size(); j = i++) {
-          const Point a = lp[j], c = lp[i];
-          if ((static_cast<double>(a.y) > yc) != (static_cast<double>(c.y) > yc))
-            v.push_back(static_cast<double>(a.x) + (yc - static_cast<double>(a.y)) * static_cast<double>(c.x - a.x) / static_cast<double>(c.y - a.y));
+        const std::size_t n = lp.size();
+        for (std::uint32_t k = a; k < b; ++k) {
+          const std::size_t i = lb.edges[k];
+          const Point pa = lp[i == 0 ? n - 1 : i - 1], pc = lp[i];
+          if ((static_cast<double>(pa.y) > yc) != (static_cast<double>(pc.y) > yc))
+            xs.push_back(static_cast<double>(pa.x) + (yc - static_cast<double>(pa.y)) * static_cast<double>(pc.x - pa.x) / static_cast<double>(pc.y - pa.y));
         }
-        std::sort(v.begin(), v.end());
-        at[li] = 0;
-      }
+        std::sort(xs.begin(), xs.end());
+      };
+      // 1. Board outline (li = 0): mark interior cells 1, exterior cells 0.
+      scan_loop(0);
+      std::size_t k = 0;
       for (int x = 0; x < ir_w_; ++x) {
-        const double xc = static_cast<double>(bounds_.x0 + static_cast<Coord>(x) * ir_cell_ + ir_cell_ / 2);
-        bool in = true;
-        for (std::size_t li = 0; li < loops.size(); ++li) {
-          auto& k = at[li];
-          while (k < xs[li].size() && xs[li][k] <= xc) ++k;
-          const bool odd = ((xs[li].size() - k) & 1u) != 0;  // crossings to the right of the centre
-          if (li == 0 ? !odd : odd) in = false;
+        const double xc = x_base + static_cast<double>(x) * cell_d;
+        while (k < xs.size() && xs[k] <= xc) ++k;
+        if (rrow[x] == 255) rrow[x] = ((xs.size() - k) & 1u) != 0 ? 1 : 0;
+      }
+      // 2. Cut-outs (li >= 1): skip loops with no edges in row y, and clear only the cutout's interior spans.
+      for (std::size_t li = 1; li < loops.size(); ++li) {
+        scan_loop(li);
+        if (xs.empty()) continue;
+        const std::size_t s0 = xs.size() & 1u;
+        if (s0 == 1) {
+          int x1 = std::min(ir_w_ - 1, static_cast<int>(std::ceil((xs[0] - x_base) * inv_cell)));
+          while (x1 >= 0 && x_base + static_cast<double>(x1) * cell_d >= xs[0]) --x1;
+          for (int x = 0; x <= x1; ++x)
+            if (rrow[x] == 1) rrow[x] = 0;
         }
-        auto& v = inside_raster_[static_cast<std::size_t>(y) * static_cast<std::size_t>(ir_w_) + static_cast<std::size_t>(x)];
-        if (v == 255) v = in ? 1 : 0;
+        for (std::size_t m = s0; m + 1 < xs.size(); m += 2) {
+          int x0 = std::max(0, static_cast<int>(std::floor((xs[m] - x_base) * inv_cell)));
+          int x1 = std::min(ir_w_ - 1, static_cast<int>(std::ceil((xs[m + 1] - x_base) * inv_cell)));
+          while (x0 <= x1 && x_base + static_cast<double>(x0) * cell_d < xs[m]) ++x0;
+          while (x1 >= x0 && x_base + static_cast<double>(x1) * cell_d >= xs[m + 1]) --x1;
+          for (int x = x0; x <= x1; ++x)
+            if (rrow[x] == 1) rrow[x] = 0;
+        }
       }
     }
   }

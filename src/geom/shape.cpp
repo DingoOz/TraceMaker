@@ -244,21 +244,35 @@ bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
     // Negative thresholds (deep overlap tests) are not used by DRC; treat as "overlap by more than |t|" = never.
     return false;
   }
-  // Exact O(1) fast paths involving axis-aligned rectangles (most SMD pads).
-  if (b.axis_rect) {
-    const Coord rx0 = b.box.x0 + b.r, ry0 = b.box.y0 + b.r, rx1 = b.box.x1 - b.r, ry1 = b.box.y1 - b.r;
-    if (a.pts.size() == 1) return point_rect_closer(a.pts[0], rx0, ry0, rx1, ry1, t);
-    if (a.axis_rect) return box_box_closer(a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, rx0, ry0, rx1, ry1, t);
-    if (a.pts.size() == 2 && (a.pts[0].x == a.pts[1].x || a.pts[0].y == a.pts[1].y))
-      return box_box_closer(std::min(a.pts[0].x, a.pts[1].x), std::min(a.pts[0].y, a.pts[1].y),
-                            std::max(a.pts[0].x, a.pts[1].x), std::max(a.pts[0].y, a.pts[1].y), rx0, ry0, rx1, ry1, t);
-  }
-  if (a.axis_rect) {
-    const Coord rx0 = a.box.x0 + a.r, ry0 = a.box.y0 + a.r, rx1 = a.box.x1 - a.r, ry1 = a.box.y1 - a.r;
-    if (b.pts.size() == 1) return point_rect_closer(b.pts[0], rx0, ry0, rx1, ry1, t);
-    if (b.pts.size() == 2 && (b.pts[0].x == b.pts[1].x || b.pts[0].y == b.pts[1].y))
+  const std::size_t na = a.pts.size(), nb = b.pts.size();
+  // Exact O(1) fast paths for the most frequent shape pairs: disk-disk, disk-segment, and axis-aligned rects.
+  if (na == 1) {
+    const Point p = a.pts[0];
+    if (nb == 1) {
+      const Coord dx = std::llabs(p.x - b.pts[0].x), dy = std::llabs(p.y - b.pts[0].y);
+      if (dx >= t || dy >= t) return false;
+      if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+      return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+    }
+    if (nb == 2) return point_seg_closer(p, b.pts[0], b.pts[1], t);
+    if (b.axis_rect) return point_rect_closer(p, b.box.x0 + b.r, b.box.y0 + b.r, b.box.x1 - b.r, b.box.y1 - b.r, t);
+  } else if (nb == 1) {
+    const Point u = b.pts[0];
+    if (na == 2) return point_seg_closer(u, a.pts[0], a.pts[1], t);
+    if (a.axis_rect) return point_rect_closer(u, a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, t);
+  } else {
+    if (b.axis_rect) {
+      const Coord rx0 = b.box.x0 + b.r, ry0 = b.box.y0 + b.r, rx1 = b.box.x1 - b.r, ry1 = b.box.y1 - b.r;
+      if (a.axis_rect) return box_box_closer(a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, rx0, ry0, rx1, ry1, t);
+      if (na == 2 && (a.pts[0].x == a.pts[1].x || a.pts[0].y == a.pts[1].y))
+        return box_box_closer(std::min(a.pts[0].x, a.pts[1].x), std::min(a.pts[0].y, a.pts[1].y),
+                              std::max(a.pts[0].x, a.pts[1].x), std::max(a.pts[0].y, a.pts[1].y), rx0, ry0, rx1, ry1, t);
+    }
+    if (a.axis_rect && nb == 2 && (b.pts[0].x == b.pts[1].x || b.pts[0].y == b.pts[1].y)) {
+      const Coord rx0 = a.box.x0 + a.r, ry0 = a.box.y0 + a.r, rx1 = a.box.x1 - a.r, ry1 = a.box.y1 - a.r;
       return box_box_closer(std::min(b.pts[0].x, b.pts[1].x), std::min(b.pts[0].y, b.pts[1].y),
                             std::max(b.pts[0].x, b.pts[1].x), std::max(b.pts[0].y, b.pts[1].y), rx0, ry0, rx1, ry1, t);
+    }
   }
   // Containment: a core point inside the other polygon means the cores overlap.
   if (a.closed) {
@@ -269,11 +283,11 @@ bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
     const Point ap = a.pts[0];
     if (ap.x >= b.box.x0 && ap.x <= b.box.x1 && ap.y >= b.box.y0 && ap.y <= b.box.y1 && point_in_polygon(ap, b.pts)) return true;
   }
-  if (a.pts.size() == 1) {
+  if (na == 1) {
     const Point p = a.pts[0];
     return any_edge(b, [&](Point u, Point v) { return point_seg_closer(p, u, v, t); });
   }
-  if (b.pts.size() == 1) {
+  if (nb == 1) {
     const Point u = b.pts[0];
     return any_edge(a, [&](Point p, Point q) { return point_seg_closer(u, p, q, t); });
   }
@@ -296,6 +310,14 @@ bool closer_than_disk(const Shape& a, Point c, Coord r, Coord clearance) {
   // Disk-specialised closer_than: one degenerate edge and no closed interior.
   const Coord t = clearance + a.r + r;
   if (t <= 0 || !a.box.inflated(clearance).intersects(Box{c.x - r, c.y - r, c.x + r, c.y + r})) return false;
+  const std::size_t na = a.pts.size();
+  if (na == 1) {
+    const Coord dx = std::llabs(c.x - a.pts[0].x), dy = std::llabs(c.y - a.pts[0].y);
+    if (dx >= t || dy >= t) return false;
+    if ((dx | dy | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  if (na == 2) return point_seg_closer(c, a.pts[0], a.pts[1], t);
   if (a.axis_rect) return point_rect_closer(c, a.box.x0 + a.r, a.box.y0 + a.r, a.box.x1 - a.r, a.box.y1 - a.r, t);
   if (a.closed && point_in_polygon(c, a.pts)) return true;
   return any_edge(a, [&](Point p, Point q) { return point_seg_closer(c, p, q, t); });
