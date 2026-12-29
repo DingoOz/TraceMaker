@@ -208,30 +208,37 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   if (w <= 0 || h <= 0 || L <= 0) return 0;
   const auto H = static_cast<std::size_t>(h);
   std::vector<std::size_t> blocked_targets;
-  std::vector<std::uint8_t> row_dirty(static_cast<std::size_t>(L) * H, 0);
-  std::vector<std::uint8_t> via_dirty(H, 0);
+  // Per-row dirty column spans [lo, hi] (empty when lo > hi) restrict both vertical/diagonal sweeps,
+  // horizontal early-exit scans, and via relaxation to columns that can actually change.
+  std::vector<int> row_lo(static_cast<std::size_t>(L) * H, w);
+  std::vector<int> row_hi(static_cast<std::size_t>(L) * H, -1);
+  std::vector<int> via_lo(H, w);
+  std::vector<int> via_hi(H, -1);
   bool any_via_dirty = false;
   for (int l = 0; l < L; ++l) {
     const std::size_t loff = static_cast<std::size_t>(l) * n;
     for (int y = 0; y < h; ++y) {
       const std::size_t roff = loff + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-      bool has_tgt = false;
+      int tlo = w, thi = -1;
       for (int x = 0; x < w; ++x) {
         if (p.target[roff + static_cast<std::size_t>(x)]) {
-          has_tgt = true;
+          if (x < tlo) tlo = x;
+          thi = x;
           if (p.pass[roff + static_cast<std::size_t>(x)]) out[roff + static_cast<std::size_t>(x)] = 0;
           else blocked_targets.push_back(roff + static_cast<std::size_t>(x));
         }
       }
-      if (has_tgt) {
-        row_dirty[static_cast<std::size_t>(l) * H + static_cast<std::size_t>(y)] = 1;
-        via_dirty[static_cast<std::size_t>(y)] = 1;
+      if (tlo <= thi) {
+        const std::size_t ry = static_cast<std::size_t>(l) * H + static_cast<std::size_t>(y);
+        row_lo[ry] = tlo;
+        row_hi[ry] = thi;
+        const auto uy = static_cast<std::size_t>(y);
+        if (tlo < via_lo[uy]) via_lo[uy] = tlo;
+        if (thi > via_hi[uy]) via_hi[uy] = thi;
         any_via_dirty = true;
       }
     }
   }
-  // Clamping move costs at kFieldInf guarantees kFieldInf + cost <= INT32_MAX / 2 (no overflow,
-  // so blocked cells at kFieldInf never falsely improve a neighbour without needing extra checks).
   const std::int32_t step = std::min(p.step, kFieldInf);
   const std::int32_t diag = std::min(p.diag, kFieldInf);
   const std::int32_t via = std::min(p.via, kFieldInf);
@@ -244,100 +251,166 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
     for (int l = 0; l < L; ++l) {
       std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n;
       const std::uint8_t* TM_RESTRICT pass = p.pass + static_cast<std::size_t>(l) * n;
-      std::uint8_t* rd = row_dirty.data() + static_cast<std::size_t>(l) * H;
+      int* rlo = row_lo.data() + static_cast<std::size_t>(l) * H;
+      int* rhi = row_hi.data() + static_cast<std::size_t>(l) * H;
       // Pass 1: top-to-bottom, left-to-right (W, NW, N, NE).
-      // Split each row into a SIMD-vectorizable vertical+diagonal pass (explicit __restrict so uint8_t
-      // pass masks do not alias int32_t distances) followed by a branchless register-carried horizontal scan.
-      bool prev_dirty = false;
+      int prev_lo = w, prev_hi = -1;
       for (int y = 0; y < h; ++y) {
-        const bool cur_dirty = rd[y] != 0;
-        if (!cur_dirty && !prev_dirty) continue;
-        int rc = 0;
+        const int cur_lo = rlo[y], cur_hi = rhi[y];
+        if (cur_lo > cur_hi && prev_lo > prev_hi) {
+          prev_lo = w;
+          prev_hi = -1;
+          continue;
+        }
         std::int32_t* TM_RESTRICT cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
         const std::uint8_t* TM_RESTRICT cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-        if (y > 0) {
+        int v_lo = w, v_hi = -1;
+        if (y > 0 && prev_lo <= prev_hi) {
           const std::int32_t* TM_RESTRICT pr = dl + static_cast<std::size_t>(y - 1) * static_cast<std::size_t>(w);
-          if (cp[0]) {
+          const int sx0 = std::max(0, prev_lo - 1);
+          const int sx1 = std::min(w - 1, prev_hi + 1);
+          int vrc = 0;
+          if (sx0 == 0 && cp[0]) {
             std::int32_t b = pr[0] + step;
             if (w > 1) b = std::min(b, pr[1] + diag);
-            if (b < cr[0]) { cr[0] = b; rc = 1; }
+            if (b < cr[0]) { cr[0] = b; vrc = 1; }
           }
-          for (int x = 1; x + 1 < w; ++x) {
+          const int vx0 = std::max(1, sx0);
+          const int vx1 = std::min(w - 2, sx1);
+          for (int x = vx0; x <= vx1; ++x) {
             const std::int32_t b = std::min(pr[x] + step, std::min(pr[x - 1], pr[x + 1]) + diag);
             const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
             cr[x] = better ? b : cr[x];
-            rc |= better;
+            vrc |= better;
           }
-          if (w > 1 && cp[w - 1]) {
+          if (w > 1 && sx1 == w - 1 && cp[w - 1]) {
             const std::int32_t b = std::min(pr[w - 1] + step, pr[w - 2] + diag);
-            if (b < cr[w - 1]) { cr[w - 1] = b; rc = 1; }
+            if (b < cr[w - 1]) { cr[w - 1] = b; vrc = 1; }
+          }
+          if (vrc) {
+            v_lo = sx0;
+            v_hi = sx1;
           }
         }
-        std::int32_t prev = cr[0];
-        for (int x = 1; x < w; ++x) {
-          const std::int32_t cur = cr[x];
-          const std::int32_t cand = prev + step;
-          const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(cand < cur);
-          const std::int32_t nv = better ? cand : cur;
-          cr[x] = nv;
-          prev = nv;
-          rc |= better;
+        int ch_lo = v_lo, ch_hi = v_hi;
+        const int h_lo = std::min(cur_lo, v_lo);
+        const int h_hi = std::max(cur_hi, v_hi);
+        if (h_lo <= h_hi && h_lo + 1 < w) {
+          std::int32_t prev = cr[h_lo];
+          int h_first = w, h_last = -1;
+          for (int x = h_lo + 1; x < w; ++x) {
+            const std::int32_t cur = cr[x];
+            const std::int32_t cand = prev + step;
+            if (cp[x] && cand < cur) {
+              cr[x] = cand;
+              prev = cand;
+              if (x < h_first) h_first = x;
+              h_last = x;
+            } else {
+              prev = cur;
+              if (x > h_hi) break;
+            }
+          }
+          if (h_first <= h_last) {
+            if (h_first < ch_lo) ch_lo = h_first;
+            if (h_last > ch_hi) ch_hi = h_last;
+          }
         }
-        if (rc) {
-          rd[y] = 1;
-          via_dirty[static_cast<std::size_t>(y)] = 1;
+        if (ch_lo <= ch_hi) {
+          const int new_lo = std::min(cur_lo, ch_lo);
+          const int new_hi = std::max(cur_hi, ch_hi);
+          rlo[y] = new_lo;
+          rhi[y] = new_hi;
+          const auto uy = static_cast<std::size_t>(y);
+          if (ch_lo < via_lo[uy]) via_lo[uy] = ch_lo;
+          if (ch_hi > via_hi[uy]) via_hi[uy] = ch_hi;
           any_via_dirty = true;
           any_changed = true;
-          prev_dirty = true;
+          prev_lo = new_lo;
+          prev_hi = new_hi;
         } else {
-          prev_dirty = cur_dirty;
+          prev_lo = cur_lo;
+          prev_hi = cur_hi;
         }
       }
       // Pass 2: bottom-to-top, right-to-left (E, SE, S, SW).
-      bool next_dirty = false;
+      int next_lo = w, next_hi = -1;
       for (int y = h - 1; y >= 0; --y) {
-        const bool cur_dirty = rd[y] != 0;
-        rd[y] = 0;  // consumed for this round; set again below if row y changes
-        if (!cur_dirty && !next_dirty) continue;
-        int rc = 0;
+        const int cur_lo = rlo[y], cur_hi = rhi[y];
+        rlo[y] = w;
+        rhi[y] = -1;  // consumed for this round; set again below if row y changes
+        if (cur_lo > cur_hi && next_lo > next_hi) {
+          next_lo = w;
+          next_hi = -1;
+          continue;
+        }
         std::int32_t* TM_RESTRICT cr = dl + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
         const std::uint8_t* TM_RESTRICT cp = pass + static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
-        if (y + 1 < h) {
+        int v_lo = w, v_hi = -1;
+        if (y + 1 < h && next_lo <= next_hi) {
           const std::int32_t* TM_RESTRICT nr = dl + static_cast<std::size_t>(y + 1) * static_cast<std::size_t>(w);
-          if (cp[0]) {
+          const int sx0 = std::max(0, next_lo - 1);
+          const int sx1 = std::min(w - 1, next_hi + 1);
+          int vrc = 0;
+          if (sx0 == 0 && cp[0]) {
             std::int32_t b = nr[0] + step;
             if (w > 1) b = std::min(b, nr[1] + diag);
-            if (b < cr[0]) { cr[0] = b; rc = 1; }
+            if (b < cr[0]) { cr[0] = b; vrc = 1; }
           }
-          for (int x = 1; x + 1 < w; ++x) {
+          const int vx0 = std::max(1, sx0);
+          const int vx1 = std::min(w - 2, sx1);
+          for (int x = vx0; x <= vx1; ++x) {
             const std::int32_t b = std::min(nr[x] + step, std::min(nr[x - 1], nr[x + 1]) + diag);
             const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(b < cr[x]);
             cr[x] = better ? b : cr[x];
-            rc |= better;
+            vrc |= better;
           }
-          if (w > 1 && cp[w - 1]) {
+          if (w > 1 && sx1 == w - 1 && cp[w - 1]) {
             const std::int32_t b = std::min(nr[w - 1] + step, nr[w - 2] + diag);
-            if (b < cr[w - 1]) { cr[w - 1] = b; rc = 1; }
+            if (b < cr[w - 1]) { cr[w - 1] = b; vrc = 1; }
+          }
+          if (vrc) {
+            v_lo = sx0;
+            v_hi = sx1;
           }
         }
-        std::int32_t prev = cr[w - 1];
-        for (int x = w - 2; x >= 0; --x) {
-          const std::int32_t cur = cr[x];
-          const std::int32_t cand = prev + step;
-          const int better = static_cast<int>(cp[x] != 0) & static_cast<int>(cand < cur);
-          const std::int32_t nv = better ? cand : cur;
-          cr[x] = nv;
-          prev = nv;
-          rc |= better;
+        int ch_lo = v_lo, ch_hi = v_hi;
+        const int h_lo = std::min(cur_lo, v_lo);
+        const int h_hi = std::max(cur_hi, v_hi);
+        if (h_lo <= h_hi && h_hi > 0) {
+          std::int32_t prev = cr[h_hi];
+          int h_first = w, h_last = -1;
+          for (int x = h_hi - 1; x >= 0; --x) {
+            const std::int32_t cur = cr[x];
+            const std::int32_t cand = prev + step;
+            if (cp[x] && cand < cur) {
+              cr[x] = cand;
+              prev = cand;
+              h_first = x;
+              if (x > h_last) h_last = x;
+            } else {
+              prev = cur;
+              if (x < h_lo) break;
+            }
+          }
+          if (h_first <= h_last) {
+            if (h_first < ch_lo) ch_lo = h_first;
+            if (h_last > ch_hi) ch_hi = h_last;
+          }
         }
-        if (rc) {
-          rd[y] = 1;
-          via_dirty[static_cast<std::size_t>(y)] = 1;
+        if (ch_lo <= ch_hi) {
+          rlo[y] = ch_lo;
+          rhi[y] = ch_hi;
+          const auto uy = static_cast<std::size_t>(y);
+          if (ch_lo < via_lo[uy]) via_lo[uy] = ch_lo;
+          if (ch_hi > via_hi[uy]) via_hi[uy] = ch_hi;
           any_via_dirty = true;
           any_changed = true;
-          next_dirty = true;
+          next_lo = std::min(cur_lo, ch_lo);
+          next_hi = std::max(cur_hi, ch_hi);
         } else {
-          next_dirty = cur_dirty;
+          next_lo = cur_lo;
+          next_hi = cur_hi;
         }
       }
     }
@@ -345,28 +418,33 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
       any_via_dirty = false;
       for (const std::size_t idx : blocked_targets) out[idx] = 0;
       for (int y = 0; y < h; ++y) {
-        if (!via_dirty[static_cast<std::size_t>(y)]) continue;
-        via_dirty[static_cast<std::size_t>(y)] = 0;
-        const std::size_t r0 = static_cast<std::size_t>(y) * static_cast<std::size_t>(w);
+        const auto uy = static_cast<std::size_t>(y);
+        const int vlo = via_lo[uy], vhi = via_hi[uy];
+        if (vlo > vhi) continue;
+        via_lo[uy] = w;
+        via_hi[uy] = -1;
+        const std::size_t r0 = uy * static_cast<std::size_t>(w);
         const std::int32_t* TM_RESTRICT d0 = out.data() + r0;
-        for (int x = 0; x < w; ++x) best_p[x] = d0[x];
+        for (int x = vlo; x <= vhi; ++x) best_p[x] = d0[x];
         for (int l = 1; l < L; ++l) {
           const std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
-          for (int x = 0; x < w; ++x) best_p[x] = std::min(best_p[x], dl[x]);
+          for (int x = vlo; x <= vhi; ++x) best_p[x] = std::min(best_p[x], dl[x]);
         }
         const std::uint8_t* TM_RESTRICT vp = p.via_pass + r0;
         for (int l = 0; l < L; ++l) {
           std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
           const std::uint8_t* TM_RESTRICT pl = p.pass + static_cast<std::size_t>(l) * n + r0;
           int rc = 0;
-          for (int x = 0; x < w; ++x) {
+          for (int x = vlo; x <= vhi; ++x) {
             const std::int32_t c = best_p[x] + via;
             const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
             dl[x] = better ? c : dl[x];
             rc |= better;
           }
           if (rc) {
-            row_dirty[static_cast<std::size_t>(l) * H + static_cast<std::size_t>(y)] = 1;
+            const std::size_t ry = static_cast<std::size_t>(l) * H + uy;
+            if (vlo < row_lo[ry]) row_lo[ry] = vlo;
+            if (vhi > row_hi[ry]) row_hi[ry] = vhi;
             any_changed = true;
           }
         }
