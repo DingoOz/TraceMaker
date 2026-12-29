@@ -153,7 +153,7 @@ std::vector<PartEscape> analyse_escapes(const model::Board& b, const model::Desi
   // Complete is what the router's planner calls complete: one cluster with pads and, with soft zones, no plane
   // of the net that no pad touches yet (the planner drops a via into it from a pad, doc 05 §26).
   const auto& cm = obs.copper();
-  const auto con = drc::compute_connectivity(b, cm, obs.grid());
+  const auto con = drc::compute_connectivity_frozen(b, cm, obs.fixed_grid_all(), false, &obs.zone_fills());
   std::map<model::NetId, std::set<int>> net_roots;  // the planner's clusters, per net
   for (std::size_t i = 0; i < cm.items.size(); ++i) {
     const auto& it = cm.items[i];

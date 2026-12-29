@@ -205,7 +205,12 @@ int field_cpu_reference(const FieldProblem& p, std::vector<std::int32_t>& out) {
 int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   const int w = p.w, h = p.h, L = p.layers;
   const std::size_t n = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
-  out.assign(n * static_cast<std::size_t>(L), kFieldInf);
+  const std::size_t total = n * static_cast<std::size_t>(L);
+  out.resize(total);
+  {
+    std::int32_t* TM_RESTRICT od = out.data();
+    for (std::size_t i = 0; i < total; ++i) od[i] = kFieldInf;
+  }
   if (w <= 0 || h <= 0 || L <= 0) return 0;
   const auto H = static_cast<std::size_t>(h);
   struct FastScratch {

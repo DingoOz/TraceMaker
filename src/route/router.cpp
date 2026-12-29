@@ -633,7 +633,7 @@ struct Router::Impl {
   void setup() {
     b.infer_graphic_nets = opt.soft_copper_graphics;
     if (opt.fanout_heads_mm > 0) place_fanout_heads();
-    obs = std::make_unique<Obstacles>(b, rules);
+    obs = std::make_unique<Obstacles>(b, rules, opt.fanout_heads_mm > 0 ? nullptr : opt.shared_fixed);
     obs->set_soft_zones(opt.soft_zones);
     obs->set_soft_mask_graphics(opt.soft_mask_graphics);
     obs->set_soft_bridged_masks(opt.soft_bridged_masks);
@@ -807,7 +807,7 @@ struct Router::Impl {
     const auto& it = obs->copper().items[static_cast<std::size_t>(item)];
     std::vector<int> roots;
     for (const auto& s : it.shapes)
-      for (int zi : drc::zones_touching(obs->copper(), *soft_fills, obs->grid(), s, it.layers, 1)) {
+      for (int zi : drc::zones_touching_frozen(obs->copper(), *soft_fills, obs->fixed_grid_all(), s, it.layers, 1)) {
         const auto& z = obs->copper().items[static_cast<std::size_t>(zi)];
         if (z.footprint >= 0 || z.net != it.net || b.zones[static_cast<std::size_t>(z.index)].teardrop) continue;
         roots.push_back(init_root[static_cast<std::size_t>(zi)]);
@@ -1179,13 +1179,13 @@ struct Router::Impl {
     const auto it = history.find(cell_key(layer, gx, gy));
     return it == history.end() ? 0 : static_cast<std::int64_t>(static_cast<double>(it->second) * static_cast<double>(pitch) * opt.history_weight);
   }
-  // Consecutive per-cell lookups usually use the same net and width.
+  // Consecutive per-cell lookups usually use the same net, width_override and via_override.
   NetId cc_net = -1;
-  Coord cc_key = -1;
+  Coord cc_wo = -1;
+  bool cc_vo = false;
   ClassCache* cc_last = nullptr;
   ClassCache& cache_for(NetId net) {
-    const Coord key = track_width(net) * 2 + (via_override ? 1 : 0);  // all that changes the cache of one net
-    if (net == cc_net && key == cc_key) return *cc_last;
+    if (net == cc_net && width_override == cc_wo && via_override == cc_vo) return *cc_last;
     const auto& nc = netclass(net);
     auto& cc = caches[{class_names_seen ? &nc : nullptr, nc.clearance, nc.diff_pair_gap, nc.tuning_pair_gap, track_width(net), via_diameter(net), via_drill(net)}];
     if (cc.margin.empty()) {
@@ -1198,10 +1198,6 @@ struct Router::Impl {
       cc.rep = net;
     }
     cc.used = ++cache_tick;
-    // Over the bound: free the codes of the caches used longest ago (not this one). The cache keeps its net, so a code asked again
-    // comes back the same, but the cost-to-go fields use only the codes known so far (build_field), so a run that reaches the bound
-    // may route differently from one that does not; the order of switches, and so the result, stays deterministic. Each cache holds
-    // at most a whole lattice, so the total stays below the bound plus one cache.
     const double cap = opt.class_cache_mb * 1e6;
     while (opt.class_cache_mb > 0 && static_cast<double>(cache_bytes) > cap) {
       ClassCache* oldest = nullptr;
@@ -1216,7 +1212,8 @@ struct Router::Impl {
       ++cache_evictions;
     }
     cc_net = net;
-    cc_key = key;
+    cc_wo = width_override;
+    cc_vo = via_override;
     cc_last = &cc;
     return cc;
   }
@@ -1232,11 +1229,12 @@ struct Router::Impl {
     }
     auto& cc = cache_for(net);
     const std::size_t gi = (static_cast<std::size_t>(layer) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(gy)) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx);
-    if (cc.tight[gi] == INT32_MIN) {
-      cc.tight[gi] = obs->fixed_code(p, layer, hw, 0, cc.rep);
+    std::int32_t& t = cc.tight[gi];
+    if (t == INT32_MIN) {
+      t = obs->fixed_code(p, layer, hw, 0, cc.rep);
       ++wc().fixed_checks;
     }
-    return !code_ok(cc.tight[gi], net) || rule_state(p, layer, hw, 0, net) == 2;
+    return !code_ok(t, net) || rule_state(p, layer, hw, 0, net) == 2;
   }
 
   // Positional disallow rules (doc 05 §34) are judged like fixed copper, outside the per-class caches (they may
@@ -1290,17 +1288,19 @@ struct Router::Impl {
     }
     auto& cc = cache_for(net);
     const std::size_t gi = (static_cast<std::size_t>(layer) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(gy)) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx);
-    if (cc.margin[gi] == INT32_MIN) {
-      cc.margin[gi] = obs->fixed_code(p, layer, hw, margin, cc.rep);
+    std::int32_t& m = cc.margin[gi];
+    if (m == INT32_MIN) {
+      m = obs->fixed_code(p, layer, hw, margin, cc.rep);
       ++wc().fixed_checks;
     }
     int st = 0;
-    if (!code_ok(cc.margin[gi], net) || rs == 3) {
-      if (cc.tight[gi] == INT32_MIN) {
-        cc.tight[gi] = obs->fixed_code(p, layer, hw, 0, cc.rep);
+    if (!code_ok(m, net) || rs == 3) {
+      std::int32_t& t = cc.tight[gi];
+      if (t == INT32_MIN) {
+        t = obs->fixed_code(p, layer, hw, 0, cc.rep);
         ++wc().fixed_checks;
       }
-      if (!code_ok(cc.tight[gi], net)) return 2;
+      if (!code_ok(t, net)) return 2;
       st = 3;
     }
     if (near_r.get(gi) == 0) return st;
@@ -1403,8 +1403,9 @@ struct Router::Impl {
     } else {
       auto& cc = cache_for(net);
       const std::size_t gi = static_cast<std::size_t>(gy) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx);
-      if (cc.via[gi] == INT32_MIN) {
-        cc.via[gi] = obs->fixed_via_code(p, d, drill, margin, cc.rep);
+      std::int32_t& v = cc.via[gi];
+      if (v == INT32_MIN) {
+        v = obs->fixed_via_code(p, d, drill, margin, cc.rep);
         ++wc().fixed_checks;
       }
       // Positional rules are judged on the via itself (vias sit exactly on lattice points), as via_state does.
@@ -1412,15 +1413,16 @@ struct Router::Impl {
         st = 2;
       } else {
         st = 0;
-        if (!code_ok(cc.via[gi], net)) {
+        if (!code_ok(v, net)) {
           if (!tight_ok()) {
             st = 2;
           } else {
-            if (cc.via_tight[gi] == INT32_MIN) {
-              cc.via_tight[gi] = obs->fixed_via_code(p, d, drill, 0, cc.rep);
+            std::int32_t& vt = cc.via_tight[gi];
+            if (vt == INT32_MIN) {
+              vt = obs->fixed_via_code(p, d, drill, 0, cc.rep);
               ++wc().fixed_checks;
             }
-            st = code_ok(cc.via_tight[gi], net) ? 3 : 2;
+            st = code_ok(vt, net) ? 3 : 2;
           }
         }
         if (st != 2) {
@@ -1949,22 +1951,28 @@ struct Router::Impl {
     field_ok = true;
     if (opt.field_cache_mb > 0) {
       const std::size_t bytes = field.size() * sizeof(std::int32_t) + f_pass.size() + f_via.size() + f_tgt_idx.size() * sizeof(std::uint32_t);
+      FieldEntry recycled;
+      bool have_recycled = false;
       while (!fcache_order.empty() && fcache_bytes + bytes > static_cast<std::size_t>(opt.field_cache_mb) * 1'000'000) {
         const auto old = fcache.find(fcache_order.front());
         if (old != fcache.end()) {
           fcache_bytes -= old->second.field.size() * sizeof(std::int32_t) + old->second.pass.size() + old->second.via.size() + old->second.tgt_idx.size() * sizeof(std::uint32_t);
+          if (!have_recycled) {
+            recycled = std::move(old->second);
+            have_recycled = true;
+          }
           fcache.erase(old);
         }
         fcache_order.pop_front();
       }
       if (bytes <= static_cast<std::size_t>(opt.field_cache_mb) * 1'000'000) {
-        FieldEntry e;
+        FieldEntry& e = recycled;
         const std::int64_t dims[6] = {w.w, w.h, nl, step, diag, std::min<std::int64_t>(viac, 1'000'000'000)};
         std::memcpy(e.dims, dims, sizeof dims);
-        e.pass = f_pass;
-        e.via = f_via;
-        e.tgt_idx = f_tgt_idx;
-        e.field = field;
+        e.pass.assign(f_pass.begin(), f_pass.end());
+        e.via.assign(f_via.begin(), f_via.end());
+        e.tgt_idx.assign(f_tgt_idx.begin(), f_tgt_idx.end());
+        e.field.assign(field.begin(), field.end());
         fcache_bytes += bytes;
         fcache_order.push_back(fkey);
         fcache[fkey] = std::move(e);
@@ -7536,7 +7544,7 @@ struct Router::Impl {
     setup();
     if (tdbg) std::fprintf(stderr, "[%.2f s] setup done: lattice %d x %d x %d, pitch %.3f mm\n", elapsed(), nx, ny, nl, nm_to_mm(pitch));
     emit("{\"type\":\"stage\",\"name\":\"route\",\"state\":\"begin\",\"detail\":\"lattice A* with negotiated rip-up\"}");
-    auto con = drc::compute_connectivity(b, obs->copper(), obs->grid());
+    auto con = drc::compute_connectivity_frozen(b, obs->copper(), obs->fixed_grid_all(), false, &obs->zone_fills());
     if (tdbg) std::fprintf(stderr, "[%.2f s] connectivity done\n", elapsed());
     init_root = con.root;
     // Issue #97: index pre-routed copper (vias, track/arc ends, other pads) per multi-item initial island.
@@ -8788,6 +8796,13 @@ PortfolioResult route_portfolio(const model::Board& board, const model::DesignRu
     }
   }
   for (auto& v : vs) v.o.live_name = v.name;  // the live page's row of each variant
+  // Build immutable fixed-board obstacle data once and share it read-only across all variants, rounds and ramp stages
+  // that run on the unmodified board (cuts redundant setup work, RSS, and L3 footprint on multi-variant runs).
+  if (base.fanout_heads_mm <= 0 && base.extra_zones.empty()) {
+    auto shared_fixed = Obstacles::build_fixed(board, base.soft_copper_graphics);
+    for (auto& v : vs)
+      if (v.o.fanout_heads_mm <= 0 && v.o.extra_zones.empty()) v.o.shared_fixed = shared_fixed;
+  }
   // Spread variants over the visible GPUs (cost-to-go fields); CPU-only when none.
   if (base.gpu_device >= 0) {
     const auto devs = gpu::list_devices();

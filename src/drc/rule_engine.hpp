@@ -38,7 +38,19 @@ class RuleEngine {
   // Required copper-to-copper clearance between two items on a copper layer (with the router's via_clearance_extra when
   // either item is a via).
   Coord clearance(const CopperItem& a, const CopperItem& b, int layer) const {
-    const Coord c = clearance_rules(a, b, layer);
+    Coord c;
+    if (fast_clearance_ && (!any_pad_local_ || (a.kind != ItemKind::Pad && b.kind != ItemKind::Pad)) &&
+        static_cast<std::size_t>(a.net) < net_fast_.size() && static_cast<std::size_t>(b.net) < net_fast_.size()) {
+      const NetFastClearance& fa = net_fast_[static_cast<std::size_t>(a.net)];
+      const NetFastClearance& fb = net_fast_[static_cast<std::size_t>(b.net)];
+      if (!any_dp_ || fa.dp_partner == 0 || fa.dp_partner != b.net) {
+        c = fa.clearance >= fb.clearance ? fa.clearance : fb.clearance;
+      } else {
+        c = clearance_rules(a, b, layer);
+      }
+    } else {
+      c = clearance_rules(a, b, layer);
+    }
     return r_.via_clearance_extra > 0 && (a.kind == ItemKind::Via || b.kind == ItemKind::Via) ? c + r_.via_clearance_extra : c;
   }
   // The clearance the board's rules give, as KiCad's DRC evaluates them.
@@ -177,9 +189,23 @@ class RuleEngine {
   mutable std::mutex area_mutex_;
   CourtyardCache courtyards_;
   std::vector<geom::Box> zone_box_;  // outline box of every zone, for area functions
+  struct NetFastClearance {
+    Coord clearance = 0;
+    model::NetId dp_partner = 0;
+  };
+  struct ClearanceRule {
+    std::size_t rule_idx = 0;
+    Coord min_val = 0;
+    model::LayerMask layers = 0;
+  };
+  std::vector<NetFastClearance> net_fast_;
+  std::vector<ClearanceRule> clearance_rules_;
   bool positional_disallow_ = false;
   bool any_custom_clearance_ = false;
   bool zone_overrides_ = false;
+  bool fast_clearance_ = false;
+  bool any_pad_local_ = false;
+  bool any_dp_ = false;
   bool needs_exact_ = false;
   bool class_names_seen_ = false;
   bool kind_tables_ = true;

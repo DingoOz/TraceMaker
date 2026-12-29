@@ -17,11 +17,10 @@ bool shapes_closer(const CopperItem& a, const CopperItem& c, Coord t) {
 }
 }  // namespace
 
-// Anchor-based connectivity, like KiCad's: tracks connect at their end points (end disks), vias and pads by
-// their shapes (a pad links to any copper it overlaps), zone fills to anything they overlap, and net-tie pads
-// to each other.
-Connectivity compute_connectivity(const model::Board& b, const CopperModel& cm, index::UniformGrid& grid, bool overlap_links,
-                                  const ZoneFills* fills) {
+namespace {
+template <class QueryFn>
+Connectivity compute_connectivity_impl(const model::Board& b, const CopperModel& cm, QueryFn&& query_box, bool overlap_links,
+                                       const ZoneFills* fills) {
   Connectivity out;
     const auto n = cm.items.size();
     UnionFind uf(n);
@@ -48,7 +47,7 @@ Connectivity compute_connectivity(const model::Board& b, const CopperModel& cm, 
     for (std::size_t i = 0; i < n; ++i) {
       const CopperItem& a = cm.items[i];
       if (a.net == 0 || a.bare_of >= 0) continue;
-      grid.query(a.box, [&](int jj) {
+      query_box(a.box, [&](int jj) {
         const auto j = static_cast<std::size_t>(jj);
         if (j <= i) return;
         const CopperItem& c = cm.items[j];
@@ -143,6 +142,20 @@ Connectivity compute_connectivity(const model::Board& b, const CopperModel& cm, 
       if (cm.items[i].bare_of >= 0) out.root[i] = out.root[static_cast<std::size_t>(cm.items[i].bare_of)];
     return out;
 }
+}  // namespace
+
+// Anchor-based connectivity, like KiCad's: tracks connect at their end points (end disks), vias and pads by
+// their shapes (a pad links to any copper it overlaps), zone fills to anything they overlap, and net-tie pads
+// to each other.
+Connectivity compute_connectivity(const model::Board& b, const CopperModel& cm, index::UniformGrid& grid, bool overlap_links,
+                                  const ZoneFills* fills) {
+  return compute_connectivity_impl(b, cm, [&](const geom::Box& box, auto&& fn) { grid.query(box, fn); }, overlap_links, fills);
+}
+
+Connectivity compute_connectivity_frozen(const model::Board& b, const CopperModel& cm, const index::UniformGrid& grid, bool overlap_links,
+                                         const ZoneFills* fills) {
+  return compute_connectivity_impl(b, cm, [&](const geom::Box& box, auto&& fn) { grid.query_frozen(box, fn); }, overlap_links, fills);
+}
 
 bool in_item_graph(const CopperItem& it) {
   // Footprint graphics are not connectivity items; the bare layers of a via or pad are part of the via's or pad's item.
@@ -200,11 +213,13 @@ ZoneFills::ZoneFills(const CopperModel& cm) : slot(cm.items.size(), -1) {
   }
 }
 
-std::vector<int> zones_touching(const CopperModel& cm, const ZoneFills& zf, index::UniformGrid& grid, const geom::Shape& s,
-                                model::LayerMask layers, Coord clearance) {
+namespace {
+template <class QueryFn>
+std::vector<int> zones_touching_impl(const CopperModel& cm, const ZoneFills& zf, QueryFn&& query_box, const geom::Shape& s,
+                                     model::LayerMask layers, Coord clearance) {
   std::vector<int> out;
   const bool disk = s.pts.size() == 1 && !s.closed;
-  grid.query(s.box, [&](int j) {
+  query_box(s.box, [&](int j) {
     const CopperItem& z = cm.items[static_cast<std::size_t>(j)];
     if (z.kind != ItemKind::Zone || !(z.layers & layers) || !z.box.intersects(s.box)) return;
     const int k = zf.slot[static_cast<std::size_t>(j)];
@@ -223,6 +238,17 @@ std::vector<int> zones_touching(const CopperModel& cm, const ZoneFills& zf, inde
   std::sort(out.begin(), out.end());
   out.erase(std::unique(out.begin(), out.end()), out.end());
   return out;
+}
+}  // namespace
+
+std::vector<int> zones_touching(const CopperModel& cm, const ZoneFills& zf, index::UniformGrid& grid, const geom::Shape& s,
+                                model::LayerMask layers, Coord clearance) {
+  return zones_touching_impl(cm, zf, [&](const geom::Box& box, auto&& fn) { grid.query(box, fn); }, s, layers, clearance);
+}
+
+std::vector<int> zones_touching_frozen(const CopperModel& cm, const ZoneFills& zf, const index::UniformGrid& grid, const geom::Shape& s,
+                                       model::LayerMask layers, Coord clearance) {
+  return zones_touching_impl(cm, zf, [&](const geom::Box& box, auto&& fn) { grid.query_frozen(box, fn); }, s, layers, clearance);
 }
 
 std::vector<model::NetId> propagate_nets(const CopperModel& cm, const ItemGraph& g, const ZoneFills& zf, index::UniformGrid& grid) {

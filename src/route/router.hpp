@@ -19,6 +19,8 @@
 
 namespace tmk::route {
 
+struct FixedBoardData;
+
 // The copper of one routed connection, keyed by its two pads: what a later run can start from (RouterOptions::warm).
 struct ConnRoute {
   int pad_a = -1, pad_b = -1;
@@ -363,6 +365,8 @@ struct RouterOptions {
   // Recording: every variant buffers its events and only the winning variant's are forwarded to `sink`
   // (each message gains a leading "t" field, seconds since that variant started).
   bool buffer_events = false;
+  // Shared immutable fixed-board obstacle data built once by route_portfolio and reused read-only across variants/rounds.
+  std::shared_ptr<const FixedBoardData> shared_fixed;
 };
 
 struct Connection {
