@@ -319,10 +319,13 @@ struct Router::Impl {
       while (b_eq.empty()) {
         if (mask == 0) return false;
         const int bi = std::countr_zero(mask) + 1;
-        mask &= ~(std::uint64_t{1} << (bi - 1));
+        std::uint64_t local_mask = mask & ~(std::uint64_t{1} << (bi - 1));
         const auto u = static_cast<std::size_t>(bi);
         auto& src = b[u];
-        if (src.empty()) continue;
+        if (src.empty()) {
+          mask = local_mask;
+          continue;
+        }
         const std::int64_t min_f = b_min[u];
         b_min[u] = std::numeric_limits<std::int64_t>::max();
         last_f = min_f;
@@ -341,9 +344,10 @@ struct Router::Impl {
             const auto du = static_cast<std::size_t>(dst);
             b[du].push_back(e);
             if (e.first < b_min[du]) b_min[du] = e.first;
-            mask |= std::uint64_t{1} << (dst - 1);
+            local_mask |= std::uint64_t{1} << (dst - 1);
           }
         }
+        mask = local_mask;
         src.clear();
         b_eq_heapify();
       }
@@ -1877,9 +1881,7 @@ struct Router::Impl {
         const std::size_t gbase = (static_cast<std::size_t>(l) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(w.y0 + cy)) * static_cast<std::size_t>(nx) +
                                   static_cast<std::size_t>(w.x0);
         std::uint8_t* row = &f_pass[static_cast<std::size_t>(l) * cells + static_cast<std::size_t>(cy) * static_cast<std::size_t>(w.w)];
-        cc.tight.for_each_known(gbase, static_cast<std::size_t>(w.w), [&](std::size_t cx, std::int32_t t) {
-          if (!code_ok(t, net)) row[cx] = 0;  // known blocked by fixed copper even without margin
-        });
+        cc.tight.mask_blocked_row(gbase, static_cast<std::size_t>(w.w), Obstacles::kFree, net, row);
       }
     }
     if (!vias_ok(net)) {
@@ -1889,9 +1891,7 @@ struct Router::Impl {
       for (int cy = 0; cy < w.h; ++cy) {
         const std::size_t gbase = static_cast<std::size_t>(w.y0 + cy) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(w.x0);
         std::uint8_t* row = &f_via[static_cast<std::size_t>(cy) * static_cast<std::size_t>(w.w)];
-        vvec.for_each_known(gbase, static_cast<std::size_t>(w.w), [&](std::size_t cx, std::int32_t v) {
-          if (!code_ok(v, net)) row[cx] = 0;
-        });
+        vvec.mask_blocked_row(gbase, static_cast<std::size_t>(w.w), Obstacles::kFree, net, row);
       }
     }
     for (const auto& [l, ci] : dst.cells) {
@@ -1909,23 +1909,38 @@ struct Router::Impl {
     // inputs is the field this call would compute. Hash to find, byte comparison to confirm: results cannot change.
     std::uint64_t fkey = 0;
     if (opt.field_cache_mb > 0) {
-      std::uint64_t h = 1469598103934665603ull;
+      // 4-lane parallel FNV-1a mix breaks the 3-cycle serial multiply dependency chain on multi-MB masks.
+      std::uint64_t h0 = 1469598103934665603ull;
+      std::uint64_t h1 = 0x9e3779b97f4a7c15ull;
+      std::uint64_t h2 = 0xbf58476d1ce4e5b9ull;
+      std::uint64_t h3 = 0x94d049bb133111ebull;
       auto mix = [&](const void* d, std::size_t n) {
         const auto* q = static_cast<const std::uint8_t*>(d);
         std::size_t i = 0;
+        for (; i + 32 <= n; i += 32) {
+          std::uint64_t w0, w1, w2, w3;
+          std::memcpy(&w0, q + i, 8);
+          std::memcpy(&w1, q + i + 8, 8);
+          std::memcpy(&w2, q + i + 16, 8);
+          std::memcpy(&w3, q + i + 24, 8);
+          h0 = (h0 ^ w0) * 1099511628211ull;
+          h1 = (h1 ^ w1) * 1099511628211ull;
+          h2 = (h2 ^ w2) * 1099511628211ull;
+          h3 = (h3 ^ w3) * 1099511628211ull;
+        }
         for (; i + 8 <= n; i += 8) {
           std::uint64_t word;
           std::memcpy(&word, q + i, 8);
-          h = (h ^ word) * 1099511628211ull;
+          h0 = (h0 ^ word) * 1099511628211ull;
         }
-        for (; i < n; ++i) h = (h ^ q[i]) * 1099511628211ull;
+        for (; i < n; ++i) h0 = (h0 ^ q[i]) * 1099511628211ull;
       };
       const std::int64_t dims[6] = {w.w, w.h, nl, step, diag, std::min<std::int64_t>(viac, 1'000'000'000)};
       mix(dims, sizeof dims);
       mix(f_pass.data(), f_pass.size());
       mix(f_via.data(), f_via.size());
       mix(f_tgt_idx.data(), f_tgt_idx.size() * sizeof(std::uint32_t));
-      fkey = h;
+      fkey = ((h0 ^ (h1 * 0x9e3779b97f4a7c15ull)) ^ (h2 * 0xbf58476d1ce4e5b9ull)) ^ (h3 * 0x94d049bb133111ebull);
       const auto it = fcache.find(fkey);
       if (it != fcache.end()) {
         const auto& e = it->second;
@@ -1972,13 +1987,20 @@ struct Router::Impl {
         FieldEntry& e = recycled;
         const std::int64_t dims[6] = {w.w, w.h, nl, step, diag, std::min<std::int64_t>(viac, 1'000'000'000)};
         std::memcpy(e.dims, dims, sizeof dims);
-        e.pass.assign(f_pass.begin(), f_pass.end());
-        e.via.assign(f_via.begin(), f_via.end());
+        // Zero-copy swap transfers ownership of the multi-MB pass/via/field buffers into fcache while
+        // recycling any evicted entry's backing allocations for the next build_field() call.
+        std::swap(e.pass, f_pass);
+        std::swap(e.via, f_via);
         e.tgt_idx.assign(f_tgt_idx.begin(), f_tgt_idx.end());
-        e.field.assign(field.begin(), field.end());
+        std::swap(e.field, field);
+        auto& slot = fcache[fkey];
+        if (!slot.field.empty()) {
+          fcache_bytes -= slot.field.size() * sizeof(std::int32_t) + slot.pass.size() + slot.via.size() + slot.tgt_idx.size() * sizeof(std::uint32_t);
+        }
+        slot = std::move(e);
+        field_ptr = slot.field.data();
         fcache_bytes += bytes;
         fcache_order.push_back(fkey);
-        fcache[fkey] = std::move(e);
       }
     }
     ++wc().fields;
