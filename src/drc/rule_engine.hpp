@@ -35,6 +35,23 @@ class RuleEngine {
   RuleEngine(const model::Board& b, const model::DesignRules& r);
   ~RuleEngine();
 
+  bool fast_clearance() const { return fast_clearance_; }
+  // Fast probe clearance when !any_custom_clearance_ && !zone_overrides_: avoids constructing a Probe CopperItem.
+  Coord clearance_fast_probe(ItemKind pk, model::NetId pnet, const CopperItem& b, int layer) const {
+    if ((!any_pad_local_ || b.kind != ItemKind::Pad) &&
+        static_cast<std::size_t>(pnet) < net_fast_.size() && static_cast<std::size_t>(b.net) < net_fast_.size()) {
+      const NetFastClearance& fa = net_fast_[static_cast<std::size_t>(pnet)];
+      const NetFastClearance& fb = net_fast_[static_cast<std::size_t>(b.net)];
+      if (!any_dp_ || fa.dp_partner == 0 || fa.dp_partner != b.net) {
+        const Coord c = fa.clearance >= fb.clearance ? fa.clearance : fb.clearance;
+        return r_.via_clearance_extra > 0 && (pk == ItemKind::Via || b.kind == ItemKind::Via) ? c + r_.via_clearance_extra : c;
+      }
+    }
+    CopperItem p;
+    p.kind = pk;
+    p.net = pnet;
+    return clearance(p, b, layer);
+  }
   // Required copper-to-copper clearance between two items on a copper layer (with the router's via_clearance_extra when
   // either item is a via).
   Coord clearance(const CopperItem& a, const CopperItem& b, int layer) const {

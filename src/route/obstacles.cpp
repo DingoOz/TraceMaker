@@ -51,10 +51,15 @@ struct FixedBoardData {
   int ir_w = 0, ir_h = 0;
   std::vector<LoopBands> loop_bands;
   std::vector<Keepout> keepouts;
+  geom::Box keepouts_box;
   std::vector<geom::Shape> mask_open[2];
+  std::vector<geom::Box> mask_open_box100k[2];
+  geom::Box mask_open_union[2];
   std::vector<Aperture> apertures[2];
   std::unique_ptr<index::UniformGrid> agrid[2];
   std::vector<std::pair<int, geom::Shape>> texts;
+  std::vector<std::vector<geom::Shape>> texts_by_layer;
+  std::vector<geom::Box> texts_box;
   Coord via_mask = 0;
 };
 
@@ -90,11 +95,13 @@ void Obstacles::aperture_codes(const geom::Shape& s, int layer, bool via_probe, 
     });
     if (stop) return;
   }
-  if (!fx_->texts.empty()) {
+  if (layer >= 0 && static_cast<std::size_t>(layer) < fx_->texts_by_layer.size() && !fx_->texts_by_layer[static_cast<std::size_t>(layer)].empty()) {
     const Coord tc = std::max(r_.minimums.clearance, r_.default_class().clearance);
-    for (const auto& [l, t] : fx_->texts)
-      if (l == layer && t.box.inflated(tc).intersects(s.box) && geom::closer_than(s, t, tc))
-        if (hit(0)) return;
+    if (fx_->texts_box[static_cast<std::size_t>(layer)].inflated_nonempty(tc).intersects(s.box)) {
+      for (const auto& t : fx_->texts_by_layer[static_cast<std::size_t>(layer)])
+        if (t.box.inflated_nonempty(tc).intersects(s.box) && geom::closer_than(s, t, tc))
+          if (hit(0)) return;
+    }
   }
 }
 
@@ -430,8 +437,27 @@ std::shared_ptr<const FixedBoardData> Obstacles::build_fixed(const model::Board&
     }
   }
   for (const auto& z : b.zones)
-    if (z.rule_area && (z.keepout_tracks || z.keepout_vias) && !z.outline.empty() && z.outline.front().size() >= 3)
-      fx->keepouts.push_back({Shape::polygon(z.outline.front(), 0), z.copper, z.keepout_tracks, z.keepout_vias});
+    if (z.rule_area && (z.keepout_tracks || z.keepout_vias) && !z.outline.empty() && z.outline.front().size() >= 3) {
+      Shape ko = Shape::polygon(z.outline.front(), 0);
+      fx->keepouts_box.add(ko.box);
+      fx->keepouts.push_back({std::move(ko), z.copper, z.keepout_tracks, z.keepout_vias});
+    }
+  for (int side = 0; side < 2; ++side) {
+    fx->mask_open_box100k[side].reserve(fx->mask_open[side].size());
+    for (const auto& m : fx->mask_open[side]) {
+      const geom::Box b100 = m.box.inflated(100'000);
+      fx->mask_open_box100k[side].push_back(b100);
+      fx->mask_open_union[side].add(b100);
+    }
+  }
+  fx->texts_by_layer.resize(static_cast<std::size_t>(nl_init));
+  fx->texts_box.resize(static_cast<std::size_t>(nl_init));
+  for (const auto& [l, t] : fx->texts) {
+    if (l >= 0 && l < nl_init) {
+      fx->texts_box[static_cast<std::size_t>(l)].add(t.box);
+      fx->texts_by_layer[static_cast<std::size_t>(l)].push_back(t);
+    }
+  }
   return fx;
 }
 
@@ -735,12 +761,16 @@ int Obstacles::holes_edges_state(const Shape& s, model::NetId net, int layer, bo
   });
   if (ap_blocked) return 2;
   // Keepouts and solder-mask openings.
-  for (const auto& ko : fx_->keepouts)
-    if ((ko.copper & model::layer_bit(layer)) && (is_via_hole ? ko.vias : ko.tracks) && geom::closer_than(s, ko.area, 1)) return 2;
+  if (!fx_->keepouts.empty() && fx_->keepouts_box.inflated_nonempty(1).intersects(s.box))
+    for (const auto& ko : fx_->keepouts)
+      if ((ko.copper & model::layer_bit(layer)) && (is_via_hole ? ko.vias : ko.tracks) && geom::closer_than(s, ko.area, 1)) return 2;
   const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
-  if (side >= 0 && !soft_mask_graphics_)
-    for (const auto& m : fx_->mask_open[side])
-      if (m.box.inflated(100'000).intersects(s.box) && geom::closer_than(s, m, 100'000)) return 2;
+  if (side >= 0 && !soft_mask_graphics_ && !fx_->mask_open[side].empty() && fx_->mask_open_union[side].intersects(s.box)) {
+    const auto& mo = fx_->mask_open[side];
+    const auto& mb = fx_->mask_open_box100k[side];
+    for (std::size_t mi = 0; mi < mo.size(); ++mi)
+      if (mb[mi].intersects(s.box) && geom::closer_than(s, mo[mi], 100'000)) return 2;
+  }
   return state;
 }
 
@@ -1153,9 +1183,10 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
   if (!inside_board(p, 0)) return kBlocked;
   static thread_local Shape s;  // scratch disk; fixed_code does not re-enter
   s.set_point(p, hw + margin);
-  // A via probe is a via, as in via_state, so custom rules on Type, Width or Position see what the exact check sees.
-  const Probe pp(via_probe ? drc::ItemKind::Via : drc::ItemKind::Track, s, probe_net, layer, 2 * hw, p);
-  const drc::CopperItem& probe = *pp;
+  const drc::ItemKind pkind = via_probe ? drc::ItemKind::Via : drc::ItemKind::Track;
+  const bool fast_clr = re_->fast_clearance();
+  std::optional<Probe> pp;
+  if (!fast_clr) pp.emplace(pkind, s, probe_net, layer, 2 * hw, p);
   std::int32_t code = kFree;
   auto add_net = [&](model::NetId n) {
     if (n == 0) code = kBlocked;
@@ -1172,14 +1203,14 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
     if (it.removed || !it.box.intersects(fbox)) return false;
     if (soft_item(it)) return false;
     if (via_probe && via_keeps_off(it)) {
-      const Coord rq = re_->clearance(probe, it, layer) + vfx;
+      const Coord rq = (fast_clr ? re_->clearance_fast_probe(pkind, probe_net, it, layer) : re_->clearance(**pp, it, layer)) + vfx;
       if (item_closer(s, it, rq)) {
         code = kBlocked;
         return true;
       }
     }
     if (it.net != 0 && code == it.net) return false;  // already known: only legal for this net
-    Coord req = re_->clearance(probe, it, layer) + vfx;
+    Coord req = (fast_clr ? re_->clearance_fast_probe(pkind, probe_net, it, layer) : re_->clearance(**pp, it, layer)) + vfx;
     if (via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1) && it.kind != drc::ItemKind::Zone && it.kind != drc::ItemKind::Pad) {
       if (it.kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + (via_probe ? via_mask_ : 0) + 1'000);
       else if (via_probe) req = std::max(req, via_mask_ + 1'000);
@@ -1220,12 +1251,16 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
     return false;
   });
   if (!edge_ok) return kBlocked;
-  for (const auto& ko : fx_->keepouts)
-    if ((ko.copper & model::layer_bit(layer)) && (via_probe ? ko.vias : ko.tracks) && geom::closer_than(s, ko.area, 1)) return kBlocked;
+  if (!fx_->keepouts.empty() && fx_->keepouts_box.inflated_nonempty(1).intersects(s.box))
+    for (const auto& ko : fx_->keepouts)
+      if ((ko.copper & model::layer_bit(layer)) && (via_probe ? ko.vias : ko.tracks) && geom::closer_than(s, ko.area, 1)) return kBlocked;
   const int side = layer == 0 ? 0 : layer == b_.copper_count() - 1 ? 1 : -1;
-  if (side >= 0 && !soft_mask_graphics_)
-    for (const auto& m : fx_->mask_open[side])
-      if (m.box.inflated(100'000).intersects(s.box) && geom::closer_than(s, m, 100'000)) return kBlocked;  // 0.1 mm: KiCad flags near misses
+  if (side >= 0 && !soft_mask_graphics_ && !fx_->mask_open[side].empty() && fx_->mask_open_union[side].intersects(s.box)) {
+    const auto& mo = fx_->mask_open[side];
+    const auto& mb = fx_->mask_open_box100k[side];
+    for (std::size_t mi = 0; mi < mo.size(); ++mi)
+      if (mb[mi].intersects(s.box) && geom::closer_than(s, mo[mi], 100'000)) return kBlocked;
+  }
   return code;
 }
 
@@ -1245,7 +1280,9 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
     return code == kBlocked;
   };
   {
-    const Probe pp(drc::ItemKind::Via, s, probe_net, 0, 2 * hw, p);
+    const bool fast_clr = re_->fast_clearance();
+    std::optional<Probe> pp;
+    if (!fast_clr) pp.emplace(drc::ItemKind::Via, s, probe_net, 0, 2 * hw, p);
     const model::LayerMask all = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
     const Coord vfx = std::max<Coord>(r_.via_fixed_clearance_extra, 0);  // a via against fixed copper (doc 20 §2.6)
     const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
@@ -1257,10 +1294,14 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
       if (soft_item(it)) return false;
       if (via_keeps_off(it)) {
         Coord max_rq = -1;
-        for (int l = 0; l < nl; ++l) {
-          if (!(it.layers & model::layer_bit(l))) continue;
-          pp.set_layers(model::layer_bit(l));
-          max_rq = std::max(max_rq, re_->clearance(*pp, it, l) + vfx);
+        if (fast_clr) {
+          max_rq = re_->clearance_fast_probe(drc::ItemKind::Via, probe_net, it, 0) + vfx;
+        } else {
+          for (int l = 0; l < nl; ++l) {
+            if (!(it.layers & model::layer_bit(l))) continue;
+            pp->set_layers(model::layer_bit(l));
+            max_rq = std::max(max_rq, re_->clearance(**pp, it, l) + vfx);
+          }
         }
         if (max_rq >= 0 && item_closer(s, it, max_rq)) {
           code = kBlocked;
@@ -1269,13 +1310,19 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
       }
       if (it.net != 0 && code == it.net) return false;
       Coord max_req = -1;
-      for (int l = 0; l < nl; ++l) {
-        if (!(it.layers & model::layer_bit(l))) continue;
-        pp.set_layers(model::layer_bit(l));
-        Coord req = re_->clearance(*pp, it, l) + vfx;
-        if (via_mask_ > 0 && (l == 0 || l == nl - 1) && it.kind != drc::ItemKind::Zone && it.kind != drc::ItemKind::Pad)
-          req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
-        max_req = std::max(max_req, req);
+      if (fast_clr) {
+        max_req = re_->clearance_fast_probe(drc::ItemKind::Via, probe_net, it, 0) + vfx;
+        if (via_mask_ > 0 && (it.layers & (model::layer_bit(0) | model::layer_bit(nl - 1))) && it.kind != drc::ItemKind::Zone && it.kind != drc::ItemKind::Pad)
+          max_req = std::max(max_req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
+      } else {
+        for (int l = 0; l < nl; ++l) {
+          if (!(it.layers & model::layer_bit(l))) continue;
+          pp->set_layers(model::layer_bit(l));
+          Coord req = re_->clearance(**pp, it, l) + vfx;
+          if (via_mask_ > 0 && (l == 0 || l == nl - 1) && it.kind != drc::ItemKind::Zone && it.kind != drc::ItemKind::Pad)
+            req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
+          max_req = std::max(max_req, req);
+        }
       }
       if (max_req >= 0 && item_closer(s, it, max_req)) {
         add_net(it.net);
@@ -1320,11 +1367,16 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
   });
   if (!edge_ok) return kBlocked;
   const model::LayerMask copper = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
-  for (const auto& ko : fx_->keepouts)
-    if (ko.vias && (ko.copper & copper) && geom::closer_than(s, ko.area, 1)) return kBlocked;
+  if (!fx_->keepouts.empty() && fx_->keepouts_box.inflated_nonempty(1).intersects(s.box))
+    for (const auto& ko : fx_->keepouts)
+      if (ko.vias && (ko.copper & copper) && geom::closer_than(s, ko.area, 1)) return kBlocked;
   for (int side = 0; side < (nl > 1 ? 2 : 1) && !soft_mask_graphics_; ++side)
-    for (const auto& m : fx_->mask_open[side])
-      if (m.box.inflated(100'000).intersects(s.box) && geom::closer_than(s, m, 100'000)) return kBlocked;
+    if (!fx_->mask_open[side].empty() && fx_->mask_open_union[side].intersects(s.box)) {
+      const auto& mo = fx_->mask_open[side];
+      const auto& mb = fx_->mask_open_box100k[side];
+      for (std::size_t mi = 0; mi < mo.size(); ++mi)
+        if (mb[mi].intersects(s.box) && geom::closer_than(s, mo[mi], 100'000)) return kBlocked;
+    }
   return via_hole_code(p, drill, margin, probe_net, code);
 }
 
@@ -1482,8 +1534,9 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
   const Coord hc = re_->router_hole_clearance();
   const Coord h2h = via_hole ? re_->router_hole_to_hole() : 0;
   const Shape* hole = via_hole ? &scratch_hole(s.pts[0], hole_r) : nullptr;
-  const Probe pp(kind, s, net, layer, 2 * s.r, s.pts[0]);
-  const drc::CopperItem& probe = *pp;
+  const bool fast_clr = re_->fast_clearance();
+  std::optional<Probe> pp;
+  if (!fast_clr) pp.emplace(kind, s, net, layer, 2 * s.r, s.pts[0]);
   const model::LayerMask lbit = model::layer_bit(layer);
   const bool outer = via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1);
   geom::Box qbox = s.box.inflated_nonempty(std::max(re_->max_clearance(), hc) + 1);
@@ -1500,7 +1553,7 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
     const bool other_net = !(it.net == net && net != 0);
     bool hit = false;
     if (other_net && (it.layers & lbit)) {
-      Coord req = re_->clearance(probe, it, layer);
+      Coord req = fast_clr ? re_->clearance_fast_probe(kind, net, it, layer) : re_->clearance(**pp, it, layer);
       if (outer) {
         if (it.kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + (kind == drc::ItemKind::Via ? via_mask_ : 0) + 1'000);
         else if (kind == drc::ItemKind::Via) req = std::max(req, via_mask_ + 1'000);
@@ -1566,6 +1619,7 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
   const bool stop_on_soft = soft && !unrippable_ && !has_unrippable_routed_;
   const bool is_disk = s.pts.size() == 1;
   {
+    const bool fast_clr = re_->fast_clearance();
     std::optional<Probe> probe;
     // Single fused rgrid_ pass across all active layers and via-hole checks.
     rgrid_->query_until(qbox, [&](int id) {
@@ -1575,13 +1629,9 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
       bool hit = false;
       const model::LayerMask overlap = it.layers & layers;
       if (other_net && overlap) {
-        if (!probe) probe.emplace(drc::ItemKind::Via, s, net, 0, 2 * s.r, s.pts[0]);
-        for (model::LayerMask m = overlap; m && !hit; m &= m - 1) {
-          const int l = std::countr_zero(m);
-          if (l >= nl) break;
-          probe->set_layers(model::layer_bit(l));
-          Coord req = re_->clearance(**probe, it, l);
-          if (via_mask_ > 0 && (l == 0 || l == nl - 1))
+        if (fast_clr) {
+          Coord req = re_->clearance_fast_probe(drc::ItemKind::Via, net, it, 0);
+          if (via_mask_ > 0 && (overlap & (model::layer_bit(0) | model::layer_bit(nl - 1))))
             req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
           if (is_disk) {
             const Point sp = s.pts[0];
@@ -1606,6 +1656,40 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
                 hit = true;
                 break;
               }
+          }
+        } else {
+          if (!probe) probe.emplace(drc::ItemKind::Via, s, net, 0, 2 * s.r, s.pts[0]);
+          for (model::LayerMask m = overlap; m && !hit; m &= m - 1) {
+            const int l = std::countr_zero(m);
+            if (l >= nl) break;
+            probe->set_layers(model::layer_bit(l));
+            Coord req = re_->clearance(**probe, it, l);
+            if (via_mask_ > 0 && (l == 0 || l == nl - 1))
+              req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
+            if (is_disk) {
+              const Point sp = s.pts[0];
+              const Coord sr = s.r;
+              for (const auto& u : it.shapes)
+                if (geom::closer_than_disk(u, sp, sr, req)) {
+                  hit = true;
+                  break;
+                }
+            } else {
+              for (const auto& u : it.shapes)
+                if (geom::closer_than(s, u, req)) {
+                  hit = true;
+                  break;
+                }
+            }
+            if (!hit && hc > 0) {
+              const Point hp = hole.pts[0];
+              const Coord hr = hole.r;
+              for (const auto& u : it.shapes)
+                if (geom::closer_than_disk(u, hp, hr, hc)) {
+                  hit = true;
+                  break;
+                }
+            }
           }
         }
       }

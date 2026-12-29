@@ -2637,14 +2637,17 @@ struct Router::Impl {
       const int pref = dir_pen > 0 ? layer_pref(l) : route::kLayerDirNone;
       const std::int64_t step_l = on_layer(step, l);
       const std::int64_t diag_l = on_layer(diag, l) + (diag_pen_on ? diag_pen[static_cast<std::size_t>(l)] : 0);
-      // Prefetch via cache + cross-layer target snode before planar expansion so L3/DRAM latency overlaps.
+      // Prefetch via cache entry; on 2-layer boards also prefetch the single other layer's snode
+      // before planar expansion (on 4-8 layer boards deferring avoids wasted PREFETCHW traffic on blocked cells).
 #if defined(__GNUC__) || defined(__clang__)
       if (can_vias_net) {
         __builtin_prefetch(&vcache[static_cast<std::size_t>(ci)], 0, 1);
-        for (int l2 = 0; l2 < nl; ++l2) {
-          if (l2 == l || !(net_layer_ok & model::layer_bit(l2))) continue;
-          const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
-          __builtin_prefetch(&snode[D == 9 ? l2_ci * 9 + static_cast<std::size_t>(kNoDir) : l2_ci], 1, 1);
+        if (nl == 2) {
+          const int l2 = 1 - l;
+          if (net_layer_ok & model::layer_bit(l2)) {
+            const std::size_t l2_ci = static_cast<std::size_t>(l2) * cells + static_cast<std::size_t>(ci);
+            __builtin_prefetch(&snode[D == 9 ? l2_ci * 9 + static_cast<std::size_t>(kNoDir) : l2_ci], 1, 1);
+          }
         }
       }
 #endif

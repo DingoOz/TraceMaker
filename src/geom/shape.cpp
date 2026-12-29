@@ -238,13 +238,14 @@ bool any_edge(const Shape& s, F&& f) {
 }  // namespace
 
 bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
+  const std::size_t na = a.pts.size(), nb = b.pts.size();
+  if (na == 0 || nb == 0) return false;
+  if (!a.box.inflated_nonempty(clearance).intersects(b.box)) return false;
   const Coord t = clearance + a.r + b.r;  // distance threshold between cores
-  if (!a.box.inflated(clearance).intersects(b.box)) return false;
   if (t <= 0) {
     // Negative thresholds (deep overlap tests) are not used by DRC; treat as "overlap by more than |t|" = never.
     return false;
   }
-  const std::size_t na = a.pts.size(), nb = b.pts.size();
   // Exact O(1) fast paths for the most frequent shape pairs: disk-disk, disk-segment, and axis-aligned rects.
   if (na == 1) {
     const Point p = a.pts[0];
