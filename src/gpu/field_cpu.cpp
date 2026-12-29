@@ -465,36 +465,112 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
         via_lo[uy] = w;
         via_hi[uy] = -1;
         const std::size_t r0 = uy * static_cast<std::size_t>(w);
-        const std::int32_t* TM_RESTRICT d0 = out.data() + r0;
-        for (int x = vlo; x <= vhi; ++x) best_p[x] = d0[x];
-        for (int l = 1; l < L; ++l) {
-          const std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
-          for (int x = vlo; x <= vhi; ++x) best_p[x] = std::min(best_p[x], dl[x]);
-        }
         const std::uint8_t* TM_RESTRICT vp = p.via_pass + r0;
-        for (int l = 0; l < L; ++l) {
-          std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
-          const std::uint8_t* TM_RESTRICT pl = p.pass + static_cast<std::size_t>(l) * n + r0;
-          int llo = w, lhi = -1;
+        if (L == 2) {
+          std::int32_t* TM_RESTRICT d0 = out.data() + r0;
+          std::int32_t* TM_RESTRICT d1 = out.data() + n + r0;
+          const std::uint8_t* TM_RESTRICT p0 = p.pass + r0;
+          const std::uint8_t* TM_RESTRICT p1 = p.pass + n + r0;
+          int l0_lo = w, l0_hi = -1, l1_lo = w, l1_hi = -1;
           for (int bx = vlo; bx <= vhi; bx += 32) {
             const int be = std::min(bx + 31, vhi);
-            int brc = 0;
+            int rc0 = 0, rc1 = 0;
             for (int x = bx; x <= be; ++x) {
-              const std::int32_t c = best_p[x] + via;
-              const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
-              dl[x] = better ? c : dl[x];
-              brc |= better;
+              const std::int32_t v0 = d0[x], v1 = d1[x];
+              const std::int32_t c0 = v1 + via, c1 = v0 + via;
+              const int b0 = static_cast<int>((vp[x] & p0[x]) != 0) & static_cast<int>(c0 < v0);
+              const int b1 = static_cast<int>((vp[x] & p1[x]) != 0) & static_cast<int>(c1 < v1);
+              d0[x] = b0 ? c0 : v0;
+              d1[x] = b1 ? c1 : v1;
+              rc0 |= b0;
+              rc1 |= b1;
             }
-            if (brc) {
-              if (bx < llo) llo = bx;
-              lhi = be;
+            if (rc0) { if (bx < l0_lo) l0_lo = bx; l0_hi = be; }
+            if (rc1) { if (bx < l1_lo) l1_lo = bx; l1_hi = be; }
+          }
+          if (l0_lo <= l0_hi) {
+            if (l0_lo < row_lo[uy]) row_lo[uy] = l0_lo;
+            if (l0_hi > row_hi[uy]) row_hi[uy] = l0_hi;
+            any_changed = true;
+          }
+          if (l1_lo <= l1_hi) {
+            const std::size_t ry = H + uy;
+            if (l1_lo < row_lo[ry]) row_lo[ry] = l1_lo;
+            if (l1_hi > row_hi[ry]) row_hi[ry] = l1_hi;
+            any_changed = true;
+          }
+        } else if (L == 4) {
+          std::int32_t* TM_RESTRICT d0 = out.data() + r0;
+          std::int32_t* TM_RESTRICT d1 = out.data() + n + r0;
+          std::int32_t* TM_RESTRICT d2 = out.data() + 2 * n + r0;
+          std::int32_t* TM_RESTRICT d3 = out.data() + 3 * n + r0;
+          const std::uint8_t* TM_RESTRICT p0 = p.pass + r0;
+          const std::uint8_t* TM_RESTRICT p1 = p.pass + n + r0;
+          const std::uint8_t* TM_RESTRICT p2 = p.pass + 2 * n + r0;
+          const std::uint8_t* TM_RESTRICT p3 = p.pass + 3 * n + r0;
+          int llo[4] = {w, w, w, w}, lhi[4] = {-1, -1, -1, -1};
+          for (int bx = vlo; bx <= vhi; bx += 32) {
+            const int be = std::min(bx + 31, vhi);
+            int rc0 = 0, rc1 = 0, rc2 = 0, rc3 = 0;
+            for (int x = bx; x <= be; ++x) {
+              const std::int32_t v0 = d0[x], v1 = d1[x], v2 = d2[x], v3 = d3[x];
+              const std::int32_t c = std::min(std::min(v0, v1), std::min(v2, v3)) + via;
+              const std::uint8_t vx = vp[x];
+              const int b0 = static_cast<int>((vx & p0[x]) != 0) & static_cast<int>(c < v0);
+              const int b1 = static_cast<int>((vx & p1[x]) != 0) & static_cast<int>(c < v1);
+              const int b2 = static_cast<int>((vx & p2[x]) != 0) & static_cast<int>(c < v2);
+              const int b3 = static_cast<int>((vx & p3[x]) != 0) & static_cast<int>(c < v3);
+              d0[x] = b0 ? c : v0;
+              d1[x] = b1 ? c : v1;
+              d2[x] = b2 ? c : v2;
+              d3[x] = b3 ? c : v3;
+              rc0 |= b0; rc1 |= b1; rc2 |= b2; rc3 |= b3;
+            }
+            if (rc0) { if (bx < llo[0]) llo[0] = bx; lhi[0] = be; }
+            if (rc1) { if (bx < llo[1]) llo[1] = bx; lhi[1] = be; }
+            if (rc2) { if (bx < llo[2]) llo[2] = bx; lhi[2] = be; }
+            if (rc3) { if (bx < llo[3]) llo[3] = bx; lhi[3] = be; }
+          }
+          for (int l = 0; l < 4; ++l) {
+            if (llo[l] <= lhi[l]) {
+              const std::size_t ry = static_cast<std::size_t>(l) * H + uy;
+              if (llo[l] < row_lo[ry]) row_lo[ry] = llo[l];
+              if (lhi[l] > row_hi[ry]) row_hi[ry] = lhi[l];
+              any_changed = true;
             }
           }
-          if (llo <= lhi) {
-            const std::size_t ry = static_cast<std::size_t>(l) * H + uy;
-            if (llo < row_lo[ry]) row_lo[ry] = llo;
-            if (lhi > row_hi[ry]) row_hi[ry] = lhi;
-            any_changed = true;
+        } else {
+          const std::int32_t* TM_RESTRICT d0 = out.data() + r0;
+          for (int x = vlo; x <= vhi; ++x) best_p[x] = d0[x];
+          for (int l = 1; l < L; ++l) {
+            const std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
+            for (int x = vlo; x <= vhi; ++x) best_p[x] = std::min(best_p[x], dl[x]);
+          }
+          for (int x = vlo; x <= vhi; ++x) best_p[x] += via;
+          for (int l = 0; l < L; ++l) {
+            std::int32_t* TM_RESTRICT dl = out.data() + static_cast<std::size_t>(l) * n + r0;
+            const std::uint8_t* TM_RESTRICT pl = p.pass + static_cast<std::size_t>(l) * n + r0;
+            int llo = w, lhi = -1;
+            for (int bx = vlo; bx <= vhi; bx += 32) {
+              const int be = std::min(bx + 31, vhi);
+              int brc = 0;
+              for (int x = bx; x <= be; ++x) {
+                const std::int32_t c = best_p[x];
+                const int better = static_cast<int>((vp[x] & pl[x]) != 0) & static_cast<int>(c < dl[x]);
+                dl[x] = better ? c : dl[x];
+                brc |= better;
+              }
+              if (brc) {
+                if (bx < llo) llo = bx;
+                lhi = be;
+              }
+            }
+            if (llo <= lhi) {
+              const std::size_t ry = static_cast<std::size_t>(l) * H + uy;
+              if (llo < row_lo[ry]) row_lo[ry] = llo;
+              if (lhi > row_hi[ry]) row_hi[ry] = lhi;
+              any_changed = true;
+            }
           }
         }
       }
