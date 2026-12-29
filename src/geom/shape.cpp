@@ -76,9 +76,38 @@ bool segments_intersect(Point a, Point b, Point c, Point d) {
 
 bool point_seg_closer(Point p, Point a, Point b, Coord t) {
   if (t <= 0) return false;
-  if (p.x + t <= std::min(a.x, b.x) || p.x - t >= std::max(a.x, b.x) ||
-      p.y + t <= std::min(a.y, b.y) || p.y - t >= std::max(a.y, b.y))
-    return false;
+  const Coord xlo = std::min(a.x, b.x), xhi = std::max(a.x, b.x);
+  if (p.x + t <= xlo || p.x - t >= xhi) return false;
+  const Coord ylo = std::min(a.y, b.y), yhi = std::max(a.y, b.y);
+  if (p.y + t <= ylo || p.y - t >= yhi) return false;
+  // Axis-aligned segments (most pad edges and H/V tracks): AABB check already guarantees |perp| < t.
+  if (a.x == b.x) {
+    if (p.y >= ylo && p.y <= yhi) return true;
+    const Coord dx = p.x - a.x, dy = p.y - (p.y < ylo ? ylo : yhi);
+    if ((std::llabs(dx) | std::llabs(dy) | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  if (a.y == b.y) {
+    if (p.x >= xlo && p.x <= xhi) return true;
+    const Coord dx = p.x - (p.x < xlo ? xlo : xhi), dy = p.y - a.y;
+    if ((std::llabs(dx) | std::llabs(dy) | t) < (Coord{1} << 30)) return dx * dx + dy * dy < t * t;
+    return static_cast<i128>(dx) * dx + static_cast<i128>(dy) * dy < static_cast<i128>(t) * t;
+  }
+  const Coord dx = b.x - a.x, dy = b.y - a.y;
+  const Coord px = p.x - a.x, py = p.y - a.y;
+  // Fast 64-bit exact path when deltas < 2^30 (~1.07 m): avoids 128x128 multiplies.
+  if ((std::llabs(dx) | std::llabs(dy) | std::llabs(px) | std::llabs(py) | t) < (Coord{1} << 30)) {
+    const std::int64_t t2 = t * t;
+    const std::int64_t len2 = dx * dx + dy * dy;
+    const std::int64_t proj = dx * px + dy * py;
+    if (proj <= 0) return px * px + py * py < t2;
+    if (proj >= len2) {
+      const Coord qx = p.x - b.x, qy = p.y - b.y;
+      return qx * qx + qy * qy < t2;
+    }
+    const std::int64_t cr = dx * py - dy * px;
+    return static_cast<i128>(cr) * cr < static_cast<i128>(t2) * len2;
+  }
   const i128 t2 = static_cast<i128>(t) * t;
   const i128 len2 = sq(a, b);
   if (len2 == 0) return sq(a, p) < t2;
@@ -91,13 +120,17 @@ bool point_seg_closer(Point p, Point a, Point b, Coord t) {
 
 bool seg_seg_closer(Point a, Point b, Point c, Point d, Coord t) {
   if (t <= 0) return false;
-  if (std::max(a.x, b.x) + t <= std::min(c.x, d.x) || std::max(c.x, d.x) + t <= std::min(a.x, b.x) ||
-      std::max(a.y, b.y) + t <= std::min(c.y, d.y) || std::max(c.y, d.y) + t <= std::min(a.y, b.y))
-    return false;
+  const Coord ax0 = std::min(a.x, b.x), ax1 = std::max(a.x, b.x);
+  const Coord cx0 = std::min(c.x, d.x), cx1 = std::max(c.x, d.x);
+  if (ax1 + t <= cx0 || cx1 + t <= ax0) return false;
+  const Coord ay0 = std::min(a.y, b.y), ay1 = std::max(a.y, b.y);
+  const Coord cy0 = std::min(c.y, d.y), cy1 = std::max(c.y, d.y);
+  if (ay1 + t <= cy0 || cy1 + t <= ay0) return false;
   // A degenerate segment reduces to point-to-segment distance; its endpoint distances cannot be smaller.
   if (c == d) return point_seg_closer(c, a, b, t);
   if (a == b) return point_seg_closer(a, c, d, t);
-  if (segments_intersect(a, b, c, d)) return true;
+  // Skip segments_intersect (4x orient) when the segments' zero-margin bounding boxes do not overlap.
+  if (ax1 >= cx0 && cx1 >= ax0 && ay1 >= cy0 && cy1 >= ay0 && segments_intersect(a, b, c, d)) return true;
   return point_seg_closer(a, c, d, t) || point_seg_closer(b, c, d, t) || point_seg_closer(c, a, b, t) ||
          point_seg_closer(d, a, b, t);
 }
@@ -117,15 +150,25 @@ long double seg_seg_dist(Point a, Point b, Point c, Point d) {
 }
 
 namespace {
-// One edge of the crossing-number test: -1 when p lies on the edge, 1 when the edge crosses p's ray to the left, else 0.
-int pip_edge(Point p, Point a, Point b) {
-  if (orient(a, b, p) == 0 && on_segment(a, b, p)) return -1;  // on the boundary
-  if ((a.y > p.y) != (b.y > p.y)) {
-    // x-coordinate of the edge at p.y, compared exactly: p.x < a.x + (p.y-a.y)(b.x-a.x)/(b.y-a.y)
-    const i128 lhs = static_cast<i128>(p.x - a.x) * (b.y - a.y);
-    const i128 rhs = static_cast<i128>(p.y - a.y) * (b.x - a.x);
-    if ((b.y > a.y) ? lhs < rhs : lhs > rhs) return 1;
+// One edge of the crossing-number test: -1 when p lies on the edge, 1 when the edge crosses p's ray to +x, else 0.
+inline int pip_edge(Point p, Point a, Point b) {
+  if ((a.y > p.y && b.y > p.y) || (a.y < p.y && b.y < p.y)) return 0;
+  const Coord xmin = std::min(a.x, b.x), xmax = std::max(a.x, b.x);
+  if (a.y == b.y) return (p.x >= xmin && p.x <= xmax) ? -1 : 0;
+  if (p.x > xmax) return 0;
+  const bool straddle = (a.y > p.y) != (b.y > p.y);
+  if (p.x < xmin) return straddle ? 1 : 0;
+  // p lies inside the edge's bounding box: one exact orient decides both boundary and crossing.
+  const Coord dx = b.x - a.x, dy = b.y - a.y, px = p.x - a.x, py = p.y - a.y;
+  if ((std::llabs(dx) | std::llabs(dy) | std::llabs(px) | std::llabs(py)) < (Coord{1} << 30)) {
+    const std::int64_t o = dx * py - dy * px;
+    if (o == 0) return -1;
+    if (straddle && ((b.y > a.y) ? (o > 0) : (o < 0))) return 1;
+    return 0;
   }
+  const i128 o = orient(a, b, p);
+  if (o == 0) return -1;
+  if (straddle && ((b.y > a.y) ? (o > 0) : (o < 0))) return 1;
   return 0;
 }
 }  // namespace
@@ -171,8 +214,14 @@ bool closer_than(const Shape& a, const Shape& b, Coord clearance) {
   if (!a.box.inflated(clearance).intersects(b.box)) return false;
   // Containment: a core point inside the other polygon means the cores overlap.
   if (t > 0) {
-    if (a.closed && point_in_polygon(b.pts[0], a.pts)) return true;
-    if (b.closed && point_in_polygon(a.pts[0], b.pts)) return true;
+    if (a.closed) {
+      const Point bp = b.pts[0];
+      if (bp.x >= a.box.x0 && bp.x <= a.box.x1 && bp.y >= a.box.y0 && bp.y <= a.box.y1 && point_in_polygon(bp, a.pts)) return true;
+    }
+    if (b.closed) {
+      const Point ap = a.pts[0];
+      if (ap.x >= b.box.x0 && ap.x <= b.box.x1 && ap.y >= b.box.y0 && ap.y <= b.box.y1 && point_in_polygon(ap, b.pts)) return true;
+    }
   }
   if (t <= 0) {
     // Negative thresholds (deep overlap tests) are not used by DRC; treat as "overlap by more than |t|" = never.

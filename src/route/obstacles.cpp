@@ -42,6 +42,8 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
         if (cm_.items[i].layers & model::layer_bit(l)) fgrid_[static_cast<std::size_t>(l)]->insert(static_cast<int>(i), cm_.items[i].box);
     }
   }
+  fgrid_all_->freeze();
+  for (int l = 0; l < nl_init; ++l) fgrid_[static_cast<std::size_t>(l)]->freeze();
   rgrid_ = std::make_unique<index::UniformGrid>(bounds_, cell, 1024);
   // Non-plated holes are board edges for KiCad's copper_edge_clearance (verified on PCBench ErgoDone).
   for (auto& h : cm_.holes)
@@ -57,6 +59,7 @@ Obstacles::Obstacles(model::Board& board, const model::DesignRules& rules) : b_(
     if (cm_.holes[i].item >= 0 && static_cast<std::size_t>(cm_.holes[i].item) < item_hole_.size())
       item_hole_[static_cast<std::size_t>(cm_.holes[i].item)] = static_cast<int>(i);
   }
+  fhgrid_->freeze();
   // Board edge as individual segments in a grid, so edge tests cost O(nearby segments).
   for (const auto* list : {&cm_.edges, &cm_.margins})  // Margin graphics keep copper away like the edge (KiCad)
     for (const auto& e : *list)
@@ -1001,9 +1004,11 @@ std::int32_t Obstacles::fixed_code(Point p, int layer, Coord hw, Coord margin, m
     return code == kBlocked;
   };
   const Coord vfx = via_probe ? std::max<Coord>(r_.via_fixed_clearance_extra, 0) : 0;  // fixed copper only (doc 20 §2.6)
+  const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
+  const geom::Box fbox = s.box.inflated(fpad);
   fgrid_[static_cast<std::size_t>(layer)]->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
-    if (it.removed) return false;
+    if (it.removed || !it.box.intersects(fbox)) return false;
     if (soft_item(it)) return false;
     if (via_probe && via_keeps_off(it)) {
       const Coord rq = re_->clearance(probe, it, layer) + vfx;
@@ -1077,9 +1082,11 @@ std::int32_t Obstacles::fixed_via_code(Point p, Coord d, Coord drill, Coord marg
     const Probe pp(drc::ItemKind::Via, s, probe_net, 0, 2 * hw, p);
     const model::LayerMask all = nl >= 64 ? ~model::LayerMask{0} : (model::LayerMask{1} << nl) - 1;
     const Coord vfx = std::max<Coord>(r_.via_fixed_clearance_extra, 0);  // a via against fixed copper (doc 20 §2.6)
+    const Coord fpad = std::max(re_->max_clearance() + vfx, via_mask_ > 0 ? 2 * via_mask_ + 1'000 : 0) + 1;
+    const geom::Box fbox = s.box.inflated(fpad);
     fgrid_all_->query_until(s.box.inflated(re_->max_clearance() + vfx + 1), [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
-      if (it.removed || !(it.layers & all)) return false;
+      if (it.removed || !(it.layers & all) || !it.box.intersects(fbox)) return false;
       // Same order as fixed_code, so the two paths agree with the plane-aware options on (doc 05 §26): soft
       // zone fills are no obstacle, and a pad that vias keep off blocks the via whatever its net.
       if (soft_item(it)) return false;
@@ -1305,11 +1312,13 @@ int Obstacles::routed_state(const Shape& s, int layer, model::NetId net, drc::It
   const bool outer = via_mask_ > 0 && (layer == 0 || layer == b_.copper_count() - 1);
   geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
   if (via_hole) qbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
+  geom::Box cbox = outer ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  if (via_hole) cbox.add(hole->box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
   // Single fused rgrid_ pass covering routed copper, routed via holes, hole-to-copper, and hole-to-hole.
   rgrid_->query_until(qbox, [&](int id) {
     const auto& it = cm_.items[static_cast<std::size_t>(id)];
-    if (it.removed) return false;
+    if (it.removed || !it.box.intersects(cbox)) return false;
     const bool other_net = !(it.net == net && net != 0);
     bool hit = false;
     if (other_net && (it.layers & lbit)) {
@@ -1361,25 +1370,25 @@ int Obstacles::routed_via_state(const Shape& s, model::LayerMask layers, model::
   const Shape& hole = scratch_hole(s.pts[0], hole_r);
   geom::Box qbox = s.box.inflated(std::max(re_->max_clearance(), hc) + 1);
   qbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
+  geom::Box cbox = via_mask_ > 0 ? s.box.inflated(std::max({re_->max_clearance(), hc, 2 * via_mask_ + 1'000}) + 1) : qbox;
+  cbox.add(hole.box.inflated(std::max(hc, h2h) + 1));
   int state = 0;
   {
-    std::array<std::optional<Probe>, 64> probes;
-    for (model::LayerMask m = layers; m; m &= m - 1) {
-      const int l = std::countr_zero(m);
-      if (l < nl) probes[static_cast<std::size_t>(l)].emplace(drc::ItemKind::Via, s, net, l, 2 * s.r, s.pts[0]);
-    }
+    std::optional<Probe> probe;
     // Single fused rgrid_ pass across all active layers and via-hole checks.
     rgrid_->query_until(qbox, [&](int id) {
       const auto& it = cm_.items[static_cast<std::size_t>(id)];
-      if (it.removed) return false;
+      if (it.removed || !it.box.intersects(cbox)) return false;
       const bool other_net = !(it.net == net && net != 0);
       bool hit = false;
       const model::LayerMask overlap = it.layers & layers;
       if (other_net && overlap) {
+        if (!probe) probe.emplace(drc::ItemKind::Via, s, net, 0, 2 * s.r, s.pts[0]);
         for (model::LayerMask m = overlap; m && !hit; m &= m - 1) {
           const int l = std::countr_zero(m);
           if (l >= nl) break;
-          Coord req = re_->clearance(**probes[static_cast<std::size_t>(l)], it, l);
+          probe->set_layers(model::layer_bit(l));
+          Coord req = re_->clearance(**probe, it, l);
           if (via_mask_ > 0 && (l == 0 || l == nl - 1))
             req = std::max(req, it.kind == drc::ItemKind::Via ? 2 * via_mask_ + 1'000 : via_mask_ + 1'000);
           for (const auto& u : it.shapes)

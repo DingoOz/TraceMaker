@@ -126,11 +126,26 @@ struct Router::Impl {
   // Structure-of-arrays search state: hot 4-byte `sn_tag` (gen | kClosedBit | dir<<28) is checked first,
   // avoiding loading `sn_g` on unvisited neighbours and keeping cold `sn_parent` out of L1/L2 during search.
   // Growing uses exponential capacity and only zeroes newly-added `sn_tag` entries (never overwriting old ones).
+  // Uninitialised grow-only scratch buffer for generation-stamped arrays (sn_g, sn_parent, via_cached_cost):
+  // avoids redundant memset and page faults for states never visited during a search.
+  template <class T>
+  struct RawBuf {
+    std::unique_ptr<T[]> ptr;
+    std::size_t cap = 0;
+    void ensure(std::size_t need) {
+      if (cap >= need) return;
+      const std::size_t nc = std::max(need, cap + cap / 2);
+      ptr = alloc_uninit<T>(nc);
+      cap = nc;
+    }
+    T& operator[](std::size_t i) { return ptr[i]; }
+    const T& operator[](std::size_t i) const { return ptr[i]; }
+  };
   static constexpr std::uint32_t kGenMask = 0x07FFFFFFu;
   static constexpr std::uint32_t kClosedBit = 0x08000000u;
   std::vector<std::uint32_t> sn_tag;
-  std::vector<std::int64_t> sn_g;
-  std::vector<std::int32_t> sn_parent;
+  RawBuf<std::int64_t> sn_g;
+  RawBuf<std::int32_t> sn_parent;
   // Packed 16-byte per-cell cache (cost, generation stamp, point state, target flag) so each planar
   // neighbour check touches a single cache line instead of four separate arrays.
   struct CellCache {
@@ -142,16 +157,18 @@ struct Router::Impl {
   static_assert(sizeof(CellCache) == 16);
   std::vector<CellCache> ccache;
   std::vector<std::uint32_t> vstamp;
-  std::vector<std::uint8_t> via_state;
-  std::vector<std::int64_t> via_cached_cost;  // final via_cost_at per search gen
+  RawBuf<std::int64_t> via_cached_cost;  // final via_cost_at per search gen
   std::uint32_t gen = 0;
-  // Reusable Radix Heap (buckets 1..64: O(1) push with zero comparisons) + L1-resident 4-ary min-heap on
-  // bucket 0 (entries with f <= last_f). Handles both monotone and weighted A* while preserving the exact
-  // strict total pop order on (f, key) of std::priority_queue.
+  // Reusable Radix Heap (buckets 1..64: O(1) push with zero comparisons) + compact 8-byte 4-ary min-heap
+  // for the common f == last_f plateau (`b_eq`) + rare `b_lt` heap for f < last_f in weighted A*.
+  // Preserves the exact strict total pop order on (f, key) of std::priority_queue.
   using OpenQE = std::pair<std::int64_t, std::uint64_t>;
   struct OpenList {
     std::array<std::vector<OpenQE>, 65> b;
+    std::vector<std::uint64_t> b_eq;  // entries with f == last_f (key only: 8 bytes/entry, single-int compare)
+    std::vector<OpenQE> b_lt;         // rare entries with f < last_f (weighted A*)
     std::uint64_t mask = 0;  // bit (bi - 1) set iff b[bi] is non-empty (bi in 1..64)
+    std::int64_t last_f = 0;
     std::uint64_t last_k = key_of(0);
     std::size_t count = 0;
 
@@ -159,16 +176,63 @@ struct Router::Impl {
       return static_cast<std::uint64_t>(f) ^ (std::uint64_t{1} << 63);
     }
     void clear() {
-      b[0].clear();
+      b_eq.clear();
+      b_lt.clear();
       for (std::uint64_t m = mask; m != 0; m &= m - 1) b[static_cast<std::size_t>(std::countr_zero(m)) + 1].clear();
       mask = 0;
+      last_f = 0;
       last_k = key_of(0);
       count = 0;
     }
     bool empty() const { return count == 0; }
     std::size_t size() const { return count; }
-    void b0_push(OpenQE v) {
-      auto& c = b[0];
+    void b_eq_push(std::uint64_t v) {
+      auto& c = b_eq;
+      std::size_t i = c.size();
+      c.push_back(v);
+      std::uint64_t* const d = c.data();
+      while (i > 0) {
+        const std::size_t p = (i - 1) >> 2;
+        if (v >= d[p]) break;
+        d[i] = d[p];
+        i = p;
+      }
+      d[i] = v;
+    }
+    void b_eq_sift_down(std::size_t i) {
+      auto& c = b_eq;
+      const std::size_t n = c.size();
+      std::uint64_t* const d = c.data();
+      const std::uint64_t v = d[i];
+      for (;;) {
+        const std::size_t ch = (i << 2) + 1;
+        if (ch >= n) break;
+        std::size_t best;
+        if (ch + 3 < n) {
+          const std::size_t m01 = (d[ch + 1] < d[ch]) ? (ch + 1) : ch;
+          const std::size_t m23 = (d[ch + 3] < d[ch + 2]) ? (ch + 3) : (ch + 2);
+          best = (d[m23] < d[m01]) ? m23 : m01;
+        } else {
+          best = ch;
+          for (std::size_t k = ch + 1; k < n; ++k)
+            if (d[k] < d[best]) best = k;
+        }
+        if (d[best] >= v) break;
+        d[i] = d[best];
+        i = best;
+      }
+      d[i] = v;
+    }
+    void b_eq_heapify() {
+      const std::size_t n = b_eq.size();
+      if (n <= 1) return;
+      for (std::size_t i = (n - 2) >> 2;; --i) {
+        b_eq_sift_down(i);
+        if (i == 0) break;
+      }
+    }
+    void b_lt_push(OpenQE v) {
+      auto& c = b_lt;
       std::size_t i = c.size();
       c.push_back(v);
       while (i > 0) {
@@ -179,8 +243,8 @@ struct Router::Impl {
       }
       c[i] = v;
     }
-    void b0_sift_down(std::size_t i) {
-      auto& c = b[0];
+    void b_lt_sift_down(std::size_t i) {
+      auto& c = b_lt;
       const std::size_t n = c.size();
       const OpenQE v = c[i];
       for (;;) {
@@ -202,19 +266,15 @@ struct Router::Impl {
       }
       c[i] = v;
     }
-    void b0_heapify() {
-      const std::size_t n = b[0].size();
-      if (n <= 1) return;
-      for (std::size_t i = (n - 2) >> 2;; --i) {
-        b0_sift_down(i);
-        if (i == 0) break;
-      }
-    }
     void emplace(std::int64_t f, std::uint64_t key) {
       ++count;
+      if (f == last_f) {
+        b_eq_push(key);
+        return;
+      }
       const std::uint64_t k = key_of(f);
-      if (k <= last_k) {
-        b0_push(OpenQE{f, key});
+      if (k < last_k) {
+        b_lt_push(OpenQE{f, key});
         return;
       }
       const int bi = std::bit_width(k ^ last_k);  // 1..64
@@ -222,41 +282,54 @@ struct Router::Impl {
       mask |= std::uint64_t{1} << (bi - 1);
     }
     OpenQE pop_top() {
-      if (b[0].empty()) {
+      if (!b_lt.empty()) {
+        auto& c = b_lt;
+        const OpenQE top_v = c[0];
+        const OpenQE last = c.back();
+        c.pop_back();
+        --count;
+        if (!c.empty()) {
+          c[0] = last;
+          b_lt_sift_down(0);
+        }
+        return top_v;
+      }
+      if (b_eq.empty()) {
         const int bi = std::countr_zero(mask) + 1;
         mask &= ~(std::uint64_t{1} << (bi - 1));
         auto& src = b[static_cast<std::size_t>(bi)];
         std::int64_t min_f = src[0].first;
         for (std::size_t i = 1; i < src.size(); ++i)
           if (src[i].first < min_f) min_f = src[i].first;
+        last_f = min_f;
         last_k = key_of(min_f);
         for (const auto& e : src) {
-          const std::uint64_t k = key_of(e.first);
-          if (k == last_k) {
-            b[0].push_back(e);
+          if (e.first == min_f) {
+            b_eq.push_back(e.second);
           } else {
-            const int dst = std::bit_width(k ^ last_k);
+            const int dst = std::bit_width(key_of(e.first) ^ last_k);
             b[static_cast<std::size_t>(dst)].push_back(e);
             mask |= std::uint64_t{1} << (dst - 1);
           }
         }
         src.clear();
-        b0_heapify();
+        b_eq_heapify();
       }
-      auto& c = b[0];
-      const OpenQE top_v = c[0];
-      const OpenQE last = c.back();
+      auto& c = b_eq;
+      const std::uint64_t top_k = c[0];
+      const std::uint64_t last = c.back();
       c.pop_back();
       --count;
       if (!c.empty()) {
         c[0] = last;
-        b0_sift_down(0);
+        b_eq_sift_down(0);
       }
-      return top_v;
+      return OpenQE{last_f, top_k};
     }
     template <class F>
     void for_each(F&& fn) const {
-      for (const auto& e : b[0]) fn(e);
+      for (const auto& e : b_lt) fn(e);
+      for (const std::uint64_t k : b_eq) fn(OpenQE{last_f, k});
       for (std::uint64_t m = mask; m != 0; m &= m - 1)
         for (const auto& e : b[static_cast<std::size_t>(std::countr_zero(m)) + 1]) fn(e);
     }
@@ -616,7 +689,7 @@ struct Router::Impl {
     const Coord hc = obs->rules().router_hole_clearance();
     const Coord vm = b.vias_tented ? 0 : std::max<Coord>(b.pad_to_mask_clearance, 0);
     near_infl = probe + pitch * 71 / 100 + 1 + std::max({obs->rules().max_clearance(), hc, 2 * vm + 1'000}) + 2 * pitch + 2;
-    near_r.assign(static_cast<std::size_t>(nl) * static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny), 0);
+    near_r.init(static_cast<std::size_t>(nl) * static_cast<std::size_t>(nx) * static_cast<std::size_t>(ny));
     if (!opt.critical.empty() && (opt.split_cost > 0 || opt.split_hard) && nl > 1) build_split_map();
   }
   // The cells of each layer over a void of the adjacent reference plane, from the zone fills (refilled by the engine where the file has none).
@@ -655,7 +728,7 @@ struct Router::Impl {
         }
     }
   }
-  std::vector<std::uint16_t> near_r;
+  LazyCounts near_r;
   Coord near_infl = 0;
   void near_mark(int item, int delta) {
     const auto& it = obs->copper().items[static_cast<std::size_t>(item)];
@@ -663,11 +736,13 @@ struct Router::Impl {
     const geom::Box bx = it.box.inflated(near_infl);
     const int x0 = std::max(0, static_cast<int>((bx.x0 - lat.x0) / pitch) - 1), x1 = std::min(nx - 1, static_cast<int>((bx.x1 - lat.x0) / pitch) + 1);
     const int y0 = std::max(0, static_cast<int>((bx.y0 - lat.y0) / pitch) - 1), y1 = std::min(ny - 1, static_cast<int>((bx.y1 - lat.y0) / pitch) + 1);
+    if (x0 > x1 || y0 > y1) return;
+    const std::size_t span = static_cast<std::size_t>(x1 - x0 + 1);
     for (int l = 0; l < nl; ++l) {
       if (!(it.layers & model::layer_bit(l))) continue;
       for (int y = y0; y <= y1; ++y) {
-        std::uint16_t* row = &near_r[(static_cast<std::size_t>(l) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(y)) * static_cast<std::size_t>(nx)];
-        for (int x = x0; x <= x1; ++x) row[x] = static_cast<std::uint16_t>(row[x] + delta);
+        const std::size_t base = (static_cast<std::size_t>(l) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(y)) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(x0);
+        near_r.add_range(base, span, delta);
       }
     }
   }
@@ -1173,7 +1248,7 @@ struct Router::Impl {
       if (!code_ok(cc.tight[gi], net)) return 2;
       st = 3;
     }
-    if (near_r[gi] == 0) return st;
+    if (near_r.get(gi) == 0) return st;
     probe_disk.set_point(p, hw + (st == 3 && !tight_ok() ? 0 : margin));
     int r = obs->routed_state(probe_disk, layer, net, drc::ItemKind::Track, soft, nullptr);
     if (r == 0) return st;
@@ -1298,7 +1373,7 @@ struct Router::Impl {
         if (st != 2) {
           model::LayerMask near = 0;  // layers with routed copper nearby
           for (int l = 0; l < nl; ++l)
-            if (near_r[(static_cast<std::size_t>(l) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(gy)) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx)] != 0)
+            if (near_r.get((static_cast<std::size_t>(l) * static_cast<std::size_t>(ny) + static_cast<std::size_t>(gy)) * static_cast<std::size_t>(nx) + static_cast<std::size_t>(gx)) != 0)
               near |= model::layer_bit(l);
           const Coord rm = st == 3 ? 0 : margin;
           probe_disk.set_point(p, d / 2 + rm);
@@ -1313,7 +1388,6 @@ struct Router::Impl {
         }
       }
     }
-    via_state[idx] = static_cast<std::uint8_t>(st);
     if (st == 2) return via_cached_cost[idx] = -1;
     std::int64_t extra = 0;
     for (int l = 0; l < nl && !reserve.empty(); ++l) {
@@ -2073,26 +2147,16 @@ struct Router::Impl {
       }
       v.resize(need);
     };
-    auto grow_raw = [](auto& v, std::size_t need) {
-      if (v.size() >= need) return;
-      if (v.capacity() < need) {
-        const std::size_t cap = v.capacity();
-        v.clear();
-        v.reserve(std::max(need, cap + cap / 2));
-      }
-      v.resize(need);
-    };
     grow_zero(sn_tag, states);
-    grow_raw(sn_g, states);
-    grow_raw(sn_parent, states);
+    sn_g.ensure(states);
+    sn_parent.ensure(states);
     const std::size_t lcells_need = cells * static_cast<std::size_t>(nl);
     // Clear previous search's target flags before potentially reallocating ccache.
     for (const std::size_t idx : is_target_dirty) ccache[idx].target = 0;
     is_target_dirty.clear();
     grow_zero(ccache, lcells_need);
     grow_zero(vstamp, cells);
-    grow_raw(via_state, cells);
-    grow_raw(via_cached_cost, cells);
+    via_cached_cost.ensure(cells);
     if (++gen > kGenMask) {
       std::fill(sn_tag.begin(), sn_tag.end(), 0u);
       for (auto& e : ccache) e.stamp = 0u;

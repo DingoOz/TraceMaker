@@ -112,27 +112,35 @@ class UniformGrid {
       gen_ = 1;
     }
     if (frozen_) {
-      for (int y = y0; y <= y1; ++y)
+      const std::uint32_t* const off = flat_off_.data();
+      const int* const items = flat_items_.data();
+      std::uint32_t* const st = stamp_.data();
+      const std::uint32_t g = gen_;
+      for (int y = y0; y <= y1; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x) {
-          const std::size_t c = idx(x, y);
-          const std::uint32_t a = flat_off_[c], b = flat_off_[c + 1];
+          const std::size_t c = row + static_cast<std::size_t>(x);
+          const std::uint32_t a = off[c], b = off[c + 1];
           for (std::uint32_t k = a; k < b; ++k) {
-            const int id = flat_items_[k];
-            auto& s = stamp_[static_cast<std::size_t>(id)];
-            if (s == gen_) continue;
-            s = gen_;
+            const int id = items[k];
+            if (st[static_cast<std::size_t>(id)] == g) continue;
+            st[static_cast<std::size_t>(id)] = g;
             f(id);
           }
         }
+      }
     } else {
-      for (int y = y0; y <= y1; ++y)
+      std::uint32_t* const st = stamp_.data();
+      const std::uint32_t g = gen_;
+      for (int y = y0; y <= y1; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x)
-          for (int id : cells_[idx(x, y)]) {
-            auto& s = stamp_[static_cast<std::size_t>(id)];
-            if (s == gen_) continue;
-            s = gen_;
+          for (int id : cells_[row + static_cast<std::size_t>(x)]) {
+            if (st[static_cast<std::size_t>(id)] == g) continue;
+            st[static_cast<std::size_t>(id)] = g;
             f(id);
           }
+      }
     }
   }
 
@@ -158,27 +166,35 @@ class UniformGrid {
       gen_ = 1;
     }
     if (frozen_) {
-      for (int y = y0; y <= y1; ++y)
+      const std::uint32_t* const off = flat_off_.data();
+      const int* const items = flat_items_.data();
+      std::uint32_t* const st = stamp_.data();
+      const std::uint32_t g = gen_;
+      for (int y = y0; y <= y1; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x) {
-          const std::size_t c = idx(x, y);
-          const std::uint32_t a = flat_off_[c], b = flat_off_[c + 1];
+          const std::size_t c = row + static_cast<std::size_t>(x);
+          const std::uint32_t a = off[c], b = off[c + 1];
           for (std::uint32_t k = a; k < b; ++k) {
-            const int id = flat_items_[k];
-            auto& s = stamp_[static_cast<std::size_t>(id)];
-            if (s == gen_) continue;
-            s = gen_;
+            const int id = items[k];
+            if (st[static_cast<std::size_t>(id)] == g) continue;
+            st[static_cast<std::size_t>(id)] = g;
             if (f(id)) return;
           }
         }
+      }
     } else {
-      for (int y = y0; y <= y1; ++y)
+      std::uint32_t* const st = stamp_.data();
+      const std::uint32_t g = gen_;
+      for (int y = y0; y <= y1; ++y) {
+        const std::size_t row = static_cast<std::size_t>(y) * static_cast<std::size_t>(nx_);
         for (int x = x0; x <= x1; ++x)
-          for (int id : cells_[idx(x, y)]) {
-            auto& s = stamp_[static_cast<std::size_t>(id)];
-            if (s == gen_) continue;
-            s = gen_;
+          for (int id : cells_[row + static_cast<std::size_t>(x)]) {
+            if (st[static_cast<std::size_t>(id)] == g) continue;
+            st[static_cast<std::size_t>(id)] = g;
             if (f(id)) return;
           }
+      }
     }
   }
 
