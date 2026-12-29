@@ -184,23 +184,24 @@ struct Router::Impl {
   using OpenQE = std::pair<std::int64_t, std::uint64_t>;
   struct OpenList {
     std::array<std::vector<OpenQE>, 65> b;
+    std::array<std::int64_t, 65> b_min;  // exact minimum f in each bucket (avoids scanning src on pop_top)
     std::vector<std::uint64_t> b_eq;  // entries with f == last_f (key only: 8 bytes/entry, single-int compare)
     std::vector<OpenQE> b_lt;         // rare entries with f < last_f (weighted A*)
     std::uint64_t mask = 0;  // bit (bi - 1) set iff b[bi] is non-empty (bi in 1..64)
     std::int64_t last_f = 0;
-    std::uint64_t last_k = key_of(0);
     std::size_t count = 0;
 
-    static constexpr std::uint64_t key_of(std::int64_t f) {
-      return static_cast<std::uint64_t>(f) ^ (std::uint64_t{1} << 63);
-    }
+    OpenList() { b_min.fill(std::numeric_limits<std::int64_t>::max()); }
     void clear() {
       b_eq.clear();
       b_lt.clear();
-      for (std::uint64_t m = mask; m != 0; m &= m - 1) b[static_cast<std::size_t>(std::countr_zero(m)) + 1].clear();
+      for (std::uint64_t m = mask; m != 0; m &= m - 1) {
+        const std::size_t bi = static_cast<std::size_t>(std::countr_zero(m)) + 1;
+        b[bi].clear();
+        b_min[bi] = std::numeric_limits<std::int64_t>::max();
+      }
       mask = 0;
       last_f = 0;
-      last_k = key_of(0);
       count = 0;
     }
     bool empty() const { return count == 0; }
@@ -291,13 +292,14 @@ struct Router::Impl {
         b_eq_push(key);
         return;
       }
-      const std::uint64_t k = key_of(f);
-      if (k < last_k) {
+      if (f < last_f) {
         b_lt_push(OpenQE{f, key});
         return;
       }
-      const int bi = std::bit_width(k ^ last_k);  // 1..64
-      b[static_cast<std::size_t>(bi)].emplace_back(f, key);
+      const int bi = std::bit_width(static_cast<std::uint64_t>(f) ^ static_cast<std::uint64_t>(last_f));  // 1..64
+      const auto u = static_cast<std::size_t>(bi);
+      b[u].emplace_back(f, key);
+      if (f < b_min[u]) b_min[u] = f;
       mask |= std::uint64_t{1} << (bi - 1);
     }
     template <class IsClosed>
@@ -318,14 +320,13 @@ struct Router::Impl {
         if (mask == 0) return false;
         const int bi = std::countr_zero(mask) + 1;
         mask &= ~(std::uint64_t{1} << (bi - 1));
-        auto& src = b[static_cast<std::size_t>(bi)];
+        const auto u = static_cast<std::size_t>(bi);
+        auto& src = b[u];
         if (src.empty()) continue;
-        // Pure sequential min_f scan (zero random snode cache misses on entries that only move buckets).
-        std::int64_t min_f = src[0].first;
-        for (std::size_t i = 1; i < src.size(); ++i)
-          if (src[i].first < min_f) min_f = src[i].first;
+        const std::int64_t min_f = b_min[u];
+        b_min[u] = std::numeric_limits<std::int64_t>::max();
         last_f = min_f;
-        last_k = key_of(min_f);
+        const auto min_u = static_cast<std::uint64_t>(min_f);
         // Only test is_closed on entries entering b_eq (about to be popped anyway), skipping closed
         // entries before heapify without causing repeated random snode misses across redistributions.
         for (const auto& e : src) {
@@ -336,8 +337,10 @@ struct Router::Impl {
               b_eq.push_back(e.second);
             }
           } else {
-            const int dst = std::bit_width(key_of(e.first) ^ last_k);
-            b[static_cast<std::size_t>(dst)].push_back(e);
+            const int dst = std::bit_width(static_cast<std::uint64_t>(e.first) ^ min_u);
+            const auto du = static_cast<std::size_t>(dst);
+            b[du].push_back(e);
+            if (e.first < b_min[du]) b_min[du] = e.first;
             mask |= std::uint64_t{1} << (dst - 1);
           }
         }

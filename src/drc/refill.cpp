@@ -163,7 +163,8 @@ class Filler {
     RefillResult res;
     res.board = b_;
     const int layers = b_.copper_count();
-    fills_.assign(b_.zones.size(), std::vector<Rings>(static_cast<std::size_t>(layers)));
+    fills_.assign(b_.zones.size(), std::vector<std::vector<geom::Polygon>>(static_cast<std::size_t>(layers)));
+    fractured_.assign(b_.zones.size(), std::vector<Rings>(static_cast<std::size_t>(layers)));
     // Zones to fill on each layer, highest priority first: a zone knocks out the fills of higher-priority zones of
     // other nets, so those are filled before it (ZONE_FILLER::Fill's dependency order).
     std::vector<std::vector<int>> order(static_cast<std::size_t>(layers));
@@ -183,7 +184,14 @@ class Filler {
     std::vector<std::future<void>> tasks;
     for (int l = 0; l < layers; ++l)
       tasks.push_back(std::async(std::launch::async, [this, l, &order] {
-        for (const int z : order[static_cast<std::size_t>(l)]) fills_[static_cast<std::size_t>(z)][static_cast<std::size_t>(l)] = fill(z, l);
+        for (const int z : order[static_cast<std::size_t>(l)]) {
+          auto polys = fill(z, l);
+          Rings fracs;
+          fracs.reserve(polys.size());
+          for (const auto& poly : polys) fracs.push_back(geom::fracture(poly));
+          fills_[static_cast<std::size_t>(z)][static_cast<std::size_t>(l)] = std::move(polys);
+          fractured_[static_cast<std::size_t>(z)][static_cast<std::size_t>(l)] = std::move(fracs);
+        }
       }));
     for (auto& t : tasks) t.get();
 
@@ -197,7 +205,7 @@ class Filler {
       if (!refilled[z]) continue;
       zone.fills.clear();
       for (int l = 0; l < layers; ++l)
-        for (const auto& poly : geom::polygons(fills_[z][static_cast<std::size_t>(l)])) zone.fills.emplace_back(l, geom::fracture(poly));
+        for (auto& ring : fractured_[z][static_cast<std::size_t>(l)]) zone.fills.emplace_back(l, std::move(ring));
     }
     res.islands_removed = remove_islands(res.board, refilled);
     res.warnings = std::move(warnings_);
@@ -230,7 +238,7 @@ class Filler {
     return it;
   }
 
-  Rings fill(int z, int layer) const {
+  std::vector<geom::Polygon> fill(int z, int layer) const {
     const auto& zone = b_.zones[static_cast<std::size_t>(z)];
     const model::LayerMask lb = model::layer_bit(layer);
     const CopperItem zit = zone_item(z, layer);
@@ -356,8 +364,14 @@ class Filler {
         continue;
       }
       if (other.teardrop || other.net == zone.net || !higher_priority(other, zone)) continue;
-      const Rings& of = fills_[o][static_cast<std::size_t>(layer)];
-      if (of.empty() || !rings_box(of).intersects(zbox)) continue;
+      const auto& of_polys = fills_[o][static_cast<std::size_t>(layer)];
+      if (of_polys.empty()) continue;
+      Rings of;
+      for (const auto& poly : of_polys) {
+        of.push_back(poly.outer);
+        for (const auto& h : poly.holes) of.push_back(h);
+      }
+      if (!rings_box(of).intersects(zbox)) continue;
       const Coord gap = std::max<Coord>(0, re_.clearance(zit, zone_item(static_cast<int>(o), layer), layer));
       append(holes, geom::offset(of, gap + kExtraMargin + kMaxError, geom::Corners::Round, kMaxError));
     }
@@ -370,21 +384,6 @@ class Filler {
     for (const int i : thermal_pads) spokes(b_.pads[static_cast<std::size_t>(i)], zone, sp);
     if (!sp.empty()) {
       Rings sub = geom::subtract(fill, holes);
-      Rings test;
-      if (prune) {
-        test = geom::offset(sub, -(half_min - kMinWidthEpsilon), geom::Corners::Chamfer, kMaxError);
-        test = geom::offset(test, half_min - kMinWidthEpsilon, geom::Corners::Chamfer, kMaxError);
-      } else {
-        test = sub;
-      }
-      // Precompute ring AABBs and orientation signs to match geom::contains without rescanning vertices.
-      std::vector<geom::Box> test_boxes(test.size());
-      std::vector<int> test_sign(test.size(), 0);
-      for (std::size_t ri = 0; ri < test.size(); ++ri) {
-        if (test[ri].size() < 3) continue;
-        for (const auto& p : test[ri]) test_boxes[ri].add(p);
-        test_sign[ri] = geom::area(test[ri]) > 0 ? 1 : -1;
-      }
       auto ring_hit = [](const Ring& r, Point p) -> int {  // 0 = out, 1 = strictly in, 2 = on boundary
         const std::size_t n = r.size();
         bool in = false;
@@ -408,24 +407,91 @@ class Filler {
         }
         return in ? 1 : 0;
       };
-      auto test_contains = [&](Point p) {
-        int winding = 0;
-        for (std::size_t ri = 0; ri < test.size(); ++ri) {
-          if (test_sign[ri] == 0) continue;
-          const auto& tb = test_boxes[ri];
-          if (p.x < tb.x0 || p.x > tb.x1 || p.y < tb.y0 || p.y > tb.y1) continue;
-          const int h = ring_hit(test[ri], p);
-          if (h == 2) return true;
-          if (h == 1) winding += test_sign[ri];
+      std::vector<std::uint8_t> sp_in_test(sp.size(), 0);
+      if (prune) {
+        // Morphological opening test is strictly local: edges further than 4*d from a spoke test point
+        // cannot affect whether offset(offset(sub, -d), +d) contains that point. Clip `sub` to a local
+        // box per spoke cluster (margin 6*d + 200 um) instead of offsetting the entire pour twice.
+        const Coord d = half_min - kMinWidthEpsilon;
+        const Coord margin = 6 * d + 200'000;
+        std::vector<geom::Box> sub_boxes(sub.size());
+        for (std::size_t ri = 0; ri < sub.size(); ++ri)
+          for (const auto& p : sub[ri]) sub_boxes[ri].add(p);
+        for (std::size_t s0 = 0; s0 < sp.size(); ) {
+          geom::Box cbox;
+          cbox.add(sp[s0].test);
+          std::size_t s1 = s0 + 1;
+          while (s1 < sp.size() && s1 - s0 < 4) {
+            const Point p = sp[s1].test;
+            if (std::abs(p.x - sp[s0].test.x) > 4'000'000 || std::abs(p.y - sp[s0].test.y) > 4'000'000) break;
+            cbox.add(p);
+            ++s1;
+          }
+          const geom::Box clip_box = cbox.inflated(margin);
+          Rings local;
+          for (std::size_t ri = 0; ri < sub.size(); ++ri)
+            if (sub_boxes[ri].intersects(clip_box)) local.push_back(sub[ri]);
+          if (!local.empty()) {
+            local = geom::rect_clip(local, clip_box);
+            if (!local.empty()) {
+              local = geom::offset(local, -d, geom::Corners::Chamfer, kMaxError);
+              if (!local.empty()) {
+                local = geom::offset(local, d, geom::Corners::Chamfer, kMaxError);
+                std::vector<geom::Box> lboxes(local.size());
+                std::vector<int> lsign(local.size(), 0);
+                for (std::size_t ri = 0; ri < local.size(); ++ri) {
+                  if (local[ri].size() < 3) continue;
+                  for (const auto& p : local[ri]) lboxes[ri].add(p);
+                  lsign[ri] = geom::area(local[ri]) > 0 ? 1 : -1;
+                }
+                for (std::size_t s = s0; s < s1; ++s) {
+                  const Point pt = sp[s].test;
+                  int winding = 0;
+                  bool on_b = false;
+                  for (std::size_t ri = 0; ri < local.size(); ++ri) {
+                    if (lsign[ri] == 0) continue;
+                    const auto& tb = lboxes[ri];
+                    if (pt.x < tb.x0 || pt.x > tb.x1 || pt.y < tb.y0 || pt.y > tb.y1) continue;
+                    const int h = ring_hit(local[ri], pt);
+                    if (h == 2) { on_b = true; break; }
+                    if (h == 1) winding += lsign[ri];
+                  }
+                  if (on_b || winding > 0) sp_in_test[s] = 1;
+                }
+              }
+            }
+          }
+          s0 = s1;
         }
-        return winding > 0;
-      };
+      } else {
+        std::vector<geom::Box> test_boxes(sub.size());
+        std::vector<int> test_sign(sub.size(), 0);
+        for (std::size_t ri = 0; ri < sub.size(); ++ri) {
+          if (sub[ri].size() < 3) continue;
+          for (const auto& p : sub[ri]) test_boxes[ri].add(p);
+          test_sign[ri] = geom::area(sub[ri]) > 0 ? 1 : -1;
+        }
+        for (std::size_t s = 0; s < sp.size(); ++s) {
+          const Point pt = sp[s].test;
+          int winding = 0;
+          bool on_b = false;
+          for (std::size_t ri = 0; ri < sub.size(); ++ri) {
+            if (test_sign[ri] == 0) continue;
+            const auto& tb = test_boxes[ri];
+            if (pt.x < tb.x0 || pt.x > tb.x1 || pt.y < tb.y0 || pt.y > tb.y1) continue;
+            const int h = ring_hit(sub[ri], pt);
+            if (h == 2) { on_b = true; break; }
+            if (h == 1) winding += test_sign[ri];
+          }
+          if (on_b || winding > 0) sp_in_test[s] = 1;
+        }
+      }
       std::vector<geom::Box> sp_boxes(sp.size());
       for (std::size_t s = 0; s < sp.size(); ++s)
         for (const auto& p : sp[s].ring) sp_boxes[s].add(p);
       Rings keep;
       for (std::size_t s = 0; s < sp.size(); ++s) {
-        bool ok = test_contains(sp[s].test);
+        bool ok = sp_in_test[s] != 0;
         for (std::size_t o = 0; !ok && o < sp.size(); ++o) {
           if (o == s) continue;
           const auto& ob = sp_boxes[o];
@@ -448,25 +514,23 @@ class Filler {
     } else {
       fill = geom::subtract(fill, holes);
     }
-
     // Minimum width: deflate, drop blobs narrower than min_thickness on both axes, re-inflate.
     if (prune) {
-      fill = geom::offset(fill, -(half_min - kMinWidthEpsilon), geom::Corners::Chamfer, kMaxError);
+      const Coord d = half_min - kMinWidthEpsilon;
       Rings kept;
-      for (auto& poly : geom::polygons(fill)) {
+      for (auto& poly : geom::offset_polygons(fill, -d, geom::Corners::Chamfer, kMaxError)) {
         geom::Box ob;
         for (const auto& p : poly.outer) ob.add(p);
         if (std::max(ob.x1 - ob.x0, ob.y1 - ob.y0) < zone.min_thickness) continue;
         kept.push_back(std::move(poly.outer));
         append(kept, std::move(poly.holes));
       }
-      fill = geom::offset(kept, half_min - kMinWidthEpsilon, geom::Corners::Round, kMaxError);
+      fill = geom::offset(kept, d, geom::Corners::Round, kMaxError);
     }
     // Trim what re-inflating added outside the zone, into clearances, and into thermal pads' holes.
     for (const int i : thermal_pads)
       if (const auto hi = pad_hole_.find(i); hi != pad_hole_.end())
         append(holes, geom::shape_rings(cm_.holes[static_cast<std::size_t>(hi->second)].shape, 0, kMaxError));
-    fill = geom::subtract(geom::intersect(fill, extents), holes);
     // Same-net zones of explicitly higher priority own their area (subtractHigherPriorityZones).
     Rings owned;
     for (std::size_t o = 0; o < b_.zones.size(); ++o) {
@@ -474,6 +538,8 @@ class Filler {
       if (static_cast<int>(o) == z || other.rule_area || other.teardrop || other.net != zone.net || !(other.copper & lb)) continue;
       if (other.priority > zone.priority) append(owned, outline_rings(other));
     }
+    if (owned.empty() && !zone.hatched) return geom::subtract_polygons(geom::intersect(fill, extents), holes);
+    fill = geom::subtract(geom::intersect(fill, extents), holes);
     if (!owned.empty()) fill = geom::subtract(fill, owned);
     // Hatched fills are not modelled. The stored hatch is kept only where the solid fill for the current copper
     // still is: copper the refill would knock out must not carry a connection (rule 6: be conservative). A
@@ -484,7 +550,7 @@ class Filler {
         if (l == layer && pts.size() >= 3) stored.push_back(pts);
       fill = geom::intersect(fill, geom::unite(stored));
     }
-    return fill;
+    return geom::polygons(fill);
   }
 
   // Islands whose cluster holds no pad (CN_CLUSTER::IsOrphaned), removed per zone and layer by island_removal_mode,
@@ -547,7 +613,8 @@ class Filler {
   std::map<int, int> pad_item_, pad_hole_;  // pad index -> copper item / hole
   Rings board_;
   Coord worst_ = 0;
-  std::vector<std::vector<Rings>> fills_;  // by zone, by layer
+  std::vector<std::vector<std::vector<geom::Polygon>>> fills_;  // by zone, by layer
+  std::vector<std::vector<Rings>> fractured_;  // fractured rings per (zone, layer)
   std::vector<std::string> warnings_;
 };
 

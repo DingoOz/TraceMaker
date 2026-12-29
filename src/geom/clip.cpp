@@ -57,6 +57,10 @@ c2::Paths64 grow_round(const c2::Paths64& ps, c2::EndType end, Coord delta, Coor
 Rings unite(const Rings& a) { return boolean(c2::ClipType::Union, c2::FillRule::NonZero, a, {}); }
 Rings subtract(const Rings& a, const Rings& b) { return boolean(c2::ClipType::Difference, c2::FillRule::NonZero, a, b); }
 Rings intersect(const Rings& a, const Rings& b) { return boolean(c2::ClipType::Intersection, c2::FillRule::NonZero, a, b); }
+Rings rect_clip(const Rings& a, const Box& b) {
+  if (a.empty() || b.empty()) return {};
+  return from_c2(c2::RectClip(c2::Rect64(b.x0, b.y0, b.x1, b.y1), to_c2(a)));
+}
 Rings even_odd(const Rings& loops) { return boolean(c2::ClipType::Union, c2::FillRule::EvenOdd, loops, {}); }
 
 Rings offset(const Rings& a, Coord delta, Corners corners, Coord max_error) {
@@ -148,9 +152,7 @@ bool contains(const Rings& rs, Point p) {
   return winding > 0;
 }
 
-std::vector<Polygon> polygons(const Rings& rs) {
-  c2::PolyTree64 tree;
-  c2::BooleanOp(c2::ClipType::Union, c2::FillRule::NonZero, to_c2(rs), {}, tree);
+std::vector<Polygon> from_c2_tree(const c2::PolyTree64& tree) {
   std::vector<Polygon> out;
   // Outer rings at even depths, their holes as children; islands inside holes are outers again.
   std::vector<const c2::PolyPath64*> stack{&tree};
@@ -170,6 +172,28 @@ std::vector<Polygon> polygons(const Rings& rs) {
     }
   }
   return out;
+}
+
+std::vector<Polygon> polygons(const Rings& rs) {
+  c2::PolyTree64 tree;
+  c2::BooleanOp(c2::ClipType::Union, c2::FillRule::NonZero, to_c2(rs), {}, tree);
+  return from_c2_tree(tree);
+}
+
+std::vector<Polygon> offset_polygons(const Rings& a, Coord delta, Corners corners, Coord max_error) {
+  if (delta == 0) return polygons(a);
+  const auto jt = corners == Corners::Round ? c2::JoinType::Round : c2::JoinType::Square;
+  c2::ClipperOffset co(2.0, static_cast<double>(max_error));
+  co.AddPaths(to_c2(a), jt, c2::EndType::Polygon);
+  c2::PolyTree64 tree;
+  co.Execute(static_cast<double>(delta), tree);
+  return from_c2_tree(tree);
+}
+
+std::vector<Polygon> subtract_polygons(const Rings& a, const Rings& b) {
+  c2::PolyTree64 tree;
+  c2::BooleanOp(c2::ClipType::Difference, c2::FillRule::NonZero, to_c2(a), to_c2(b), tree);
+  return from_c2_tree(tree);
 }
 
 Ring fracture(const Polygon& p) {
