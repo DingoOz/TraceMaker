@@ -39,9 +39,11 @@ double mm(double nm) { return nm / 1e6; }
 // What the board offers on one copper layer as reference: all zone fills together, and each zone net's own.
 struct LayerCopper {
   Region all;
+  NetId single_net = 0;  // when only one zone net exists on this layer, reuse `all` without a second union/Region
   std::vector<std::pair<NetId, Region>> by_net;
   bool has = false;
   NetId net_at(Pt p) const {
+    if (single_net != 0) return all.contains(p) ? single_net : 0;
     for (const auto& [n, r] : by_net)
       if (r.contains(p)) return n;
     return 0;
@@ -91,6 +93,8 @@ Return shortest_on_copper(const Region& reg, Pt a, Pt b) {
     reg.vertices_near(a, b, bound, nodes);
     if (nodes.size() > 2500) nodes.resize(2500);  // a pathological pour: a valid path still comes out, not always the shortest
     const std::size_t n = nodes.size();
+    std::vector<double> h(n);
+    for (std::size_t v = 0; v < n; ++v) h[v] = dist(nodes[v], b);
     std::vector<double> g(n, std::numeric_limits<double>::infinity());
     std::vector<int> prev(n, -1);
     std::vector<char> done(n, 0);
@@ -102,18 +106,27 @@ Return shortest_on_copper(const Region& reg, Pt a, Pt b) {
       const auto [f, u] = open.top();
       open.pop();
       (void)f;
-      if (done[static_cast<std::size_t>(u)]) continue;
-      done[static_cast<std::size_t>(u)] = 1;
+      const std::size_t uu = static_cast<std::size_t>(u);
+      if (done[uu]) continue;
+      done[uu] = 1;
       if (u == 1) break;
+      const double gu = g[uu];
+      const Pt nu = nodes[uu];
       for (std::size_t v = 0; v < n; ++v) {
-        if (done[v] || static_cast<int>(v) == u) continue;
-        const double d = dist(nodes[static_cast<std::size_t>(u)], nodes[v]);
-        if (g[static_cast<std::size_t>(u)] + d >= g[v]) continue;
-        if (g[static_cast<std::size_t>(u)] + d + dist(nodes[v], b) > bound) continue;  // outside the ellipse: not on a path within the bound
-        if (!reg.sees(nodes[static_cast<std::size_t>(u)], nodes[v])) continue;
-        g[v] = g[static_cast<std::size_t>(u)] + d;
+        if (done[v] || v == uu) continue;
+        const double gv = g[v];
+        const double hv = h[v];
+        const double max_d = std::min(gv - gu, bound - gu - hv);
+        if (max_d < 0.0) continue;
+        const double ddx = std::fabs(nodes[v].x - nu.x), ddy = std::fabs(nodes[v].y - nu.y);
+        if (ddx > max_d || ddy > max_d) continue;
+        const double d = dist(nu, nodes[v]);
+        if (gu + d >= gv) continue;
+        if (gu + d + hv > bound) continue;  // outside the ellipse: not on a path within the bound
+        if (!reg.sees(nu, nodes[v])) continue;
+        g[v] = gu + d;
         prev[v] = u;
-        open.emplace(g[v] + dist(nodes[v], b), static_cast<int>(v));
+        open.emplace(g[v] + hv, static_cast<int>(v));
       }
     }
     if (done[1]) {
@@ -283,7 +296,11 @@ ReturnPathReport analyse_return_paths(const model::Board& in, const model::Desig
       if (all[static_cast<std::size_t>(l)].empty()) continue;
       c.has = true;
       c.all = Region(geom::unite(all[static_cast<std::size_t>(l)]));
-      for (auto& [net, rings] : per[static_cast<std::size_t>(l)]) c.by_net.emplace_back(net, Region(geom::unite(rings)));
+      if (per[static_cast<std::size_t>(l)].size() == 1) {
+        c.single_net = per[static_cast<std::size_t>(l)].begin()->first;
+      } else {
+        for (auto& [net, rings] : per[static_cast<std::size_t>(l)]) c.by_net.emplace_back(net, Region(geom::unite(rings)));
+      }
     }
   }
   // Pads and vias that can close a return.
@@ -525,8 +542,11 @@ ReturnPathReport analyse_return_paths(const model::Board& in, const model::Desig
           e.pad = pad_label(b, pad);
           const int rl = ref_of[c.layer];
           std::set<NetId> ref_nets;
-          if (rl >= 0)
-            for (const auto& [rn, reg] : lc[static_cast<std::size_t>(rl)].by_net) ref_nets.insert(rn);
+          if (rl >= 0) {
+            const auto& rlc = lc[static_cast<std::size_t>(rl)];
+            if (rlc.single_net != 0) ref_nets.insert(rlc.single_net);
+            for (const auto& [rn, reg] : rlc.by_net) ref_nets.insert(rn);
+          }
           const model::Pad* found = nullptr;
           const double d = nearest_pad(to_pt(pad.pos), ref_nets, found);
           if (found) e.ref_pad = pad_label(b, *found), e.distance_mm = mm(d), e.ref_at = found->pos;

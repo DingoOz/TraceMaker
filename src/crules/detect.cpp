@@ -6,6 +6,7 @@
 #include <regex>
 #include <set>
 #include <stdexcept>
+#include <unordered_map>
 
 #include "crules/names.hpp"
 #include "geom/shape.hpp"
@@ -910,10 +911,45 @@ Detection detect(const model::Board& b, const Catalogue& cat, const Overrides* o
           throw std::runtime_error(ov->source + ": " + a.ref + " is asserted as both " + a.category + " and " + x.category +
                                    ", which exclude each other (doc 15 §3.4)");
 
+  // Precompute per-footprint regex inputs once instead of allocating substrings per category.
+  std::vector<std::string_view> fp_fname(b.footprints.size());
+  std::vector<std::string> fp_kw(b.footprints.size());
+  for (std::size_t fi = 0; fi < b.footprints.size(); ++fi) {
+    const auto& fp = b.footprints[fi];
+    const auto colon = fp.lib_id.rfind(':');
+    fp_fname[fi] = colon == std::string::npos ? std::string_view(fp.lib_id) : std::string_view(fp.lib_id).substr(colon + 1);
+    if (!fp.description.empty() || !fp.keywords.empty()) fp_kw[fi] = fp.description + " " + fp.keywords;
+  }
+
   std::vector<Instance> all;
+  std::vector<char> hit;
   for (std::size_t ci = 0; ci < cat.categories.size(); ++ci) {
     const Category& C = cat.categories[ci];
     const bool has_topology = C.has_signal(Signal::Topology);
+    const std::size_t nd = C.detect.size();
+    // Memoize regex matches per detector across all footprints in this category (many footprints share lib_id, value, nets, pin names).
+    std::vector<std::uint8_t> det_whole_lib(nd, 0);
+    std::vector<std::vector<std::uint8_t>> net_cache(nd);
+    std::vector<std::unordered_map<std::string_view, bool>> str_cache(nd);
+    for (std::size_t di = 0; di < nd; ++di) {
+      if (C.detect[di].signal == Signal::LibId) det_whole_lib[di] = C.detect[di].pattern.find(':') != std::string::npos ? 1 : 0;
+      else if (C.detect[di].signal == Signal::NetName) net_cache[di].assign(b.nets.size(), 2);
+    }
+    auto match_cached = [&](std::size_t di, std::string_view s) -> bool {
+      if (s.empty()) return false;
+      auto& mp = str_cache[di];
+      auto [it, ins] = mp.emplace(s, false);
+      if (ins) it->second = std::regex_search(s.begin(), s.end(), C.detect[di].re);
+      return it->second;
+    };
+    auto match_net = [&](std::size_t di, NetId n) -> bool {
+      auto& slot = net_cache[di][static_cast<std::size_t>(n)];
+      if (slot == 2) {
+        const std::string& nm = ix.net_name(n);
+        slot = (!nm.empty() && std::regex_search(nm, C.detect[di].re)) ? 1 : 0;
+      }
+      return slot != 0;
+    };
     for (std::size_t fi = 0; fi < b.footprints.size(); ++fi) {
       const int f = static_cast<int>(fi);
       const auto& fp = b.footprints[fi];
@@ -921,26 +957,28 @@ Detection detect(const model::Board& b, const Catalogue& cat, const Overrides* o
       const bool asserted = user(OverrideEntry::Kind::Assert, C.id, fp.reference);
       const bool denied = user(OverrideEntry::Kind::Deny, C.id, fp.reference);
       // Non-topology detectors on the anchor's own fields.
-      std::vector<char> hit(C.detect.size(), 0);
+      hit.assign(nd, 0);
       bool any = false;
-      for (std::size_t di = 0; di < C.detect.size(); ++di) {
+      for (std::size_t di = 0; di < nd; ++di) {
         const Detector& d = C.detect[di];
         bool h = false;
         switch (d.signal) {
           case Signal::RefPrefix: h = search(fp.reference, d.re); break;
-          case Signal::LibId: {
+          case Signal::LibId:
             // A pattern written as "library:footprint" matches the whole lib_id; any other pattern matches the
             // footprint name only, because library nicknames are free text ("usb_ccb_custom:QFN-48" is not a USB
             // connector; PCBench UCCBPCB).
-            const auto colon = fp.lib_id.rfind(':');
-            const bool whole = d.pattern.find(':') != std::string::npos || colon == std::string::npos;
-            h = search(whole ? fp.lib_id : fp.lib_id.substr(colon + 1), d.re);
+            h = match_cached(di, det_whole_lib[di] ? std::string_view(fp.lib_id) : fp_fname[fi]);
             break;
-          }
-          case Signal::Value: h = search(fp.value, d.re); break;
-          case Signal::Keywords: h = search(fp.description + " " + fp.keywords, d.re) && !(fp.description.empty() && fp.keywords.empty()); break;
+          case Signal::Value: h = match_cached(di, fp.value); break;
+          case Signal::Keywords: h = match_cached(di, fp_kw[fi]); break;
           case Signal::NetName:
-            for (NetId n : ix.fp_nets(f)) h = h || search(ix.net_name(n), d.re);
+            for (NetId n : ix.fp_nets(f)) {
+              if (match_net(di, n)) {
+                h = true;
+                break;
+              }
+            }
             break;
           case Signal::PinName:
           case Signal::Topology: break;  // after binding
@@ -951,21 +989,29 @@ Detection detect(const model::Board& b, const Catalogue& cat, const Overrides* o
       }
       // Pin names on the anchor (may also make the anchor a candidate).
       bool pin_hit_any = false;
-      for (std::size_t di = 0; di < C.detect.size(); ++di) {
+      for (std::size_t di = 0; di < nd; ++di) {
         if (C.detect[di].signal != Signal::PinName) continue;
-        for (int pi : fp.pads)
-          if (search(b.pads[static_cast<std::size_t>(pi)].pinfunction, C.detect[di].re)) hit[di] = 1;
+        for (int pi : fp.pads) {
+          if (match_cached(di, b.pads[static_cast<std::size_t>(pi)].pinfunction)) {
+            hit[di] = 1;
+            break;
+          }
+        }
         pin_hit_any = pin_hit_any || hit[di];
       }
       any = any || pin_hit_any;
       if (!any && !has_topology && !asserted) continue;
       Bound bd = bind(c, C, f);
       if (!bd.pin_pads.empty())
-        for (std::size_t di = 0; di < C.detect.size(); ++di) {
+        for (std::size_t di = 0; di < nd; ++di) {
           if (C.detect[di].signal != Signal::PinName) continue;
           hit[di] = 0;
-          for (int pi : bd.pin_pads)
-            if (search(b.pads[static_cast<std::size_t>(pi)].pinfunction, C.detect[di].re)) hit[di] = 1;
+          for (int pi : bd.pin_pads) {
+            if (match_cached(di, b.pads[static_cast<std::size_t>(pi)].pinfunction)) {
+              hit[di] = 1;
+              break;
+            }
+          }
         }
       bool part_level = false;
       for (std::size_t di = 0; di < C.detect.size(); ++di) {
