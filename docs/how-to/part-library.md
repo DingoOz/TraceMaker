@@ -1,3 +1,9 @@
+---
+status: current
+code: [src/crules/parts.hpp, src/crules/parts.cpp, scripts/parts_library.py, scripts/parts_tui.py]
+reviewed: 2026-12-30
+---
+
 # Extend the deterministic part library
 
 TraceMaker ships with a compiled-in, offline **common-parts library** (`src/crules/parts_library.json`) built deterministically from the official KiCad symbol and footprint libraries (`kicad-symbols` + `kicad-footprints`) merged with datasheet-backed layout limits (`docs/part_library.yaml`).
@@ -23,6 +29,20 @@ tracemaker rules board.kicad_pcb --parts-library my_parts.json
 # Enforce component rules + built-in part keep-outs during routing
 tracemaker route board.kicad_pcb -o out.kicad_pcb --component-rules on
 ```
+
+## Managing the library interactively (TUI)
+
+TraceMaker includes a zero-dependency terminal UI (`scripts/parts_tui.py`) for browsing, searching, filtering, editing, validating, and importing parts into `src/crules/parts_library.json` or your own `--parts-library` file:
+
+```bash
+# Open the built-in library in the TUI
+python3 scripts/parts_tui.py
+
+# Or manage a project-local custom part library
+python3 scripts/parts_tui.py --library my_parts.json
+```
+
+Key bindings inside the TUI: `/` search, `f` filter by category, `Tab` switch between part list and pinout/keep-out detail pane, `a` guided add, `e` edit part JSON in `$EDITOR`, `i` import & validate a JSON file (such as an AI-extracted draft), `d` delete, `m` test-match against a `.kicad_pcb` board, `v` validate all parts against `catalogue.json`, `p` export/copy the AI datasheet-extraction prompt below, and `s` save canonical JSON.
 
 ## Adding parts deterministically from KiCad libraries
 
