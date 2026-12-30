@@ -1,0 +1,7399 @@
+{
+ "format": "tracemaker-part-library/1",
+ "version": 1,
+ "sources": {
+  "kicad_symbols": {
+   "repo": "https://gitlab.com/kicad/libraries/kicad-symbols",
+   "commit": "376356ea02d4"
+  },
+  "kicad_footprints": {
+   "repo": "https://gitlab.com/kicad/libraries/kicad-footprints",
+   "commit": "a2aff252521d"
+  }
+ },
+ "parts": [
+  {
+   "id": "ESP32-WROOM-32",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:ESP32-WROOM-32",
+   "kicad_footprint": "RF_Module:ESP32-WROOM-32",
+   "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+   "description": "RF Module, ESP32-D0WDQ6 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 2.7-3.6V, onboard antenna, SMD",
+   "keywords": "RF Radio BT ESP ESP32 Espressif onboard PCB antenna",
+   "match": {
+    "value": [
+     "ESP32-WROOM-32",
+     "ESP32-WROOM-32D*",
+     "ESP-WROOM-32*"
+    ],
+    "lib_id": [
+     "*ESP32-WROOM-32*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "SENSOR_VP",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "SENSOR_VN",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "IO34",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "IO35",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "IO32",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "IO33",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "IO25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "IO26",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "IO27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "IO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "IO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "16",
+     "name": "IO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "SHD/SD2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "SWP/SD3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "SCS/CMD",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "SCK/CLK",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "SDO/SD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "SDI/SD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "IO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "IO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "IO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "IO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "IO17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "IO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "IO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "IO19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "33",
+     "name": "IO21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "RXD0/IO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "TXD0/IO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "IO22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "IO23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "39",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 39,
+   "exposed_pad": {
+    "pad": "39",
+    "size_mm": [
+     4.2,
+     4.2
+    ],
+    "embedded_vias": 12,
+    "via_drill_mm": 0.2
+   },
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:ESP32-WROOM-32",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -24.0,
+       -9.8
+      ],
+      [
+       24.0,
+       -9.8
+      ],
+      [
+       24.0,
+       -30.74
+      ],
+      [
+       -24.0,
+       -30.74
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Espressif ESP32-WROOM-32 Datasheet & ESP32 Hardware Design Guidelines",
+    "supply_v_min": 2.7,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.5,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.2,
+     "pitch_mm": 1.5
+    },
+    "rule_overrides": {
+     "RFM-02": {
+      "margin_mm": 0.0
+     }
+    }
+   }
+  },
+  {
+   "id": "ESP32-WROOM-32E",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:ESP32-WROOM-32E",
+   "kicad_footprint": "RF_Module:ESP32-WROOM-32E",
+   "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf",
+   "description": "RF Module, ESP32-D0WD-V3 SoC, without PSRAM, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 2.7-3.6V, onboard antenna, SMD",
+   "keywords": "RF Radio BT ESP ESP32 Espressif onboard PCB antenna",
+   "match": {
+    "value": [
+     "ESP32-WROOM-32E*"
+    ],
+    "lib_id": [
+     "*ESP32-WROOM-32E*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "2",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "SENSOR_VP",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "SENSOR_VN",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "IO34",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "IO35",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "IO32",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "IO33",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "IO25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "IO26",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "IO27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "IO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "IO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "IO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "18",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "19",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "20",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "21",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "22",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "23",
+     "name": "IO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "IO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "IO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "IO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "IO17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "IO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "IO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "IO19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "33",
+     "name": "IO21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "RXD0/IO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "TXD0/IO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "IO22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "IO23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "[1,15,38,39]",
+     "name": "GND",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 39,
+   "exposed_pad": {
+    "pad": "39",
+    "size_mm": [
+     0.9,
+     0.9
+    ],
+    "embedded_vias": 12,
+    "via_drill_mm": 0.2
+   },
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:ESP32-WROOM-32E",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -24.0,
+       -27.75
+      ],
+      [
+       24.0,
+       -27.75
+      ],
+      [
+       24.0,
+       -6.56
+      ],
+      [
+       -24.0,
+       -6.56
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Espressif ESP32-WROOM-32E Datasheet",
+    "supply_v_min": 3.0,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.5,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.2,
+     "pitch_mm": 1.5
+    }
+   }
+  },
+  {
+   "id": "ESP32-S3-WROOM-1",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:ESP32-S3-WROOM-1",
+   "kicad_footprint": "RF_Module:ESP32-S3-WROOM-1",
+   "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+   "description": "RF Module, ESP32-S3 SoC, Wi-Fi 802.11b/g/n, Bluetooth, BLE, 32-bit, 3.3V, onboard antenna, SMD",
+   "keywords": "RF Radio BT ESP ESP32-S3 Espressif onboard PCB antenna",
+   "match": {
+    "value": [
+     "ESP32-S3-WROOM-1*"
+    ],
+    "lib_id": [
+     "*ESP32-S3-WROOM-1*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "3V3",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "IO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "IO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "IO6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "IO7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "IO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "IO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "IO17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "IO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "IO8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "USB_D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "USB_D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "IO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "IO46",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "IO9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "IO10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "IO11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "IO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "IO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "IO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "IO21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "IO47",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "IO48",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "IO45",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "IO35",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "IO36",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "IO37",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "IO38",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "IO39",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "IO40",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "IO41",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "IO42",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "RXD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "TXD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "IO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "IO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "41",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 41,
+   "exposed_pad": {
+    "pad": "41",
+    "size_mm": [
+     3.9,
+     3.9
+    ],
+    "embedded_vias": 12,
+    "via_drill_mm": 0.2
+   },
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:ESP32-S3-WROOM-1",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -24.0,
+       -6.75
+      ],
+      [
+       24.0,
+       -6.75
+      ],
+      [
+       24.0,
+       -27.75
+      ],
+      [
+       -24.0,
+       -27.75
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Espressif ESP32-S3-WROOM-1 Datasheet & ESP32-S3 Hardware Design Guidelines",
+    "supply_v_min": 3.0,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.5,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.2,
+     "pitch_mm": 1.5
+    }
+   }
+  },
+  {
+   "id": "ESP32-C3-WROOM-02",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:ESP32-C3-WROOM-02",
+   "kicad_footprint": "RF_Module:ESP32-C3-WROOM-02",
+   "datasheet_url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-wroom-02_datasheet_en.pdf",
+   "description": "802.11 b/g/n Wi\u00adFi and Bluetooth 5 module, ESP32\u00adC3 SoC, RISC\u00adV microprocessor, On-board antenna",
+   "keywords": "esp32 espressif WiFi Bluetooth LE",
+   "match": {
+    "value": [
+     "ESP32-C3-WROOM-02*"
+    ],
+    "lib_id": [
+     "*ESP32-C3-WROOM-02*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "3V3",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "3",
+     "name": "IO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "IO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "IO6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "IO7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "IO8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "IO9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "10",
+     "name": "IO10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "IO20/RXD",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "IO21/TXD",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "IO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "IO19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "IO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "IO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "IO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "IO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 19,
+   "exposed_pad": {
+    "pad": "19",
+    "size_mm": [
+     2.9,
+     2.9
+    ],
+    "embedded_vias": 12,
+    "via_drill_mm": 0.2
+   },
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:ESP32-C3-WROOM-02",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -14.0,
+       -7.1
+      ],
+      [
+       14.0,
+       -7.1
+      ],
+      [
+       14.0,
+       -18.1
+      ],
+      [
+       -14.0,
+       -18.1
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Espressif ESP32-C3-WROOM-02 Datasheet & ESP32-C3 Hardware Design Guidelines",
+    "supply_v_min": 3.0,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.5
+   }
+  },
+  {
+   "id": "ESP-12E",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:ESP-12E",
+   "kicad_footprint": "RF_Module:ESP-12E",
+   "datasheet_url": "http://wiki.ai-thinker.com/_media/esp8266/esp8266_series_modules_user_manual_v1.1.pdf",
+   "description": "802.11 b/g/n Wi-Fi Module",
+   "keywords": "802.11 Wi-Fi",
+   "match": {
+    "value": [
+     "ESP-12E",
+     "ESP-12F",
+     "ESP12E",
+     "ESP12F"
+    ],
+    "lib_id": [
+     "*ESP-12E*",
+     "*ESP-12F*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "~{RST}",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "ADC",
+     "type": "input"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "GPIO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "GPIO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "GPIO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "GPIO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "CS0",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "MISO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "GPIO9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "GPIO10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "MOSI",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "SCLK",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "16",
+     "name": "GPIO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "GPIO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "GPIO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "GPIO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "GPIO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "GPIO3/RXD",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "GPIO1/TXD",
+     "type": "bidirectional"
+    }
+   ],
+   "pad_count": 22,
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:ESP-12E",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -8.12,
+       -4.8
+      ],
+      [
+       8.12,
+       -4.8
+      ],
+      [
+       8.12,
+       -12.12
+      ],
+      [
+       -8.12,
+       -12.12
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Ai-Thinker ESP-12E/F Datasheet",
+    "supply_v_min": 3.0,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.5
+   }
+  },
+  {
+   "id": "MDBT42Q-512K",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:MDBT42Q-512K",
+   "kicad_footprint": "RF_Module:Raytac_MDBT42Q",
+   "datasheet_url": "https://www.raytac.com/download/index.php?index_id=27",
+   "description": "Multiprotocol BLE/ANT/2.4 GHz/802.15.4 Cortex-M4F SoC, nRF52832 module, ceramic antenna",
+   "keywords": "MCU ARM BLE ANT 2.4GHz 802.15.4 MDBT42Q",
+   "match": {
+    "value": [
+     "MDBT42Q*"
+    ],
+    "lib_id": [
+     "*MDBT42Q*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "P0.25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "P0.26",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "P0.27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "AIN4/P0.28",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "AIN5/P0.29",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "AIN6/P0.30",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "AIN7/P0.31",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "DEC4",
+     "type": "power_out"
+    },
+    {
+     "number": "10",
+     "name": "DCC",
+     "type": "power_out"
+    },
+    {
+     "number": "11",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "12",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "13",
+     "name": "P0.00/XL1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "P0.01/XL2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "AIN0/P0.02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "AIN1/P0.03",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "AIN2/P0.04",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "AIN3/P0.05",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "P0.06",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "P0.07",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "P0.08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "NFC1/P0.09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "NFC2/P0.10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "25",
+     "name": "P0.11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "P0.12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "P0.13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "TRACEDATA3/P0.14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "TRACEDATA2/P0.15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "TRACEDATA1/P0.16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "P0.17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "TRACEDATA0/P0.18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "P0.19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "TRACECLK/P0.20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "P0.21/~{RESET}",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "SWDCLK",
+     "type": "input"
+    },
+    {
+     "number": "37",
+     "name": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "P0.22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "40",
+     "name": "P0.24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "P0.23",
+     "type": "bidirectional"
+    }
+   ],
+   "pad_count": 41,
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:RF_Module:Raytac_MDBT42Q",
+     "layers": "all",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -6.0,
+       -9.0
+      ],
+      [
+       -6.0,
+       -4.2
+      ],
+      [
+       6.0,
+       -4.2
+      ],
+      [
+       6.0,
+       -9.0
+      ]
+     ]
+    },
+    {
+     "name": "kicad_keepout_2",
+     "source": "kicad-footprints:RF_Module:Raytac_MDBT42Q",
+     "layers": "same",
+     "disallow": [
+      "tracks",
+      "vias",
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       -0.5,
+       -4.2
+      ],
+      [
+       -0.5,
+       -1.1
+      ],
+      [
+       3.9,
+       -1.1
+      ],
+      [
+       3.9,
+       -4.2
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "Raytac MDBT42Q Datasheet (nRF52832 BLE Module)",
+    "supply_v_min": 1.7,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.05
+   }
+  },
+  {
+   "id": "RFM95W-868S2",
+   "category": "rf_module",
+   "kicad_symbol": "RF_Module:RFM95W-868S2",
+   "kicad_footprint": "RF_Module:HOPERF_RFM9XW_SMD",
+   "datasheet_url": "https://www.hoperf.com/data/upload/portal/20181127/5bfcbea20e9ef.pdf",
+   "description": "Low power long range transceiver module, SPI and parallel interface, 868 MHz, spreading factor 6 to12, bandwidth 7.8 to 500kHz, -111 to -148 dBm, SMD-16, DIP-16",
+   "keywords": "Low power long range transceiver module",
+   "match": {
+    "value": [
+     "RFM95*",
+     "RFM96*",
+     "RFM98*",
+     "SX1276*"
+    ],
+    "lib_id": [
+     "*RFM9*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "MISO",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "MOSI",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "SCK",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "NSS",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "RESET",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "DIO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "ANT",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "11",
+     "name": "DIO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "DIO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "3.3V",
+     "type": "power_in"
+    },
+    {
+     "number": "14",
+     "name": "DIO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "DIO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "DIO2",
+     "type": "bidirectional"
+    }
+   ],
+   "pad_count": 16,
+   "datasheet_limits": {
+    "citation": "HopeRF RFM95W LoRa Transceiver Module Datasheet",
+    "supply_v_min": 1.8,
+    "supply_v_max": 3.7,
+    "max_current_a": 0.13
+   }
+  },
+  {
+   "id": "RP2040",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_RaspberryPi:RP2040",
+   "kicad_footprint": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
+   "datasheet_url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+   "description": "A microcontroller by Raspberry Pi, Dual ARM Cortex-M0+, 133MHz, no flash, 264KB SRAM, 8 PIO state machines, VQFN-56",
+   "keywords": "RPi Pico USB QSPI I2C UART SC0914",
+   "match": {
+    "value": [
+     "RP2040*"
+    ],
+    "lib_id": [
+     "*RP2040*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "IOVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "GPIO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "GPIO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "GPIO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "GPIO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "GPIO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "GPIO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "GPIO6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "GPIO7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "11",
+     "name": "GPIO8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "GPIO9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "GPIO10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "GPIO11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "GPIO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "GPIO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "GPIO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "GPIO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "TESTEN",
+     "type": "input"
+    },
+    {
+     "number": "20",
+     "name": "XIN",
+     "type": "input"
+    },
+    {
+     "number": "21",
+     "name": "XOUT",
+     "type": "output"
+    },
+    {
+     "number": "22",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "23",
+     "name": "DVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "24",
+     "name": "SWCLK",
+     "type": "input"
+    },
+    {
+     "number": "25",
+     "name": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "RUN",
+     "type": "input"
+    },
+    {
+     "number": "27",
+     "name": "GPIO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "GPIO17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "GPIO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "GPIO19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "GPIO20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "GPIO21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "34",
+     "name": "GPIO22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "GPIO23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "GPIO24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "GPIO25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "GPIO26/ADC0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "GPIO27/ADC1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "GPIO28/ADC2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "GPIO29/ADC3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "43",
+     "name": "ADC_AVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "44",
+     "name": "VREG_VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "45",
+     "name": "VREG_VOUT",
+     "type": "power_out"
+    },
+    {
+     "number": "46",
+     "name": "USB_DM",
+     "type": "bidirectional"
+    },
+    {
+     "number": "47",
+     "name": "USB_DP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "48",
+     "name": "USB_VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "49",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "50",
+     "name": "DVDD",
+     "type": "passive"
+    },
+    {
+     "number": "51",
+     "name": "QSPI_SD3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "52",
+     "name": "QSPI_SCLK",
+     "type": "output"
+    },
+    {
+     "number": "53",
+     "name": "QSPI_SD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "54",
+     "name": "QSPI_SD2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "55",
+     "name": "QSPI_SD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "56",
+     "name": "~{QSPI_SS}",
+     "type": "output"
+    },
+    {
+     "number": "57",
+     "name": "GND",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 57,
+   "exposed_pad": {
+    "pad": "57",
+    "size_mm": [
+     3.2,
+     3.2
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Raspberry Pi Hardware Design with RP2040 (\u00a72.1 Power, \u00a72.3 Crystal, \u00a72.4 USB)",
+    "supply_v_min": 1.8,
+    "supply_v_max": 3.3,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.0
+    }
+   }
+  },
+  {
+   "id": "RP2350A",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_RaspberryPi:RP2350A",
+   "kicad_footprint": "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm",
+   "datasheet_url": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+   "description": "A microcontroller by Raspberry Pi, dual CPU architecture (ARM Cortex-M33 / RISC-V Hazard3), 150MHz, no flash, 520KB SRAM, 12 PIO state machines, VQFN-60",
+   "keywords": "RPi Pico USB QSPI I2C UART ADC SC1509",
+   "match": {
+    "value": [
+     "RP2350A*"
+    ],
+    "lib_id": [
+     "*RP2350A*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "IOVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "GPIO0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "GPIO1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "GPIO2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "GPIO3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "DVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "GPIO4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "GPIO5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "GPIO6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "GPIO7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "12",
+     "name": "GPIO8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "GPIO9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "GPIO10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "GPIO11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "GPIO12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "GPIO13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "GPIO14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "GPIO15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "21",
+     "name": "XIN",
+     "type": "input"
+    },
+    {
+     "number": "22",
+     "name": "XOUT",
+     "type": "output"
+    },
+    {
+     "number": "23",
+     "name": "DVDD",
+     "type": "passive"
+    },
+    {
+     "number": "24",
+     "name": "SWCLK",
+     "type": "input"
+    },
+    {
+     "number": "25",
+     "name": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "RUN",
+     "type": "input"
+    },
+    {
+     "number": "27",
+     "name": "GPIO16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "GPIO17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "GPIO18",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "31",
+     "name": "GPIO19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "GPIO20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "GPIO21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "GPIO22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "GPIO23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "GPIO24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "GPIO25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "39",
+     "name": "DVDD",
+     "type": "passive"
+    },
+    {
+     "number": "40",
+     "name": "GPIO26/ADC0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "GPIO27/ADC1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "GPIO28/ADC2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "GPIO29/ADC3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "44",
+     "name": "ADC_AVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "45",
+     "name": "IOVDD",
+     "type": "passive"
+    },
+    {
+     "number": "46",
+     "name": "VREG_AVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "47",
+     "name": "VREG_PGND",
+     "type": "power_in"
+    },
+    {
+     "number": "48",
+     "name": "VREG_LX",
+     "type": "power_out"
+    },
+    {
+     "number": "49",
+     "name": "VREG_VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "50",
+     "name": "VREG_FB",
+     "type": "passive"
+    },
+    {
+     "number": "51",
+     "name": "USB_DM",
+     "type": "bidirectional"
+    },
+    {
+     "number": "52",
+     "name": "USB_DP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "53",
+     "name": "USB_OTP_VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "54",
+     "name": "QSPI_IOVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "55",
+     "name": "QSPI_SD3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "56",
+     "name": "QSPI_SCLK",
+     "type": "output"
+    },
+    {
+     "number": "57",
+     "name": "QSPI_SD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "58",
+     "name": "QSPI_SD2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "59",
+     "name": "QSPI_SD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "60",
+     "name": "~{QSPI_SS}",
+     "type": "output"
+    },
+    {
+     "number": "61",
+     "name": "GND",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 61,
+   "exposed_pad": {
+    "pad": "61",
+    "size_mm": [
+     3.4,
+     3.4
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Raspberry Pi Hardware Design with RP2350",
+    "supply_v_min": 1.8,
+    "supply_v_max": 3.3,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.0
+    }
+   }
+  },
+  {
+   "id": "STM32F103C8Tx",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_ST_STM32F1:STM32F103C8Tx",
+   "kicad_footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+   "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+   "description": "STMicroelectronics Arm Cortex-M3 MCU, 64KB flash, 20KB RAM, 72 MHz, 2.0-3.6V, 37 GPIO, LQFP48",
+   "keywords": "Arm Cortex-M3 STM32F1 STM32F103",
+   "match": {
+    "value": [
+     "STM32F103C8*",
+     "STM32F103CB*"
+    ],
+    "lib_id": [
+     "*STM32F103C*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VBAT",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "PC13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "PC14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "PC15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "PD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "PD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "NRST",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "VSSA",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "VDDA",
+     "type": "power_in"
+    },
+    {
+     "number": "10",
+     "name": "PA0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PA1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "PA2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "PA3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "PA4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PA5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "PA6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "PA7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "PB0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "PB1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "PB2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PB10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "PB11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "24",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "25",
+     "name": "PB12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PB13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PB14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PB15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "PA8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PA9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PA10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PA11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "PA12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "PA13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "36",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "37",
+     "name": "PA14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "PA15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PB3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "PB4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "PB5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "PB6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "PB7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "44",
+     "name": "BOOT0",
+     "type": "input"
+    },
+    {
+     "number": "45",
+     "name": "PB8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "46",
+     "name": "PB9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "47",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "48",
+     "name": "VDD",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 48,
+   "datasheet_limits": {
+    "citation": "ST STM32F103x8/xB Datasheet & AN2867",
+    "supply_v_min": 2.0,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.15
+   }
+  },
+  {
+   "id": "STM32F405RGTx",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_ST_STM32F4:STM32F405RGTx",
+   "kicad_footprint": "Package_QFP:LQFP-64_10x10mm_P0.5mm",
+   "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32f405rg.pdf",
+   "description": "STMicroelectronics Arm Cortex-M4 MCU, 1024KB flash, 192KB RAM, 168 MHz, 1.8-3.6V, 51 GPIO, LQFP64",
+   "keywords": "Arm Cortex-M4 STM32F4 STM32F405/415",
+   "match": {
+    "value": [
+     "STM32F405RG*",
+     "STM32F405RT*"
+    ],
+    "lib_id": [
+     "*STM32F405R*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VBAT",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "PC13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "PC14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "PC15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "PH0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "PH1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "NRST",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "PC0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "PC1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "PC2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PC3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "VSSA",
+     "type": "power_in"
+    },
+    {
+     "number": "13",
+     "name": "VDDA",
+     "type": "power_in"
+    },
+    {
+     "number": "14",
+     "name": "PA0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PA1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "PA2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "PA3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "19",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "20",
+     "name": "PA4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PA5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "PA6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "PA7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "PC4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "PC5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PB0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PB1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PB2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "PB10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PB11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "VCAP_1",
+     "type": "power_out"
+    },
+    {
+     "number": "32",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "33",
+     "name": "PB12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "PB13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "PB14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "PB15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "PC6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "PC7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PC8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "PC9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "PA8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "PA9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "PA10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "44",
+     "name": "PA11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "45",
+     "name": "PA12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "46",
+     "name": "PA13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "47",
+     "name": "VCAP_2",
+     "type": "power_out"
+    },
+    {
+     "number": "48",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "49",
+     "name": "PA14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "50",
+     "name": "PA15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "51",
+     "name": "PC10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "52",
+     "name": "PC11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "53",
+     "name": "PC12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "54",
+     "name": "PD2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "55",
+     "name": "PB3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "56",
+     "name": "PB4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "57",
+     "name": "PB5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "58",
+     "name": "PB6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "59",
+     "name": "PB7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "60",
+     "name": "BOOT0",
+     "type": "input"
+    },
+    {
+     "number": "61",
+     "name": "PB8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "62",
+     "name": "PB9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "63",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "64",
+     "name": "VDD",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 64,
+   "datasheet_limits": {
+    "citation": "ST STM32F405xx Datasheet & AN4488",
+    "supply_v_min": 1.8,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.24
+   }
+  },
+  {
+   "id": "STM32F411CEUx",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_ST_STM32F4:STM32F411CEUx",
+   "kicad_footprint": "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm",
+   "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32f411ce.pdf",
+   "description": "STMicroelectronics Arm Cortex-M4 MCU, 512KB flash, 128KB RAM, 100 MHz, 1.7-3.6V, 36 GPIO, UFQFPN48",
+   "keywords": "Arm Cortex-M4 STM32F4 STM32F411",
+   "match": {
+    "value": [
+     "STM32F411CE*",
+     "STM32F411CC*"
+    ],
+    "lib_id": [
+     "*STM32F411C*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VBAT",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "PC13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "PC14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "PC15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "PH0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "PH1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "NRST",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "VSSA",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "VDDA",
+     "type": "power_in"
+    },
+    {
+     "number": "10",
+     "name": "PA0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PA1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "PA2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "PA3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "PA4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PA5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "PA6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "PA7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "PB0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "PB1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "PB2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PB10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "VCAP1",
+     "type": "power_out"
+    },
+    {
+     "number": "23",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "24",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "25",
+     "name": "PB12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PB13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PB14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PB15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "PA8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PA9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PA10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PA11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "PA12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "PA13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "35",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "36",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "37",
+     "name": "PA14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "PA15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PB3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "PB4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "PB5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "PB6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "PB7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "44",
+     "name": "BOOT0",
+     "type": "input"
+    },
+    {
+     "number": "45",
+     "name": "PB8",
+     "type": "bidirectional"
+    },
+    {
+     "number": "46",
+     "name": "PB9",
+     "type": "bidirectional"
+    },
+    {
+     "number": "47",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "48",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "49",
+     "name": "VSS",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 49,
+   "exposed_pad": {
+    "pad": "49",
+    "size_mm": [
+     5.6,
+     5.6
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "ST STM32F411xC/xE Datasheet & AN4488",
+    "supply_v_min": 1.7,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.1
+   }
+  },
+  {
+   "id": "ATmega328P-A",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_Microchip_ATmega:ATmega328P-A",
+   "kicad_footprint": "Package_QFP:TQFP-32_7x7mm_P0.8mm",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/ATmega328_P%20AVR%20MCU%20with%20picoPower%20Technology%20Data%20Sheet%2040001984A.pdf",
+   "description": "20MHz, 32kB Flash, 2kB SRAM, 1kB EEPROM, TQFP-32",
+   "keywords": "AVR 8bit Microcontroller MegaAVR PicoPower",
+   "match": {
+    "value": [
+     "ATmega328P*",
+     "ATMEGA328*"
+    ],
+    "lib_id": [
+     "*ATmega328*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "PD3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "2",
+     "name": "PD4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "5",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "name": "VCC",
+     "type": "passive"
+    },
+    {
+     "number": "7",
+     "name": "XTAL1/PB6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "XTAL2/PB7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "PD5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "PD6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PD7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "PB0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "PB1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "PB2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "PB3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "PB4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "PB5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "AVCC",
+     "type": "power_in"
+    },
+    {
+     "number": "19",
+     "name": "ADC6",
+     "type": "input"
+    },
+    {
+     "number": "20",
+     "name": "AREF",
+     "type": "passive"
+    },
+    {
+     "number": "21",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "22",
+     "name": "ADC7",
+     "type": "input"
+    },
+    {
+     "number": "23",
+     "name": "PC0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "PC1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "PC2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PC3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PC4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PC5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "~{RESET}/PC6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PD2",
+     "type": "bidirectional"
+    }
+   ],
+   "pad_count": 32,
+   "datasheet_limits": {
+    "citation": "Microchip ATmega328P Datasheet",
+    "supply_v_min": 1.8,
+    "supply_v_max": 5.5,
+    "max_current_a": 0.2
+   }
+  },
+  {
+   "id": "ATmega32U4-A",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_Microchip_ATmega:ATmega32U4-A",
+   "kicad_footprint": "Package_QFP:TQFP-44_10x10mm_P0.8mm",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf",
+   "description": "16MHz, 32kB Flash, 2.5kB SRAM, 1kB EEPROM, USB 2.0, TQFP-44",
+   "keywords": "AVR 8bit Microcontroller MegaAVR USB",
+   "match": {
+    "value": [
+     "ATmega32U4*",
+     "ATMEGA32U4*"
+    ],
+    "lib_id": [
+     "*ATmega32U4*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "PE6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "2",
+     "name": "UVCC",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "UGND",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "name": "UCAP",
+     "type": "passive"
+    },
+    {
+     "number": "7",
+     "name": "VBUS",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "PB0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "PB1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "PB2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "PB3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "PB7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "~{RESET}",
+     "type": "input"
+    },
+    {
+     "number": "14",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "15",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "16",
+     "name": "XTAL2",
+     "type": "output"
+    },
+    {
+     "number": "17",
+     "name": "XTAL1",
+     "type": "input"
+    },
+    {
+     "number": "18",
+     "name": "PD0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "PD1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "PD2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "PD3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "PD5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "24",
+     "name": "AVCC",
+     "type": "power_in"
+    },
+    {
+     "number": "25",
+     "name": "PD4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "PD6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "PD7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "PB4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "PB5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "PB6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "31",
+     "name": "PC6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "32",
+     "name": "PC7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "~{HWB}/PE2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "VCC",
+     "type": "passive"
+    },
+    {
+     "number": "35",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "36",
+     "name": "PF7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "PF6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "PF5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "PF4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "PF1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "PF0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "AREF",
+     "type": "passive"
+    },
+    {
+     "number": "43",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "44",
+     "name": "AVCC",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 44,
+   "datasheet_limits": {
+    "citation": "Microchip ATmega32U4 Datasheet",
+    "supply_v_min": 2.7,
+    "supply_v_max": 5.5,
+    "max_current_a": 0.2
+   }
+  },
+  {
+   "id": "nRF52840",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_Nordic:nRF52840",
+   "kicad_footprint": "Package_DFN_QFN:Nordic_AQFN-73-1EP_7x7mm_P0.5mm",
+   "datasheet_url": "http://infocenter.nordicsemi.com/topic/com.nordic.infocenter.nrf52/dita/nrf52/chips/nrf52840.html",
+   "description": "Multiprotocol BLE/ANT/2.4 GHz/802.15.4 Cortex-M4F SoC, AQFN-73",
+   "keywords": "MCU ARM BLE ANT 2.4GHz 802.15.4",
+   "match": {
+    "value": [
+     "nRF52840*",
+     "NRF52840*"
+    ],
+    "lib_id": [
+     "*nRF52840*",
+     "*Nordic_AQFN-73*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "B1",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "C1",
+     "name": "DEC1",
+     "type": "passive"
+    },
+    {
+     "number": "G1",
+     "name": "P0.26",
+     "type": "bidirectional"
+    },
+    {
+     "number": "J1",
+     "name": "AIN2/P0.04",
+     "type": "bidirectional"
+    },
+    {
+     "number": "L1",
+     "name": "P0.06",
+     "type": "bidirectional"
+    },
+    {
+     "number": "N1",
+     "name": "P0.08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "R1",
+     "name": "TRACEDATA3/P1.09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "U1",
+     "name": "TRACEDATA1/P0.12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "W1",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "AB2",
+     "name": "DCCH",
+     "type": "power_out"
+    },
+    {
+     "number": "AD2",
+     "name": "VBUS",
+     "type": "power_in"
+    },
+    {
+     "number": "D2",
+     "name": "XL1/P0.00",
+     "type": "bidirectional"
+    },
+    {
+     "number": "F2",
+     "name": "XL2/P0.01",
+     "type": "bidirectional"
+    },
+    {
+     "number": "H2",
+     "name": "P0.27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "K2",
+     "name": "AIN3/P0.05",
+     "type": "bidirectional"
+    },
+    {
+     "number": "M2",
+     "name": "TRACECLK/P0.07",
+     "type": "bidirectional"
+    },
+    {
+     "number": "P2",
+     "name": "P1.08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "T2",
+     "name": "TRACEDATA2/P0.11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "Y2",
+     "name": "VDDH",
+     "type": "power_in"
+    },
+    {
+     "number": "B3",
+     "name": "DCC",
+     "type": "power_out"
+    },
+    {
+     "number": "AD4",
+     "name": "D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC5",
+     "name": "DECUSB",
+     "type": "passive"
+    },
+    {
+     "number": "B5",
+     "name": "DEC4",
+     "type": "passive"
+    },
+    {
+     "number": "AD6",
+     "name": "D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B7",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "A8",
+     "name": "AIN7/P0.31",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD8",
+     "name": "P0.13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC9",
+     "name": "P0.14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B9",
+     "name": "AIN6/P0.30",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A10",
+     "name": "AIN5/P0.29",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD10",
+     "name": "P0.15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC11",
+     "name": "P0.16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B11",
+     "name": "AIN4/P0.28",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A12",
+     "name": "AIN0/P0.02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD12",
+     "name": "P0.17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC13",
+     "name": "P0.18/~{RESET}",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B13",
+     "name": "AIN1/P0.03",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A14",
+     "name": "P1.15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD14",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "AC15",
+     "name": "P0.19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B15",
+     "name": "P1.14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A16",
+     "name": "P1.13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD16",
+     "name": "P0.20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC17",
+     "name": "P0.21",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B17",
+     "name": "P1.12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A18",
+     "name": "DEC2",
+     "type": "passive"
+    },
+    {
+     "number": "AD18",
+     "name": "P0.22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC19",
+     "name": "P0.23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B19",
+     "name": "P1.11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A20",
+     "name": "P1.10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AD20",
+     "name": "P0.24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AC21",
+     "name": "P0.25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A22",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "AD22",
+     "name": "TRACEDATA0/P1.00",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A23",
+     "name": "XC2",
+     "type": "input"
+    },
+    {
+     "number": "AD23",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "D23",
+     "name": "DEC3",
+     "type": "passive"
+    },
+    {
+     "number": "F23",
+     "name": "VSS_PA",
+     "type": "power_in"
+    },
+    {
+     "number": "H23",
+     "name": "ANT",
+     "type": "passive"
+    },
+    {
+     "number": "P23",
+     "name": "P1.07",
+     "type": "bidirectional"
+    },
+    {
+     "number": "T23",
+     "name": "P1.05",
+     "type": "bidirectional"
+    },
+    {
+     "number": "V23",
+     "name": "P1.03",
+     "type": "bidirectional"
+    },
+    {
+     "number": "Y23",
+     "name": "P1.01",
+     "type": "bidirectional"
+    },
+    {
+     "number": "AA24",
+     "name": "SWDCLK",
+     "type": "input"
+    },
+    {
+     "number": "AC24",
+     "name": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B24",
+     "name": "XC1",
+     "type": "input"
+    },
+    {
+     "number": "E24",
+     "name": "DEC6",
+     "type": "passive"
+    },
+    {
+     "number": "J24",
+     "name": "NFC2/P0.10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "L24",
+     "name": "NFC1/P0.09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "N24",
+     "name": "DEC5",
+     "type": "passive"
+    },
+    {
+     "number": "R24",
+     "name": "P1.06",
+     "type": "bidirectional"
+    },
+    {
+     "number": "U24",
+     "name": "P1.04",
+     "type": "bidirectional"
+    },
+    {
+     "number": "W24",
+     "name": "P1.02",
+     "type": "bidirectional"
+    },
+    {
+     "number": "EP",
+     "name": "VSS",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 74,
+   "exposed_pad": {
+    "pad": "EP",
+    "size_mm": [
+     4.85,
+     4.85
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Nordic nRF52840 Product Specification (Reference Layout)",
+    "supply_v_min": 1.7,
+    "supply_v_max": 5.5,
+    "max_current_a": 0.05
+   }
+  },
+  {
+   "id": "nRF52832-QFxx",
+   "category": "ic_decoupling",
+   "kicad_symbol": "MCU_Nordic:nRF52832-QFxx",
+   "kicad_footprint": "Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.66x4.66mm",
+   "datasheet_url": "https://docs-be.nordicsemi.com/bundle/nRF52832_PS_v1.9/raw/resource/enus/nRF52832_PS_v1.9.pdf",
+   "description": "Multiprotocol BLE/2.4GHz Cortex-M4 SoC, QFN-48",
+   "keywords": "MCU ARM BLE 2.4GHz",
+   "match": {
+    "value": [
+     "nRF52832*",
+     "NRF52832*"
+    ],
+    "lib_id": [
+     "*nRF52832*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "DEC1",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "P0.00/XL1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "P0.01/XL2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "P0.02/AIN0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "P0.03/AIN1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "P0.04/AIN2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "P0.05/AIN3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "P0.06",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "P0.07",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "P0.08",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "NFC1/P0.09",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "NFC2/P0.10",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "14",
+     "name": "P0.11",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "P0.12",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "P0.13",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "P0.14",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "P0.15",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "P0.16",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "P0.17",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "P0.18/SWO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "P0.19",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "P0.20",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "P0.21/~{RESET}",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "SWDCLK",
+     "type": "input"
+    },
+    {
+     "number": "26",
+     "name": "SWDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "27",
+     "name": "P0.22",
+     "type": "bidirectional"
+    },
+    {
+     "number": "28",
+     "name": "P0.23",
+     "type": "bidirectional"
+    },
+    {
+     "number": "29",
+     "name": "P0.24",
+     "type": "bidirectional"
+    },
+    {
+     "number": "30",
+     "name": "ANT",
+     "type": "passive"
+    },
+    {
+     "number": "31",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "32",
+     "name": "DEC2",
+     "type": "passive"
+    },
+    {
+     "number": "33",
+     "name": "DEC3",
+     "type": "passive"
+    },
+    {
+     "number": "34",
+     "name": "XC1",
+     "type": "input"
+    },
+    {
+     "number": "35",
+     "name": "XC2",
+     "type": "input"
+    },
+    {
+     "number": "36",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "37",
+     "name": "P0.25",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "P0.26",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "P0.27",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "P0.28/AIN4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "P0.29/AIN5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "P0.30/AIN6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "P0.31/AIN7",
+     "type": "bidirectional"
+    },
+    {
+     "number": "44",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "45",
+     "name": "VSS",
+     "type": "passive"
+    },
+    {
+     "number": "46",
+     "name": "DEC4",
+     "type": "passive"
+    },
+    {
+     "number": "47",
+     "name": "DCC",
+     "type": "power_out"
+    },
+    {
+     "number": "48",
+     "name": "VDD",
+     "type": "passive"
+    },
+    {
+     "number": "49",
+     "name": "VSS",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 49,
+   "exposed_pad": {
+    "pad": "49",
+    "size_mm": [
+     4.66,
+     4.66
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Nordic nRF52832 Product Specification",
+    "supply_v_min": 1.7,
+    "supply_v_max": 3.6,
+    "max_current_a": 0.05
+   }
+  },
+  {
+   "id": "TPS62130",
+   "category": "buck",
+   "kicad_symbol": "Regulator_Switching:TPS62130",
+   "kicad_footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/tps62130.pdf",
+   "description": "3A Step-Down Converter with DCS-Control, Adjustable Output Voltage, 3-17V Input Voltage, QFN-16",
+   "keywords": "step-down dcdc",
+   "match": {
+    "value": [
+     "TPS62130*",
+     "TPS62131*",
+     "TPS62132*",
+     "TPS62133*"
+    ],
+    "lib_id": [
+     "*TPS6213*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "SW",
+     "type": "output"
+    },
+    {
+     "number": "2",
+     "name": "SW",
+     "type": "passive"
+    },
+    {
+     "number": "3",
+     "name": "SW",
+     "type": "passive"
+    },
+    {
+     "number": "4",
+     "name": "PG",
+     "type": "open_collector"
+    },
+    {
+     "number": "5",
+     "name": "FB",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "FSW",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "DEF",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "SS/TR",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "11",
+     "name": "VIN",
+     "type": "passive"
+    },
+    {
+     "number": "12",
+     "name": "VIN",
+     "type": "passive"
+    },
+    {
+     "number": "13",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "14",
+     "name": "VOS",
+     "type": "input"
+    },
+    {
+     "number": "15",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "16",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "17",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 17,
+   "exposed_pad": {
+    "pad": "17",
+    "size_mm": [
+     1.68,
+     1.68
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "TI TPS62130 Datasheet \u00a711.1 Layout Guidelines",
+    "supply_v_min": 3.0,
+    "supply_v_max": 17.0,
+    "max_current_a": 3.0,
+    "thermal_vias": {
+     "count_min": 4,
+     "drill_mm": 0.25,
+     "pitch_mm": 0.8
+    },
+    "rule_overrides": {
+     "BUCK-01": {
+      "max_mm": 2.0
+     }
+    }
+   }
+  },
+  {
+   "id": "TPS54302",
+   "category": "buck",
+   "kicad_symbol": "Regulator_Switching:TPS54302",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/tps54302.pdf",
+   "description": "3A, 4.5 to 28V Input, EMI Friendly integrated switch synchronous step-down regulator, pulse-skipping, SOT-23-6",
+   "keywords": "switching buck converter power-supply voltage regulator emi spread spectrum",
+   "match": {
+    "value": [
+     "TPS54302*",
+     "TPS54308*"
+    ],
+    "lib_id": [
+     "*TPS54302*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "SW",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "FB",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "BOOT",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 6,
+   "datasheet_limits": {
+    "citation": "TI TPS54302 Datasheet \u00a710.1 Layout Guidelines",
+    "supply_v_min": 4.5,
+    "supply_v_max": 28.0,
+    "max_current_a": 3.0,
+    "rule_overrides": {
+     "BUCK-01": {
+      "max_mm": 3.0
+     }
+    }
+   }
+  },
+  {
+   "id": "LMR33630CDDA",
+   "category": "buck",
+   "kicad_symbol": "Regulator_Switching:LMR33630CDDA",
+   "kicad_footprint": "Package_SO:Texas_SO-PowerPAD-8_ThermalVias",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/lmr33630.pdf",
+   "description": "Simple Switcher Synchronous Buck Regulator, Vin=3.8-36V, Iout=3A, F=2100kHz, Adjustable output voltage, HSOP-8",
+   "keywords": "simple-switcher synchronous buck step-down voltage-regulator",
+   "match": {
+    "value": [
+     "LMR33630*",
+     "LMR33620*",
+     "LMR33640*"
+    ],
+    "lib_id": [
+     "*LMR336*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "PG",
+     "type": "open_collector"
+    },
+    {
+     "number": "5",
+     "name": "FB",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "VCC",
+     "type": "power_out"
+    },
+    {
+     "number": "7",
+     "name": "BOOT",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "SW",
+     "type": "output"
+    },
+    {
+     "number": "9",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "TI LMR33630 Datasheet \u00a710.1 Layout Guidelines",
+    "supply_v_min": 3.8,
+    "supply_v_max": 36.0,
+    "max_current_a": 3.0,
+    "thermal_vias": {
+     "count_min": 6,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.0
+    },
+    "rule_overrides": {
+     "BUCK-01": {
+      "max_mm": 2.5
+     }
+    }
+   }
+  },
+  {
+   "id": "LM2596S-5",
+   "category": "buck",
+   "kicad_symbol": "Regulator_Switching:LM2596S-5",
+   "kicad_footprint": "Package_TO_SOT_SMD:TO-263-5_TabPin3",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/lm2596.pdf",
+   "description": "5V 3A Step-Down Voltage Regulator, TO-263",
+   "keywords": "Step-Down Voltage Regulator 5V 3A",
+   "match": {
+    "value": [
+     "LM2596*"
+    ],
+    "lib_id": [
+     "*LM2596*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "OUT",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "FB",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "~{ON}/OFF",
+     "type": "input"
+    }
+   ],
+   "pad_count": 5,
+   "exposed_pad": {
+    "pad": "3",
+    "size_mm": [
+     9.4,
+     10.8
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "TI LM2596 Datasheet \u00a710.1 Layout Guidelines",
+    "supply_v_min": 4.5,
+    "supply_v_max": 40.0,
+    "max_current_a": 3.0
+   }
+  },
+  {
+   "id": "MT3608",
+   "category": "boost",
+   "kicad_symbol": "Regulator_Switching:MT3608",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "datasheet_url": "https://www.olimex.com/Products/Breadboarding/BB-PWR-3608/resources/MT3608.pdf",
+   "description": "High Efficiency 1.2MHz 2A Step Up Converter, 2-24V Vin, 28V Vout, 4A current limit, 1.2MHz, SOT23-6",
+   "keywords": "Step-Up Boost DC-DC Regulator Adjustable",
+   "match": {
+    "value": [
+     "MT3608*",
+     "SX1308*"
+    ],
+    "lib_id": [
+     "*MT3608*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "SW",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "FB",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "IN",
+     "type": "power_in"
+    },
+    {
+     "number": "6",
+     "name": "NC",
+     "type": "no_connect"
+    }
+   ],
+   "pad_count": 6,
+   "datasheet_limits": {
+    "citation": "AeroSemi MT3608 2A Step-Up Converter Datasheet",
+    "supply_v_min": 2.0,
+    "supply_v_max": 24.0,
+    "max_current_a": 2.0
+   }
+  },
+  {
+   "id": "AMS1117-3.3",
+   "category": "ldo",
+   "kicad_symbol": "Regulator_Linear:AMS1117-3.3",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+   "datasheet_url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+   "description": "1A Low Dropout regulator, positive, 3.3V fixed output, SOT-223",
+   "keywords": "linear regulator ldo fixed positive",
+   "match": {
+    "value": [
+     "AMS1117*",
+     "AZ1117*"
+    ],
+    "lib_id": [
+     "*AMS1117*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VO",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "VI",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 3,
+   "exposed_pad": {
+    "pad": "2",
+    "size_mm": [
+     2.0,
+     3.8
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "AMS1117 1A LDO Voltage Regulator Datasheet",
+    "supply_v_min": 4.5,
+    "supply_v_max": 15.0,
+    "max_current_a": 1.0
+   }
+  },
+  {
+   "id": "LM1117DT-3.3",
+   "category": "ldo",
+   "kicad_symbol": "Regulator_Linear:LM1117DT-3.3",
+   "kicad_footprint": "Package_TO_SOT_SMD:TO-252-2",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/lm1117.pdf",
+   "description": "800mA Low-Dropout Linear Regulator, 3.3V fixed output, TO-252",
+   "keywords": "linear regulator ldo fixed positive",
+   "match": {
+    "value": [
+     "LM1117*"
+    ],
+    "lib_id": [
+     "*LM1117*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VO",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "VI",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 3,
+   "exposed_pad": {
+    "pad": "2",
+    "size_mm": [
+     6.4,
+     5.8
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "TI LM1117 800mA LDO Datasheet \u00a710 Layout",
+    "supply_v_min": 4.5,
+    "supply_v_max": 15.0,
+    "max_current_a": 0.8
+   }
+  },
+  {
+   "id": "AP2112K-3.3",
+   "category": "ldo",
+   "kicad_symbol": "Regulator_Linear:AP2112K-3.3",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "datasheet_url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+   "description": "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5",
+   "keywords": "linear regulator ldo fixed positive",
+   "match": {
+    "value": [
+     "AP2112*"
+    ],
+    "lib_id": [
+     "*AP2112*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VIN",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "EN",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "5",
+     "name": "VOUT",
+     "type": "power_out"
+    }
+   ],
+   "pad_count": 5,
+   "datasheet_limits": {
+    "citation": "Diodes Inc. AP2112 600mA CMOS LDO Datasheet",
+    "supply_v_min": 2.5,
+    "supply_v_max": 6.0,
+    "max_current_a": 0.6
+   }
+  },
+  {
+   "id": "MCP1700x-330xxTT",
+   "category": "ldo",
+   "kicad_symbol": "Regulator_Linear:MCP1700x-330xxTT",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf",
+   "description": "250mA Low Quiscent Current LDO, 3.3V output, SOT-23",
+   "keywords": "regulator linear ldo",
+   "match": {
+    "value": [
+     "MCP1700*"
+    ],
+    "lib_id": [
+     "*MCP1700*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VO",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "VI",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 3,
+   "datasheet_limits": {
+    "citation": "Microchip MCP1700 250mA LDO Datasheet",
+    "supply_v_min": 2.3,
+    "supply_v_max": 6.0,
+    "max_current_a": 0.25
+   }
+  },
+  {
+   "id": "XC6206PxxxMR",
+   "category": "ldo",
+   "kicad_symbol": "Regulator_Linear:XC6206PxxxMR",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23",
+   "datasheet_url": "https://www.torexsemi.com/file/xc6206/XC6206.pdf",
+   "description": "Positive 60-250mA Low Dropout Regulator, Fixed Output, SOT-23",
+   "keywords": "Torex LDO Voltage Regulator Fixed Positive",
+   "match": {
+    "value": [
+     "XC6206*",
+     "662K*"
+    ],
+    "lib_id": [
+     "*XC6206*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "VO",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "VI",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 3,
+   "datasheet_limits": {
+    "citation": "Torex XC6206 200mA LDO Datasheet",
+    "supply_v_min": 1.8,
+    "supply_v_max": 6.0,
+    "max_current_a": 0.2
+   }
+  },
+  {
+   "id": "CP2102N-Axx-xQFN28",
+   "category": "usb2",
+   "kicad_symbol": "Interface_USB:CP2102N-Axx-xQFN28",
+   "kicad_footprint": "Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm",
+   "datasheet_url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+   "description": "USB to UART master bridge, QFN-28",
+   "keywords": "USB UART bridge",
+   "match": {
+    "value": [
+     "CP2102N*",
+     "CP2102*"
+    ],
+    "lib_id": [
+     "*CP2102*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "~{DCD}",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "~{RI}/CLK",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "VREGIN",
+     "type": "power_in"
+    },
+    {
+     "number": "8",
+     "name": "VBUS",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "~{RST}",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "11",
+     "name": "~{SUSPEND}",
+     "type": "output"
+    },
+    {
+     "number": "12",
+     "name": "SUSPEND",
+     "type": "output"
+    },
+    {
+     "number": "13",
+     "name": "CHREN",
+     "type": "output"
+    },
+    {
+     "number": "14",
+     "name": "CHR1",
+     "type": "output"
+    },
+    {
+     "number": "15",
+     "name": "CHR0",
+     "type": "output"
+    },
+    {
+     "number": "16",
+     "name": "~{WAKEUP}/GPIO.3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "RS485/GPIO.2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "~{RXT}/GPIO.1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "~{TXT}/GPIO.0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "GPIO.6",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "GPIO.5",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "GPIO.4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "~{CTS}",
+     "type": "input"
+    },
+    {
+     "number": "24",
+     "name": "~{RTS}",
+     "type": "output"
+    },
+    {
+     "number": "25",
+     "name": "RXD",
+     "type": "input"
+    },
+    {
+     "number": "26",
+     "name": "TXD",
+     "type": "output"
+    },
+    {
+     "number": "27",
+     "name": "~{DSR}",
+     "type": "input"
+    },
+    {
+     "number": "28",
+     "name": "~{DTR}",
+     "type": "output"
+    },
+    {
+     "number": "29",
+     "name": "GND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 29,
+   "exposed_pad": {
+    "pad": "29",
+    "size_mm": [
+     3.35,
+     3.35
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Silicon Labs CP2102N Datasheet & AN976",
+    "supply_v_min": 3.0,
+    "supply_v_max": 5.25,
+    "thermal_vias": {
+     "count_min": 4,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.2
+    }
+   }
+  },
+  {
+   "id": "CH340G",
+   "category": "usb2",
+   "kicad_symbol": "Interface_USB:CH340G",
+   "kicad_footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "datasheet_url": "http://www.datasheet5.com/pdf-local-2195953",
+   "description": "USB serial converter, UART, SOIC-16",
+   "keywords": "USB UART Serial Converter Interface",
+   "match": {
+    "value": [
+     "CH340G*"
+    ],
+    "lib_id": [
+     "*CH340G*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "TXD",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "RXD",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "V3",
+     "type": "power_out"
+    },
+    {
+     "number": "5",
+     "name": "UD+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "UD-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "XI",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "XO",
+     "type": "output"
+    },
+    {
+     "number": "9",
+     "name": "~{CTS}",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "~{DSR}",
+     "type": "input"
+    },
+    {
+     "number": "11",
+     "name": "~{RI}",
+     "type": "input"
+    },
+    {
+     "number": "12",
+     "name": "~{DCD}",
+     "type": "input"
+    },
+    {
+     "number": "13",
+     "name": "~{DTR}",
+     "type": "output"
+    },
+    {
+     "number": "14",
+     "name": "~{RTS}",
+     "type": "output"
+    },
+    {
+     "number": "15",
+     "name": "R232",
+     "type": "input"
+    },
+    {
+     "number": "16",
+     "name": "VCC",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 16,
+   "datasheet_limits": {
+    "citation": "WCH CH340G USB-to-Serial Datasheet",
+    "supply_v_min": 3.3,
+    "supply_v_max": 5.3
+   }
+  },
+  {
+   "id": "CH340C",
+   "category": "usb2",
+   "kicad_symbol": "Interface_USB:CH340C",
+   "kicad_footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "datasheet_url": "https://datasheet.lcsc.com/szlcsc/Jiangsu-Qin-Heng-CH340C_C84681.pdf",
+   "description": "USB serial converter, crystal-less, UART, SOIC-16",
+   "keywords": "USB UART Serial Converter Interface",
+   "match": {
+    "value": [
+     "CH340C*"
+    ],
+    "lib_id": [
+     "*CH340C*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "TXD",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "RXD",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "V3",
+     "type": "power_out"
+    },
+    {
+     "number": "5",
+     "name": "UD+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "6",
+     "name": "UD-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "8",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "9",
+     "name": "~{CTS}",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "~{DSR}",
+     "type": "input"
+    },
+    {
+     "number": "11",
+     "name": "~{RI}",
+     "type": "input"
+    },
+    {
+     "number": "12",
+     "name": "~{DCD}",
+     "type": "input"
+    },
+    {
+     "number": "13",
+     "name": "~{DTR}",
+     "type": "output"
+    },
+    {
+     "number": "14",
+     "name": "~{RTS}",
+     "type": "output"
+    },
+    {
+     "number": "15",
+     "name": "R232",
+     "type": "input"
+    },
+    {
+     "number": "16",
+     "name": "VCC",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 16,
+   "datasheet_limits": {
+    "citation": "WCH CH340C USB-to-Serial Datasheet",
+    "supply_v_min": 3.3,
+    "supply_v_max": 5.3
+   }
+  },
+  {
+   "id": "FT232RL",
+   "category": "usb2",
+   "kicad_symbol": "Interface_USB:FT232RL",
+   "kicad_footprint": "Package_SO:SSOP-28_5.3x10.2mm_P0.65mm",
+   "datasheet_url": "https://www.ftdichip.com/Support/Documents/DataSheets/ICs/DS_FT232R.pdf",
+   "description": "USB to Serial Interface, SSOP-28",
+   "keywords": "FTDI USB Serial",
+   "match": {
+    "value": [
+     "FT232RL*",
+     "FT232R*"
+    ],
+    "lib_id": [
+     "*FT232RL*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TXD",
+     "type": "output"
+    },
+    {
+     "number": "2",
+     "name": "DTR",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "RTS",
+     "type": "output"
+    },
+    {
+     "number": "4",
+     "name": "VCCIO",
+     "type": "power_in"
+    },
+    {
+     "number": "5",
+     "name": "RXD",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "RI",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "DCR",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "DCD",
+     "type": "input"
+    },
+    {
+     "number": "11",
+     "name": "CTS",
+     "type": "input"
+    },
+    {
+     "number": "12",
+     "name": "CBUS4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "CBUS2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "14",
+     "name": "CBUS3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "15",
+     "name": "USBD+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "16",
+     "name": "USBD-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "17",
+     "name": "3V3OUT",
+     "type": "power_out"
+    },
+    {
+     "number": "18",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "19",
+     "name": "~{RESET}",
+     "type": "input"
+    },
+    {
+     "number": "20",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "21",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "22",
+     "name": "CBUS1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "CBUS0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "AGND",
+     "type": "power_in"
+    },
+    {
+     "number": "26",
+     "name": "TEST",
+     "type": "input"
+    },
+    {
+     "number": "27",
+     "name": "OSCI",
+     "type": "input"
+    },
+    {
+     "number": "28",
+     "name": "OSCO",
+     "type": "output"
+    }
+   ],
+   "pad_count": 28,
+   "datasheet_limits": {
+    "citation": "FTDI FT232R Datasheet \u00a77 Hardware Design",
+    "supply_v_min": 3.3,
+    "supply_v_max": 5.25
+   }
+  },
+  {
+   "id": "FT231XS",
+   "category": "usb2",
+   "kicad_symbol": "Interface_USB:FT231XS",
+   "kicad_footprint": "Package_SO:SSOP-20_3.9x8.7mm_P0.635mm",
+   "datasheet_url": "https://www.ftdichip.com/Support/Documents/DataSheets/ICs/DS_FT231X.pdf",
+   "description": "Full Speed USB to Full Handshake UART, SSOP-20",
+   "keywords": "FTDI USB UART interface converter",
+   "match": {
+    "value": [
+     "FT231XS*",
+     "FT231X*"
+    ],
+    "lib_id": [
+     "*FT231X*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "~{DTR}",
+     "type": "output"
+    },
+    {
+     "number": "2",
+     "name": "~{RTS}",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "VCCIO",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "RXD",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "~{RI}",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "~{DSR}",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "~{DCD}",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "~{CTS}",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "CBUS2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "USBDP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "USBDM",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "3V3OUT",
+     "type": "power_out"
+    },
+    {
+     "number": "14",
+     "name": "~{RESET}",
+     "type": "input"
+    },
+    {
+     "number": "15",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "16",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "17",
+     "name": "CBUS1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "CBUS0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "CBUS3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "20",
+     "name": "TXD",
+     "type": "output"
+    }
+   ],
+   "pad_count": 20,
+   "datasheet_limits": {
+    "citation": "FTDI FT231X Datasheet",
+    "supply_v_min": 3.3,
+    "supply_v_max": 5.25
+   }
+  },
+  {
+   "id": "TUSB8041",
+   "category": "usb3_typec",
+   "kicad_symbol": "Interface_USB:TUSB8041",
+   "kicad_footprint": "Package_DFN_QFN:Texas_RGC0064B_VQFN-64-1EP_9x9mm_P0.5mm_EP4.25x4.25mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/tusb8041.pdf",
+   "description": "four port USB 3.0 Hub",
+   "keywords": "USB3.0 hub",
+   "match": {
+    "value": [
+     "TUSB8041*"
+    ],
+    "lib_id": [
+     "*TUSB8041*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "USB_DP_DN1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "2",
+     "name": "USB_DM_DN1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "USB_SSTXP_DN1",
+     "type": "output"
+    },
+    {
+     "number": "4",
+     "name": "USB_SSTXM_DN1",
+     "type": "output"
+    },
+    {
+     "number": "5",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "6",
+     "name": "USB_SSRXP_DN1",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "USB_SSRXM_DN1",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "USB_DP_DN2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "10",
+     "name": "USB_DM_DN2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "11",
+     "name": "USB_SSTXP_DN2",
+     "type": "output"
+    },
+    {
+     "number": "12",
+     "name": "USB_SSTXM_DN2",
+     "type": "output"
+    },
+    {
+     "number": "13",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "14",
+     "name": "USB_SSRXP_DN2",
+     "type": "input"
+    },
+    {
+     "number": "15",
+     "name": "USB_SSRXM_DN2",
+     "type": "input"
+    },
+    {
+     "number": "16",
+     "name": "VDD33",
+     "type": "power_in"
+    },
+    {
+     "number": "17",
+     "name": "USB_DP_DN3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "18",
+     "name": "USB_DM_DN3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "19",
+     "name": "USB_SSTXP_DN3",
+     "type": "output"
+    },
+    {
+     "number": "20",
+     "name": "USB_SSTXM_DN3",
+     "type": "output"
+    },
+    {
+     "number": "21",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "22",
+     "name": "USB_SSRXP_DN3",
+     "type": "input"
+    },
+    {
+     "number": "23",
+     "name": "USB_SSRXM_DN3",
+     "type": "input"
+    },
+    {
+     "number": "24",
+     "name": "USB_DP_DN4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "25",
+     "name": "USB_DM_DN4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "26",
+     "name": "USB_SSTXP_DN4",
+     "type": "output"
+    },
+    {
+     "number": "27",
+     "name": "USB_SSTXM_DN4",
+     "type": "output"
+    },
+    {
+     "number": "28",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "29",
+     "name": "USB_SSRXP_DN4",
+     "type": "input"
+    },
+    {
+     "number": "30",
+     "name": "USB_SSRXM_DN4",
+     "type": "input"
+    },
+    {
+     "number": "31",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "32",
+     "name": "PWRCTL4/BATEN4",
+     "type": "bidirectional"
+    },
+    {
+     "number": "33",
+     "name": "PWRCTL3/BATEN3",
+     "type": "bidirectional"
+    },
+    {
+     "number": "34",
+     "name": "VDD33",
+     "type": "power_in"
+    },
+    {
+     "number": "35",
+     "name": "PWRCTL2/BATEN2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "36",
+     "name": "PWRCTL1/BATEN1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "37",
+     "name": "SDA/SMBDAT",
+     "type": "bidirectional"
+    },
+    {
+     "number": "38",
+     "name": "SCL/SMBCLK",
+     "type": "bidirectional"
+    },
+    {
+     "number": "39",
+     "name": "SMBUSz/SS_SUSPEND",
+     "type": "bidirectional"
+    },
+    {
+     "number": "40",
+     "name": "FULLPWRMGMTz/SMBA1/SS_UP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "41",
+     "name": "PWRCTL_POL",
+     "type": "bidirectional"
+    },
+    {
+     "number": "42",
+     "name": "GANGED/SMBA2/HS_UP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "43",
+     "name": "OVERCUR4z",
+     "type": "input"
+    },
+    {
+     "number": "44",
+     "name": "OVERCUR3z",
+     "type": "input"
+    },
+    {
+     "number": "45",
+     "name": "AUTOENz/HS_SUSPEND",
+     "type": "bidirectional"
+    },
+    {
+     "number": "46",
+     "name": "OVERCUR1z",
+     "type": "input"
+    },
+    {
+     "number": "47",
+     "name": "OVERCUR2z",
+     "type": "input"
+    },
+    {
+     "number": "48",
+     "name": "USB_VBUS",
+     "type": "input"
+    },
+    {
+     "number": "49",
+     "name": "TEST",
+     "type": "input"
+    },
+    {
+     "number": "50",
+     "name": "GRSTz",
+     "type": "input"
+    },
+    {
+     "number": "51",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "52",
+     "name": "VDD33",
+     "type": "power_in"
+    },
+    {
+     "number": "53",
+     "name": "USB_DP_UP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "54",
+     "name": "USB_DM_UP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "55",
+     "name": "USB_SSTXP_UP",
+     "type": "output"
+    },
+    {
+     "number": "56",
+     "name": "USB_SSTXM_UP",
+     "type": "output"
+    },
+    {
+     "number": "57",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "58",
+     "name": "USB_SSRXP_UP",
+     "type": "input"
+    },
+    {
+     "number": "59",
+     "name": "USB_SSRXM_UP",
+     "type": "input"
+    },
+    {
+     "number": "60",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "61",
+     "name": "XO",
+     "type": "output"
+    },
+    {
+     "number": "62",
+     "name": "XI",
+     "type": "input"
+    },
+    {
+     "number": "63",
+     "name": "VDD33",
+     "type": "power_in"
+    },
+    {
+     "number": "64",
+     "name": "USB_R1",
+     "type": "input"
+    },
+    {
+     "number": "65",
+     "name": "VSS",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 65,
+   "exposed_pad": {
+    "pad": "65",
+    "size_mm": [
+     4.25,
+     4.25
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "TI TUSB8041 USB 3.0 Hub Datasheet \u00a711.1 Layout",
+    "supply_v_min": 1.1,
+    "supply_v_max": 3.6,
+    "thermal_vias": {
+     "count_min": 9,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.2
+    }
+   }
+  },
+  {
+   "id": "USB_C_Receptacle_USB2.0_16P",
+   "category": "usb2",
+   "kicad_symbol": "Connector:USB_C_Receptacle_USB2.0_16P",
+   "kicad_footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C",
+   "datasheet_url": "https://www.usb.org/sites/default/files/documents/usb_type-c.zip",
+   "description": "USB 2.0-only 16P Type-C Receptacle connector",
+   "keywords": "usb universal serial bus type-C USB2.0",
+   "match": {
+    "value": [
+     "USB_C_Receptacle_USB2.0*",
+     "USB4115*",
+     "TYPE-C-31-M-12*"
+    ],
+    "lib_id": [
+     "*USB_C_Receptacle_USB2.0*",
+     "*USB4115*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "A1",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "B1",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "A4",
+     "name": "VBUS",
+     "type": "passive"
+    },
+    {
+     "number": "B4",
+     "name": "VBUS",
+     "type": "passive"
+    },
+    {
+     "number": "A5",
+     "name": "CC1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B5",
+     "name": "CC2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A6",
+     "name": "D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B6",
+     "name": "D+",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A7",
+     "name": "D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B7",
+     "name": "D-",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A8",
+     "name": "SBU1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "B8",
+     "name": "SBU2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "A9",
+     "name": "VBUS",
+     "type": "passive"
+    },
+    {
+     "number": "B9",
+     "name": "VBUS",
+     "type": "passive"
+    },
+    {
+     "number": "A12",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "B12",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "SH",
+     "name": "SHIELD",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 25,
+   "keepouts": [
+    {
+     "name": "kicad_keepout_1",
+     "source": "kicad-footprints:Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C",
+     "layers": "same",
+     "disallow": [
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       0.8,
+       -1.8
+      ],
+      [
+       -0.8,
+       -1.8
+      ],
+      [
+       -0.8,
+       -2.5
+      ],
+      [
+       0.8,
+       -2.5
+      ]
+     ]
+    },
+    {
+     "name": "kicad_keepout_2",
+     "source": "kicad-footprints:Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C",
+     "layers": "same",
+     "disallow": [
+      "pads",
+      "pour",
+      "footprints"
+     ],
+     "polygon_mm": [
+      [
+       0.8,
+       2.5
+      ],
+      [
+       -0.8,
+       2.5
+      ],
+      [
+       -0.8,
+       1.8
+      ],
+      [
+       0.8,
+       1.8
+      ]
+     ]
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "USB-IF Type-C R2.0 & GCT USB4115-03-C Datasheet",
+    "max_current_a": 3.0
+   }
+  },
+  {
+   "id": "USBLC6-2SC6",
+   "category": "esd_tvs",
+   "kicad_symbol": "Power_Protection:USBLC6-2SC6",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-6",
+   "datasheet_url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf",
+   "description": "Very low capacitance ESD protection diode, 2 data-line, SOT-23-6",
+   "keywords": "usb ethernet video",
+   "match": {
+    "value": [
+     "USBLC6-2*",
+     "SRV05-4*"
+    ],
+    "lib_id": [
+     "*USBLC6*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "I/O1",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "3",
+     "name": "I/O2",
+     "type": "passive"
+    },
+    {
+     "number": "4",
+     "name": "I/O2",
+     "type": "passive"
+    },
+    {
+     "number": "5",
+     "name": "VBUS",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "name": "I/O1",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 6,
+   "datasheet_limits": {
+    "citation": "ST USBLC6-2SC6 USB 2.0 ESD Protection Datasheet \u00a74 PCB Layout",
+    "max_voltage_v": 5.25,
+    "rule_overrides": {
+     "ESD-01": {
+      "max_mm": 4.0
+     }
+    }
+   }
+  },
+  {
+   "id": "TPD4E05U06DQA",
+   "category": "esd_tvs",
+   "kicad_symbol": "Power_Protection:TPD4E05U06DQA",
+   "kicad_footprint": "Package_DFN_QFN:USON-10_2.5x1.0mm_P0.5mm",
+   "datasheet_url": "https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf",
+   "description": "4-Channel ESD Protection for Super-Speed USB 3.0 Interface, USON-10",
+   "keywords": "ESD protection USB 3.0",
+   "match": {
+    "value": [
+     "TPD4E05U06*",
+     "TPD4E02B04*"
+    ],
+    "lib_id": [
+     "*TPD4E05U06*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "D1+",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "D1-",
+     "type": "passive"
+    },
+    {
+     "number": "3",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "D2+",
+     "type": "passive"
+    },
+    {
+     "number": "5",
+     "name": "D2-",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "name": "NC",
+     "type": "free"
+    },
+    {
+     "number": "7",
+     "name": "NC",
+     "type": "free"
+    },
+    {
+     "number": "8",
+     "name": "GND",
+     "type": "passive"
+    },
+    {
+     "number": "9",
+     "name": "NC",
+     "type": "free"
+    },
+    {
+     "number": "10",
+     "name": "NC",
+     "type": "free"
+    }
+   ],
+   "datasheet_limits": {
+    "citation": "TI TPD4E05U06 Datasheet \u00a710 Layout Guidelines",
+    "max_voltage_v": 5.5,
+    "rule_overrides": {
+     "ESD-01": {
+      "max_mm": 3.0
+     }
+    }
+   }
+  },
+  {
+   "id": "LAN8720A",
+   "category": "ethernet",
+   "kicad_symbol": "Interface_Ethernet:LAN8720A",
+   "kicad_footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/8720a.pdf",
+   "description": "LAN8720 Ethernet PHY with RMII interface, QFN-24",
+   "keywords": "ETH PHY RMII",
+   "match": {
+    "value": [
+     "LAN8720*",
+     "LAN8742*"
+    ],
+    "lib_id": [
+     "*LAN8720*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "VDD2A",
+     "type": "power_in"
+    },
+    {
+     "number": "2",
+     "name": "LED2/~{INTSEL}",
+     "type": "bidirectional"
+    },
+    {
+     "number": "3",
+     "name": "LED1/REGOFF",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "XTAL2",
+     "type": "output"
+    },
+    {
+     "number": "5",
+     "name": "XTAL1/CLKIN",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "VDDCR",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "RXD1/MODE1",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "RXD0/MODE0",
+     "type": "bidirectional"
+    },
+    {
+     "number": "9",
+     "name": "VDDIO",
+     "type": "power_in"
+    },
+    {
+     "number": "10",
+     "name": "RXER/PHYAD0",
+     "type": "output"
+    },
+    {
+     "number": "11",
+     "name": "CRS_DV/MODE2",
+     "type": "bidirectional"
+    },
+    {
+     "number": "12",
+     "name": "MDIO",
+     "type": "bidirectional"
+    },
+    {
+     "number": "13",
+     "name": "MDC",
+     "type": "input"
+    },
+    {
+     "number": "14",
+     "name": "~{INT}/REFCLKO",
+     "type": "output"
+    },
+    {
+     "number": "15",
+     "name": "~{RST}",
+     "type": "input"
+    },
+    {
+     "number": "16",
+     "name": "TXEN",
+     "type": "input"
+    },
+    {
+     "number": "17",
+     "name": "TXD0",
+     "type": "input"
+    },
+    {
+     "number": "18",
+     "name": "TXD1",
+     "type": "input"
+    },
+    {
+     "number": "19",
+     "name": "VDD1A",
+     "type": "power_in"
+    },
+    {
+     "number": "20",
+     "name": "TXN",
+     "type": "bidirectional"
+    },
+    {
+     "number": "21",
+     "name": "TXP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "22",
+     "name": "RXN",
+     "type": "bidirectional"
+    },
+    {
+     "number": "23",
+     "name": "RXP",
+     "type": "bidirectional"
+    },
+    {
+     "number": "24",
+     "name": "RBIAS",
+     "type": "passive"
+    },
+    {
+     "number": "25",
+     "name": "VSS",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 25,
+   "exposed_pad": {
+    "pad": "25",
+    "size_mm": [
+     2.6,
+     2.6
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "Microchip LAN8720A RMII PHY Datasheet & AN26.18",
+    "supply_v_min": 1.6,
+    "supply_v_max": 3.6,
+    "thermal_vias": {
+     "count_min": 4,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.0
+    }
+   }
+  },
+  {
+   "id": "W5500",
+   "category": "ethernet",
+   "kicad_symbol": "Interface_Ethernet:W5500",
+   "kicad_footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+   "datasheet_url": "http://wizwiki.net/wiki/lib/exe/fetch.php/products:w5500:w5500_ds_v109e.pdf",
+   "description": "10/100Mb SPI Ethernet controller with TCP/IP stack, LQFP-48",
+   "keywords": "WIZnet Ethernet controller",
+   "match": {
+    "value": [
+     "W5500*"
+    ],
+    "lib_id": [
+     "*W5500*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TXN",
+     "type": "output"
+    },
+    {
+     "number": "2",
+     "name": "TXP",
+     "type": "output"
+    },
+    {
+     "number": "3",
+     "name": "AGND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "AVDD",
+     "type": "power_in"
+    },
+    {
+     "number": "5",
+     "name": "RXN",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "RXP",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "DNC",
+     "type": "no_connect"
+    },
+    {
+     "number": "8",
+     "name": "AVDD",
+     "type": "passive"
+    },
+    {
+     "number": "9",
+     "name": "AGND",
+     "type": "passive"
+    },
+    {
+     "number": "10",
+     "name": "EXRES1",
+     "type": "passive"
+    },
+    {
+     "number": "11",
+     "name": "AVDD",
+     "type": "passive"
+    },
+    {
+     "number": "12",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "13",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "14",
+     "name": "AGND",
+     "type": "passive"
+    },
+    {
+     "number": "15",
+     "name": "AVDD",
+     "type": "passive"
+    },
+    {
+     "number": "16",
+     "name": "AGND",
+     "type": "passive"
+    },
+    {
+     "number": "17",
+     "name": "AVDD",
+     "type": "passive"
+    },
+    {
+     "number": "18",
+     "name": "VBG",
+     "type": "passive"
+    },
+    {
+     "number": "19",
+     "name": "AGND",
+     "type": "passive"
+    },
+    {
+     "number": "20",
+     "name": "TOCAP",
+     "type": "passive"
+    },
+    {
+     "number": "21",
+     "name": "AVDD",
+     "type": "passive"
+    },
+    {
+     "number": "22",
+     "name": "1V2O",
+     "type": "output"
+    },
+    {
+     "number": "23",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "24",
+     "name": "SPDLED",
+     "type": "output"
+    },
+    {
+     "number": "25",
+     "name": "LINKLED",
+     "type": "output"
+    },
+    {
+     "number": "26",
+     "name": "DUPLED",
+     "type": "output"
+    },
+    {
+     "number": "27",
+     "name": "ACTLED",
+     "type": "output"
+    },
+    {
+     "number": "28",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "29",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "30",
+     "name": "XI/CLKIN",
+     "type": "input"
+    },
+    {
+     "number": "31",
+     "name": "XO",
+     "type": "output"
+    },
+    {
+     "number": "32",
+     "name": "~{SCS}",
+     "type": "input"
+    },
+    {
+     "number": "33",
+     "name": "SCLK",
+     "type": "input"
+    },
+    {
+     "number": "34",
+     "name": "MISO",
+     "type": "output"
+    },
+    {
+     "number": "35",
+     "name": "MOSI",
+     "type": "input"
+    },
+    {
+     "number": "36",
+     "name": "~{INT}",
+     "type": "input"
+    },
+    {
+     "number": "37",
+     "name": "~{RST}",
+     "type": "input"
+    },
+    {
+     "number": "38",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "39",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "40",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "41",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "42",
+     "name": "RSVD",
+     "type": "input"
+    },
+    {
+     "number": "43",
+     "name": "PMODE2",
+     "type": "input"
+    },
+    {
+     "number": "44",
+     "name": "PMODE1",
+     "type": "input"
+    },
+    {
+     "number": "45",
+     "name": "PMODE0",
+     "type": "input"
+    },
+    {
+     "number": "46",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "47",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "48",
+     "name": "AGND",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 48,
+   "datasheet_limits": {
+    "citation": "WIZnet W5500 Hardwired TCP/IP Controller Datasheet & Reference Layout",
+    "supply_v_min": 2.97,
+    "supply_v_max": 3.63
+   }
+  },
+  {
+   "id": "MCP2551-I-SN",
+   "category": "can",
+   "kicad_symbol": "Interface_CAN_LIN:MCP2551-I-SN",
+   "kicad_footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/devicedoc/21667d.pdf",
+   "description": "High-Speed CAN Transceiver, 1Mbps, 5V supply, SOIC-8",
+   "keywords": "High-Speed CAN Transceiver",
+   "match": {
+    "value": [
+     "MCP2551*"
+    ],
+    "lib_id": [
+     "*MCP2551*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TXD",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "VDD",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "RXD",
+     "type": "output"
+    },
+    {
+     "number": "5",
+     "name": "Vref",
+     "type": "power_out"
+    },
+    {
+     "number": "6",
+     "name": "CANL",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "CANH",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "Rs",
+     "type": "input"
+    }
+   ],
+   "pad_count": 8,
+   "datasheet_limits": {
+    "citation": "Microchip MCP2551 High-Speed CAN Transceiver Datasheet",
+    "supply_v_min": 4.5,
+    "supply_v_max": 5.5
+   }
+  },
+  {
+   "id": "TJA1051T",
+   "category": "can",
+   "kicad_symbol": "Interface_CAN_LIN:TJA1051T",
+   "kicad_footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "datasheet_url": "http://www.nxp.com/docs/en/data-sheet/TJA1051.pdf",
+   "description": "High-Speed CAN Transceiver, silent mode, SOIC-8",
+   "keywords": "High-Speed CAN Transceiver",
+   "match": {
+    "value": [
+     "TJA1051*",
+     "TJA1050*",
+     "TJA1042*"
+    ],
+    "lib_id": [
+     "*TJA1051*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TXD",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "RXD",
+     "type": "output"
+    },
+    {
+     "number": "5",
+     "name": "NC",
+     "type": "no_connect"
+    },
+    {
+     "number": "6",
+     "name": "CANL",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "CANH",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "S",
+     "type": "input"
+    }
+   ],
+   "pad_count": 8,
+   "datasheet_limits": {
+    "citation": "NXP TJA1051 High-Speed CAN Transceiver Datasheet",
+    "supply_v_min": 4.5,
+    "supply_v_max": 5.5
+   }
+  },
+  {
+   "id": "SN65HVD230",
+   "category": "can",
+   "kicad_symbol": "Interface_CAN_LIN:SN65HVD230",
+   "kicad_footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+   "description": "CAN Bus Transceivers, 3.3V, 1Mbps, Low-Power capabilities, SOIC-8",
+   "keywords": "can transeiver ti low-power",
+   "match": {
+    "value": [
+     "SN65HVD230*",
+     "SN65HVD231*",
+     "SN65HVD232*"
+    ],
+    "lib_id": [
+     "*SN65HVD23*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "D",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "VCC",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "R",
+     "type": "output"
+    },
+    {
+     "number": "5",
+     "name": "Vref",
+     "type": "output"
+    },
+    {
+     "number": "6",
+     "name": "CANL",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "CANH",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "Rs",
+     "type": "input"
+    }
+   ],
+   "pad_count": 8,
+   "datasheet_limits": {
+    "citation": "TI SN65HVD230 3.3V CAN Transceiver Datasheet",
+    "supply_v_min": 3.0,
+    "supply_v_max": 3.6
+   }
+  },
+  {
+   "id": "MAX485E",
+   "category": "rs485",
+   "kicad_symbol": "Interface_UART:MAX485E",
+   "kicad_footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "datasheet_url": "https://datasheets.maximintegrated.com/en/ds/MAX1487E-MAX491E.pdf",
+   "description": "Half duplex RS-485/RS-422, 2.5 Mbps, \u00b115kV electro-static discharge (ESD) protection, no slew-rate, no low-power shutdown, with receiver/driver enable, 32 receiver drive capability, DIP-8 and SOIC-8",
+   "keywords": "transceiver",
+   "match": {
+    "value": [
+     "MAX485*",
+     "SP3485*",
+     "MAX3485*"
+    ],
+    "lib_id": [
+     "*MAX485*",
+     "*SP3485*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "RO",
+     "type": "output"
+    },
+    {
+     "number": "2",
+     "name": "~{RE}",
+     "type": "input"
+    },
+    {
+     "number": "3",
+     "name": "DE",
+     "type": "input"
+    },
+    {
+     "number": "4",
+     "name": "DI",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "6",
+     "name": "A",
+     "type": "bidirectional"
+    },
+    {
+     "number": "7",
+     "name": "B",
+     "type": "bidirectional"
+    },
+    {
+     "number": "8",
+     "name": "VCC",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 8,
+   "datasheet_limits": {
+    "citation": "Analog Devices MAX485E RS-485 Transceiver Datasheet",
+    "supply_v_min": 4.75,
+    "supply_v_max": 5.25
+   }
+  },
+  {
+   "id": "MAX3232",
+   "category": "rs232",
+   "kicad_symbol": "Interface_UART:MAX3232",
+   "kicad_footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+   "datasheet_url": "https://datasheets.maximintegrated.com/en/ds/MAX3222-MAX3241.pdf",
+   "description": "3.0V to 5.5V, Low-Power, up to 1Mbps, True RS-232 Transceivers Using Four 0.1\u03bcF External Capacitors",
+   "keywords": "rs232 uart transceiver line-driver",
+   "match": {
+    "value": [
+     "MAX3232*",
+     "SP3232*"
+    ],
+    "lib_id": [
+     "*MAX3232*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "C1+",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "VS+",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "C1-",
+     "type": "passive"
+    },
+    {
+     "number": "4",
+     "name": "C2+",
+     "type": "passive"
+    },
+    {
+     "number": "5",
+     "name": "C2-",
+     "type": "passive"
+    },
+    {
+     "number": "6",
+     "name": "VS-",
+     "type": "power_out"
+    },
+    {
+     "number": "7",
+     "name": "T2OUT",
+     "type": "output"
+    },
+    {
+     "number": "8",
+     "name": "R2IN",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "R2OUT",
+     "type": "output"
+    },
+    {
+     "number": "10",
+     "name": "T2IN",
+     "type": "input"
+    },
+    {
+     "number": "11",
+     "name": "T1IN",
+     "type": "input"
+    },
+    {
+     "number": "12",
+     "name": "R1OUT",
+     "type": "output"
+    },
+    {
+     "number": "13",
+     "name": "R1IN",
+     "type": "input"
+    },
+    {
+     "number": "14",
+     "name": "T1OUT",
+     "type": "output"
+    },
+    {
+     "number": "15",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "16",
+     "name": "VCC",
+     "type": "power_in"
+    }
+   ],
+   "pad_count": 16,
+   "datasheet_limits": {
+    "citation": "TI MAX3232 3V-5.5V RS-232 Driver/Receiver Datasheet",
+    "supply_v_min": 3.0,
+    "supply_v_max": 5.5
+   }
+  },
+  {
+   "id": "MCP73831-2-OT",
+   "category": "battery_charger",
+   "kicad_symbol": "Battery_Management:MCP73831-2-OT",
+   "kicad_footprint": "Package_TO_SOT_SMD:SOT-23-5",
+   "datasheet_url": "http://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf",
+   "description": "Single cell, Li-Ion/Li-Po charge management controller, 4.20V, Tri-State Status Output, in SOT23-5 package",
+   "keywords": "battery charger lithium",
+   "match": {
+    "value": [
+     "MCP73831*",
+     "MCP73832*"
+    ],
+    "lib_id": [
+     "*MCP7383*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "STAT",
+     "type": "tri_state"
+    },
+    {
+     "number": "2",
+     "name": "V_{SS}",
+     "type": "power_in"
+    },
+    {
+     "number": "3",
+     "name": "V_{BAT}",
+     "type": "power_out"
+    },
+    {
+     "number": "4",
+     "name": "V_{DD}",
+     "type": "power_in"
+    },
+    {
+     "number": "5",
+     "name": "PROG",
+     "type": "input"
+    }
+   ],
+   "pad_count": 5,
+   "datasheet_limits": {
+    "citation": "Microchip MCP73831/2 Li-Ion Charge Controller Datasheet \u00a76.1 Layout",
+    "supply_v_min": 3.75,
+    "supply_v_max": 6.0,
+    "max_current_a": 0.5
+   }
+  },
+  {
+   "id": "TP4056-42-ESOP8",
+   "category": "battery_charger",
+   "kicad_symbol": "Battery_Management:TP4056-42-ESOP8",
+   "kicad_footprint": "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm",
+   "datasheet_url": "https://www.lcsc.com/datasheet/lcsc_datasheet_2410121619_TOPPOWER-Nanjing-Extension-Microelectronics-TP4056-42-ESOP8_C16581.pdf",
+   "description": "1A Standalone Linear Li-ion/LiPo single-cell battery charger, 4.2V \u00b11% charge voltage, VCC = 4.0..8.0V, SOIC-8 (SOP-8)",
+   "keywords": "lithium-ion lithium-polymer Li-Poly",
+   "match": {
+    "value": [
+     "TP4056*",
+     "TC4056*"
+    ],
+    "lib_id": [
+     "*TP4056*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TEMP",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "PROG",
+     "type": "passive"
+    },
+    {
+     "number": "3",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "4",
+     "name": "V_{CC}",
+     "type": "power_in"
+    },
+    {
+     "number": "5",
+     "name": "BAT",
+     "type": "power_out"
+    },
+    {
+     "number": "6",
+     "name": "~{STDBY}",
+     "type": "open_collector"
+    },
+    {
+     "number": "7",
+     "name": "~{CHRG}",
+     "type": "open_collector"
+    },
+    {
+     "number": "8",
+     "name": "CE",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "EPAD",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 9,
+   "exposed_pad": {
+    "pad": "9",
+    "size_mm": [
+     2.41,
+     3.3
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "NanJing Top Power TP4056 1A Li-Ion Charger Datasheet",
+    "supply_v_min": 4.0,
+    "supply_v_max": 8.0,
+    "max_current_a": 1.0,
+    "thermal_vias": {
+     "count_min": 4,
+     "drill_mm": 0.3,
+     "pitch_mm": 1.0
+    }
+   }
+  },
+  {
+   "id": "BQ24074RGT",
+   "category": "battery_charger",
+   "kicad_symbol": "Battery_Management:BQ24074RGT",
+   "kicad_footprint": "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/bq24074.pdf",
+   "description": "USB-Friendly Li-Ion Battery Charger and Power-Path Management, VQFN-16",
+   "keywords": "USB Charger",
+   "match": {
+    "value": [
+     "BQ24074*",
+     "BQ24075*",
+     "BQ24072*"
+    ],
+    "lib_id": [
+     "*BQ2407*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "TS",
+     "type": "passive"
+    },
+    {
+     "number": "2",
+     "name": "BAT",
+     "type": "power_out"
+    },
+    {
+     "number": "3",
+     "name": "BAT",
+     "type": "passive"
+    },
+    {
+     "number": "4",
+     "name": "~{CE}",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "EN2",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "EN1",
+     "type": "input"
+    },
+    {
+     "number": "7",
+     "name": "~{PGOOD}",
+     "type": "open_collector"
+    },
+    {
+     "number": "8",
+     "name": "VSS",
+     "type": "power_in"
+    },
+    {
+     "number": "9",
+     "name": "~{CHG}",
+     "type": "open_collector"
+    },
+    {
+     "number": "10",
+     "name": "OUT",
+     "type": "power_out"
+    },
+    {
+     "number": "11",
+     "name": "OUT",
+     "type": "passive"
+    },
+    {
+     "number": "12",
+     "name": "ILIM",
+     "type": "passive"
+    },
+    {
+     "number": "13",
+     "name": "IN",
+     "type": "power_in"
+    },
+    {
+     "number": "14",
+     "name": "TMR",
+     "type": "input"
+    },
+    {
+     "number": "15",
+     "name": "ITERM",
+     "type": "input"
+    },
+    {
+     "number": "16",
+     "name": "ISET",
+     "type": "passive"
+    },
+    {
+     "number": "17",
+     "name": "VSS",
+     "type": "passive"
+    }
+   ],
+   "pad_count": 17,
+   "exposed_pad": {
+    "pad": "17",
+    "size_mm": [
+     1.6,
+     1.6
+    ]
+   },
+   "datasheet_limits": {
+    "citation": "TI BQ24074 Datasheet \u00a711 Layout Guidelines",
+    "supply_v_min": 4.35,
+    "supply_v_max": 10.2,
+    "max_current_a": 1.5,
+    "thermal_vias": {
+     "count_min": 4,
+     "drill_mm": 0.25,
+     "pitch_mm": 0.8
+    }
+   }
+  },
+  {
+   "id": "INA219AxD",
+   "category": "analog_frontend",
+   "kicad_symbol": "Sensor_Energy:INA219AxD",
+   "kicad_footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/ina219.pdf",
+   "description": "Zero-Drift, Bidirectional Current/Power Monitor (0-26V) With I2C Interface, SOIC-8",
+   "keywords": "ADC I2C 16-Bit Oversampling Current Shunt",
+   "match": {
+    "value": [
+     "INA219*"
+    ],
+    "lib_id": [
+     "*INA219*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "A1",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "A0",
+     "type": "input"
+    },
+    {
+     "number": "3",
+     "name": "SDA",
+     "type": "bidirectional"
+    },
+    {
+     "number": "4",
+     "name": "SCL",
+     "type": "input"
+    },
+    {
+     "number": "5",
+     "name": "VS",
+     "type": "power_in"
+    },
+    {
+     "number": "6",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "IN-",
+     "type": "input"
+    },
+    {
+     "number": "8",
+     "name": "IN+",
+     "type": "input"
+    }
+   ],
+   "pad_count": 8,
+   "datasheet_limits": {
+    "citation": "TI INA219 Current/Power Monitor Datasheet \u00a710 Layout (Kelvin sense)",
+    "supply_v_min": 3.0,
+    "supply_v_max": 5.5
+   }
+  },
+  {
+   "id": "INA226",
+   "category": "analog_frontend",
+   "kicad_symbol": "Sensor_Energy:INA226",
+   "kicad_footprint": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+   "datasheet_url": "http://www.ti.com/lit/ds/symlink/ina226.pdf",
+   "description": "High-Side or Low-Side Measurement, Bi-Directional Current and Power Monitor (0-36V) with I2C Compatible Interface, TSSOP-10 (Texas DGS0010A / VSSOP)",
+   "keywords": "ADC I2C 16-Bit Oversampling Current Shunt",
+   "match": {
+    "value": [
+     "INA226*"
+    ],
+    "lib_id": [
+     "*INA226*"
+    ]
+   },
+   "pins": [
+    {
+     "number": "1",
+     "name": "A1",
+     "type": "input"
+    },
+    {
+     "number": "2",
+     "name": "A0",
+     "type": "input"
+    },
+    {
+     "number": "3",
+     "name": "~{Alert}",
+     "type": "open_collector"
+    },
+    {
+     "number": "4",
+     "name": "SDA",
+     "type": "bidirectional"
+    },
+    {
+     "number": "5",
+     "name": "SCL",
+     "type": "input"
+    },
+    {
+     "number": "6",
+     "name": "VS",
+     "type": "power_in"
+    },
+    {
+     "number": "7",
+     "name": "GND",
+     "type": "power_in"
+    },
+    {
+     "number": "8",
+     "name": "Vbus",
+     "type": "input"
+    },
+    {
+     "number": "9",
+     "name": "Vin-",
+     "type": "input"
+    },
+    {
+     "number": "10",
+     "name": "Vin+",
+     "type": "input"
+    }
+   ],
+   "pad_count": 10,
+   "datasheet_limits": {
+    "citation": "TI INA226 High-Side/Low-Side Current Monitor Datasheet \u00a710 Layout (Kelvin sense)",
+    "supply_v_min": 2.7,
+    "supply_v_max": 5.5
+   }
+  }
+ ]
+}

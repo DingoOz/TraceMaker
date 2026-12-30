@@ -32,6 +32,7 @@
 #include "core/live.hpp"
 #include "core/rng.hpp"
 #include "crules/engine.hpp"
+#include "crules/parts.hpp"
 #include "drc/drc.hpp"
 #include "drc/fab_presets.hpp"
 #include "drc/refill.hpp"
@@ -197,7 +198,7 @@ int cmd_drc(const std::string& path, const std::string& json_out, tmk::Coord eps
 
 // Component-aware layout rules (design doc 15 §7): detections, bound roles and every rule's status. Read-only.
 int cmd_rules(const std::string& path, const std::string& mode_s, const std::string& json_out, const std::string& dru_out, const std::string& roles_from,
-              const std::string& catalogue_path, const std::string& override_path) {
+              const std::string& catalogue_path, const std::string& override_path, const std::string& parts_path) {
   namespace cr = tmk::crules;
   const auto lb = tmk::io::read_board_file(path);
   const auto rules = tmk::io::read_design_rules(path);
@@ -205,9 +206,15 @@ int cmd_rules(const std::string& path, const std::string& mode_s, const std::str
   cr::Catalogue own;
   if (!catalogue_path.empty()) own = cr::load_catalogue_file(catalogue_path);
   const cr::Catalogue& cat = catalogue_path.empty() ? cr::builtin_catalogue() : own;
+  cr::PartLibrary own_parts;
+  if (!parts_path.empty()) own_parts = cr::load_part_library_file(parts_path);
+  const cr::PartLibrary& plib = parts_path.empty() ? cr::builtin_part_library() : own_parts;
   cr::Overrides ov;
   if (!override_path.empty()) ov = cr::load_overrides_file(override_path, cat);
   const cr::Overrides* ovp = override_path.empty() ? nullptr : &ov;
+  std::vector<cr::PartMatch> pmatches;
+  const auto enriched = cr::enrich_board_pins(lb.board, plib, &pmatches);
+  const auto pkos = cr::generate_part_keepouts(enriched, plib);
   cr::Detection det;
   if (!roles_from.empty()) {
     // Detect and bind on another version of the same board (e.g. the input of a placement), measure on this one:
@@ -218,17 +225,48 @@ int cmd_rules(const std::string& path, const std::string& mode_s, const std::str
     for (std::size_t i = 0; same && i < a.footprints.size(); ++i) same = a.footprints[i].reference == lb.board.footprints[i].reference;
     for (std::size_t i = 0; same && i < a.nets.size(); ++i) same = a.nets[i].name == lb.board.nets[i].name;
     if (!same) throw std::runtime_error("--roles-from: " + roles_from + " is not the same board (footprints, pads or nets differ)");
-    det = cr::detect(a, cat, ovp);
+    const auto ref_enriched = cr::enrich_board_pins(a, plib);
+    det = cr::detect(ref_enriched, cat, ovp);
   } else {
-    det = cr::detect(lb.board, cat, ovp);
+    det = cr::detect(enriched, cat, ovp);
   }
-  const cr::Evaluation ev = cr::evaluate(lb.board, &rules, cat, det, mode);
-  std::fputs(cr::report_text(lb.board, cat, det, ev).c_str(), stdout);
-  if (!json_out.empty()) std::ofstream(json_out) << cr::report_json(lb.board, cat, det, ev).dump(1) << "\n";
+  const cr::Evaluation ev = cr::evaluate(enriched, &rules, cat, det, mode);
+  std::fputs(cr::report_text(enriched, cat, det, ev).c_str(), stdout);
+  if (!pmatches.empty()) std::fputs(cr::part_matches_text(enriched, plib, pmatches, pkos).c_str(), stdout);
+  if (!json_out.empty()) {
+    auto j = cr::report_json(enriched, cat, det, ev);
+    if (!pmatches.empty()) j["part_library"] = cr::part_matches_json(enriched, plib, pmatches, pkos);
+    std::ofstream(json_out) << j.dump(1) << "\n";
+  }
   if (!dru_out.empty()) {
-    std::ofstream(dru_out) << cr::dru_sidecar(lb.board, cat, det);
+    std::ofstream(dru_out) << cr::dru_sidecar(enriched, cat, det);
     std::printf("generated custom rules written to %s\n", dru_out.c_str());
   }
+  return 0;
+}
+
+int cmd_parts(const std::string& board_path, const std::string& show_id, const std::string& json_out, const std::string& parts_path) {
+  namespace cr = tmk::crules;
+  cr::PartLibrary own;
+  if (!parts_path.empty()) own = cr::load_part_library_file(parts_path);
+  const cr::PartLibrary& lib = parts_path.empty() ? cr::builtin_part_library() : own;
+  if (!show_id.empty()) {
+    const cr::PartSpec* p = lib.find(show_id);
+    if (!p) throw std::invalid_argument("parts: unknown part '" + show_id + "' (run 'tracemaker parts' to list built-in parts)");
+    std::fputs(cr::part_detail_text(*p).c_str(), stdout);
+    return 0;
+  }
+  if (!board_path.empty()) {
+    const auto lb = tmk::io::read_board_file(board_path);
+    std::vector<cr::PartMatch> matches;
+    const auto enriched = cr::enrich_board_pins(lb.board, lib, &matches);
+    const auto kos = cr::generate_part_keepouts(enriched, lib);
+    std::fputs(cr::part_matches_text(enriched, lib, matches, kos).c_str(), stdout);
+    if (!json_out.empty()) std::ofstream(json_out) << cr::part_matches_json(enriched, lib, matches, kos).dump(1) << "\n";
+    return 0;
+  }
+  std::fputs(cr::part_library_list_text(lib).c_str(), stdout);
+  if (!json_out.empty()) std::ofstream(json_out) << (parts_path.empty() ? std::string(cr::builtin_part_library_json()) : nlohmann::json::parse(std::ifstream(parts_path)).dump(1) + "\n");
   return 0;
 }
 
@@ -1124,7 +1162,7 @@ static int run_main(int argc, char** argv) {
   inspect->add_option("--json", inspect_json, "Also write the board as JSON (KiCad truth schema)");
 
   auto* crules_cmd = app.add_subcommand("rules", "Detect component categories and report the component-aware layout rules (doc 15)");
-  std::string cr_path, cr_json, cr_dru, cr_cat, cr_roles_from, cr_override, cr_mode = "soft";
+  std::string cr_path, cr_json, cr_dru, cr_cat, cr_roles_from, cr_override, cr_parts, cr_mode = "soft";
   crules_cmd->add_option("board", cr_path, "Board file")->required()->check(CLI::ExistingFile);
   crules_cmd->add_option("--json", cr_json, "Write the full report (every rule of every instance) as JSON");
   crules_cmd->add_option("--mode", cr_mode, "Which statuses to report: report (check only), soft (as placement would apply them), on (with keep-outs)")
@@ -1135,6 +1173,16 @@ static int run_main(int argc, char** argv) {
   crules_cmd->add_option("--rules-override", cr_override,
                          "User override file (JSON, doc 15 §6.3): disable rules, assert/deny categories, set parameters")
       ->check(CLI::ExistingFile);
+  crules_cmd->add_option("--parts-library", cr_parts,
+                         "Part library JSON to use instead of the built-in KiCad common-parts library (scripts/parts_library.py output)")
+      ->check(CLI::ExistingFile);
+
+  auto* parts_cmd = app.add_subcommand("parts", "Inspect the built-in KiCad common-parts library or match parts and datasheet limits on a board");
+  std::string pt_board, pt_show, pt_json, pt_lib;
+  parts_cmd->add_option("board", pt_board, "Optional board file to match against the part library")->check(CLI::ExistingFile);
+  parts_cmd->add_option("--show", pt_show, "Show full KiCad pinout, keep-outs and datasheet limits for one part ID (e.g. ESP32-WROOM-32)");
+  parts_cmd->add_option("--json", pt_json, "Write the library or board matches as JSON");
+  parts_cmd->add_option("--parts-library", pt_lib, "Part library JSON to use instead of the built-in one")->check(CLI::ExistingFile);
 
   auto* selftest = app.add_subcommand("selftest-edit", "Apply a fixed set of edits (for integration tests)");
   selftest->group("");  // hidden
@@ -1982,7 +2030,8 @@ static int run_main(int argc, char** argv) {
       }
       return 0;
     }
-    if (*crules_cmd) return cmd_rules(cr_path, cr_mode, cr_json, cr_dru, cr_roles_from, cr_cat, cr_override);
+    if (*crules_cmd) return cmd_rules(cr_path, cr_mode, cr_json, cr_dru, cr_roles_from, cr_cat, cr_override, cr_parts);
+    if (*parts_cmd) return cmd_parts(pt_board, pt_show, pt_json, pt_lib);
     if (*selftest) return cmd_selftest_edit(st_in, st_out);
     if (*srj_in) return cmd_srj_import(si_in, si_out, si_clearance, si_hole, si_json, si_margin, si_unpointed);
     if (*srj_out) return cmd_srj_export(so_board, so_problem, so_out, so_json);
