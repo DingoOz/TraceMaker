@@ -13,6 +13,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -91,6 +92,18 @@ struct PartLibrary {
   std::string footprints_repo;
   std::string footprints_commit;
   std::vector<PartSpec> parts;  // file order: deterministic
+
+  // Precomputed lookup indices (built once by parse_part_library for O(1) exact matching across 8,000+ parts).
+  struct WildcardRule {
+    std::string pattern_lo;
+    std::string pattern_raw;
+    int part_idx = -1;
+    int lit_len = 0;
+  };
+  std::unordered_map<std::string, int> by_id_lo;
+  std::unordered_map<std::string, int> by_exact_val_lo;
+  std::vector<WildcardRule> value_wildcards;
+  std::vector<WildcardRule> lib_id_wildcards;
 
   const PartSpec* find(std::string_view id) const;
 };

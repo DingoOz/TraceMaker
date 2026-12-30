@@ -68,21 +68,23 @@ TEST_CASE("Built-in KiCad part library parses and is well-formed", "[crules][par
   const Catalogue& cat = builtin_catalogue();
 
   REQUIRE(lib.version == 1);
-  REQUIRE(lib.parts.size() >= 40);
+  REQUIRE(lib.parts.size() >= 8000);
   CHECK(!lib.symbols_commit.empty());
   CHECK(!lib.footprints_commit.empty());
 
   int total_keepouts = 0;
+  int with_datasheet = 0;
   for (const auto& p : lib.parts) {
     INFO("part " << p.id);
     CHECK(!p.id.empty());
     CHECK(cat.index_of(p.category) >= 0);
     CHECK(!p.kicad_symbol.empty());
-    CHECK(!p.datasheet_url.empty());
+    if (!p.datasheet_url.empty()) ++with_datasheet;
     CHECK(!p.pins.empty());
     total_keepouts += static_cast<int>(p.keepouts.size());
   }
-  CHECK(total_keepouts >= 6);
+  CHECK(with_datasheet >= static_cast<int>(lib.parts.size() * 95 / 100));
+  CHECK(total_keepouts >= 50);
 
   const PartSpec* esp = lib.find("ESP32-WROOM-32");
   REQUIRE(esp != nullptr);

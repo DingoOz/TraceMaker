@@ -18,7 +18,7 @@ namespace tmk::crules {
 
 namespace {
 
-using ojson = nlohmann::ordered_json;
+using jval = nlohmann::json;
 
 std::string lower_str(std::string_view s) {
   std::string out(s);
@@ -62,7 +62,7 @@ std::string fmt_num(double v) {
   return buf;
 }
 
-std::vector<std::string> str_array(const ojson& j, const char* key, const std::string& where) {
+std::vector<std::string> str_array(const jval& j, const char* key, const std::string& where) {
   std::vector<std::string> out;
   if (!j.contains(key)) return out;
   const auto& a = j.at(key);
@@ -74,15 +74,19 @@ std::vector<std::string> str_array(const ojson& j, const char* key, const std::s
   return out;
 }
 
-std::string opt_str(const ojson& j, const char* key) {
+std::string opt_str(const jval& j, const char* key) {
   if (!j.contains(key) || j.at(key).is_null()) return {};
   return j.at(key).get<std::string>();
 }
 
-std::optional<double> opt_num(const ojson& j, const char* key, const std::string& where) {
+std::optional<double> opt_num(const jval& j, const char* key, const std::string& where) {
   if (!j.contains(key) || j.at(key).is_null()) return std::nullopt;
   if (!j.at(key).is_number()) throw std::runtime_error(where + ": '" + key + "' must be a number");
   return j.at(key).get<double>();
+}
+
+bool has_wildcard(std::string_view s) {
+  return s.find('*') != std::string_view::npos || s.find('?') != std::string_view::npos;
 }
 
 }  // namespace
@@ -94,18 +98,14 @@ const PartPin* PartSpec::pin(std::string_view number) const {
 }
 
 const PartSpec* PartLibrary::find(std::string_view id) const {
-  for (const auto& p : parts)
-    if (p.id == id) return &p;
-  const std::string want = lower_str(id);
-  for (const auto& p : parts)
-    if (lower_str(p.id) == want) return &p;
-  return nullptr;
+  const auto it = by_id_lo.find(lower_str(id));
+  return it != by_id_lo.end() ? &parts[static_cast<std::size_t>(it->second)] : nullptr;
 }
 
 PartLibrary parse_part_library(std::string_view json_text, const std::string& source) {
-  ojson j;
+  jval j;
   try {
-    j = ojson::parse(json_text);
+    j = jval::parse(json_text);
   } catch (const std::exception& e) {
     throw std::runtime_error(source + ": invalid JSON: " + e.what());
   }
@@ -156,12 +156,22 @@ PartLibrary parse_part_library(std::string_view json_text, const std::string& so
 
     if (jp.contains("pins")) {
       if (!jp["pins"].is_array()) throw std::runtime_error(pwhere + ": 'pins' must be an array");
+      p.pins.reserve(jp["pins"].size());
       for (const auto& jpin : jp["pins"]) {
-        if (!jpin.is_object()) throw std::runtime_error(pwhere + ": pin entry must be an object");
         PartPin pin;
-        pin.number = opt_str(jpin, "number");
-        pin.name = opt_str(jpin, "name");
-        pin.type = opt_str(jpin, "type");
+        if (jpin.is_array() && jpin.size() >= 2) {
+          // Compact tuple form: ["number", "name", "type"]
+          pin.number = jpin[0].is_string() ? jpin[0].get<std::string>() : std::string{};
+          pin.name = jpin[1].is_string() ? jpin[1].get<std::string>() : std::string{};
+          pin.type = (jpin.size() >= 3 && jpin[2].is_string()) ? jpin[2].get<std::string>() : std::string{};
+        } else if (jpin.is_object()) {
+          // Verbose object form: {"number": "...", "name": "...", "type": "..."}
+          pin.number = opt_str(jpin, "number");
+          pin.name = opt_str(jpin, "name");
+          pin.type = opt_str(jpin, "type");
+        } else {
+          throw std::runtime_error(pwhere + ": pin entry must be an object or [number, name, type] array");
+        }
         if (pin.number.empty()) throw std::runtime_error(pwhere + ": pin missing 'number'");
         p.pins.push_back(std::move(pin));
       }
@@ -230,11 +240,25 @@ PartLibrary parse_part_library(std::string_view json_text, const std::string& so
       }
       if (dl.contains("rule_overrides") && dl["rule_overrides"].is_object()) {
         for (const auto& [rid, params] : dl["rule_overrides"].items()) {
-          p.limits.rule_overrides[rid] = params;
+          p.limits.rule_overrides[rid] = nlohmann::ordered_json::parse(params.dump());
         }
       }
     }
 
+    const int pidx = static_cast<int>(lib.parts.size());
+    const std::string id_lo = lower_str(p.id);
+    lib.by_id_lo.emplace(id_lo, pidx);
+    for (const auto& pat : p.match_value) {
+      std::string plo = lower_str(pat);
+      if (has_wildcard(plo)) {
+        lib.value_wildcards.push_back({std::move(plo), pat, pidx, pattern_literal_len(pat)});
+      } else {
+        lib.by_exact_val_lo.emplace(std::move(plo), pidx);
+      }
+    }
+    for (const auto& pat : p.match_lib_id) {
+      lib.lib_id_wildcards.push_back({lower_str(pat), pat, pidx, pattern_literal_len(pat)});
+    }
     lib.parts.push_back(std::move(p));
   }
   return lib;
@@ -261,45 +285,58 @@ const PartSpec* match_part(const PartLibrary& lib, const model::Footprint& fp, s
   const std::string lib_lo = lower_str(fp.lib_id);
 
   // Score: tier (MPN=3000, exact id/value=2000, lib_id=1000) + literal length; deterministic tie-break by library order.
-  const PartSpec* best = nullptr;
+  int best_idx = -1;
   int best_score = -1;
   std::string best_how;
 
-  for (const PartSpec& p : lib.parts) {
-    const std::string id_lo = lower_str(p.id);
-    int score = -1;
-    std::string how;
-
-    auto consider = [&](int s, std::string h) {
-      if (s > score) {
-        score = s;
-        how = std::move(h);
-      }
-    };
-
-    for (const auto& m : mpns) {
-      if (m == id_lo) consider(3500 + static_cast<int>(id_lo.size()), "mpn:" + p.id);
-      for (const auto& pat : p.match_value)
-        if (model::wildcard_match(lower_str(pat), m)) consider(3000 + pattern_literal_len(pat), "mpn:" + pat);
+  auto consider = [&](int idx, int s, std::string h) {
+    if (s > best_score || (s == best_score && (best_idx < 0 || idx < best_idx))) {
+      best_score = s;
+      best_idx = idx;
+      best_how = std::move(h);
     }
-    if (!val_lo.empty()) {
-      if (val_lo == id_lo) consider(2500 + static_cast<int>(id_lo.size()), "value:" + p.id);
-      for (const auto& pat : p.match_value)
-        if (model::wildcard_match(lower_str(pat), val_lo)) consider(2000 + pattern_literal_len(pat), "value:" + pat);
-    }
-    if (!lib_lo.empty()) {
-      for (const auto& pat : p.match_lib_id)
-        if (model::wildcard_match(lower_str(pat), lib_lo)) consider(1000 + pattern_literal_len(pat), "lib_id:" + pat);
-    }
+  };
 
-    if (score > best_score) {
-      best_score = score;
-      best = &p;
-      best_how = std::move(how);
+  // O(1) exact lookups first (MPN, then value)
+  for (const auto& m : mpns) {
+    if (auto it = lib.by_id_lo.find(m); it != lib.by_id_lo.end()) {
+      const auto& p = lib.parts[static_cast<std::size_t>(it->second)];
+      consider(it->second, 3500 + static_cast<int>(m.size()), "mpn:" + p.id);
+    }
+    if (auto it = lib.by_exact_val_lo.find(m); it != lib.by_exact_val_lo.end()) {
+      const auto& p = lib.parts[static_cast<std::size_t>(it->second)];
+      consider(it->second, 3000 + static_cast<int>(m.size()), "mpn:" + p.id);
     }
   }
-  if (matched_by && best) *matched_by = std::move(best_how);
-  return best;
+  if (!val_lo.empty()) {
+    if (auto it = lib.by_id_lo.find(val_lo); it != lib.by_id_lo.end()) {
+      const auto& p = lib.parts[static_cast<std::size_t>(it->second)];
+      consider(it->second, 2500 + static_cast<int>(val_lo.size()), "value:" + p.id);
+    }
+    if (auto it = lib.by_exact_val_lo.find(val_lo); it != lib.by_exact_val_lo.end()) {
+      const auto& p = lib.parts[static_cast<std::size_t>(it->second)];
+      consider(it->second, 2000 + static_cast<int>(val_lo.size()), "value:" + p.id);
+    }
+  }
+
+  // Wildcard checks (pre-lowercased; skipped entirely if an exact MPN hit already beat the wildcard tier!)
+  if (best_score < 3500 && (!mpns.empty() || !val_lo.empty())) {
+    for (const auto& w : lib.value_wildcards) {
+      for (const auto& m : mpns)
+        if (model::wildcard_match(w.pattern_lo, m)) consider(w.part_idx, 3000 + w.lit_len, "mpn:" + w.pattern_raw);
+      if (best_score < 3000 && !val_lo.empty() && model::wildcard_match(w.pattern_lo, val_lo))
+        consider(w.part_idx, 2000 + w.lit_len, "value:" + w.pattern_raw);
+    }
+  }
+  if (best_score < 2000 && !lib_lo.empty()) {
+    for (const auto& w : lib.lib_id_wildcards) {
+      if (model::wildcard_match(w.pattern_lo, lib_lo)) consider(w.part_idx, 1000 + w.lit_len, "lib_id:" + w.pattern_raw);
+    }
+  }
+
+  if (best_idx < 0) return nullptr;
+  if (matched_by) *matched_by = std::move(best_how);
+  return &lib.parts[static_cast<std::size_t>(best_idx)];
 }
 
 std::vector<PartMatch> match_board_parts(const model::Board& b, const PartLibrary& lib) {

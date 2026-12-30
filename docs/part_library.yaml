@@ -13,6 +13,69 @@ description: >
   Deterministic common-parts library compiled from official KiCad symbol/footprint
   libraries and datasheet layout limits.
 
+# Official KiCad symbol libraries bulk-imported deterministically into parts_library.json.
+# Curated entries in `parts:` below merge their datasheet_limits and extra match patterns on top.
+kicad_libraries:
+  # RF & Wireless
+  - { library: RF_Module, category: rf_module }
+  - { library: RF_Bluetooth, category: rf_module }
+  - { library: RF_WiFi, category: rf_module }
+  - { library: RF_ZigBee, category: rf_module }
+  - { library: RF_GPS, category: rf_module }
+  - { library: RF_GSM, category: rf_module }
+  - { library: RF_NFC, category: rf_module }
+  # Power & Regulators
+  - { library: Regulator_Switching, category: auto_switching }
+  - { library: Regulator_Linear, category: ldo }
+  - { library: Battery_Management, category: battery_charger }
+  - { library: Power_Protection, category: auto_protection }
+  - { library: Power_Supervisor, category: ic_decoupling }
+  - { library: Power_Management, category: ic_decoupling }
+  # High-Speed & Bus Interfaces
+  - { library: Interface_USB, category: auto_usb }
+  - { library: Interface_Ethernet, category: ethernet }
+  - { library: Interface_CAN_LIN, category: can }
+  - { library: Interface_HDMI, category: hdmi_dp }
+  - { library: Interface_UART, category: auto_uart }
+  - { library: Interface_LineDriver, category: rs485 }
+  - { library: Interface_Expansion, category: ic_decoupling }
+  - { library: Logic_LevelTranslator, category: ic_decoupling }
+  # Isolation & Drivers
+  - { library: Isolator, category: isolation }
+  - { library: Driver_Motor, category: motor_driver }
+  - { library: Driver_LED, category: led }
+  - { library: Driver_FET, category: ic_decoupling }
+  # Clocks & Memory
+  - { library: Oscillator, category: oscillator }
+  - { library: Memory_Flash, category: auto_flash }
+  - { library: Memory_EEPROM, category: ic_decoupling }
+  - { library: Memory_RAM, category: auto_ram }
+  # Popular Microcontrollers
+  - { library: MCU_Espressif, category: ic_decoupling }
+  - { library: MCU_RaspberryPi, category: ic_decoupling }
+  - { library: MCU_Nordic, category: ic_decoupling }
+  - { library: MCU_Module, category: ic_decoupling }
+  - { library: MCU_WCH_RiscV, category: ic_decoupling }
+  - { library: MCU_SiFive, category: ic_decoupling }
+  - { library: MCU_Microchip_ATmega, category: ic_decoupling }
+  - { library: MCU_Microchip_ATtiny, category: ic_decoupling }
+  - { library: MCU_Microchip_SAMD, category: ic_decoupling }
+  - { library: MCU_ST_STM32F0, category: ic_decoupling }
+  - { library: MCU_ST_STM32F1, category: ic_decoupling }
+  - { library: MCU_ST_STM32F4, category: ic_decoupling }
+  - { library: MCU_ST_STM32G0, category: ic_decoupling }
+  - { library: MCU_ST_STM32G4, category: ic_decoupling }
+  - { library: MCU_ST_STM32H7, category: ic_decoupling }
+  - { library: MCU_ST_STM32L4, category: ic_decoupling }
+  - { library: MCU_ST_STM32WB, category: rf_module }
+  - { library: MCU_ST_STM32WL, category: rf_module }
+  # Analog, Current & Energy Sensing
+  - { library: Sensor_Current, category: analog_frontend }
+  - { library: Sensor_Energy, category: analog_frontend }
+  - { library: Amplifier_Current, category: analog_frontend }
+  - { library: Analog_ADC, category: analog_frontend }
+  - { library: Analog_DAC, category: analog_frontend }
+
 parts:
   # ==================== RF MODULES & WIRELESS ====================
   - id: ESP32-WROOM-32

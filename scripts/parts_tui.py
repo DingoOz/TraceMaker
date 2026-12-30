@@ -112,8 +112,14 @@ class PartLibraryStore:
             errs.append(f"{pid}: 'pins' must be a list")
         else:
             for idx, pin in enumerate(pins):
-                if not isinstance(pin, dict) or not str(pin.get("number", "")).strip():
-                    errs.append(f"{pid}: pin[{idx}] missing 'number'")
+                if isinstance(pin, list):
+                    if len(pin) < 2 or not str(pin[0]).strip():
+                        errs.append(f"{pid}: pin[{idx}] invalid [number, name, type] tuple")
+                elif isinstance(pin, dict):
+                    if not str(pin.get("number", "")).strip():
+                        errs.append(f"{pid}: pin[{idx}] missing 'number'")
+                else:
+                    errs.append(f"{pid}: pin[{idx}] must be object or [number, name, type] list")
         for ko in p.get("keepouts", []):
             if ko.get("layers") not in ALLOWED_LAYERS:
                 errs.append(f"{pid}: keepout '{ko.get('name', '?')}' bad layers '{ko.get('layers')}'")
@@ -192,8 +198,20 @@ class PartLibraryStore:
         if errs:
             raise ValueError("cannot save invalid library: " + "; ".join(errs[:3]))
         self.lib_path.parent.mkdir(parents=True, exist_ok=True)
-        text = json.dumps(self.data, indent=1, ensure_ascii=True) + "\n"
-        self.lib_path.write_text(text, encoding="utf-8", newline="\n")
+        lines = [
+            "{",
+            f' "format": {json.dumps(self.data["format"], ensure_ascii=True)},',
+            f' "version": {json.dumps(self.data["version"], ensure_ascii=True)},',
+            f' "sources": {json.dumps(self.data.get("sources", {}), separators=(",", ":"), ensure_ascii=True)},',
+            ' "parts": [',
+        ]
+        n = len(self.parts)
+        for i, p in enumerate(self.parts):
+            comma = "," if i + 1 < n else ""
+            lines.append("  " + json.dumps(p, separators=(",", ":"), ensure_ascii=True) + comma)
+        lines.append(" ]")
+        lines.append("}")
+        self.lib_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
         self.dirty = False
 
     def match_kicad_pcb(self, board_path: pathlib.Path) -> list[str]:
@@ -302,7 +320,15 @@ class PartLibraryStore:
         pins = p.get("pins") or []
         lines.append(("section", f"Pinout ({len(pins)} pins)"))
         for pin in pins:
-            lines.append(("pin", f"  {str(pin.get('number', '')):<6} {str(pin.get('name', '~')):<22} {pin.get('type', '')}"))
+            if isinstance(pin, list):
+                pnum = str(pin[0]) if len(pin) > 0 else ""
+                pnam = str(pin[1]) if len(pin) > 1 and pin[1] else "~"
+                ptyp = str(pin[2]) if len(pin) > 2 else ""
+            else:
+                pnum = str(pin.get("number", ""))
+                pnam = str(pin.get("name") or "~")
+                ptyp = str(pin.get("type", ""))
+            lines.append(("pin", f"  {pnum:<6} {pnam:<22} {ptyp}"))
         return lines
 
 

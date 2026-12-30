@@ -1,8 +1,9 @@
 # Writes OUT, a C++ source defining tmk::crules::builtin_part_library_json(), from the part library JSON file IN.
-# The JSON is ASCII (scripts/parts_library.py), split into raw-string chunks below ISO C++'s 65536-byte limit.
+# Uses a static byte array emitted via 60KB raw-string chunks (below ISO C++'s 65536-byte limit) so multi-MB
+# libraries embed and compile in < 1 second under -Wpedantic.
 file(READ "${IN}" content)
 string(LENGTH "${content}" len)
-set(chunk 30000)
+set(chunk 60000)
 set(body "")
 set(pos 0)
 while(pos LESS len)
@@ -21,7 +22,8 @@ std::string_view builtin_part_library_json() {
 ${body}  };
   static const std::string kJson = [] {
     std::string s;
-    for (const char* c : kChunks) s += c;
+    s.reserve(${len});
+    for (const char* c : kChunks) s.append(c);
     return s;
   }();
   return kJson;
