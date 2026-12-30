@@ -1,0 +1,697 @@
+# Curated common-parts manifest for TraceMaker's deterministic part library.
+#
+# scripts/parts_library.py pulls pinouts, datasheet URLs, descriptions, footprint
+# keep-out polygons, and thermal-pad geometry directly from official KiCad libraries
+# (kicad-symbols + kicad-footprints) and merges them with the datasheet-backed limits
+# below into src/crules/parts_library.json (compiled into TraceMaker for offline use).
+#
+# No LLM/AI is used at runtime or during import: every record is deterministic,
+# schema-validated, and traceable to an official KiCad symbol/footprint + datasheet.
+
+version: 1
+description: >
+  Deterministic common-parts library compiled from official KiCad symbol/footprint
+  libraries and datasheet layout limits.
+
+# Official KiCad symbol libraries bulk-imported deterministically into parts_library.json.
+# Curated entries in `parts:` below merge their datasheet_limits and extra match patterns on top.
+kicad_libraries:
+  # RF & Wireless
+  - { library: RF_Module, category: rf_module }
+  - { library: RF_Bluetooth, category: rf_module }
+  - { library: RF_WiFi, category: rf_module }
+  - { library: RF_ZigBee, category: rf_module }
+  - { library: RF_GPS, category: rf_module }
+  - { library: RF_GSM, category: rf_module }
+  - { library: RF_NFC, category: rf_module }
+  # Power & Regulators
+  - { library: Regulator_Switching, category: auto_switching }
+  - { library: Regulator_Linear, category: ldo }
+  - { library: Battery_Management, category: battery_charger }
+  - { library: Power_Protection, category: auto_protection }
+  - { library: Power_Supervisor, category: ic_decoupling }
+  - { library: Power_Management, category: ic_decoupling }
+  # High-Speed & Bus Interfaces
+  - { library: Interface_USB, category: auto_usb }
+  - { library: Interface_Ethernet, category: ethernet }
+  - { library: Interface_CAN_LIN, category: can }
+  - { library: Interface_HDMI, category: hdmi_dp }
+  - { library: Interface_UART, category: auto_uart }
+  - { library: Interface_LineDriver, category: rs485 }
+  - { library: Interface_Expansion, category: ic_decoupling }
+  - { library: Logic_LevelTranslator, category: ic_decoupling }
+  # Isolation & Drivers
+  - { library: Isolator, category: isolation }
+  - { library: Driver_Motor, category: motor_driver }
+  - { library: Driver_LED, category: led }
+  - { library: Driver_FET, category: ic_decoupling }
+  # Clocks & Memory
+  - { library: Oscillator, category: oscillator }
+  - { library: Memory_Flash, category: auto_flash }
+  - { library: Memory_EEPROM, category: ic_decoupling }
+  - { library: Memory_RAM, category: auto_ram }
+  # Popular Microcontrollers
+  - { library: MCU_Espressif, category: ic_decoupling }
+  - { library: MCU_RaspberryPi, category: ic_decoupling }
+  - { library: MCU_Nordic, category: ic_decoupling }
+  - { library: MCU_Module, category: ic_decoupling }
+  - { library: MCU_WCH_RiscV, category: ic_decoupling }
+  - { library: MCU_SiFive, category: ic_decoupling }
+  - { library: MCU_Microchip_ATmega, category: ic_decoupling }
+  - { library: MCU_Microchip_ATtiny, category: ic_decoupling }
+  - { library: MCU_Microchip_SAMD, category: ic_decoupling }
+  - { library: MCU_ST_STM32F0, category: ic_decoupling }
+  - { library: MCU_ST_STM32F1, category: ic_decoupling }
+  - { library: MCU_ST_STM32F4, category: ic_decoupling }
+  - { library: MCU_ST_STM32G0, category: ic_decoupling }
+  - { library: MCU_ST_STM32G4, category: ic_decoupling }
+  - { library: MCU_ST_STM32H7, category: ic_decoupling }
+  - { library: MCU_ST_STM32L4, category: ic_decoupling }
+  - { library: MCU_ST_STM32WB, category: rf_module }
+  - { library: MCU_ST_STM32WL, category: rf_module }
+  # Analog, Current & Energy Sensing
+  - { library: Sensor_Current, category: analog_frontend }
+  - { library: Sensor_Energy, category: analog_frontend }
+  - { library: Amplifier_Current, category: analog_frontend }
+  - { library: Analog_ADC, category: analog_frontend }
+  - { library: Analog_DAC, category: analog_frontend }
+
+parts:
+  # ==================== RF MODULES & WIRELESS ====================
+  - id: ESP32-WROOM-32
+    kicad_symbol: RF_Module:ESP32-WROOM-32
+    kicad_footprint: RF_Module:ESP32-WROOM-32
+    category: rf_module
+    match:
+      value: ["ESP32-WROOM-32", "ESP32-WROOM-32D*", "ESP-WROOM-32*"]
+      lib_id: ["*ESP32-WROOM-32*"]
+    datasheet_limits:
+      citation: "Espressif ESP32-WROOM-32 Datasheet & ESP32 Hardware Design Guidelines"
+      supply_v_min: 2.7
+      supply_v_max: 3.6
+      max_current_a: 0.5
+      thermal_vias: { count_min: 9, drill_mm: 0.2, pitch_mm: 1.5 }
+      rule_overrides:
+        RFM-02: { margin_mm: 0.0 }
+
+  - id: ESP32-WROOM-32E
+    kicad_symbol: RF_Module:ESP32-WROOM-32E
+    kicad_footprint: RF_Module:ESP32-WROOM-32E
+    category: rf_module
+    match:
+      value: ["ESP32-WROOM-32E*"]
+      lib_id: ["*ESP32-WROOM-32E*"]
+    datasheet_limits:
+      citation: "Espressif ESP32-WROOM-32E Datasheet"
+      supply_v_min: 3.0
+      supply_v_max: 3.6
+      max_current_a: 0.5
+      thermal_vias: { count_min: 9, drill_mm: 0.2, pitch_mm: 1.5 }
+
+  - id: ESP32-S3-WROOM-1
+    kicad_symbol: RF_Module:ESP32-S3-WROOM-1
+    kicad_footprint: RF_Module:ESP32-S3-WROOM-1
+    category: rf_module
+    match:
+      value: ["ESP32-S3-WROOM-1*"]
+      lib_id: ["*ESP32-S3-WROOM-1*"]
+    datasheet_limits:
+      citation: "Espressif ESP32-S3-WROOM-1 Datasheet & ESP32-S3 Hardware Design Guidelines"
+      supply_v_min: 3.0
+      supply_v_max: 3.6
+      max_current_a: 0.5
+      thermal_vias: { count_min: 9, drill_mm: 0.2, pitch_mm: 1.5 }
+
+  - id: ESP32-C3-WROOM-02
+    kicad_symbol: RF_Module:ESP32-C3-WROOM-02
+    kicad_footprint: RF_Module:ESP32-C3-WROOM-02
+    category: rf_module
+    match:
+      value: ["ESP32-C3-WROOM-02*"]
+      lib_id: ["*ESP32-C3-WROOM-02*"]
+    datasheet_limits:
+      citation: "Espressif ESP32-C3-WROOM-02 Datasheet & ESP32-C3 Hardware Design Guidelines"
+      supply_v_min: 3.0
+      supply_v_max: 3.6
+      max_current_a: 0.5
+
+  - id: ESP-12E
+    kicad_symbol: RF_Module:ESP-12E
+    kicad_footprint: RF_Module:ESP-12E
+    category: rf_module
+    match:
+      value: ["ESP-12E", "ESP-12F", "ESP12E", "ESP12F"]
+      lib_id: ["*ESP-12E*", "*ESP-12F*"]
+    datasheet_limits:
+      citation: "Ai-Thinker ESP-12E/F Datasheet"
+      supply_v_min: 3.0
+      supply_v_max: 3.6
+      max_current_a: 0.5
+
+  - id: MDBT42Q-512K
+    kicad_symbol: RF_Module:MDBT42Q-512K
+    kicad_footprint: RF_Module:Raytac_MDBT42Q
+    category: rf_module
+    match:
+      value: ["MDBT42Q*"]
+      lib_id: ["*MDBT42Q*"]
+    datasheet_limits:
+      citation: "Raytac MDBT42Q Datasheet (nRF52832 BLE Module)"
+      supply_v_min: 1.7
+      supply_v_max: 3.6
+      max_current_a: 0.05
+
+  - id: RFM95W-868S2
+    kicad_symbol: RF_Module:RFM95W-868S2
+    kicad_footprint: RF_Module:HOPERF_RFM9XW_SMD
+    category: rf_module
+    match:
+      value: ["RFM95*", "RFM96*", "RFM98*", "SX1276*"]
+      lib_id: ["*RFM9*"]
+    datasheet_limits:
+      citation: "HopeRF RFM95W LoRa Transceiver Module Datasheet"
+      supply_v_min: 1.8
+      supply_v_max: 3.7
+      max_current_a: 0.13
+
+  # ==================== MICROCONTROLLERS ====================
+  - id: RP2040
+    kicad_symbol: MCU_RaspberryPi:RP2040
+    kicad_footprint: Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm
+    category: ic_decoupling
+    match:
+      value: ["RP2040*"]
+      lib_id: ["*RP2040*"]
+    datasheet_limits:
+      citation: "Raspberry Pi Hardware Design with RP2040 (§2.1 Power, §2.3 Crystal, §2.4 USB)"
+      supply_v_min: 1.8
+      supply_v_max: 3.3
+      thermal_vias: { count_min: 9, drill_mm: 0.3, pitch_mm: 1.0 }
+
+  - id: RP2350A
+    kicad_symbol: MCU_RaspberryPi:RP2350A
+    kicad_footprint: Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm
+    category: ic_decoupling
+    match:
+      value: ["RP2350A*"]
+      lib_id: ["*RP2350A*"]
+    datasheet_limits:
+      citation: "Raspberry Pi Hardware Design with RP2350"
+      supply_v_min: 1.8
+      supply_v_max: 3.3
+      thermal_vias: { count_min: 9, drill_mm: 0.3, pitch_mm: 1.0 }
+
+  - id: STM32F103C8Tx
+    kicad_symbol: MCU_ST_STM32F1:STM32F103C8Tx
+    kicad_footprint: Package_QFP:LQFP-48_7x7mm_P0.5mm
+    category: ic_decoupling
+    match:
+      value: ["STM32F103C8*", "STM32F103CB*"]
+      lib_id: ["*STM32F103C*"]
+    datasheet_limits:
+      citation: "ST STM32F103x8/xB Datasheet & AN2867"
+      supply_v_min: 2.0
+      supply_v_max: 3.6
+      max_current_a: 0.15
+
+  - id: STM32F405RGTx
+    kicad_symbol: MCU_ST_STM32F4:STM32F405RGTx
+    kicad_footprint: Package_QFP:LQFP-64_10x10mm_P0.5mm
+    category: ic_decoupling
+    match:
+      value: ["STM32F405RG*", "STM32F405RT*"]
+      lib_id: ["*STM32F405R*"]
+    datasheet_limits:
+      citation: "ST STM32F405xx Datasheet & AN4488"
+      supply_v_min: 1.8
+      supply_v_max: 3.6
+      max_current_a: 0.24
+
+  - id: STM32F411CEUx
+    kicad_symbol: MCU_ST_STM32F4:STM32F411CEUx
+    kicad_footprint: Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm
+    category: ic_decoupling
+    match:
+      value: ["STM32F411CE*", "STM32F411CC*"]
+      lib_id: ["*STM32F411C*"]
+    datasheet_limits:
+      citation: "ST STM32F411xC/xE Datasheet & AN4488"
+      supply_v_min: 1.7
+      supply_v_max: 3.6
+      max_current_a: 0.1
+
+  - id: ATmega328P-A
+    kicad_symbol: MCU_Microchip_ATmega:ATmega328P-A
+    kicad_footprint: Package_QFP:TQFP-32_7x7mm_P0.8mm
+    category: ic_decoupling
+    match:
+      value: ["ATmega328P*", "ATMEGA328*"]
+      lib_id: ["*ATmega328*"]
+    datasheet_limits:
+      citation: "Microchip ATmega328P Datasheet"
+      supply_v_min: 1.8
+      supply_v_max: 5.5
+      max_current_a: 0.2
+
+  - id: ATmega32U4-A
+    kicad_symbol: MCU_Microchip_ATmega:ATmega32U4-A
+    kicad_footprint: Package_QFP:TQFP-44_10x10mm_P0.8mm
+    category: ic_decoupling
+    match:
+      value: ["ATmega32U4*", "ATMEGA32U4*"]
+      lib_id: ["*ATmega32U4*"]
+    datasheet_limits:
+      citation: "Microchip ATmega32U4 Datasheet"
+      supply_v_min: 2.7
+      supply_v_max: 5.5
+      max_current_a: 0.2
+
+  - id: nRF52840
+    kicad_symbol: MCU_Nordic:nRF52840
+    kicad_footprint: Package_DFN_QFN:Nordic_AQFN-73-1EP_7x7mm_P0.5mm
+    category: ic_decoupling
+    match:
+      value: ["nRF52840*", "NRF52840*"]
+      lib_id: ["*nRF52840*", "*Nordic_AQFN-73*"]
+    datasheet_limits:
+      citation: "Nordic nRF52840 Product Specification (Reference Layout)"
+      supply_v_min: 1.7
+      supply_v_max: 5.5
+      max_current_a: 0.05
+
+  - id: nRF52832-QFxx
+    kicad_symbol: MCU_Nordic:nRF52832-QFxx
+    kicad_footprint: Package_DFN_QFN:QFN-48-1EP_6x6mm_P0.4mm_EP4.66x4.66mm
+    category: ic_decoupling
+    match:
+      value: ["nRF52832*", "NRF52832*"]
+      lib_id: ["*nRF52832*"]
+    datasheet_limits:
+      citation: "Nordic nRF52832 Product Specification"
+      supply_v_min: 1.7
+      supply_v_max: 3.6
+      max_current_a: 0.05
+
+  # ==================== SWITCHING REGULATORS ====================
+  - id: TPS62130
+    kicad_symbol: Regulator_Switching:TPS62130
+    kicad_footprint: Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm
+    category: buck
+    match:
+      value: ["TPS62130*", "TPS62131*", "TPS62132*", "TPS62133*"]
+      lib_id: ["*TPS6213*"]
+    datasheet_limits:
+      citation: "TI TPS62130 Datasheet §11.1 Layout Guidelines"
+      supply_v_min: 3.0
+      supply_v_max: 17.0
+      max_current_a: 3.0
+      thermal_vias: { count_min: 4, drill_mm: 0.25, pitch_mm: 0.8 }
+      rule_overrides:
+        BUCK-01: { max_mm: 2.0 }
+
+  - id: TPS54302
+    kicad_symbol: Regulator_Switching:TPS54302
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23-6
+    category: buck
+    match:
+      value: ["TPS54302*", "TPS54308*"]
+      lib_id: ["*TPS54302*"]
+    datasheet_limits:
+      citation: "TI TPS54302 Datasheet §10.1 Layout Guidelines"
+      supply_v_min: 4.5
+      supply_v_max: 28.0
+      max_current_a: 3.0
+      rule_overrides:
+        BUCK-01: { max_mm: 3.0 }
+
+  - id: LMR33630CDDA
+    kicad_symbol: Regulator_Switching:LMR33630CDDA
+    kicad_footprint: Package_SO:Texas_SO-PowerPAD-8_ThermalVias
+    category: buck
+    match:
+      value: ["LMR33630*", "LMR33620*", "LMR33640*"]
+      lib_id: ["*LMR336*"]
+    datasheet_limits:
+      citation: "TI LMR33630 Datasheet §10.1 Layout Guidelines"
+      supply_v_min: 3.8
+      supply_v_max: 36.0
+      max_current_a: 3.0
+      thermal_vias: { count_min: 6, drill_mm: 0.3, pitch_mm: 1.0 }
+      rule_overrides:
+        BUCK-01: { max_mm: 2.5 }
+
+  - id: LM2596S-5
+    kicad_symbol: Regulator_Switching:LM2596S-5
+    kicad_footprint: Package_TO_SOT_SMD:TO-263-5_TabPin3
+    category: buck
+    match:
+      value: ["LM2596*"]
+      lib_id: ["*LM2596*"]
+    datasheet_limits:
+      citation: "TI LM2596 Datasheet §10.1 Layout Guidelines"
+      supply_v_min: 4.5
+      supply_v_max: 40.0
+      max_current_a: 3.0
+
+  - id: MT3608
+    kicad_symbol: Regulator_Switching:MT3608
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23-6
+    category: boost
+    match:
+      value: ["MT3608*", "SX1308*"]
+      lib_id: ["*MT3608*"]
+    datasheet_limits:
+      citation: "AeroSemi MT3608 2A Step-Up Converter Datasheet"
+      supply_v_min: 2.0
+      supply_v_max: 24.0
+      max_current_a: 2.0
+
+  # ==================== LINEAR REGULATORS (LDOs) ====================
+  - id: AMS1117-3.3
+    kicad_symbol: Regulator_Linear:AMS1117-3.3
+    kicad_footprint: Package_TO_SOT_SMD:SOT-223-3_TabPin2
+    category: ldo
+    match:
+      value: ["AMS1117*", "AZ1117*"]
+      lib_id: ["*AMS1117*"]
+    datasheet_limits:
+      citation: "AMS1117 1A LDO Voltage Regulator Datasheet"
+      supply_v_min: 4.5
+      supply_v_max: 15.0
+      max_current_a: 1.0
+
+  - id: LM1117DT-3.3
+    kicad_symbol: Regulator_Linear:LM1117DT-3.3
+    kicad_footprint: Package_TO_SOT_SMD:TO-252-2
+    category: ldo
+    match:
+      value: ["LM1117*"]
+      lib_id: ["*LM1117*"]
+    datasheet_limits:
+      citation: "TI LM1117 800mA LDO Datasheet §10 Layout"
+      supply_v_min: 4.5
+      supply_v_max: 15.0
+      max_current_a: 0.8
+
+  - id: AP2112K-3.3
+    kicad_symbol: Regulator_Linear:AP2112K-3.3
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23-5
+    category: ldo
+    match:
+      value: ["AP2112*"]
+      lib_id: ["*AP2112*"]
+    datasheet_limits:
+      citation: "Diodes Inc. AP2112 600mA CMOS LDO Datasheet"
+      supply_v_min: 2.5
+      supply_v_max: 6.0
+      max_current_a: 0.6
+
+  - id: MCP1700x-330xxTT
+    kicad_symbol: Regulator_Linear:MCP1700x-330xxTT
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23
+    category: ldo
+    match:
+      value: ["MCP1700*"]
+      lib_id: ["*MCP1700*"]
+    datasheet_limits:
+      citation: "Microchip MCP1700 250mA LDO Datasheet"
+      supply_v_min: 2.3
+      supply_v_max: 6.0
+      max_current_a: 0.25
+
+  - id: XC6206PxxxMR
+    kicad_symbol: Regulator_Linear:XC6206PxxxMR
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23
+    category: ldo
+    match:
+      value: ["XC6206*", "662K*"]
+      lib_id: ["*XC6206*"]
+    datasheet_limits:
+      citation: "Torex XC6206 200mA LDO Datasheet"
+      supply_v_min: 1.8
+      supply_v_max: 6.0
+      max_current_a: 0.2
+
+  # ==================== USB BRIDGES, HUBS, CONNECTORS & ESD ====================
+  - id: CP2102N-Axx-xQFN28
+    kicad_symbol: Interface_USB:CP2102N-Axx-xQFN28
+    kicad_footprint: Package_DFN_QFN:QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm
+    category: usb2
+    match:
+      value: ["CP2102N*", "CP2102*"]
+      lib_id: ["*CP2102*"]
+    datasheet_limits:
+      citation: "Silicon Labs CP2102N Datasheet & AN976"
+      supply_v_min: 3.0
+      supply_v_max: 5.25
+      thermal_vias: { count_min: 4, drill_mm: 0.3, pitch_mm: 1.2 }
+
+  - id: CH340G
+    kicad_symbol: Interface_USB:CH340G
+    kicad_footprint: Package_SO:SOIC-16_3.9x9.9mm_P1.27mm
+    category: usb2
+    match:
+      value: ["CH340G*"]
+      lib_id: ["*CH340G*"]
+    datasheet_limits:
+      citation: "WCH CH340G USB-to-Serial Datasheet"
+      supply_v_min: 3.3
+      supply_v_max: 5.3
+
+  - id: CH340C
+    kicad_symbol: Interface_USB:CH340C
+    kicad_footprint: Package_SO:SOIC-16_3.9x9.9mm_P1.27mm
+    category: usb2
+    match:
+      value: ["CH340C*"]
+      lib_id: ["*CH340C*"]
+    datasheet_limits:
+      citation: "WCH CH340C USB-to-Serial Datasheet"
+      supply_v_min: 3.3
+      supply_v_max: 5.3
+
+  - id: FT232RL
+    kicad_symbol: Interface_USB:FT232RL
+    kicad_footprint: Package_SO:SSOP-28_5.3x10.2mm_P0.65mm
+    category: usb2
+    match:
+      value: ["FT232RL*", "FT232R*"]
+      lib_id: ["*FT232RL*"]
+    datasheet_limits:
+      citation: "FTDI FT232R Datasheet §7 Hardware Design"
+      supply_v_min: 3.3
+      supply_v_max: 5.25
+
+  - id: FT231XS
+    kicad_symbol: Interface_USB:FT231XS
+    kicad_footprint: Package_SO:SSOP-20_3.9x8.7mm_P0.635mm
+    category: usb2
+    match:
+      value: ["FT231XS*", "FT231X*"]
+      lib_id: ["*FT231X*"]
+    datasheet_limits:
+      citation: "FTDI FT231X Datasheet"
+      supply_v_min: 3.3
+      supply_v_max: 5.25
+
+  - id: TUSB8041
+    kicad_symbol: Interface_USB:TUSB8041
+    kicad_footprint: Package_DFN_QFN:Texas_RGC0064B_VQFN-64-1EP_9x9mm_P0.5mm_EP4.25x4.25mm
+    category: usb3_typec
+    match:
+      value: ["TUSB8041*"]
+      lib_id: ["*TUSB8041*"]
+    datasheet_limits:
+      citation: "TI TUSB8041 USB 3.0 Hub Datasheet §11.1 Layout"
+      supply_v_min: 1.1
+      supply_v_max: 3.6
+      thermal_vias: { count_min: 9, drill_mm: 0.3, pitch_mm: 1.2 }
+
+  - id: USB_C_Receptacle_USB2.0_16P
+    kicad_symbol: Connector:USB_C_Receptacle_USB2.0_16P
+    kicad_footprint: Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C
+    category: usb2
+    match:
+      value: ["USB_C_Receptacle_USB2.0*", "USB4115*", "TYPE-C-31-M-12*"]
+      lib_id: ["*USB_C_Receptacle_USB2.0*", "*USB4115*"]
+    datasheet_limits:
+      citation: "USB-IF Type-C R2.0 & GCT USB4115-03-C Datasheet"
+      max_current_a: 3.0
+
+  - id: USBLC6-2SC6
+    kicad_symbol: Power_Protection:USBLC6-2SC6
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23-6
+    category: esd_tvs
+    match:
+      value: ["USBLC6-2*", "SRV05-4*"]
+      lib_id: ["*USBLC6*"]
+    datasheet_limits:
+      citation: "ST USBLC6-2SC6 USB 2.0 ESD Protection Datasheet §4 PCB Layout"
+      max_voltage_v: 5.25
+      rule_overrides:
+        ESD-01: { max_mm: 4.0 }
+
+  - id: TPD4E05U06DQA
+    kicad_symbol: Power_Protection:TPD4E05U06DQA
+    kicad_footprint: Package_DFN_QFN:USON-10_2.5x1.0mm_P0.5mm
+    category: esd_tvs
+    match:
+      value: ["TPD4E05U06*", "TPD4E02B04*"]
+      lib_id: ["*TPD4E05U06*"]
+    datasheet_limits:
+      citation: "TI TPD4E05U06 Datasheet §10 Layout Guidelines"
+      max_voltage_v: 5.5
+      rule_overrides:
+        ESD-01: { max_mm: 3.0 }
+
+  # ==================== ETHERNET, CAN, RS-485 & UART ====================
+  - id: LAN8720A
+    kicad_symbol: Interface_Ethernet:LAN8720A
+    kicad_footprint: Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm
+    category: ethernet
+    match:
+      value: ["LAN8720*", "LAN8742*"]
+      lib_id: ["*LAN8720*"]
+    datasheet_limits:
+      citation: "Microchip LAN8720A RMII PHY Datasheet & AN26.18"
+      supply_v_min: 1.6
+      supply_v_max: 3.6
+      thermal_vias: { count_min: 4, drill_mm: 0.3, pitch_mm: 1.0 }
+
+  - id: W5500
+    kicad_symbol: Interface_Ethernet:W5500
+    kicad_footprint: Package_QFP:LQFP-48_7x7mm_P0.5mm
+    category: ethernet
+    match:
+      value: ["W5500*"]
+      lib_id: ["*W5500*"]
+    datasheet_limits:
+      citation: "WIZnet W5500 Hardwired TCP/IP Controller Datasheet & Reference Layout"
+      supply_v_min: 2.97
+      supply_v_max: 3.63
+
+  - id: MCP2551-I-SN
+    kicad_symbol: Interface_CAN_LIN:MCP2551-I-SN
+    kicad_footprint: Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+    category: can
+    match:
+      value: ["MCP2551*"]
+      lib_id: ["*MCP2551*"]
+    datasheet_limits:
+      citation: "Microchip MCP2551 High-Speed CAN Transceiver Datasheet"
+      supply_v_min: 4.5
+      supply_v_max: 5.5
+
+  - id: TJA1051T
+    kicad_symbol: Interface_CAN_LIN:TJA1051T
+    kicad_footprint: Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+    category: can
+    match:
+      value: ["TJA1051*", "TJA1050*", "TJA1042*"]
+      lib_id: ["*TJA1051*"]
+    datasheet_limits:
+      citation: "NXP TJA1051 High-Speed CAN Transceiver Datasheet"
+      supply_v_min: 4.5
+      supply_v_max: 5.5
+
+  - id: SN65HVD230
+    kicad_symbol: Interface_CAN_LIN:SN65HVD230
+    kicad_footprint: Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+    category: can
+    match:
+      value: ["SN65HVD230*", "SN65HVD231*", "SN65HVD232*"]
+      lib_id: ["*SN65HVD23*"]
+    datasheet_limits:
+      citation: "TI SN65HVD230 3.3V CAN Transceiver Datasheet"
+      supply_v_min: 3.0
+      supply_v_max: 3.6
+
+  - id: MAX485E
+    kicad_symbol: Interface_UART:MAX485E
+    kicad_footprint: Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+    category: rs485
+    match:
+      value: ["MAX485*", "SP3485*", "MAX3485*"]
+      lib_id: ["*MAX485*", "*SP3485*"]
+    datasheet_limits:
+      citation: "Analog Devices MAX485E RS-485 Transceiver Datasheet"
+      supply_v_min: 4.75
+      supply_v_max: 5.25
+
+  - id: MAX3232
+    kicad_symbol: Interface_UART:MAX3232
+    kicad_footprint: Package_SO:SOIC-16_3.9x9.9mm_P1.27mm
+    category: rs232
+    match:
+      value: ["MAX3232*", "SP3232*"]
+      lib_id: ["*MAX3232*"]
+    datasheet_limits:
+      citation: "TI MAX3232 3V-5.5V RS-232 Driver/Receiver Datasheet"
+      supply_v_min: 3.0
+      supply_v_max: 5.5
+
+  # ==================== BATTERY CHARGERS & CURRENT MONITORS ====================
+  - id: MCP73831-2-OT
+    kicad_symbol: Battery_Management:MCP73831-2-OT
+    kicad_footprint: Package_TO_SOT_SMD:SOT-23-5
+    category: battery_charger
+    match:
+      value: ["MCP73831*", "MCP73832*"]
+      lib_id: ["*MCP7383*"]
+    datasheet_limits:
+      citation: "Microchip MCP73831/2 Li-Ion Charge Controller Datasheet §6.1 Layout"
+      supply_v_min: 3.75
+      supply_v_max: 6.0
+      max_current_a: 0.5
+
+  - id: TP4056-42-ESOP8
+    kicad_symbol: Battery_Management:TP4056-42-ESOP8
+    kicad_footprint: Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.3mm
+    category: battery_charger
+    match:
+      value: ["TP4056*", "TC4056*"]
+      lib_id: ["*TP4056*"]
+    datasheet_limits:
+      citation: "NanJing Top Power TP4056 1A Li-Ion Charger Datasheet"
+      supply_v_min: 4.0
+      supply_v_max: 8.0
+      max_current_a: 1.0
+      thermal_vias: { count_min: 4, drill_mm: 0.3, pitch_mm: 1.0 }
+
+  - id: BQ24074RGT
+    kicad_symbol: Battery_Management:BQ24074RGT
+    kicad_footprint: Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm
+    category: battery_charger
+    match:
+      value: ["BQ24074*", "BQ24075*", "BQ24072*"]
+      lib_id: ["*BQ2407*"]
+    datasheet_limits:
+      citation: "TI BQ24074 Datasheet §11 Layout Guidelines"
+      supply_v_min: 4.35
+      supply_v_max: 10.2
+      max_current_a: 1.5
+      thermal_vias: { count_min: 4, drill_mm: 0.25, pitch_mm: 0.8 }
+
+  - id: INA219AxD
+    kicad_symbol: Sensor_Energy:INA219AxD
+    kicad_footprint: Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+    category: analog_frontend
+    match:
+      value: ["INA219*"]
+      lib_id: ["*INA219*"]
+    datasheet_limits:
+      citation: "TI INA219 Current/Power Monitor Datasheet §10 Layout (Kelvin sense)"
+      supply_v_min: 3.0
+      supply_v_max: 5.5
+
+  - id: INA226
+    kicad_symbol: Sensor_Energy:INA226
+    kicad_footprint: Package_SO:MSOP-10_3x3mm_P0.5mm
+    category: analog_frontend
+    match:
+      value: ["INA226*"]
+      lib_id: ["*INA226*"]
+    datasheet_limits:
+      citation: "TI INA226 High-Side/Low-Side Current Monitor Datasheet §10 Layout (Kelvin sense)"
+      supply_v_min: 2.7
+      supply_v_max: 5.5

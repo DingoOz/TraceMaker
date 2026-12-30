@@ -35,6 +35,7 @@
 #include "core/version.hpp"
 #include "crules/critical.hpp"
 #include "crules/engine.hpp"
+#include "crules/parts.hpp"
 #include "crules/names.hpp"
 #include "drc/copper.hpp"
 #include "drc/drc.hpp"
@@ -666,15 +667,25 @@ RouteJobResult run_route_job(RouteJob job) {
   }
   if (cr_mode != crules::Mode::Off) {
     const auto& cat = crules::builtin_catalogue();
+    const auto& plib = crules::builtin_part_library();
     crules::Overrides ov;
     if (!job.rules_override.empty()) ov = crules::load_overrides_file(job.rules_override, cat);
-    const auto det = crules::detect(lb.board, cat, job.rules_override.empty() ? nullptr : &ov);
+    std::vector<crules::PartMatch> part_matches;
+    const auto cr_board = crules::enrich_board_pins(lb.board, plib, &part_matches);
+    const auto det = crules::detect(cr_board, cat, job.rules_override.empty() ? nullptr : &ov);
+    if (!part_matches.empty()) {
+      int enriched_pins = 0;
+      for (const auto& pm : part_matches) enriched_pins += pm.pins_enriched;
+      log(fmt("part library: matched %zu footprint(s)%s", part_matches.size(),
+              enriched_pins > 0 ? fmt(", enriched %d missing pin name(s)", enriched_pins).c_str() : ""));
+    }
     if (!job.rules_override.empty()) {
       log(fmt("component rules: %zu user override(s) from %s", det.override_entries.size(), job.rules_override.c_str()));
       for (const auto& u : det.override_unused) log("  warning: override matched nothing: " + u);
     }
     std::vector<std::string> skipped;
-    const auto kos = crules::generate_keepouts(lb.board, cat, det, &skipped);
+    auto kos = crules::generate_keepouts(cr_board, cat, det, &skipped);
+    for (auto& pk : crules::generate_part_keepouts(cr_board, plib)) kos.push_back(std::move(pk));
     log(fmt("component rules (%s): %zu instance(s), %zu generated keep-out(s)%s", job.component_rules.c_str(), det.instances.size(), kos.size(),
             cr_mode == crules::Mode::On ? "" : " (not applied: use --component-rules on)"));
     for (const auto& s : skipped) log("  keep-out not generated: " + s);

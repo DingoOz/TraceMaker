@@ -19,6 +19,7 @@ exclude_docs: |
   /api/undocumented-baseline.txt
   /decisions/_template.md
   /footprint_refs/
+  /part_library.yaml
   /requirements.txt
 
 hooks:
@@ -104,6 +105,7 @@ nav:
       - Use the GPUs: how-to/gpu.md
       - Use the global planner: how-to/global-planner.md
       - Read a run report: how-to/run-report.md
+      - Extend the part library: how-to/part-library.md
       - Move parts until a board routes: how-to/placement-closure.md
       - Watch runs live: how-to/live-page.md
       - Fetch boards and run benchmarks: how-to/benchmarks.md
