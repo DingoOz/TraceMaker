@@ -89,7 +89,7 @@ var searchData=
   ['escapestats_86',['EscapeStats',['../structtmk_1_1route_1_1EscapeStats.html',1,'tmk::route']]],
   ['estimate_5ft0_87',['estimate_t0',['../classtmk_1_1place_1_1detail_1_1Annealer.html#afb062732717eb5a2ae138536ee35e796',1,'tmk::place::detail::Annealer']]],
   ['eval_88',['eval',['../structtmk_1_1place_1_1ClosureResult.html#a252f063f6404e66f786ca2eeae19fa3a',1,'tmk::place::ClosureResult::eval'],['../structtmk_1_1place_1_1Candidate.html#a0e356f0a163d9131109434a9fe04525e',1,'tmk::place::Candidate::eval'],['../structtmk_1_1place_1_1EcoResult.html#ae50a7e365abc6571138abf605f5aebeb',1,'tmk::place::EcoResult::eval']]],
-  ['evaluate_89',['evaluate',['../classtmk_1_1place_1_1detail_1_1Annealer.html#a8f3f94499dfd69c834069f387d68c8df',1,'tmk::place::detail::Annealer::evaluate()'],['../namespacetmk_1_1crules.html#a5f1151ea99e823810b8a697bd0570797',1,'tmk::crules::evaluate(const model::Board &amp;b, const model::DesignRules *rules, const Catalogue &amp;cat, const Detection &amp;det, Mode mode)']]],
+  ['evaluate_89',['evaluate',['../classtmk_1_1place_1_1detail_1_1Annealer.html#afb9240ac36841e60e159065ae6a98c5e',1,'tmk::place::detail::Annealer::evaluate()'],['../namespacetmk_1_1crules.html#a5f1151ea99e823810b8a697bd0570797',1,'tmk::crules::evaluate(const model::Board &amp;b, const model::DesignRules *rules, const Catalogue &amp;cat, const Detection &amp;det, Mode mode)']]],
   ['evaluation_90',['Evaluation',['../structtmk_1_1crules_1_1Evaluation.html',1,'tmk::crules']]],
   ['even_5fodd_91',['even_odd',['../namespacetmk_1_1geom.html#ace003f29d7932a1cdf13788320cc8b99',1,'tmk::geom']]],
   ['events_2ehpp_92',['events.hpp',['../events_8hpp.html',1,'']]],

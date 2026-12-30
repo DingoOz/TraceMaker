@@ -142,6 +142,7 @@ var hierarchy =
     [ "tmk::passes::GlossResult", "structtmk_1_1passes_1_1GlossResult.html", null ],
     [ "tmk::gpu::GpuStatus", "structtmk_1_1gpu_1_1GpuStatus.html", null ],
     [ "tmk::model::Graphic", "structtmk_1_1model_1_1Graphic.html", null ],
+    [ "tmk::place::detail::GridSeg", "structtmk_1_1place_1_1detail_1_1GridSeg.html", null ],
     [ "tmk::route::RouterOptions::GuidePath", "structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html", null ],
     [ "tmk::route::HeatGrid", "classtmk_1_1route_1_1HeatGrid.html", null ],
     [ "tmk::drc::Hole", "structtmk_1_1drc_1_1Hole.html", null ],

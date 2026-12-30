@@ -250,6 +250,7 @@ var annotated_dup =
           [ "Move", "structtmk_1_1place_1_1detail_1_1Move.html", "structtmk_1_1place_1_1detail_1_1Move" ],
           [ "Slot", "structtmk_1_1place_1_1detail_1_1Slot.html", "structtmk_1_1place_1_1detail_1_1Slot" ],
           [ "WindowStats", "structtmk_1_1place_1_1detail_1_1WindowStats.html", "structtmk_1_1place_1_1detail_1_1WindowStats" ],
+          [ "GridSeg", "structtmk_1_1place_1_1detail_1_1GridSeg.html", "structtmk_1_1place_1_1detail_1_1GridSeg" ],
           [ "Annealer", "classtmk_1_1place_1_1detail_1_1Annealer.html", "classtmk_1_1place_1_1detail_1_1Annealer" ]
         ] ],
         [ "AnnealOptions", "structtmk_1_1place_1_1AnnealOptions.html", "structtmk_1_1place_1_1AnnealOptions" ],

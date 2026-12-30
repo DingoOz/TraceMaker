@@ -1,5 +1,7 @@
 var NAVTREEINDEX14 =
 {
+"structtmk_1_1drc_1_1CopperItem.html#a72ecffa13c1023cdd6206628da6569a2":[1,0,0,6,4,11],
+"structtmk_1_1drc_1_1CopperItem.html#a7b5aa0b61185d3b49da302883f31398f":[0,0,0,8,4,13],
 "structtmk_1_1drc_1_1CopperItem.html#a7b5aa0b61185d3b49da302883f31398f":[1,0,0,6,4,13],
 "structtmk_1_1drc_1_1CopperItem.html#a7fa8727f5f68a24e385169fd0443f2de":[0,0,0,8,4,15],
 "structtmk_1_1drc_1_1CopperItem.html#a7fa8727f5f68a24e385169fd0443f2de":[1,0,0,6,4,15],
@@ -247,7 +249,5 @@ var NAVTREEINDEX14 =
 "structtmk_1_1drc_1_1RefillResult.html#a35ca1075f6e8d3ab25eb32014d81e2f4":[1,0,0,6,21,1],
 "structtmk_1_1drc_1_1RefillResult.html#a6ec449b1cde726e0905bc4dee0c8c49b":[0,0,0,8,21,0],
 "structtmk_1_1drc_1_1RefillResult.html#a6ec449b1cde726e0905bc4dee0c8c49b":[1,0,0,6,21,0],
-"structtmk_1_1drc_1_1RefillResult.html#ab7cfda2ff52d28b0e6ae4c70fc13bda7":[0,0,0,8,21,2],
-"structtmk_1_1drc_1_1RefillResult.html#ab7cfda2ff52d28b0e6ae4c70fc13bda7":[1,0,0,6,21,2],
-"structtmk_1_1drc_1_1StarvedThermal.html":[0,0,0,8,22]
+"structtmk_1_1drc_1_1RefillResult.html#ab7cfda2ff52d28b0e6ae4c70fc13bda7":[0,0,0,8,21,2]
 };

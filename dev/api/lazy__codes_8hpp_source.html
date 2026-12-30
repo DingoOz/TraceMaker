@@ -188,73 +188,96 @@ $(function(){initNavTree('lazy__codes_8hpp_source.html','',''); });
 <div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>    }</div>
 <div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  }</div>
 </div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <span class="comment">// Bytes held by allocated chunks (diagnostics, test).</span></div>
-<div class="foldopen" id="foldopen00085" data-start="{" data-end="}">
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">   85</a></span>  std::size_t <a class="code hl_function" href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">bytes</a>()<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>    std::size_t b = 0;</div>
-<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; c : chunks_) b += c ? <a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0">kChunk</a> * <span class="keyword">sizeof</span>(std::int32_t) : 0;</div>
-<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="keywordflow">return</span> b;</div>
-<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  }</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  <span class="comment">// Marks row[offset] = 0 for every computed entry in [base, base + len) that is neither free_code nor net.</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  <span class="comment">// Branchless inner loop auto-vectorizes with AVX2 while skipping unallocated chunks.</span></div>
+<div class="foldopen" id="foldopen00086" data-start="{" data-end="}">
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCodes.html#a28f6777b1fce1afecd66740e26505f67">   86</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtmk_1_1route_1_1LazyCodes.html#a28f6777b1fce1afecd66740e26505f67">mask_blocked_row</a>(std::size_t base, std::size_t len, std::int32_t free_code, std::int32_t net, std::uint8_t* row)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>    std::size_t pos = 0;</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>    <span class="keywordflow">while</span> (pos &lt; len) {</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>      <span class="keyword">const</span> std::size_t idx = base + pos;</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>      <span class="keyword">const</span> std::size_t off = idx &amp; (<a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0">kChunk</a> - 1);</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>      <span class="keyword">const</span> std::size_t take = std::min(len - pos, <a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0">kChunk</a> - off);</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>      <span class="keywordflow">if</span> (<span class="keyword">const</span> std::int32_t* p = chunks_[idx &gt;&gt; <a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#af1bb75ce29ec554ee1f5c6ef934ba01a">kShift</a>].<a class="code hl_function" href="classtmk_1_1route_1_1LazyCodes.html#a1f9b329164ec928e52b7d71177c18011">get</a>()) {</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keyword">const</span> std::int32_t* src = p + off;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        std::uint8_t* dst = row + pos;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordflow">for</span> (std::size_t k = 0; k &lt; take; ++k) {</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>          <span class="keyword">const</span> std::int32_t v = src[k];</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>          <span class="keyword">const</span> <span class="keywordtype">int</span> blk = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(v != <a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#a7f6a740a653fd875606bc7bd2a23fc8c">kUnknown</a>) &amp; <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(v != free_code) &amp; <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(v != net);</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span>          <span class="keywordflow">if</span> (blk) dst[k] = 0;</div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>        }</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>      }</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>      pos += take;</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>    }</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>  }</div>
 </div>
-<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
-<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>  std::size_t n_ = 0;</div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  std::size_t* counter_ = <span class="keyword">nullptr</span>;</div>
-<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  std::vector&lt;std::unique_ptr&lt;std::int32_t[]&gt;&gt; chunks_;</div>
-<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>};</div>
-</div>
-<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span> </div>
-<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span><span class="comment">// Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.</span></div>
-<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span><span class="comment">// Avoids allocating and zeroing tens or hundreds of megabytes in Router::setup() when most lattice cells</span></div>
-<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span><span class="comment">// never have routed copper nearby.</span></div>
-<div class="foldopen" id="foldopen00100" data-start="{" data-end="};">
-<div class="line"><a id="l00100" name="l00100"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html">  100</a></span><span class="keyword">class </span><a class="code hl_class" href="classtmk_1_1route_1_1LazyCounts.html">LazyCounts</a> {</div>
-<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span> <span class="keyword">public</span>:</div>
-<div class="foldopen" id="foldopen00102" data-start="{" data-end="}">
-<div class="line"><a id="l00102" name="l00102"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">  102</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">init</a>(std::size_t n) {</div>
-<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>    chunks_.clear();</div>
-<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>    chunks_.resize((n + kChunk - 1) &gt;&gt; kShift);</div>
-<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>  }</div>
-</div>
-<div class="foldopen" id="foldopen00106" data-start="{" data-end="}">
-<div class="line"><a id="l00106" name="l00106"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">  106</a></span>  std::uint16_t <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">get</a>(std::size_t i)<span class="keyword"> const </span>{</div>
-<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keyword">const</span> std::uint16_t* p = chunks_[i &gt;&gt; kShift].get();</div>
-<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">return</span> p ? p[i &amp; (kChunk - 1)] : std::uint16_t{0};</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span>  <span class="comment">// Bytes held by allocated chunks (diagnostics, test).</span></div>
+<div class="foldopen" id="foldopen00105" data-start="{" data-end="}">
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">  105</a></span>  std::size_t <a class="code hl_function" href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">bytes</a>()<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>    std::size_t b = 0;</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; c : chunks_) b += c ? <a class="code hl_variable" href="classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0">kChunk</a> * <span class="keyword">sizeof</span>(std::int32_t) : 0;</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>    <span class="keywordflow">return</span> b;</div>
 <div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>  }</div>
 </div>
-<div class="foldopen" id="foldopen00110" data-start="{" data-end="}">
-<div class="line"><a id="l00110" name="l00110"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">  110</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">add_range</a>(std::size_t base, std::size_t count, <span class="keywordtype">int</span> delta) {</div>
-<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span>    std::size_t pos = 0;</div>
-<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>    <span class="keywordflow">while</span> (pos &lt; count) {</div>
-<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>      <span class="keyword">const</span> std::size_t idx = base + pos;</div>
-<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>      <span class="keyword">const</span> std::size_t ci = idx &gt;&gt; kShift;</div>
-<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>      <span class="keyword">const</span> std::size_t off = idx &amp; (kChunk - 1);</div>
-<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span>      <span class="keyword">const</span> std::size_t take = std::min(count - pos, kChunk - off);</div>
-<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span>      <span class="keyword">auto</span>&amp; c = chunks_[ci];</div>
-<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span>      <span class="keywordflow">if</span> (!c) {</div>
-<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span>        <span class="keywordflow">if</span> (delta &lt;= 0) {</div>
-<div class="line"><a id="l00120" name="l00120"></a><span class="lineno">  120</span>          pos += take;</div>
-<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span>          <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00122" name="l00122"></a><span class="lineno">  122</span>        }</div>
-<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>        c = std::make_unique&lt;std::uint16_t[]&gt;(kChunk);</div>
-<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>      }</div>
-<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>      std::uint16_t* p = c.get() + off;</div>
-<div class="line"><a id="l00126" name="l00126"></a><span class="lineno">  126</span>      <span class="keywordflow">for</span> (std::size_t k = 0; k &lt; take; ++k) p[k] = static_cast&lt;std::uint16_t&gt;(p[k] + delta);</div>
-<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>      pos += take;</div>
-<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    }</div>
+<div class="line"><a id="l00110" name="l00110"></a><span class="lineno">  110</span> </div>
+<div class="line"><a id="l00111" name="l00111"></a><span class="lineno">  111</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00112" name="l00112"></a><span class="lineno">  112</span>  std::size_t n_ = 0;</div>
+<div class="line"><a id="l00113" name="l00113"></a><span class="lineno">  113</span>  std::size_t* counter_ = <span class="keyword">nullptr</span>;</div>
+<div class="line"><a id="l00114" name="l00114"></a><span class="lineno">  114</span>  std::vector&lt;std::unique_ptr&lt;std::int32_t[]&gt;&gt; chunks_;</div>
+<div class="line"><a id="l00115" name="l00115"></a><span class="lineno">  115</span>};</div>
+</div>
+<div class="line"><a id="l00116" name="l00116"></a><span class="lineno">  116</span> </div>
+<div class="line"><a id="l00117" name="l00117"></a><span class="lineno">  117</span><span class="comment">// Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.</span></div>
+<div class="line"><a id="l00118" name="l00118"></a><span class="lineno">  118</span><span class="comment">// Avoids allocating and zeroing tens or hundreds of megabytes in Router::setup() when most lattice cells</span></div>
+<div class="line"><a id="l00119" name="l00119"></a><span class="lineno">  119</span><span class="comment">// never have routed copper nearby.</span></div>
+<div class="foldopen" id="foldopen00120" data-start="{" data-end="};">
+<div class="line"><a id="l00120" name="l00120"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html">  120</a></span><span class="keyword">class </span><a class="code hl_class" href="classtmk_1_1route_1_1LazyCounts.html">LazyCounts</a> {</div>
+<div class="line"><a id="l00121" name="l00121"></a><span class="lineno">  121</span> <span class="keyword">public</span>:</div>
+<div class="foldopen" id="foldopen00122" data-start="{" data-end="}">
+<div class="line"><a id="l00122" name="l00122"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">  122</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">init</a>(std::size_t n) {</div>
+<div class="line"><a id="l00123" name="l00123"></a><span class="lineno">  123</span>    chunks_.clear();</div>
+<div class="line"><a id="l00124" name="l00124"></a><span class="lineno">  124</span>    chunks_.resize((n + kChunk - 1) &gt;&gt; kShift);</div>
+<div class="line"><a id="l00125" name="l00125"></a><span class="lineno">  125</span>  }</div>
+</div>
+<div class="foldopen" id="foldopen00126" data-start="{" data-end="}">
+<div class="line"><a id="l00126" name="l00126"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">  126</a></span>  std::uint16_t <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">get</a>(std::size_t i)<span class="keyword"> const </span>{</div>
+<div class="line"><a id="l00127" name="l00127"></a><span class="lineno">  127</span>    <span class="keyword">const</span> std::uint16_t* p = chunks_[i &gt;&gt; kShift].get();</div>
+<div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    <span class="keywordflow">return</span> p ? p[i &amp; (kChunk - 1)] : std::uint16_t{0};</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>  }</div>
 </div>
-<div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span> <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t kShift = 9;  <span class="comment">// 512 uint16_t entries (1 KB)</span></div>
-<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t kChunk = std::size_t{1} &lt;&lt; kShift;</div>
-<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>  std::vector&lt;std::unique_ptr&lt;std::uint16_t[]&gt;&gt; chunks_;</div>
-<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>};</div>
+<div class="foldopen" id="foldopen00130" data-start="{" data-end="}">
+<div class="line"><a id="l00130" name="l00130"></a><span class="lineno"><a class="line" href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">  130</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">add_range</a>(std::size_t base, std::size_t count, <span class="keywordtype">int</span> delta) {</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span>    std::size_t pos = 0;</div>
+<div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    <span class="keywordflow">while</span> (pos &lt; count) {</div>
+<div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>      <span class="keyword">const</span> std::size_t idx = base + pos;</div>
+<div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>      <span class="keyword">const</span> std::size_t ci = idx &gt;&gt; kShift;</div>
+<div class="line"><a id="l00135" name="l00135"></a><span class="lineno">  135</span>      <span class="keyword">const</span> std::size_t off = idx &amp; (kChunk - 1);</div>
+<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span>      <span class="keyword">const</span> std::size_t take = std::min(count - pos, kChunk - off);</div>
+<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>      <span class="keyword">auto</span>&amp; c = chunks_[ci];</div>
+<div class="line"><a id="l00138" name="l00138"></a><span class="lineno">  138</span>      <span class="keywordflow">if</span> (!c) {</div>
+<div class="line"><a id="l00139" name="l00139"></a><span class="lineno">  139</span>        <span class="keywordflow">if</span> (delta &lt;= 0) {</div>
+<div class="line"><a id="l00140" name="l00140"></a><span class="lineno">  140</span>          pos += take;</div>
+<div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>          <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>        }</div>
+<div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>        c = std::make_unique&lt;std::uint16_t[]&gt;(kChunk);</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span>      }</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span>      std::uint16_t* p = c.get() + off;</div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>      <span class="keywordflow">for</span> (std::size_t k = 0; k &lt; take; ++k) p[k] = static_cast&lt;std::uint16_t&gt;(p[k] + delta);</div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>      pos += take;</div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>    }</div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span>  }</div>
 </div>
-<div class="line"><a id="l00136" name="l00136"></a><span class="lineno">  136</span> </div>
-<div class="line"><a id="l00137" name="l00137"></a><span class="lineno">  137</span>}  <span class="comment">// namespace tmk::route</span></div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span> </div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span> <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t kShift = 9;  <span class="comment">// 512 uint16_t entries (1 KB)</span></div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  <span class="keyword">static</span> <span class="keyword">constexpr</span> std::size_t kChunk = std::size_t{1} &lt;&lt; kShift;</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>  std::vector&lt;std::unique_ptr&lt;std::uint16_t[]&gt;&gt; chunks_;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span>};</div>
+</div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span> </div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>}  <span class="comment">// namespace tmk::route</span></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html">tmk::route::LazyCodes</a></div><div class="ttdef"><b>Definition</b> <a href="#l00026">lazy_codes.hpp:26</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_a1f9b329164ec928e52b7d71177c18011"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#a1f9b329164ec928e52b7d71177c18011">tmk::route::LazyCodes::get</a></div><div class="ttdeci">std::int32_t get(std::size_t i) const</div><div class="ttdoc">The entry without allocating: unknown where nothing was written.</div><div class="ttdef"><b>Definition</b> <a href="#l00063">lazy_codes.hpp:63</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_a28f6777b1fce1afecd66740e26505f67"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#a28f6777b1fce1afecd66740e26505f67">tmk::route::LazyCodes::mask_blocked_row</a></div><div class="ttdeci">void mask_blocked_row(std::size_t base, std::size_t len, std::int32_t free_code, std::int32_t net, std::uint8_t *row) const</div><div class="ttdoc">Marks row[offset] = 0 for every computed entry in [base, base + len) that is neither free_code nor ne...</div><div class="ttdef"><b>Definition</b> <a href="#l00086">lazy_codes.hpp:86</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_a3ae5fa904f9337151319e23d71669b7c"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#a3ae5fa904f9337151319e23d71669b7c">tmk::route::LazyCodes::release</a></div><div class="ttdeci">void release()</div><div class="ttdoc">Every entry back to unknown, freeing the chunks.</div><div class="ttdef"><b>Definition</b> <a href="#l00042">lazy_codes.hpp:42</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_a7f6a740a653fd875606bc7bd2a23fc8c"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#a7f6a740a653fd875606bc7bd2a23fc8c">tmk::route::LazyCodes::kUnknown</a></div><div class="ttdeci">static constexpr std::int32_t kUnknown</div><div class="ttdef"><b>Definition</b> <a href="#l00028">lazy_codes.hpp:28</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_a9c2d5c0c974e92b8d8f5483cc5897e5f"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#a9c2d5c0c974e92b8d8f5483cc5897e5f">tmk::route::LazyCodes::operator[]</a></div><div class="ttdeci">std::int32_t &amp; operator[](std::size_t i)</div><div class="ttdoc">The entry, allocating its chunk (all unknown) if needed.</div><div class="ttdef"><b>Definition</b> <a href="#l00053">lazy_codes.hpp:53</a></div></div>
@@ -263,12 +286,12 @@ $(function(){initNavTree('lazy__codes_8hpp_source.html','',''); });
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_ab4bff73ab31a2b1e609905f2322bee67"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#ab4bff73ab31a2b1e609905f2322bee67">tmk::route::LazyCodes::init</a></div><div class="ttdeci">void init(std::size_t n, std::size_t *counter=nullptr)</div><div class="ttdoc">n entries, all unknown; drops any earlier contents.</div><div class="ttdef"><b>Definition</b> <a href="#l00034">lazy_codes.hpp:34</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_adf1aca13a598c1779459780cc45fa5a7"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#adf1aca13a598c1779459780cc45fa5a7">tmk::route::LazyCodes::empty</a></div><div class="ttdeci">bool empty() const</div><div class="ttdef"><b>Definition</b> <a href="#l00049">lazy_codes.hpp:49</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_af1bb75ce29ec554ee1f5c6ef934ba01a"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#af1bb75ce29ec554ee1f5c6ef934ba01a">tmk::route::LazyCodes::kShift</a></div><div class="ttdeci">static constexpr std::size_t kShift</div><div class="ttdoc">512 entries (2 KB): matches narrow search windows without over-allocating wide rows</div><div class="ttdef"><b>Definition</b> <a href="#l00029">lazy_codes.hpp:29</a></div></div>
-<div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_af9f9f67f9be5ff42cc3c1566c580b720"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">tmk::route::LazyCodes::bytes</a></div><div class="ttdeci">std::size_t bytes() const</div><div class="ttdoc">Bytes held by allocated chunks (diagnostics, test).</div><div class="ttdef"><b>Definition</b> <a href="#l00085">lazy_codes.hpp:85</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_af9f9f67f9be5ff42cc3c1566c580b720"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#af9f9f67f9be5ff42cc3c1566c580b720">tmk::route::LazyCodes::bytes</a></div><div class="ttdeci">std::size_t bytes() const</div><div class="ttdoc">Bytes held by allocated chunks (diagnostics, test).</div><div class="ttdef"><b>Definition</b> <a href="#l00105">lazy_codes.hpp:105</a></div></div>
 <div class="ttc" id="aclasstmk_1_1route_1_1LazyCodes_html_afaf1227903a4153e0c91aa973f00c5b0"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCodes.html#afaf1227903a4153e0c91aa973f00c5b0">tmk::route::LazyCodes::kChunk</a></div><div class="ttdeci">static constexpr std::size_t kChunk</div><div class="ttdef"><b>Definition</b> <a href="#l00030">lazy_codes.hpp:30</a></div></div>
-<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html">tmk::route::LazyCounts</a></div><div class="ttdoc">Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.</div><div class="ttdef"><b>Definition</b> <a href="#l00100">lazy_codes.hpp:100</a></div></div>
-<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a3afb91a159b349b68f05ed4a89a071cd"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">tmk::route::LazyCounts::init</a></div><div class="ttdeci">void init(std::size_t n)</div><div class="ttdef"><b>Definition</b> <a href="#l00102">lazy_codes.hpp:102</a></div></div>
-<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a5882c48b9e15865a2bc1e318644ab7a7"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">tmk::route::LazyCounts::get</a></div><div class="ttdeci">std::uint16_t get(std::size_t i) const</div><div class="ttdef"><b>Definition</b> <a href="#l00106">lazy_codes.hpp:106</a></div></div>
-<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a99c4fa4bdd5de3fc26f46f34215794fd"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">tmk::route::LazyCounts::add_range</a></div><div class="ttdeci">void add_range(std::size_t base, std::size_t count, int delta)</div><div class="ttdef"><b>Definition</b> <a href="#l00110">lazy_codes.hpp:110</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html">tmk::route::LazyCounts</a></div><div class="ttdoc">Sparse zero-initialised uint16_t counters allocated in 8 KB chunks on first non-zero write.</div><div class="ttdef"><b>Definition</b> <a href="#l00120">lazy_codes.hpp:120</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a3afb91a159b349b68f05ed4a89a071cd"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a3afb91a159b349b68f05ed4a89a071cd">tmk::route::LazyCounts::init</a></div><div class="ttdeci">void init(std::size_t n)</div><div class="ttdef"><b>Definition</b> <a href="#l00122">lazy_codes.hpp:122</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a5882c48b9e15865a2bc1e318644ab7a7"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a5882c48b9e15865a2bc1e318644ab7a7">tmk::route::LazyCounts::get</a></div><div class="ttdeci">std::uint16_t get(std::size_t i) const</div><div class="ttdef"><b>Definition</b> <a href="#l00126">lazy_codes.hpp:126</a></div></div>
+<div class="ttc" id="aclasstmk_1_1route_1_1LazyCounts_html_a99c4fa4bdd5de3fc26f46f34215794fd"><div class="ttname"><a href="classtmk_1_1route_1_1LazyCounts.html#a99c4fa4bdd5de3fc26f46f34215794fd">tmk::route::LazyCounts::add_range</a></div><div class="ttdeci">void add_range(std::size_t base, std::size_t count, int delta)</div><div class="ttdef"><b>Definition</b> <a href="#l00130">lazy_codes.hpp:130</a></div></div>
 <div class="ttc" id="anamespacetmk_1_1route_html"><div class="ttname"><a href="namespacetmk_1_1route.html">tmk::route</a></div><div class="ttdef"><b>Definition</b> <a href="bundle_8hpp_source.html#l00017">bundle.hpp:17</a></div></div>
 <div class="ttc" id="anamespacetmk_1_1route_html_a36d1daabaf1f40cab771fae1904b310d"><div class="ttname"><a href="namespacetmk_1_1route.html#a36d1daabaf1f40cab771fae1904b310d">tmk::route::alloc_uninit</a></div><div class="ttdeci">std::unique_ptr&lt; T[]&gt; alloc_uninit(std::size_t n)</div><div class="ttdoc">Allocates an uninitialised array of trivial elements (no redundant zero-fill before overwriting or st...</div><div class="ttdef"><b>Definition</b> <a href="#l00018">lazy_codes.hpp:18</a></div></div>
 </div><!-- fragment --></div><!-- contents -->

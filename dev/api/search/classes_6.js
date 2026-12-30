@@ -9,5 +9,6 @@ var searchData=
   ['glossresult_6',['GlossResult',['../structtmk_1_1passes_1_1GlossResult.html',1,'tmk::passes']]],
   ['gpustatus_7',['GpuStatus',['../structtmk_1_1gpu_1_1GpuStatus.html',1,'tmk::gpu']]],
   ['graphic_8',['Graphic',['../structtmk_1_1model_1_1Graphic.html',1,'tmk::model']]],
-  ['guidepath_9',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]]
+  ['gridseg_9',['GridSeg',['../structtmk_1_1place_1_1detail_1_1GridSeg.html',1,'tmk::place::detail']]],
+  ['guidepath_10',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]]
 ];

@@ -38,13 +38,14 @@ var searchData=
   ['graphic_35',['Graphic',['../structtmk_1_1model_1_1Graphic.html',1,'tmk::model::Graphic'],['../namespacetmk_1_1drc.html#a6fc83dc7c644ce6ebc9afc6b6dc67038aaabf434277385d39ebb16ef7ad6b0e7a',1,'tmk::drc::Graphic']]],
   ['graphics_36',['graphics',['../structtmk_1_1model_1_1Footprint.html#a8b877ba795f2f5b456b6c33ac8a3492a',1,'tmk::model::Footprint::graphics'],['../structtmk_1_1model_1_1Board.html#a2b9a5f0600152dfbf71729f7d183478e',1,'tmk::model::Board::graphics']]],
   ['grid_37',['grid',['../structtmk_1_1route_1_1BundleOptions.html#a215ede1258feb7b94ec45238f1a46100',1,'tmk::route::BundleOptions']]],
-  ['ground_38',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
-  ['ground_5flike_5fname_39',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]],
-  ['groups_40',['groups',['../structtmk_1_1analysis_1_1TrustedBrands.html#a45bfb63cb1cdf00c4c604544535a9cd5',1,'tmk::analysis::TrustedBrands::groups'],['../structtmk_1_1passes_1_1PinSwapOptions.html#a9341df95e5c7682fecf2175ab4f28740',1,'tmk::passes::PinSwapOptions::groups'],['../structtmk_1_1route_1_1BundleStats.html#ac0b3a36a9ded49009d1ef61d2aab46ba',1,'tmk::route::BundleStats::groups']]],
-  ['groups_5fconsidered_41',['groups_considered',['../structtmk_1_1passes_1_1PinSwapResult.html#a1358b7eb0d9f83a765e93aefeb720ca0',1,'tmk::passes::PinSwapResult']]],
-  ['groups_5ffound_42',['groups_found',['../structtmk_1_1passes_1_1ReplicateResult.html#a3c65efaaa71c9d6ae2dfeb9e282676ad',1,'tmk::passes::ReplicateResult']]],
-  ['guide_5fpen_43',['guide_pen',['../structtmk_1_1route_1_1RouterOptions.html#a67a1b9c200ea1418fbd987713e2198ae',1,'tmk::route::RouterOptions']]],
-  ['guide_5fradius_44',['guide_radius',['../structtmk_1_1route_1_1RouterOptions.html#a4b28be1435d16b27db72c3bd4ce5ac90',1,'tmk::route::RouterOptions']]],
-  ['guidepath_45',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]],
-  ['guides_46',['guides',['../structtmk_1_1route_1_1RouterOptions.html#a78e981e8b162ca8e599a300f4c1ff397',1,'tmk::route::RouterOptions']]]
+  ['gridseg_38',['GridSeg',['../structtmk_1_1place_1_1detail_1_1GridSeg.html',1,'tmk::place::detail']]],
+  ['ground_39',['ground',['../classtmk_1_1crules_1_1BoardIndex.html#ae3a90139e5129a4eefc2fe6cdacafc4f',1,'tmk::crules::BoardIndex']]],
+  ['ground_5flike_5fname_40',['ground_like_name',['../namespacetmk_1_1crules.html#a11720bf6d82147c7d953dade0c809966',1,'tmk::crules::ground_like_name()'],['../namespacetmk_1_1place.html#a431318551a0b0cfe051786649d0f839b',1,'tmk::place::ground_like_name()']]],
+  ['groups_41',['groups',['../structtmk_1_1analysis_1_1TrustedBrands.html#a45bfb63cb1cdf00c4c604544535a9cd5',1,'tmk::analysis::TrustedBrands::groups'],['../structtmk_1_1passes_1_1PinSwapOptions.html#a9341df95e5c7682fecf2175ab4f28740',1,'tmk::passes::PinSwapOptions::groups'],['../structtmk_1_1route_1_1BundleStats.html#ac0b3a36a9ded49009d1ef61d2aab46ba',1,'tmk::route::BundleStats::groups']]],
+  ['groups_5fconsidered_42',['groups_considered',['../structtmk_1_1passes_1_1PinSwapResult.html#a1358b7eb0d9f83a765e93aefeb720ca0',1,'tmk::passes::PinSwapResult']]],
+  ['groups_5ffound_43',['groups_found',['../structtmk_1_1passes_1_1ReplicateResult.html#a3c65efaaa71c9d6ae2dfeb9e282676ad',1,'tmk::passes::ReplicateResult']]],
+  ['guide_5fpen_44',['guide_pen',['../structtmk_1_1route_1_1RouterOptions.html#a67a1b9c200ea1418fbd987713e2198ae',1,'tmk::route::RouterOptions']]],
+  ['guide_5fradius_45',['guide_radius',['../structtmk_1_1route_1_1RouterOptions.html#a4b28be1435d16b27db72c3bd4ce5ac90',1,'tmk::route::RouterOptions']]],
+  ['guidepath_46',['GuidePath',['../structtmk_1_1route_1_1RouterOptions_1_1GuidePath.html',1,'tmk::route::RouterOptions']]],
+  ['guides_47',['guides',['../structtmk_1_1route_1_1RouterOptions.html#a78e981e8b162ca8e599a300f4c1ff397',1,'tmk::route::RouterOptions']]]
 ];

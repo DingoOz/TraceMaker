@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"functions_func_p.html":[1,3,1,15],
+"functions_func_q.html":[1,3,1,16],
 "functions_func_r.html":[1,3,1,17],
 "functions_func_s.html":[1,3,1,18],
 "functions_func_t.html":[1,3,1,19],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "namespacetmk_1_1app_1_1tui.html#a477c688ed43f448d4340f931cd82954b":[0,0,0,2,0,27],
 "namespacetmk_1_1app_1_1tui.html#a6ad579d1d9a5c73d87bc9dc69f0d0a0e":[0,0,0,2,0,19],
 "namespacetmk_1_1app_1_1tui.html#a6de12c034bf44e4a97e0de08c728cef3":[0,0,0,2,0,23],
-"namespacetmk_1_1app_1_1tui.html#a72945e0285d10db46933375a64c56367":[0,0,0,2,0,18],
-"namespacetmk_1_1app_1_1tui.html#a9294a8294e512f4e91903f5f6fdf101e":[0,0,0,2,0,13],
-"namespacetmk_1_1app_1_1tui.html#a9294a8294e512f4e91903f5f6fdf101ea1c9684b84c6b76999ad18ced817e483b":[0,0,0,2,0,13,16]
+"namespacetmk_1_1app_1_1tui.html#a72945e0285d10db46933375a64c56367":[0,0,0,2,0,18]
 };

@@ -55,5 +55,6 @@ var searchData=
   ['bus_5fleft_52',['bus_left',['../structtmk_1_1route_1_1RouteResult.html#acfa341760006ac99475e1b9cbae2b1f7',1,'tmk::route::RouteResult']]],
   ['bus_5fskew_5fmm_53',['bus_skew_mm',['../structtmk_1_1app_1_1RouteJob.html#af9890e067917f79d4726254cd5d14b40',1,'tmk::app::RouteJob']]],
   ['buses_54',['buses',['../structtmk_1_1app_1_1RouteJob.html#a25c736b6af5d126afa910bf5fbd3f083',1,'tmk::app::RouteJob::buses'],['../structtmk_1_1route_1_1RouterOptions.html#a50999082ae6b8bcc78d1a460011a797c',1,'tmk::route::RouterOptions::buses']]],
-  ['by_5ftype_55',['by_type',['../structtmk_1_1drc_1_1FabDfmReport.html#a1f158a320f89360fa6d9fc0085e98aa1',1,'tmk::drc::FabDfmReport']]]
+  ['bx_55',['bx',['../structtmk_1_1place_1_1detail_1_1GridSeg.html#a71e955b6ef54b1848cbe6db6c16c6ba6',1,'tmk::place::detail::GridSeg']]],
+  ['by_5ftype_56',['by_type',['../structtmk_1_1drc_1_1FabDfmReport.html#a1f158a320f89360fa6d9fc0085e98aa1',1,'tmk::drc::FabDfmReport']]]
 ];

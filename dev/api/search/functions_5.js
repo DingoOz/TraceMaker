@@ -51,5 +51,6 @@ var searchData=
   ['free_48',['free',['../classtmk_1_1place_1_1Raster.html#ad845ed3acd39e2ac583263a22878867f',1,'tmk::place::Raster']]],
   ['free_5freference_49',['free_reference',['../classtmk_1_1place_1_1Raster.html#a16d2be553db8176576914ac97d81cfbe',1,'tmk::place::Raster']]],
   ['freeze_50',['freeze',['../classtmk_1_1index_1_1UniformGrid.html#aa4d0d4d2d3242332a9d2f7451b3aab83',1,'tmk::index::UniformGrid']]],
-  ['frontier_51',['frontier',['../namespacetmk_1_1server.html#ac0144e8ed328c8d093aa2b3fab05ca5d',1,'tmk::server']]]
+  ['from_51',['from',['../structtmk_1_1place_1_1detail_1_1GridSeg.html#a65b48e2358897aa221c72f362583f45d',1,'tmk::place::detail::GridSeg']]],
+  ['frontier_52',['frontier',['../namespacetmk_1_1server.html#ac0144e8ed328c8d093aa2b3fab05ca5d',1,'tmk::server']]]
 ];

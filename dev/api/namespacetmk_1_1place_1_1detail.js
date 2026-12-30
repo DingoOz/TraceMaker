@@ -3,6 +3,7 @@ var namespacetmk_1_1place_1_1detail =
     [ "Move", "structtmk_1_1place_1_1detail_1_1Move.html", "structtmk_1_1place_1_1detail_1_1Move" ],
     [ "Slot", "structtmk_1_1place_1_1detail_1_1Slot.html", "structtmk_1_1place_1_1detail_1_1Slot" ],
     [ "WindowStats", "structtmk_1_1place_1_1detail_1_1WindowStats.html", "structtmk_1_1place_1_1detail_1_1WindowStats" ],
+    [ "GridSeg", "structtmk_1_1place_1_1detail_1_1GridSeg.html", "structtmk_1_1place_1_1detail_1_1GridSeg" ],
     [ "Annealer", "classtmk_1_1place_1_1detail_1_1Annealer.html", "classtmk_1_1place_1_1detail_1_1Annealer" ],
     [ "alpha_units", "namespacetmk_1_1place_1_1detail.html#af6f0f83aee6d3fa97be58d32271bc3bd", null ],
     [ "anneal_tempering", "namespacetmk_1_1place_1_1detail.html#a3bf8078ec22f4da3f6ffe7c40f6c361d", null ],

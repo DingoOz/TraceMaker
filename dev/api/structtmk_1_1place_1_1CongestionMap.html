@@ -97,6 +97,7 @@ $(function(){initNavTree('structtmk_1_1place_1_1CongestionMap.html','','structtm
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:ad6e4384e3b90fd63015a3e8692654ed7" id="r_ad6e4384e3b90fd63015a3e8692654ed7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad6e4384e3b90fd63015a3e8692654ed7">bin_axis</a> (<a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a> d, int n) const</td></tr>
 <tr class="memitem:abae25884d2b1a023d37e5e92801b79d0" id="r_abae25884d2b1a023d37e5e92801b79d0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abae25884d2b1a023d37e5e92801b79d0">bin</a> (<a class="el" href="structtmk_1_1geom_1_1Point.html">Point</a> q) const</td></tr>
 <tr class="memdesc:abae25884d2b1a023d37e5e92801b79d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">bin containing q (clamped to the grid)  <br /></td></tr>
 <tr class="memitem:a6c2465679e21cc75f04d4ec2cabc800b" id="r_a6c2465679e21cc75f04d4ec2cabc800b"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c2465679e21cc75f04d4ec2cabc800b">size</a> () const</td></tr>
@@ -106,6 +107,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ad5438c50bc3a199bd4e82eec396f9a16" id="r_ad5438c50bc3a199bd4e82eec396f9a16"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5438c50bc3a199bd4e82eec396f9a16">ox</a> = 0</td></tr>
 <tr class="memitem:a30d18b8d5c388ef911e159cb76528380" id="r_a30d18b8d5c388ef911e159cb76528380"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30d18b8d5c388ef911e159cb76528380">oy</a> = 0</td></tr>
 <tr class="memitem:a4e450a0d6933c913a577f6c07ac1f82c" id="r_a4e450a0d6933c913a577f6c07ac1f82c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e450a0d6933c913a577f6c07ac1f82c">cell</a> = 1'000'000</td></tr>
+<tr class="memitem:a30927ba20ab0f9d24a380f2f32fa5b11" id="r_a30927ba20ab0f9d24a380f2f32fa5b11"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1index_1_1FastDivU64.html">index::FastDivU64</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30927ba20ab0f9d24a380f2f32fa5b11">cell_div</a> {1'000'000}</td></tr>
 <tr class="memitem:ae5536d61324dd02b64ae8cec1ddf9b16" id="r_ae5536d61324dd02b64ae8cec1ddf9b16"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5536d61324dd02b64ae8cec1ddf9b16">nx</a> = 1</td></tr>
 <tr class="memitem:a16f7500ef7b6e5c99c263004b1a9fef1" id="r_a16f7500ef7b6e5c99c263004b1a9fef1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16f7500ef7b6e5c99c263004b1a9fef1">ny</a> = 1</td></tr>
 <tr class="memitem:a85dec5dbe1040ee6b0de311fed193eed" id="r_a85dec5dbe1040ee6b0de311fed193eed"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::int64_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85dec5dbe1040ee6b0de311fed193eed">cap</a></td></tr>
@@ -136,6 +138,37 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ad6e4384e3b90fd63015a3e8692654ed7" name="ad6e4384e3b90fd63015a3e8692654ed7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad6e4384e3b90fd63015a3e8692654ed7">&#9670;&#160;</a></span>bin_axis()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int tmk::place::CongestionMap::bin_axis </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespacetmk.html#acdd8166e81c544e7a3c2faf32e8147d6">Coord</a></td>          <td class="paramname"><span class="paramname"><em>d</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>n</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00037">37</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+
+</div>
+</div>
 <a id="a6c2465679e21cc75f04d4ec2cabc800b" name="a6c2465679e21cc75f04d4ec2cabc800b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6c2465679e21cc75f04d4ec2cabc800b">&#9670;&#160;</a></span>size()</h2>
 
@@ -159,7 +192,7 @@ Public Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00037">37</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00043">43</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
 
 </div>
 </div>
@@ -178,7 +211,7 @@ Public Attributes</h2></td></tr>
 
 <p>track-length capacity per bin, nm </p>
 
-<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00034">34</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00035">35</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
 
 </div>
 </div>
@@ -198,6 +231,22 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a30927ba20ab0f9d24a380f2f32fa5b11" name="a30927ba20ab0f9d24a380f2f32fa5b11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30927ba20ab0f9d24a380f2f32fa5b11">&#9670;&#160;</a></span>cell_div</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1index_1_1FastDivU64.html">index::FastDivU64</a> tmk::place::CongestionMap::cell_div {1'000'000}</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00033">33</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+
+</div>
+</div>
 <a id="ae5536d61324dd02b64ae8cec1ddf9b16" name="ae5536d61324dd02b64ae8cec1ddf9b16"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae5536d61324dd02b64ae8cec1ddf9b16">&#9670;&#160;</a></span>nx</h2>
 
@@ -210,7 +259,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00033">33</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00034">34</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
 
 </div>
 </div>
@@ -226,7 +275,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00033">33</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00034">34</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
 
 </div>
 </div>
@@ -276,7 +325,7 @@ Public Attributes</h2></td></tr>
 
 <p>track length consumed by one pin, nm </p>
 
-<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00035">35</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="congestion_8hpp_source.html#l00036">36</a> of file <a class="el" href="congestion_8hpp_source.html">congestion.hpp</a>.</p>
 
 </div>
 </div>
