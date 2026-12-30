@@ -135,6 +135,14 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Propagation delay per copper layer used to turn ps skew budgets into mm (doc 15 §4): from the stackup (eps_eff of a 50 ohm line on outer layers, er on inner layers) or the catalogue's FR-4 defaults.  <a href="structtmk_1_1crules_1_1LayerDelay.html#details">More...</a><br /></td></tr>
 <tr class="memitem:OverrideEntry" id="r_OverrideEntry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1OverrideEntry.html">OverrideEntry</a></td></tr>
 <tr class="memitem:Overrides" id="r_Overrides"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1Overrides.html">Overrides</a></td></tr>
+<tr class="memitem:PartPin" id="r_PartPin"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartPin.html">PartPin</a></td></tr>
+<tr class="memitem:PartKeepout" id="r_PartKeepout"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartKeepout.html">PartKeepout</a></td></tr>
+<tr class="memitem:PartExposedPad" id="r_PartExposedPad"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartExposedPad.html">PartExposedPad</a></td></tr>
+<tr class="memitem:PartThermalVias" id="r_PartThermalVias"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartThermalVias.html">PartThermalVias</a></td></tr>
+<tr class="memitem:PartLimits" id="r_PartLimits"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartLimits.html">PartLimits</a></td></tr>
+<tr class="memitem:PartSpec" id="r_PartSpec"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartSpec.html">PartSpec</a></td></tr>
+<tr class="memitem:PartLibrary" id="r_PartLibrary"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a></td></tr>
+<tr class="memitem:PartMatch" id="r_PartMatch"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a></td></tr>
 <tr class="memitem:BoardIndex" id="r_BoardIndex"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classtmk_1_1crules_1_1BoardIndex.html">BoardIndex</a></td></tr>
 <tr class="memitem:DecapBind" id="r_DecapBind"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decision D25 (doc 04 §2): a two-pad capacitor (C*) between a supply net and a ground net is tied to the nearest pad, in the input placement, of an IC (U*, IC*) on the same supply; ties keep the lowest pad index.  <a href="structtmk_1_1crules_1_1DecapBind.html#details">More...</a><br /></td></tr>
@@ -244,6 +252,24 @@ Functions</h2></td></tr>
 <tr class="memdesc:a3ddddbd510131b893679a8cdb1d9af2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a JSON file; a .yaml/.yml file is refused with the conversion command.  <br /></td></tr>
 <tr class="memitem:addaf9057ffbe4293a45b936787776234" id="r_addaf9057ffbe4293a45b936787776234"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addaf9057ffbe4293a45b936787776234">check_override_refs</a> (const <a class="el" href="structtmk_1_1crules_1_1Overrides.html">Overrides</a> &amp;ov, const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b)</td></tr>
 <tr class="memdesc:addaf9057ffbe4293a45b936787776234"><td class="mdescLeft">&#160;</td><td class="mdescRight">Every reference must name a footprint of the board (throws otherwise, listing the unknown ones).  <br /></td></tr>
+<tr class="memitem:a96f677cf863b81ed7caf3a34b745ce0d" id="r_a96f677cf863b81ed7caf3a34b745ce0d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96f677cf863b81ed7caf3a34b745ce0d">parse_part_library</a> (std::string_view json_text, const std::string &amp;source=&quot;part library&quot;)</td></tr>
+<tr class="memdesc:a96f677cf863b81ed7caf3a34b745ce0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Strict parser &amp; built-in compiled library (throws std::runtime_error on malformed data).  <br /></td></tr>
+<tr class="memitem:a4bdf77fe82f285cc86c2e57ce485b2ce" id="r_a4bdf77fe82f285cc86c2e57ce485b2ce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bdf77fe82f285cc86c2e57ce485b2ce">load_part_library_file</a> (const std::string &amp;path)</td></tr>
+<tr class="memitem:aa606fa254b00abdb58d5307000cb04b6" id="r_aa606fa254b00abdb58d5307000cb04b6"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa606fa254b00abdb58d5307000cb04b6">builtin_part_library</a> ()</td></tr>
+<tr class="memitem:aa3e4ef6c224189f3438d03ff4a37dcdc" id="r_aa3e4ef6c224189f3438d03ff4a37dcdc"><td class="memItemLeft" align="right" valign="top">std::string_view&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3e4ef6c224189f3438d03ff4a37dcdc">builtin_part_library_json</a> ()</td></tr>
+<tr class="memitem:aa60a077578557a7aef6845a57f93195d" id="r_aa60a077578557a7aef6845a57f93195d"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structtmk_1_1crules_1_1PartSpec.html">PartSpec</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa60a077578557a7aef6845a57f93195d">match_part</a> (const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib, const <a class="el" href="structtmk_1_1model_1_1Footprint.html">model::Footprint</a> &amp;fp, std::string *matched_by=nullptr)</td></tr>
+<tr class="memdesc:aa60a077578557a7aef6845a57f93195d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Deterministic match for one footprint (MPN property &gt; value &gt; lib_id, longest literal pattern, then library order).  <br /></td></tr>
+<tr class="memitem:a313103bb9840a00ea951bf851e9a97aa" id="r_a313103bb9840a00ea951bf851e9a97aa"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a313103bb9840a00ea951bf851e9a97aa">match_board_parts</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib)</td></tr>
+<tr class="memdesc:a313103bb9840a00ea951bf851e9a97aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Match all footprints on <span class="tt">b</span> in natural reference order.  <br /></td></tr>
+<tr class="memitem:ab2080586982be315f244b073bcc3d2b6" id="r_ab2080586982be315f244b073bcc3d2b6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2080586982be315f244b073bcc3d2b6">enrich_board_pins</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib, std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; *matches=nullptr)</td></tr>
+<tr class="memdesc:ab2080586982be315f244b073bcc3d2b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a copy of <span class="tt">b</span> where matched footprints' pads with empty pinfunction/pintype are filled from the KiCad pinout.  <br /></td></tr>
+<tr class="memitem:a6d0c0c5296665c15b70cc1ed235ddeab" id="r_a6d0c0c5296665c15b70cc1ed235ddeab"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d0c0c5296665c15b70cc1ed235ddeab">generate_part_keepouts</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib)</td></tr>
+<tr class="memdesc:a6d0c0c5296665c15b70cc1ed235ddeab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Transform footprint-local KiCad/datasheet keep-out polygons of every matched part into board-coordinate rule areas (named "tmk:PART:\&lt;part_id\&gt;:\&lt;ref\&gt;").  <br /></td></tr>
+<tr class="memitem:a31d973a68651bf78145c7119ea01e392" id="r_a31d973a68651bf78145c7119ea01e392"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a31d973a68651bf78145c7119ea01e392">part_library_list_text</a> (const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib)</td></tr>
+<tr class="memdesc:a31d973a68651bf78145c7119ea01e392"><td class="mdescLeft">&#160;</td><td class="mdescRight">Human-readable &amp; JSON reports (<span class="tt">tracemaker parts</span>).  <br /></td></tr>
+<tr class="memitem:ab0d7da07b7aee0091d76af088f83bc33" id="r_ab0d7da07b7aee0091d76af088f83bc33"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0d7da07b7aee0091d76af088f83bc33">part_detail_text</a> (const <a class="el" href="structtmk_1_1crules_1_1PartSpec.html">PartSpec</a> &amp;p)</td></tr>
+<tr class="memitem:ae319f583a893aeae4c6368a0f3f2b571" id="r_ae319f583a893aeae4c6368a0f3f2b571"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae319f583a893aeae4c6368a0f3f2b571">part_matches_text</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; &amp;matches, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt; &amp;keepouts)</td></tr>
+<tr class="memitem:ad60f37bcad7b378785b5a6fe675a6382" id="r_ad60f37bcad7b378785b5a6fe675a6382"><td class="memItemLeft" align="right" valign="top">nlohmann::json&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad60f37bcad7b378785b5a6fe675a6382">part_matches_json</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;lib, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; &amp;matches, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt; &amp;keepouts)</td></tr>
 <tr class="memitem:adaf9b85017623232e19d4a640311ae91" id="r_adaf9b85017623232e19d4a640311ae91"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adaf9b85017623232e19d4a640311ae91">decap_ties</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, const std::function&lt; bool(int)&gt; &amp;usable, bool generalised, bool pin_types=false, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
 <tr class="memdesc:adaf9b85017623232e19d4a640311ae91"><td class="mdescLeft">&#160;</td><td class="mdescRight"><span class="tt">pin_types</span> (doc 18 §23 H2, D202): in the name-based mode, a net that is not ground-like and reaches an IC pin of type power_in or power_out (the pads' pintype: the board's, or a netlist's via <a class="el" href="namespacetmk_1_1io.html#a6905aa8d8f880b282dcab54a75a116af" title="Copies the netlist&#39;s pin types onto the board&#39;s pads that have none (matched by reference and pad num...">io::apply_pin_types</a>) is a supply too.  <br /></td></tr>
 <tr class="memitem:a96a3167156706f0a8dd80e6f48f4f626" id="r_a96a3167156706f0a8dd80e6f48f4f626"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a96a3167156706f0a8dd80e6f48f4f626">spread_unplaced_decaps</a> (const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;b, std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapTie.html">DecapTie</a> &gt; &amp;ties, const std::function&lt; bool(int)&gt; &amp;usable, const std::function&lt; bool(int)&gt; &amp;unplaced, const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1DecapBind.html">DecapBind</a> &gt; &amp;binds={})</td></tr>
@@ -430,6 +456,40 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">std::string_view tmk::crules::builtin_catalogue_json </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa606fa254b00abdb58d5307000cb04b6" name="aa606fa254b00abdb58d5307000cb04b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa606fa254b00abdb58d5307000cb04b6">&#9670;&#160;</a></span>builtin_part_library()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp; tmk::crules::builtin_part_library </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa3e4ef6c224189f3438d03ff4a37dcdc" name="aa3e4ef6c224189f3438d03ff4a37dcdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa3e4ef6c224189f3438d03ff4a37dcdc">&#9670;&#160;</a></span>builtin_part_library_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string_view tmk::crules::builtin_part_library_json </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -692,6 +752,35 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ab2080586982be315f244b073bcc3d2b6" name="ab2080586982be315f244b073bcc3d2b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2080586982be315f244b073bcc3d2b6">&#9670;&#160;</a></span>enrich_board_pins()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> tmk::crules::enrich_board_pins </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; *</td>          <td class="paramname"><span class="paramname"><em>matches</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return a copy of <span class="tt">b</span> where matched footprints' pads with empty pinfunction/pintype are filled from the KiCad pinout. </p>
+<p>Leaves already-annotated pads untouched; pure and deterministic. </p>
+
+</div>
+</div>
 <a id="a5f1151ea99e823810b8a697bd0570797" name="a5f1151ea99e823810b8a697bd0570797"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5f1151ea99e823810b8a697bd0570797">&#9670;&#160;</a></span>evaluate()</h2>
 
@@ -756,6 +845,30 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6d0c0c5296665c15b70cc1ed235ddeab" name="a6d0c0c5296665c15b70cc1ed235ddeab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d0c0c5296665c15b70cc1ed235ddeab">&#9670;&#160;</a></span>generate_part_keepouts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt; tmk::crules::generate_part_keepouts </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Transform footprint-local KiCad/datasheet keep-out polygons of every matched part into board-coordinate rule areas (named "tmk:PART:\&lt;part_id\&gt;:\&lt;ref\&gt;"). </p>
+<p>Respects footprint position, rotation (KiCad CCW y-down) and back-side mirroring. </p>
 
 </div>
 </div>
@@ -850,6 +963,23 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a4bdf77fe82f285cc86c2e57ce485b2ce" name="a4bdf77fe82f285cc86c2e57ce485b2ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bdf77fe82f285cc86c2e57ce485b2ce">&#9670;&#160;</a></span>load_part_library_file()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> tmk::crules::load_part_library_file </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3d4c56bb6864847ae51c8b6b279d5c26" name="a3d4c56bb6864847ae51c8b6b279d5c26"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3d4c56bb6864847ae51c8b6b279d5c26">&#9670;&#160;</a></span>lower()</h2>
 
@@ -864,6 +994,57 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a313103bb9840a00ea951bf851e9a97aa" name="a313103bb9840a00ea951bf851e9a97aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a313103bb9840a00ea951bf851e9a97aa">&#9670;&#160;</a></span>match_board_parts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; tmk::crules::match_board_parts </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Match all footprints on <span class="tt">b</span> in natural reference order. </p>
+
+</div>
+</div>
+<a id="aa60a077578557a7aef6845a57f93195d" name="aa60a077578557a7aef6845a57f93195d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa60a077578557a7aef6845a57f93195d">&#9670;&#160;</a></span>match_part()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structtmk_1_1crules_1_1PartSpec.html">PartSpec</a> * tmk::crules::match_part </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Footprint.html">model::Footprint</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>fp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::string *</td>          <td class="paramname"><span class="paramname"><em>matched_by</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Deterministic match for one footprint (MPN property &gt; value &gt; lib_id, longest literal pattern, then library order). </p>
 
 </div>
 </div>
@@ -1043,6 +1224,127 @@ Variables</h2></td></tr>
 
 <p>Parses and validates an override file. </p>
 <p>Throws std::runtime_error with a message that names the source and the offending entry. </p>
+
+</div>
+</div>
+<a id="a96f677cf863b81ed7caf3a34b745ce0d" name="a96f677cf863b81ed7caf3a34b745ce0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a96f677cf863b81ed7caf3a34b745ce0d">&#9670;&#160;</a></span>parse_part_library()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> tmk::crules::parse_part_library </td>
+          <td>(</td>
+          <td class="paramtype">std::string_view</td>          <td class="paramname"><span class="paramname"><em>json_text</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>source</em></span><span class="paramdefsep"> = </span><span class="paramdefval">&quot;part&#160;library&quot;</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Strict parser &amp; built-in compiled library (throws std::runtime_error on malformed data). </p>
+
+</div>
+</div>
+<a id="ab0d7da07b7aee0091d76af088f83bc33" name="ab0d7da07b7aee0091d76af088f83bc33"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0d7da07b7aee0091d76af088f83bc33">&#9670;&#160;</a></span>part_detail_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::crules::part_detail_text </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartSpec.html">PartSpec</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>p</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a31d973a68651bf78145c7119ea01e392" name="a31d973a68651bf78145c7119ea01e392"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a31d973a68651bf78145c7119ea01e392">&#9670;&#160;</a></span>part_library_list_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::crules::part_library_list_text </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Human-readable &amp; JSON reports (<span class="tt">tracemaker parts</span>). </p>
+
+</div>
+</div>
+<a id="ad60f37bcad7b378785b5a6fe675a6382" name="ad60f37bcad7b378785b5a6fe675a6382"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad60f37bcad7b378785b5a6fe675a6382">&#9670;&#160;</a></span>part_matches_json()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">nlohmann::json tmk::crules::part_matches_json </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matches</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keepouts</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae319f583a893aeae4c6368a0f3f2b571" name="ae319f583a893aeae4c6368a0f3f2b571"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae319f583a893aeae4c6368a0f3f2b571">&#9670;&#160;</a></span>part_matches_text()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string tmk::crules::part_matches_text </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1model_1_1Board.html">model::Board</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>b</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structtmk_1_1crules_1_1PartLibrary.html">PartLibrary</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>lib</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1PartMatch.html">PartMatch</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>matches</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="structtmk_1_1crules_1_1GeneratedKeepout.html">GeneratedKeepout</a> &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>keepouts</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

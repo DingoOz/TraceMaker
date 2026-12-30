@@ -8,5 +8,6 @@ var dir_c693b953e4defe21954534d1c2eedd07 =
     [ "impedance_rules.hpp", "impedance__rules_8hpp.html", "impedance__rules_8hpp" ],
     [ "names.hpp", "names_8hpp.html", "names_8hpp" ],
     [ "overrides.hpp", "overrides_8hpp.html", "overrides_8hpp" ],
+    [ "parts.hpp", "parts_8hpp.html", "parts_8hpp" ],
     [ "topology.hpp", "topology_8hpp.html", "topology_8hpp" ]
 ];

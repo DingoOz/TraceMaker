@@ -672,6 +672,8 @@
       
         
       
+        
+      
     
     
     
@@ -888,6 +890,41 @@
     
   
     Read a run report
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--current"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../how-to/part-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extend the part library
   
 
     
@@ -1293,6 +1330,17 @@
     <span class="md-ellipsis">
       
         tracemaker rules
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tracemaker-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker parts
       
     </span>
   </a>
@@ -2711,6 +2759,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#tracemaker-parts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tracemaker parts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#tracemaker-drc" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3069,6 +3128,8 @@ SUBCOMMANDS:
   inspect                     Read a .kicad_pcb and print a summary
   rules                       Detect component categories and report the component-aware layout
                               rules (doc 15)
+  parts                       Inspect the built-in KiCad common-parts library or match parts
+                              and datasheet limits on a board
   drc                         Check a board against its KiCad design rules
   route                       Route all unrouted connections of a board
   report                      Render the run report from a route summary (route --json, with
@@ -3186,6 +3247,28 @@ OPTIONS:
           --rules-override TEXT:FILE
                               User override file (JSON, doc 15 §6.3): disable rules,
                               assert/deny categories, set parameters
+          --parts-library TEXT:FILE
+                              Part library JSON to use instead of the built-in KiCad
+                              common-parts library (scripts/parts_library.py output)
+</code></pre></div>
+<h3 id="tracemaker-parts"><code>tracemaker parts</code><a class="headerlink" href="#tracemaker-parts" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Inspect the built-in KiCad common-parts library or match parts and datasheet
+limits on a board
+
+
+tracemaker parts [OPTIONS] [board]
+
+
+POSITIONALS:
+  board TEXT:FILE             Optional board file to match against the part library
+
+OPTIONS:
+  -h,     --help              Print this help message and exit
+          --show TEXT         Show full KiCad pinout, keep-outs and datasheet limits for one
+                              part ID (e.g. ESP32-WROOM-32)
+          --json TEXT         Write the library or board matches as JSON
+          --parts-library TEXT:FILE
+                              Part library JSON to use instead of the built-in one
 </code></pre></div>
 <h3 id="tracemaker-drc"><code>tracemaker drc</code><a class="headerlink" href="#tracemaker-drc" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Check a board against its KiCad design rules
