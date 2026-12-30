@@ -7,6 +7,9 @@
 #include <map>
 #include <memory>
 #include <thread>
+#if defined(__AVX2__)
+#include <immintrin.h>
+#endif
 
 #include "place/anneal_state.hpp"
 #include "place/global.hpp"
@@ -46,18 +49,12 @@ Annealer::Annealer(const Problem& p, const std::vector<std::vector<int>>& pn, co
     hp_[n] = net_hpwl(p, pl_, static_cast<int>(n));
     whp_ += p.nets[n].weight * hp_[n];
   }
-  // Airwire segment grid.
-  const Box r = p.region.inflated(30'000'000);
-  gcell_ = std::max<Coord>(1'000'000, std::max(r.x1 - r.x0, r.y1 - r.y0) / 40);
-  gox_ = r.x0;
-  goy_ = r.y0;
-  gnx_ = static_cast<int>((r.x1 - r.x0) / gcell_) + 1;
-  gny_ = static_cast<int>((r.y1 - r.y0) / gcell_) + 1;
-  cells_.assign(z(gnx_ * gny_), {});
+  // Dense SoA airwire segment store centred on the board region (exact int32_t offsets up to ±2 m).
+  gox_ = (p.region.x0 + p.region.x1) / 2;
+  goy_ = (p.region.y0 + p.region.y1) / 2;
   net_ids_.assign(p.nets.size(), {});
-  in_c_.assign(p.nets.size(), 0);
   if (alpha_ > 0) {
-    std::vector<Seg> tmp;
+    std::vector<GridSeg> tmp;
     for (std::size_t n = 0; n < p.nets.size(); ++n)
       if (p.nets[n].signal) {
         mst_of(static_cast<int>(n), tmp);
@@ -201,7 +198,10 @@ bool Annealer::propose_shift(Move& m, Coord radius) {
 }
 
 bool Annealer::median_target(int a, int r, Point& out) const {
-  std::vector<std::pair<Coord, int>> xs, ys;
+  auto& xs = med_xs_;
+  auto& ys = med_ys_;
+  xs.clear();
+  ys.clear();
   for (int n : pn_[z(a)]) {
     Coord x0 = LLONG_MAX, x1 = LLONG_MIN, y0 = LLONG_MAX, y1 = LLONG_MIN;
     if (const PNet& hn = p_.nets[z(n)]; !hn.alt_pins.empty()) {
@@ -373,7 +373,7 @@ void Annealer::touch_bin(std::size_t k) {
 }
 
 // Applies the move to pl_ and returns the cost delta (pl_ stays modified; call revert or commit).
-std::int64_t Annealer::evaluate(const Move& m) {
+std::int64_t Annealer::evaluate(const Move& m, bool compute_old_c) {
   for (int k = 0; k < m.n; ++k) {
     pl_.pos[z(m.part[z(k)])] = m.pos[z(k)];
     pl_.rot[z(m.part[z(k)])] = m.rot[z(k)];
@@ -384,37 +384,118 @@ std::int64_t Annealer::evaluate(const Move& m) {
     std::sort(nets_.begin(), nets_.end());
     nets_.erase(std::unique(nets_.begin(), nets_.end()), nets_.end());
   }
-  new_hp_.resize(nets_.size());
+  const std::size_t nnets = nets_.size();
+  new_hp_.resize(nnets);
+  if (beta_ > 0) new_box_.resize(nnets);
   std::int64_t d = 0;
-  for (std::size_t k = 0; k < nets_.size(); ++k) {
+  for (std::size_t k = 0; k < nnets; ++k) {
     const int n = nets_[k];
-    new_hp_[k] = net_hpwl(p_, pl_, n);
-    d += p_.nets[z(n)].weight * (new_hp_[k] - hp_[z(n)]);
+    const PNet& net = p_.nets[z(n)];
+    if (beta_ > 0 && net.signal && net.pins.size() >= 2 && !net.affinity) {
+      // Single pass computes both the RUDY pin bounding box and the HPWL (with optional edge pulls).
+      Coord x0 = LLONG_MAX, x1 = LLONG_MIN, y0 = LLONG_MAX, y1 = LLONG_MIN;
+      for (int pi : net.pins) {
+        const Point q = pl_.pin(p_, pi);
+        if (q.x < x0) x0 = q.x;
+        if (q.x > x1) x1 = q.x;
+        if (q.y < y0) y0 = q.y;
+        if (q.y > y1) y1 = q.y;
+      }
+      new_box_[k] = Box{x0, y0, x1, y1};
+      if (net.has_ax) {
+        if (net.ax < x0) x0 = net.ax;
+        if (net.ax > x1) x1 = net.ax;
+      }
+      if (net.has_ay) {
+        if (net.ay < y0) y0 = net.ay;
+        if (net.ay > y1) y1 = net.ay;
+      }
+      new_hp_[k] = (x1 - x0) + (y1 - y0);
+    } else {
+      new_hp_[k] = net_hpwl(p_, pl_, n);
+      if (beta_ > 0 && rudy_net(p_, n)) new_box_[k] = net_box(p_, pl_, n);
+    }
+    d += net.weight * (new_hp_[k] - hp_[z(n)]);
   }
   dcross_ = 0;
   last_old_c_ = 0;
+  last_used_diff_ = false;
   if (alpha_ > 0) {
     cnets_.clear();
     for (int n : nets_)
       if (p_.nets[z(n)].signal) cnets_.push_back(n);
-    if (!cnets_.empty()) {
-      for (int n : cnets_) in_c_[z(n)] = 1;
-      std::int64_t old_c = 0, new_c = 0;
-      old_segs_.assign(cnets_.size(), {});
-      new_segs_.assign(cnets_.size(), {});
-      for (std::size_t k = 0; k < cnets_.size(); ++k) {
-        for (int id : net_ids_[z(cnets_[k])]) old_segs_[k].push_back(pool_[z(id)]);
-        mst_of(cnets_[k], new_segs_[k]);
+    const std::size_t ncn = cnets_.size();
+    if (ncn > 0) {
+      if (new_segs_.size() < ncn) new_segs_.resize(ncn);
+      masked_pos_.clear();
+      if (!compute_old_c) {
+        // Exact differential crossing delta: unchanged segments of affected nets stay active in the SoA
+        // (U = G \ old_diff), so both SIMD scans and within_flat() run ONLY on segments that actually changed.
+        last_used_diff_ = true;
+        old_diff_ids_.clear();
+        old_diff_segs_.clear();
+        new_diff_segs_.clear();
+        for (std::size_t k = 0; k < ncn; ++k) {
+          const int n = cnets_[k];
+          mst_of(n, new_segs_[k]);
+          const auto& oids = net_ids_[z(n)];
+          const auto& ns = new_segs_[k];
+          const std::size_t nsz = ns.size();
+          new_matched_.assign(nsz, 0);
+          for (int id : oids) {
+            const std::size_t pos = z(id_to_pos_[z(id)]);
+            const GridSeg& os = a_segs_[pos];
+            bool found = false;
+            for (std::size_t j = 0; j < nsz; ++j) {
+              if (!new_matched_[j] && os.same_geom(ns[j])) {
+                new_matched_[j] = 1;
+                found = true;
+                break;
+              }
+            }
+            if (!found) {
+              old_diff_ids_.push_back(id);
+              old_diff_segs_.push_back(os);
+              masked_pos_.emplace_back(pos, ax0_[pos]);
+              ax0_[pos] = INT32_MAX;
+            }
+          }
+          for (std::size_t j = 0; j < nsz; ++j)
+            if (!new_matched_[j]) new_diff_segs_.push_back(ns[j]);
+        }
+        std::int64_t old_c = 0, new_c = 0;
+        for (const GridSeg& s : old_diff_segs_) old_c += soa_cross(s);
+        for (const GridSeg& s : new_diff_segs_) new_c += soa_cross(s);
+        for (const auto& [pos, saved] : masked_pos_) ax0_[pos] = saved;
+        if (old_diff_segs_.size() >= 2) old_c += within_flat(old_diff_segs_);
+        if (new_diff_segs_.size() >= 2) new_c += within_flat(new_diff_segs_);
+        dcross_ = new_c - old_c;
+      } else {
+        std::int64_t old_c = 0, new_c = 0;
+        if (old_segs_.size() < ncn) old_segs_.resize(ncn);
+        for (std::size_t k = 0; k < ncn; ++k) {
+          auto& os = old_segs_[k];
+          os.clear();
+          for (int id : net_ids_[z(cnets_[k])]) {
+            const std::size_t pos = z(id_to_pos_[z(id)]);
+            os.push_back(a_segs_[pos]);
+            masked_pos_.emplace_back(pos, ax0_[pos]);
+            ax0_[pos] = INT32_MAX;
+          }
+          mst_of(cnets_[k], new_segs_[k]);
+        }
+        for (std::size_t k = 0; k < ncn; ++k) {
+          for (const GridSeg& s : old_segs_[k]) old_c += soa_cross(s);
+          for (const GridSeg& s : new_segs_[k]) new_c += soa_cross(s);
+        }
+        for (const auto& [pos, saved] : masked_pos_) ax0_[pos] = saved;
+        if (ncn >= 2) {
+          old_c += within(old_segs_, ncn);
+          new_c += within(new_segs_, ncn);
+        }
+        dcross_ = new_c - old_c;
+        last_old_c_ = old_c;
       }
-      for (std::size_t k = 0; k < cnets_.size(); ++k) {
-        for (const Seg& s : old_segs_[k]) old_c += grid_cross(s);
-        for (const Seg& s : new_segs_[k]) new_c += grid_cross(s);
-      }
-      old_c += within(old_segs_);
-      new_c += within(new_segs_);
-      for (int n : cnets_) in_c_[z(n)] = 0;
-      dcross_ = new_c - old_c;
-      last_old_c_ = old_c;
     }
   }
   dovf_ = 0;
@@ -425,11 +506,9 @@ std::int64_t Annealer::evaluate(const Move& m) {
     }
     touched_.clear();
     auto touch = [this](std::size_t k) { touch_bin(k); };
-    new_box_.resize(nets_.size());
-    for (std::size_t k = 0; k < nets_.size(); ++k) {
+    for (std::size_t k = 0; k < nnets; ++k) {
       const int n = nets_[k];
       if (!rudy_net(p_, n)) continue;
-      new_box_[k] = net_box(p_, pl_, n);
       add_box_demand(cmap_, nbox_[z(n)], -1, demand_, touch);
       add_box_demand(cmap_, new_box_[k], +1, demand_, touch);
     }
@@ -502,9 +581,25 @@ void Annealer::commit(const Move& m) {
     hp_[z(n)] = new_hp_[k];
   }
   if (alpha_ > 0 && !cnets_.empty()) {
-    for (std::size_t k = 0; k < cnets_.size(); ++k) {
-      remove_segs(cnets_[k]);
-      insert_segs(cnets_[k], new_segs_[k]);
+    if (last_used_diff_) {
+      for (int id : old_diff_ids_) {
+        const int n = a_segs_[z(id_to_pos_[z(id)])].net;
+        remove_seg(id);
+        auto& ids = net_ids_[z(n)];
+        for (std::size_t i = 0; i < ids.size(); ++i) {
+          if (ids[i] == id) {
+            ids[i] = ids.back();
+            ids.pop_back();
+            break;
+          }
+        }
+      }
+      for (const GridSeg& s : new_diff_segs_) insert_seg(s.net, s);
+    } else {
+      for (std::size_t k = 0; k < cnets_.size(); ++k) {
+        remove_segs(cnets_[k]);
+        insert_segs(cnets_[k], new_segs_[k]);
+      }
     }
     cross_ += dcross_;
   }
@@ -518,84 +613,278 @@ void Annealer::commit(const Move& m) {
   side_saved_.clear();
 }
 
-void Annealer::mst_of(int n, std::vector<Seg>& out) {
-  out.clear();
-  pts_.clear();
-  for (int pi : p_.nets[z(n)].pins) pts_.push_back(pl_.pin(p_, pi));
-  net_mst(pts_, n, out);
+namespace {
+constexpr Coord kRelLim = 1'000'000'000LL;
+
+inline bool in_rel_range(Coord v, Coord origin) { return v > origin - kRelLim && v < origin + kRelLim; }
+
+inline std::int32_t to_rel_i32(Coord v, Coord origin) {
+  if (v <= origin - kRelLim) return -1'000'000'000;
+  if (v >= origin + kRelLim) return 1'000'000'000;
+  return static_cast<std::int32_t>(v - origin);
 }
 
-void Annealer::cell_range(const Seg& s, int& x0, int& y0, int& x1, int& y1) const {
-  auto cx = [&](Coord v) { return static_cast<int>(std::clamp<Coord>((v - gox_) / gcell_, 0, gnx_ - 1)); };
-  auto cy = [&](Coord v) { return static_cast<int>(std::clamp<Coord>((v - goy_) / gcell_, 0, gny_ - 1)); };
-  x0 = cx(std::min(s.a.x, s.b.x));
-  x1 = cx(std::max(s.a.x, s.b.x));
-  y0 = cy(std::min(s.a.y, s.b.y));
-  y1 = cy(std::max(s.a.y, s.b.y));
-}
-
-void Annealer::insert_segs(int n, const std::vector<Seg>& segs) {
-  for (const Seg& s : segs) {
-    int id;
-    if (!free_.empty()) {
-      id = free_.back();
-      free_.pop_back();
-      pool_[z(id)] = s;
-    } else {
-      id = static_cast<int>(pool_.size());
-      pool_.push_back(s);
-      stamp_.push_back(0);
-    }
-    net_ids_[z(n)].push_back(id);
-    int x0, y0, x1, y1;
-    cell_range(s, x0, y0, x1, y1);
-    for (int y = y0; y <= y1; ++y)
-      for (int x = x0; x <= x1; ++x) cells_[z(y * gnx_ + x)].push_back(id);
+inline bool fast_proper_cross(const GridSeg& s, const GridSeg& t) {
+  if (s.x1 < t.x0 || t.x1 < s.x0 || s.y1 < t.y0 || t.y1 < s.y0) return false;
+  const Coord sx = s.bx - s.ax, sy = s.y1 - s.y0;
+  const Coord tx = t.bx - t.ax, ty = t.y1 - t.y0;
+  const std::uint64_t bound = static_cast<std::uint64_t>(s.x1 - s.x0) | static_cast<std::uint64_t>(sy) |
+                              static_cast<std::uint64_t>(t.x1 - t.x0) | static_cast<std::uint64_t>(ty);
+  if (bound < (std::uint64_t{1} << 30)) {
+    const std::int64_t o1 = sx * (t.y0 - s.y0) - sy * (t.ax - s.ax);
+    const std::int64_t o2 = sx * (t.y1 - s.y0) - sy * (t.bx - s.ax);
+    if (o1 == 0 || o2 == 0 || (o1 ^ o2) >= 0) return false;
+    const std::int64_t o3 = tx * (s.y0 - t.y0) - ty * (s.ax - t.ax);
+    const std::int64_t o4 = tx * (s.y1 - t.y0) - ty * (s.bx - t.ax);
+    return o3 != 0 && o4 != 0 && (o3 ^ o4) < 0;
   }
+  const geom::i128 o1 = static_cast<geom::i128>(sx) * (t.y0 - s.y0) - static_cast<geom::i128>(sy) * (t.ax - s.ax);
+  const geom::i128 o2 = static_cast<geom::i128>(sx) * (t.y1 - s.y0) - static_cast<geom::i128>(sy) * (t.bx - s.ax);
+  if (!((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0))) return false;
+  const geom::i128 o3 = static_cast<geom::i128>(tx) * (s.y0 - t.y0) - static_cast<geom::i128>(ty) * (s.ax - t.ax);
+  const geom::i128 o4 = static_cast<geom::i128>(tx) * (s.y1 - t.y0) - static_cast<geom::i128>(ty) * (s.bx - t.ax);
+  return (o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0);
+}
+
+inline std::int64_t scan_soa_cross(const GridSeg& s, std::int32_t rx0, std::int32_t ry0, std::int32_t rx1, std::int32_t ry1,
+                                   std::int32_t sax, std::int32_t sbx, bool use_orient_filter,
+                                   const std::int32_t* x0, const std::int32_t* y0, const std::int32_t* x1, const std::int32_t* y1,
+                                   const std::int32_t* a_ax, const std::int32_t* a_bx, const std::int32_t* net, const GridSeg* segs,
+                                   std::size_t begin, std::size_t end) {
+  const std::int32_t snet = s.net;
+  std::int64_t c = 0;
+#if defined(__AVX2__)
+  const __m256i v_rx0 = _mm256_set1_epi32(rx0);
+  const __m256i v_ry0 = _mm256_set1_epi32(ry0);
+  const __m256i v_rx1 = _mm256_set1_epi32(rx1);
+  const __m256i v_ry1 = _mm256_set1_epi32(ry1);
+  const __m256i v_net = _mm256_set1_epi32(snet);
+  const __m256i v_sax = _mm256_set1_epi32(sax);
+  const __m256i v_say = v_ry0;
+  const __m256 v_sdx = _mm256_set1_ps(static_cast<float>(sbx - sax));
+  const __m256 v_sdy = _mm256_set1_ps(static_cast<float>(ry1 - ry0));
+  const __m256 v_eps = _mm256_set1_ps(1e-5f);
+  const __m256 v_one = _mm256_set1_ps(1.0f);
+  const __m256 v_abs = _mm256_castsi256_ps(_mm256_set1_epi32(0x7FFFFFFF));
+  const __m256 v_zero = _mm256_setzero_ps();
+  for (std::size_t i = begin; i < end; i += 8) {
+    const __m256i tx0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(x0 + i));
+    const __m256i tx1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(x1 + i));
+    const __m256i ty0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(y0 + i));
+    const __m256i ty1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(y1 + i));
+    const __m256i tnt = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(net + i));
+    __m256i rej = _mm256_or_si256(_mm256_cmpgt_epi32(tx0, v_rx1), _mm256_cmpgt_epi32(v_rx0, tx1));
+    rej = _mm256_or_si256(rej, _mm256_or_si256(_mm256_cmpgt_epi32(ty0, v_ry1), _mm256_cmpgt_epi32(v_ry0, ty1)));
+    rej = _mm256_or_si256(rej, _mm256_cmpeq_epi32(tnt, v_net));
+    unsigned mask = static_cast<unsigned>(~_mm256_movemask_ps(_mm256_castsi256_ps(rej))) & 0xFFu;
+    if (!mask) continue;
+    if (use_orient_filter && (mask & (mask - 1))) {
+      // Conservative error-bounded float orientation filter: eliminates lanes whose endpoints lie strictly
+      // on the same side of line s (exact integer fast_proper_cross verifies every remaining candidate).
+      const __m256i tax = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a_ax + i));
+      const __m256i tbx = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a_bx + i));
+      const __m256 p1a = _mm256_mul_ps(v_sdx, _mm256_cvtepi32_ps(_mm256_sub_epi32(ty0, v_say)));
+      const __m256 p1b = _mm256_mul_ps(v_sdy, _mm256_cvtepi32_ps(_mm256_sub_epi32(tax, v_sax)));
+      const __m256 o1 = _mm256_sub_ps(p1a, p1b);
+      const __m256 e1 = _mm256_add_ps(_mm256_mul_ps(_mm256_add_ps(_mm256_and_ps(p1a, v_abs), _mm256_and_ps(p1b, v_abs)), v_eps), v_one);
+      const __m256 p2a = _mm256_mul_ps(v_sdx, _mm256_cvtepi32_ps(_mm256_sub_epi32(ty1, v_say)));
+      const __m256 p2b = _mm256_mul_ps(v_sdy, _mm256_cvtepi32_ps(_mm256_sub_epi32(tbx, v_sax)));
+      const __m256 o2 = _mm256_sub_ps(p2a, p2b);
+      const __m256 e2 = _mm256_add_ps(_mm256_mul_ps(_mm256_add_ps(_mm256_and_ps(p2a, v_abs), _mm256_and_ps(p2b, v_abs)), v_eps), v_one);
+      const __m256 pos = _mm256_and_ps(_mm256_cmp_ps(o1, e1, _CMP_GT_OQ), _mm256_cmp_ps(o2, e2, _CMP_GT_OQ));
+      const __m256 neg = _mm256_and_ps(_mm256_cmp_ps(o1, _mm256_sub_ps(v_zero, e1), _CMP_LT_OQ),
+                                       _mm256_cmp_ps(o2, _mm256_sub_ps(v_zero, e2), _CMP_LT_OQ));
+      mask &= ~static_cast<unsigned>(_mm256_movemask_ps(_mm256_or_ps(pos, neg)));
+    }
+    while (mask) {
+      const unsigned lane = static_cast<unsigned>(std::countr_zero(mask));
+      mask &= mask - 1;
+      if (fast_proper_cross(s, segs[i + lane])) ++c;
+    }
+  }
+#else
+  (void)sax;
+  (void)sbx;
+  (void)use_orient_filter;
+  (void)a_ax;
+  (void)a_bx;
+  for (std::size_t i = begin; i < end; ++i) {
+    if (x0[i] <= rx1 && x1[i] >= rx0 && y0[i] <= ry1 && y1[i] >= ry0 && net[i] != snet)
+      if (fast_proper_cross(s, segs[i])) ++c;
+  }
+#endif
+  return c;
+}
+}  // namespace
+
+void Annealer::mst_of(int n, std::vector<GridSeg>& out) {
+  out.clear();
+  const auto& pins = p_.nets[z(n)].pins;
+  if (pins.size() == 2) {
+    out.push_back(GridSeg::from(Seg{pl_.pin(p_, pins[0]), pl_.pin(p_, pins[1]), n}));
+    return;
+  }
+  pts_.clear();
+  for (int pi : pins) pts_.push_back(pl_.pin(p_, pi));
+  tmp_segs_.clear();
+  net_mst(pts_, n, tmp_segs_);
+  out.reserve(tmp_segs_.size());
+  for (const Seg& s : tmp_segs_) out.push_back(GridSeg::from(s));
+}
+
+int Annealer::insert_seg(int n, const GridSeg& s) {
+  int id;
+  if (!free_.empty()) {
+    id = free_.back();
+    free_.pop_back();
+  } else {
+    id = static_cast<int>(id_to_pos_.size());
+    id_to_pos_.push_back(-1);
+  }
+  const std::size_t pos = active_n_++;
+  if (active_n_ + 8 > ax0_.size()) {
+    const std::size_t ncap = std::max<std::size_t>(active_n_ + 16, ax0_.size() * 2);
+    ax0_.resize(ncap, INT32_MAX);
+    ay0_.resize(ncap, 0);
+    ax1_.resize(ncap, 0);
+    ay1_.resize(ncap, 0);
+    a_ax_.resize(ncap, 0);
+    a_bx_.resize(ncap, 0);
+    anet_.resize(ncap, -1);
+    a_segs_.resize(ncap);
+    pos_to_id_.resize(ncap, -1);
+  }
+  if (!in_rel_range(s.x0, gox_) || !in_rel_range(s.x1, gox_) || !in_rel_range(s.y0, goy_) || !in_rel_range(s.y1, goy_)) exact_rel_ = false;
+  id_to_pos_[z(id)] = static_cast<int>(pos);
+  pos_to_id_[pos] = id;
+  a_segs_[pos] = s;
+  ax0_[pos] = to_rel_i32(s.x0, gox_);
+  ay0_[pos] = to_rel_i32(s.y0, goy_);
+  ax1_[pos] = to_rel_i32(s.x1, gox_);
+  ay1_[pos] = to_rel_i32(s.y1, goy_);
+  a_ax_[pos] = to_rel_i32(s.ax, gox_);
+  a_bx_[pos] = to_rel_i32(s.bx, gox_);
+  anet_[pos] = s.net;
+  net_ids_[z(n)].push_back(id);
+  return id;
+}
+
+void Annealer::insert_segs(int n, const std::vector<GridSeg>& segs) {
+  for (const GridSeg& s : segs) insert_seg(n, s);
+}
+
+void Annealer::remove_seg(int id) {
+  const std::size_t pos = z(id_to_pos_[z(id)]);
+  const std::size_t last = --active_n_;
+  if (pos != last) {
+    const int moved_id = pos_to_id_[last];
+    pos_to_id_[pos] = moved_id;
+    id_to_pos_[z(moved_id)] = static_cast<int>(pos);
+    a_segs_[pos] = a_segs_[last];
+    ax0_[pos] = ax0_[last];
+    ay0_[pos] = ay0_[last];
+    ax1_[pos] = ax1_[last];
+    ay1_[pos] = ay1_[last];
+    a_ax_[pos] = a_ax_[last];
+    a_bx_[pos] = a_bx_[last];
+    anet_[pos] = anet_[last];
+  }
+  ax0_[last] = INT32_MAX;
+  id_to_pos_[z(id)] = -1;
+  free_.push_back(id);
 }
 
 void Annealer::remove_segs(int n) {
-  for (int id : net_ids_[z(n)]) {
-    int x0, y0, x1, y1;
-    cell_range(pool_[z(id)], x0, y0, x1, y1);
-    for (int y = y0; y <= y1; ++y)
-      for (int x = x0; x <= x1; ++x) {
-        auto& c = cells_[z(y * gnx_ + x)];
-        c.erase(std::find(c.begin(), c.end(), id));
-      }
-    free_.push_back(id);
-  }
+  for (int id : net_ids_[z(n)]) remove_seg(id);
   net_ids_[z(n)].clear();
 }
 
-// Crossings of s with grid segments of nets outside the changed set.
-std::int64_t Annealer::grid_cross(const Seg& s) {
-  if (++epoch_ == 0) {
-    std::fill(stamp_.begin(), stamp_.end(), 0);
-    epoch_ = 1;
-  }
-  int x0, y0, x1, y1;
-  cell_range(s, x0, y0, x1, y1);
-  std::int64_t c = 0;
-  for (int y = y0; y <= y1; ++y)
-    for (int x = x0; x <= x1; ++x)
-      for (int id : cells_[z(y * gnx_ + x)]) {
-        if (stamp_[z(id)] == epoch_) continue;
-        stamp_[z(id)] = epoch_;
-        const Seg& t = pool_[z(id)];
-        if (in_c_[z(t.net)]) continue;
-        if (proper_cross(s, t)) ++c;
+// Crossings of s with all unmasked active segments in the SoA from other nets.
+std::int64_t Annealer::soa_cross(const GridSeg& s) const {
+  if (active_n_ == 0) return 0;
+  const bool use_of = exact_rel_ && in_rel_range(s.x0, gox_) && in_rel_range(s.x1, gox_) && in_rel_range(s.y0, goy_) && in_rel_range(s.y1, goy_);
+  return scan_soa_cross(s, to_rel_i32(s.x0, gox_), to_rel_i32(s.y0, goy_), to_rel_i32(s.x1, gox_), to_rel_i32(s.y1, goy_),
+                        to_rel_i32(s.ax, gox_), to_rel_i32(s.bx, gox_), use_of,
+                        ax0_.data(), ay0_.data(), ax1_.data(), ay1_.data(), a_ax_.data(), a_bx_.data(), anet_.data(), a_segs_.data(), 0, active_n_);
+}
+
+std::int64_t Annealer::within_flat(const std::vector<GridSeg>& segs) const {
+  const std::size_t n = segs.size();
+  if (n < 16) {
+    std::int64_t c = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+      const GridSeg& s = segs[i];
+      const int snet = s.net;
+      for (std::size_t j = i + 1; j < n; ++j) {
+        const GridSeg& t = segs[j];
+        if (t.net != snet && fast_proper_cross(s, t)) ++c;
       }
+    }
+    return c;
+  }
+  const std::size_t padded = n + 8;
+  wx0_.resize(padded);
+  wy0_.resize(padded);
+  wx1_.resize(padded);
+  wy1_.resize(padded);
+  w_ax_.resize(padded);
+  w_bx_.resize(padded);
+  wnet_.resize(padded);
+  bool all_rel = true;
+  for (std::size_t i = 0; i < n; ++i) {
+    const GridSeg& s = segs[i];
+    if (!in_rel_range(s.x0, gox_) || !in_rel_range(s.x1, gox_) || !in_rel_range(s.y0, goy_) || !in_rel_range(s.y1, goy_)) all_rel = false;
+    wx0_[i] = to_rel_i32(s.x0, gox_);
+    wy0_[i] = to_rel_i32(s.y0, goy_);
+    wx1_[i] = to_rel_i32(s.x1, gox_);
+    wy1_[i] = to_rel_i32(s.y1, goy_);
+    w_ax_[i] = to_rel_i32(s.ax, gox_);
+    w_bx_[i] = to_rel_i32(s.bx, gox_);
+    wnet_[i] = s.net;
+  }
+  for (std::size_t i = n; i < padded; ++i) wx0_[i] = INT32_MAX;
+  std::int64_t c = 0;
+  for (std::size_t i = 0; i + 1 < n; ++i) {
+    c += scan_soa_cross(segs[i], wx0_[i], wy0_[i], wx1_[i], wy1_[i], w_ax_[i], w_bx_[i], all_rel,
+                        wx0_.data(), wy0_.data(), wx1_.data(), wy1_.data(), w_ax_.data(), w_bx_.data(), wnet_.data(), segs.data(), i + 1, n);
+  }
   return c;
 }
 
-std::int64_t Annealer::within(const std::vector<std::vector<Seg>>& sets) {
+std::int64_t Annealer::within(const std::vector<std::vector<GridSeg>>& sets, std::size_t count) const {
+  within_boxes_.resize(count);
+  for (std::size_t a = 0; a < count; ++a) {
+    const auto& sa = sets[a];
+    if (sa.empty()) {
+      within_boxes_[a] = Box{};
+      continue;
+    }
+    Coord x0 = sa[0].x0, y0 = sa[0].y0, x1 = sa[0].x1, y1 = sa[0].y1;
+    for (std::size_t i = 1; i < sa.size(); ++i) {
+      if (sa[i].x0 < x0) x0 = sa[i].x0;
+      if (sa[i].y0 < y0) y0 = sa[i].y0;
+      if (sa[i].x1 > x1) x1 = sa[i].x1;
+      if (sa[i].y1 > y1) y1 = sa[i].y1;
+    }
+    within_boxes_[a] = Box{x0, y0, x1, y1};
+  }
   std::int64_t c = 0;
-  for (std::size_t a = 0; a < sets.size(); ++a)
-    for (std::size_t b = a + 1; b < sets.size(); ++b)
-      for (const Seg& s : sets[a])
-        for (const Seg& t : sets[b])
-          if (proper_cross(s, t)) ++c;
+  for (std::size_t a = 0; a < count; ++a) {
+    const auto& sa = sets[a];
+    if (sa.empty()) continue;
+    const Box& ba = within_boxes_[a];
+    for (std::size_t b = a + 1; b < count; ++b) {
+      const auto& sb = sets[b];
+      if (sb.empty()) continue;
+      const Box& bb = within_boxes_[b];
+      if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) continue;
+      for (const GridSeg& s : sa) {
+        if (s.x1 < bb.x0 || bb.x1 < s.x0 || s.y1 < bb.y0 || bb.y1 < s.y0) continue;
+        for (const GridSeg& t : sb)
+          if (fast_proper_cross(s, t)) ++c;
+      }
+    }
+  }
   return c;
 }
 

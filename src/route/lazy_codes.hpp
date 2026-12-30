@@ -81,6 +81,26 @@ class LazyCodes {
       pos += take;
     }
   }
+  // Marks row[offset] = 0 for every computed entry in [base, base + len) that is neither free_code nor net.
+  // Branchless inner loop auto-vectorizes with AVX2 while skipping unallocated chunks.
+  void mask_blocked_row(std::size_t base, std::size_t len, std::int32_t free_code, std::int32_t net, std::uint8_t* row) const {
+    std::size_t pos = 0;
+    while (pos < len) {
+      const std::size_t idx = base + pos;
+      const std::size_t off = idx & (kChunk - 1);
+      const std::size_t take = std::min(len - pos, kChunk - off);
+      if (const std::int32_t* p = chunks_[idx >> kShift].get()) {
+        const std::int32_t* src = p + off;
+        std::uint8_t* dst = row + pos;
+        for (std::size_t k = 0; k < take; ++k) {
+          const std::int32_t v = src[k];
+          const int blk = static_cast<int>(v != kUnknown) & static_cast<int>(v != free_code) & static_cast<int>(v != net);
+          if (blk) dst[k] = 0;
+        }
+      }
+      pos += take;
+    }
+  }
   // Bytes held by allocated chunks (diagnostics, test).
   std::size_t bytes() const {
     std::size_t b = 0;

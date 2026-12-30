@@ -168,7 +168,7 @@ WindowStats Annealer::solve_window(std::vector<int> window, bool prune, long max
     id.pos[i] = id.old_pos[i] = old_pos[i];
     id.rot[i] = id.old_rot[i] = old_rot[i];
   }
-  evaluate(id);
+  evaluate(id, /*compute_old_c=*/true);
   const std::vector<int> affected = nets_;
   const std::int64_t old_c = last_old_c_;
   revert(id);

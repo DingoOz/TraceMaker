@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "index/uniform_grid.hpp"
 #include "place/problem.hpp"
 
 namespace tmk::place {
@@ -63,11 +64,22 @@ class Legality {
   void neighbours(const Box& box, std::vector<int>& out) const;
 
  private:
+  struct PolyBand {
+    Box box;
+    bool is_rect = false;
+    Coord oy = 0;
+    int shift = 0, nbands = 0;
+    std::vector<std::uint32_t> start, edges;
+    void build(const std::vector<Point>& poly);
+    bool contains(Point q, const std::vector<Point>& poly) const;
+  };
   enum class Test { All, Hard, Courtyards };
   bool pair_test(int a, Point pa, int ra, int b, Point pb, int rb, Test t) const;
+  bool in_board(Point q) const;
   void cells_of(const Box& b, int& cx0, int& cy0, int& cx1, int& cy1) const;
   const Problem& p_;
   Coord cell_ = 2'000'000;
+  index::FastDivU64 cell_div_;
   Coord ox_ = 0, oy_ = 0;
   int nx_ = 1, ny_ = 1;
   std::vector<std::vector<int>> cells_;
@@ -80,6 +92,8 @@ class Legality {
   std::size_t edge_segs_ = 0;  // segs_[0, edge_segs_) are Edge.Cuts, the rest Margin
   std::vector<std::vector<int>> seg_cells_;
   std::vector<std::vector<int>> fixed_cells_;  // Problem::fixed_copper in the same grid
+  PolyBand outline_band_;
+  std::vector<PolyBand> cutout_bands_;
   Coord reach_ = 0;                            // neighbour search inflation (largest clearance of any kind)
 };
 
@@ -96,23 +110,34 @@ class Raster {
   double inside_fraction(int side) const;
 
  private:
+  bool in_bounds(const Box& b) const {
+    return b.x0 >= ox_ && b.y0 >= oy_ && b.x1 >= b.x0 && b.y1 >= b.y0 && b.x1 < max_x_ && b.y1 < max_y_;
+  }
   bool range(const Box& b, int& x0, int& y0, int& x1, int& y1) const;
   bool any(const std::vector<std::uint16_t>& g, const Box& b) const;
   bool any_sat(const std::vector<std::int32_t>& sat, const Box& b) const;
   void build_sat(const std::vector<std::uint16_t>& g, std::vector<std::int32_t>& sat) const;
+  void build_sat_from(const std::vector<std::uint16_t>& g, std::vector<std::int32_t>& sat, int start_y) const;
+  bool free_sat(int part, Point pos, int rot) const;
   bool free_impl(int part, Point pos, int rot, bool sat) const;
-  void bump(std::vector<std::uint16_t>& g, const Box& b, int delta);
+  int bump(std::vector<std::uint16_t>& g, const Box& b, int delta);
   const Problem& p_;
   Coord h_;
+  index::FastDivU64 h_div_;
   Coord ox_ = 0, oy_ = 0;
+  Coord max_x_ = 0, max_y_ = 0;
+  Coord infl_ = 0, tinfl_ = 0, cinfl_ = 0;
   int nx_ = 0, ny_ = 0;
   std::vector<std::uint16_t> blocked_[2];  // static: not entirely inside the board
   std::vector<std::uint16_t> keep_[2];     // static: touched by a footprint keepout on that side
   std::vector<std::uint16_t> occ_[2];      // courtyard and through-obstacle boxes of placed parts
   std::vector<std::uint16_t> fixed_[2];    // static: fixed board copper boxes
   std::vector<std::int32_t> sat_blocked_[2], sat_keep_[2], sat_fixed_[2];  // summed-area tables (cell != 0)
-  mutable std::vector<std::int32_t> sat_occ_[2];           // rebuilt lazily after add()
-  mutable bool occ_dirty_ = true;
+  mutable std::vector<std::int32_t> sat_occ_[2];           // rebuilt lazily from min dirty row after add()
+  mutable int occ_dirty_y_[2] = {0, 0};
+  bool has_keep_[2] = {false, false};
+  bool has_fixed_[2] = {false, false};
+  bool has_occ_[2] = {false, false};
 };
 
 // Every conflict in a placement (for the final report and tests): movable-involved pairs and parts outside.

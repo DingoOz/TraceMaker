@@ -30,9 +30,15 @@ struct CongestionOptions {
 
 struct CongestionMap {
   Coord ox = 0, oy = 0, cell = 1'000'000;
+  index::FastDivU64 cell_div{1'000'000};
   int nx = 1, ny = 1;
   std::vector<std::int64_t> cap;  // track-length capacity per bin, nm
   Coord pin_demand = 0;           // track length consumed by one pin, nm
+  int bin_axis(Coord d, int n) const {
+    if (d <= 0) return 0;
+    const std::uint64_t c = cell_div(static_cast<std::uint64_t>(d));
+    return c >= static_cast<std::uint64_t>(n) ? n - 1 : static_cast<int>(c);
+  }
   int bin(Point q) const;         // bin containing q (clamped to the grid)
   std::size_t size() const { return cap.size(); }
 };
@@ -85,21 +91,26 @@ void add_box_demand(const CongestionMap& m, const Box& b, int sign, std::vector<
   const Coord hp = (b.x1 - b.x0) + (b.y1 - b.y0);
   if (hp <= 0) return;
   const Box r = detail::rudy_box(m, b);
+  const int x0 = m.bin_axis(r.x0 - m.ox, m.nx), x1 = m.bin_axis(r.x1 - 1 - m.ox, m.nx);
+  const int y0 = m.bin_axis(r.y0 - m.oy, m.ny), y1 = m.bin_axis(r.y1 - 1 - m.oy, m.ny);
+  if (x0 == x1 && y0 == y1) {
+    const auto k = static_cast<std::size_t>(y0 * m.nx + x0);
+    touch(k);
+    demand[k] += sign * hp;
+    return;
+  }
   const geom::i128 area = static_cast<geom::i128>(r.x1 - r.x0) * (r.y1 - r.y0);
-  auto cx = [&](Coord v) { return static_cast<int>(std::clamp<Coord>((v - m.ox) / m.cell, 0, m.nx - 1)); };
-  auto cy = [&](Coord v) { return static_cast<int>(std::clamp<Coord>((v - m.oy) / m.cell, 0, m.ny - 1)); };
-  const int x0 = cx(r.x0), x1 = cx(r.x1 - 1), y0 = cy(r.y0), y1 = cy(r.y1 - 1);
   for (int y = y0; y <= y1; ++y) {
     // Bins at the grid border absorb everything beyond it.
     const Coord by0 = y == 0 ? r.y0 : std::max(r.y0, m.oy + y * m.cell);
     const Coord by1 = y == m.ny - 1 ? r.y1 : std::min(r.y1, m.oy + (y + 1) * m.cell);
     if (by1 <= by0) continue;
+    const geom::i128 hp_dy = static_cast<geom::i128>(hp) * (by1 - by0);
     for (int x = x0; x <= x1; ++x) {
       const Coord bx0 = x == 0 ? r.x0 : std::max(r.x0, m.ox + x * m.cell);
       const Coord bx1 = x == m.nx - 1 ? r.x1 : std::min(r.x1, m.ox + (x + 1) * m.cell);
       if (bx1 <= bx0) continue;
-      const geom::i128 ov = static_cast<geom::i128>(bx1 - bx0) * (by1 - by0);
-      const auto d = static_cast<std::int64_t>(static_cast<geom::i128>(hp) * ov / area);
+      const auto d = static_cast<std::int64_t>(hp_dy * (bx1 - bx0) / area);
       if (d == 0) continue;
       const auto k = static_cast<std::size_t>(y * m.nx + x);
       touch(k);

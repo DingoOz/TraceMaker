@@ -70,34 +70,75 @@ std::int64_t total_hpwl(const Problem& p, const Placement& pl) {
 void net_mst(const std::vector<Point>& pts, int net, std::vector<Seg>& out) {
   const std::size_t n = pts.size();
   if (n < 2) return;
-  std::vector<Coord> d(n, LLONG_MAX);
-  std::vector<int> from(n, -1);
-  std::vector<std::uint8_t> in(n, 0);
-  d[0] = 0;
-  for (std::size_t it = 0; it < n; ++it) {
-    std::size_t best = n;
-    for (std::size_t i = 0; i < n; ++i)
-      if (!in[i] && (best == n || d[i] < d[best])) best = i;
-    in[best] = 1;
-    if (from[best] >= 0) out.push_back(Seg{pts[z(from[best])], pts[best], net});
+  if (n == 2) {
+    out.push_back(Seg{pts[0], pts[1], net});
+    return;
+  }
+  auto run_prim = [&](Coord* d, int* from, std::uint8_t* in) {
     for (std::size_t i = 0; i < n; ++i) {
-      if (in[i]) continue;
-      const Coord w = std::llabs(pts[i].x - pts[best].x) + std::llabs(pts[i].y - pts[best].y);
-      if (w < d[i]) {
-        d[i] = w;
-        from[i] = static_cast<int>(best);
+      d[i] = LLONG_MAX;
+      from[i] = -1;
+      in[i] = 0;
+    }
+    d[0] = 0;
+    for (std::size_t it = 0; it < n; ++it) {
+      std::size_t best = n;
+      Coord best_d = LLONG_MAX;
+      for (std::size_t i = 0; i < n; ++i) {
+        if (!in[i] && (best == n || d[i] < best_d)) {
+          best = i;
+          best_d = d[i];
+        }
+      }
+      in[best] = 1;
+      if (from[best] >= 0) out.push_back(Seg{pts[z(from[best])], pts[best], net});
+      const Point pb = pts[best];
+      for (std::size_t i = 0; i < n; ++i) {
+        if (in[i]) continue;
+        const Coord w = std::llabs(pts[i].x - pb.x) + std::llabs(pts[i].y - pb.y);
+        if (w < d[i]) {
+          d[i] = w;
+          from[i] = static_cast<int>(best);
+        }
       }
     }
+  };
+  if (n <= 64) {
+    Coord d[64];
+    int from[64];
+    std::uint8_t in[64];
+    run_prim(d, from, in);
+    return;
   }
+  std::vector<Coord> d(n);
+  std::vector<int> from(n);
+  std::vector<std::uint8_t> in(n);
+  run_prim(d.data(), from.data(), in.data());
 }
 
 bool proper_cross(const Seg& s, const Seg& t) {
-  if (std::max(s.a.x, s.b.x) < std::min(t.a.x, t.b.x) || std::max(t.a.x, t.b.x) < std::min(s.a.x, s.b.x) ||
-      std::max(s.a.y, s.b.y) < std::min(t.a.y, t.b.y) || std::max(t.a.y, t.b.y) < std::min(s.a.y, s.b.y))
-    return false;
+  const Coord sx0 = std::min(s.a.x, s.b.x), sx1 = std::max(s.a.x, s.b.x);
+  const Coord tx0 = std::min(t.a.x, t.b.x), tx1 = std::max(t.a.x, t.b.x);
+  if (sx1 < tx0 || tx1 < sx0) return false;
+  const Coord sy0 = std::min(s.a.y, s.b.y), sy1 = std::max(s.a.y, s.b.y);
+  const Coord ty0 = std::min(t.a.y, t.b.y), ty1 = std::max(t.a.y, t.b.y);
+  if (sy1 < ty0 || ty1 < sy0) return false;
+  const std::uint64_t bound = static_cast<std::uint64_t>(sx1 - sx0) | static_cast<std::uint64_t>(sy1 - sy0) |
+                              static_cast<std::uint64_t>(tx1 - tx0) | static_cast<std::uint64_t>(ty1 - ty0);
+  if (bound < (std::uint64_t{1} << 30)) {
+    const Coord sdx = s.b.x - s.a.x, sdy = s.b.y - s.a.y;
+    const std::int64_t o1 = sdx * (t.a.y - s.a.y) - sdy * (t.a.x - s.a.x);
+    const std::int64_t o2 = sdx * (t.b.y - s.a.y) - sdy * (t.b.x - s.a.x);
+    if (o1 == 0 || o2 == 0 || (o1 ^ o2) >= 0) return false;
+    const Coord tdx = t.b.x - t.a.x, tdy = t.b.y - t.a.y;
+    const std::int64_t o3 = tdx * (s.a.y - t.a.y) - tdy * (s.a.x - t.a.x);
+    const std::int64_t o4 = tdx * (s.b.y - t.a.y) - tdy * (s.b.x - t.a.x);
+    return o3 != 0 && o4 != 0 && (o3 ^ o4) < 0;
+  }
   const geom::i128 o1 = geom::orient(s.a, s.b, t.a), o2 = geom::orient(s.a, s.b, t.b);
+  if (!((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0))) return false;
   const geom::i128 o3 = geom::orient(t.a, t.b, s.a), o4 = geom::orient(t.a, t.b, s.b);
-  return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
+  return (o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0);
 }
 
 std::vector<Seg> airwires(const Problem& p, const Placement& pl) {

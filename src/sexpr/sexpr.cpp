@@ -2,6 +2,7 @@
 #include "sexpr/sexpr.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -11,8 +12,19 @@
 namespace tmk::sexpr {
 namespace {
 
-bool is_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
-bool is_delim(char c) { return is_space(c) || c == '(' || c == ')' || c == '"'; }
+// 0 = symbol char, 1 = whitespace, 2 = structural delimiter ('(', ')', '"')
+constexpr std::array<std::uint8_t, 256> make_char_table() {
+  std::array<std::uint8_t, 256> tbl{};
+  tbl[static_cast<unsigned char>(' ')] = 1;
+  tbl[static_cast<unsigned char>('\t')] = 1;
+  tbl[static_cast<unsigned char>('\n')] = 1;
+  tbl[static_cast<unsigned char>('\r')] = 1;
+  tbl[static_cast<unsigned char>('(')] = 2;
+  tbl[static_cast<unsigned char>(')')] = 2;
+  tbl[static_cast<unsigned char>('"')] = 2;
+  return tbl;
+}
+inline constexpr auto kCharClass = make_char_table();
 
 }  // namespace
 
@@ -28,6 +40,9 @@ Document Document::parse(std::string text) {
   std::vector<NodeId> open;          // open list node ids
   std::vector<NodeId> pending;       // children of all open lists, in order
   std::vector<std::size_t> marks;    // pending.size() when each open list started
+  open.reserve(64);
+  pending.reserve(256);
+  marks.reserve(64);
 
   auto add_atom = [&](Kind k, std::size_t b, std::size_t e) {
     if (open.empty()) throw ParseError("atom outside a list", b, d.line_of(b));
@@ -36,13 +51,20 @@ Document Document::parse(std::string text) {
     pending.push_back(id);
   };
 
+  const char* const data = t.data();
   std::size_t i = 0;
   const std::size_t n = t.size();
   while (i < n) {
-    const char c = t[i];
-    if (is_space(c)) {
+    const unsigned char uc = static_cast<unsigned char>(data[i]);
+    const std::uint8_t cc = kCharClass[uc];
+    if (cc == 1) {
       ++i;
-    } else if (c == '(') {
+      while (i < n && kCharClass[static_cast<unsigned char>(data[i])] == 1) ++i;
+    } else if (cc == 0) {
+      const std::size_t b = i++;
+      while (i < n && kCharClass[static_cast<unsigned char>(data[i])] == 0) ++i;
+      add_atom(Kind::Symbol, b, i);
+    } else if (uc == '(') {
       if (open.empty() && d.root_ != kNoNode) throw ParseError("more than one top-level expression", i, d.line_of(i));
       const NodeId id = static_cast<NodeId>(d.nodes_.size());
       d.nodes_.push_back(Node{Kind::List, static_cast<std::uint32_t>(i), 0, 0, 0, open.empty() ? kNoNode : open.back()});
@@ -51,7 +73,7 @@ Document Document::parse(std::string text) {
       open.push_back(id);
       marks.push_back(pending.size());
       ++i;
-    } else if (c == ')') {
+    } else if (uc == ')') {
       if (open.empty()) throw ParseError("unbalanced ')'", i, d.line_of(i));
       const NodeId id = open.back();
       const std::size_t m = marks.back();
@@ -64,19 +86,15 @@ Document Document::parse(std::string text) {
       open.pop_back();
       marks.pop_back();
       ++i;
-    } else if (c == '"') {
+    } else {  // '"'
       const std::size_t b = i++;
-      while (i < n && t[i] != '"') {
-        if (t[i] == '\\' && i + 1 < n) ++i;
+      while (i < n && data[i] != '"') {
+        if (data[i] == '\\' && i + 1 < n) ++i;
         ++i;
       }
       if (i >= n) throw ParseError("unterminated string", b, d.line_of(b));
       ++i;
       add_atom(Kind::String, b, i);
-    } else {
-      const std::size_t b = i;
-      while (i < n && !is_delim(t[i])) ++i;
-      add_atom(Kind::Symbol, b, i);
     }
   }
   if (!open.empty()) throw ParseError("unclosed '('", d.nodes_[open.back()].begin, d.line_of(d.nodes_[open.back()].begin));
@@ -85,8 +103,16 @@ Document Document::parse(std::string text) {
 }
 
 Document Document::load(const std::string& path) {
-  std::ifstream f(path, std::ios::binary);
+  std::ifstream f(path, std::ios::binary | std::ios::ate);
   if (!f) throw std::runtime_error("cannot open " + path);
+  const auto sz = f.tellg();
+  if (sz >= 0) {
+    std::string buf(static_cast<std::size_t>(sz), '\0');
+    f.seekg(0);
+    if (sz == 0 || f.read(buf.data(), sz)) return parse(std::move(buf));
+  }
+  f.clear();
+  f.seekg(0);
   std::ostringstream ss;
   ss << f.rdbuf();
   return parse(std::move(ss).str());

@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <algorithm>
+#include <bit>
+#include <climits>
 #include <cstring>
+#if defined(__AVX2__)
+#include <immintrin.h>
+#endif
 
 #include "gpu/field.hpp"
 
@@ -63,6 +68,66 @@ bool via_relax(const FieldProblem& p, std::int32_t* d) {
   }
   return changed;
 }
+
+#if defined(__AVX2__)
+// True iff none of the 8 bytes in `w` is zero (exact SWAR test for any byte values).
+inline bool all_nonzero8_word(std::uint64_t w) noexcept {
+  return (((w - 0x0101010101010101ull) & ~w) & 0x8080808080808080ull) == 0;
+}
+
+// Exact 8-lane AVX2 left-to-right prefix-min for cr[k] = min(cr[k], cr[k-1] + step) when all 8 cells are passable.
+// Stores conditionally only when any lane strictly improves, updating prev, h_first, and h_last identically to scalar.
+inline void horiz_fwd_avx2_8(std::int32_t* cr, int bx, std::int32_t step, const __m256i v_ramp, const __m256i v_max,
+                             std::int32_t& prev, int& h_first, int& h_last) noexcept {
+  const __m256i v_old = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(cr + bx));
+  __m256i a = _mm256_sub_epi32(v_old, v_ramp);
+  const __m256i s1 = _mm256_blend_epi32(_mm256_slli_si256(a, 4), v_max, 0x11);
+  a = _mm256_min_epi32(a, s1);
+  const __m256i s2 = _mm256_blend_epi32(_mm256_slli_si256(a, 8), v_max, 0x33);
+  a = _mm256_min_epi32(a, s2);
+  a = _mm256_min_epi32(a, _mm256_set1_epi32(prev + step));
+  __m256i p3 = _mm256_permute2x128_si256(a, a, 0x00);
+  p3 = _mm256_shuffle_epi32(p3, _MM_SHUFFLE(3, 3, 3, 3));
+  a = _mm256_blend_epi32(a, _mm256_min_epi32(a, p3), 0xF0);
+  const __m256i v_new = _mm256_add_epi32(a, v_ramp);
+  const int cm = _mm256_movemask_epi8(_mm256_cmpgt_epi32(v_old, v_new));
+  if (cm) {
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(cr + bx), v_new);
+    const unsigned um = static_cast<unsigned>(cm);
+    const int fl = std::countr_zero(um) >> 2;
+    const int ll = (31 - std::countl_zero(um)) >> 2;
+    if (bx + fl < h_first) h_first = bx + fl;
+    h_last = bx + ll;
+  }
+  prev = _mm256_extract_epi32(v_new, 7);
+}
+
+// Exact 8-lane AVX2 right-to-left prefix-min for cr[k] = min(cr[k], cr[k+1] + step) on [bs..bs+7] when all 8 are passable.
+inline void horiz_rev_avx2_8(std::int32_t* cr, int bs, std::int32_t step, const __m256i v_ramp_rev, const __m256i v_max,
+                             std::int32_t& prev, int& h_first, int& h_last) noexcept {
+  const __m256i v_old = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(cr + bs));
+  __m256i a = _mm256_sub_epi32(v_old, v_ramp_rev);
+  const __m256i s1 = _mm256_blend_epi32(_mm256_srli_si256(a, 4), v_max, 0x88);
+  a = _mm256_min_epi32(a, s1);
+  const __m256i s2 = _mm256_blend_epi32(_mm256_srli_si256(a, 8), v_max, 0xCC);
+  a = _mm256_min_epi32(a, s2);
+  a = _mm256_min_epi32(a, _mm256_set1_epi32(prev + step));
+  __m256i p4 = _mm256_permute2x128_si256(a, a, 0x11);
+  p4 = _mm256_shuffle_epi32(p4, _MM_SHUFFLE(0, 0, 0, 0));
+  a = _mm256_blend_epi32(_mm256_min_epi32(a, p4), a, 0xF0);
+  const __m256i v_new = _mm256_add_epi32(a, v_ramp_rev);
+  const int cm = _mm256_movemask_epi8(_mm256_cmpgt_epi32(v_old, v_new));
+  if (cm) {
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(cr + bs), v_new);
+    const unsigned um = static_cast<unsigned>(cm);
+    const int fl = std::countr_zero(um) >> 2;
+    const int ll = (31 - std::countl_zero(um)) >> 2;
+    h_first = bs + fl;
+    if (bs + ll > h_last) h_last = bs + ll;
+  }
+  prev = _mm256_cvtsi256_si32(v_new);
+}
+#endif
 
 }  // namespace
 
@@ -277,6 +342,12 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
   const std::int32_t step = std::min(p.step, kFieldInf);
   const std::int32_t diag = std::min(p.diag, kFieldInf);
   const std::int32_t via = std::min(p.via, kFieldInf);
+#if defined(__AVX2__)
+  const bool use_avx2_horiz = (step >= 0 && step <= 100'000'000);
+  const __m256i v_ramp_fwd = _mm256_setr_epi32(0, step, 2 * step, 3 * step, 4 * step, 5 * step, 6 * step, 7 * step);
+  const __m256i v_ramp_rev = _mm256_setr_epi32(7 * step, 6 * step, 5 * step, 4 * step, 3 * step, 2 * step, step, 0);
+  const __m256i v_i32_max = _mm256_set1_epi32(INT32_MAX);
+#endif
   auto any_nonzero32 = [](const std::uint8_t* ptr) noexcept -> bool {
     std::uint64_t w0, w1, w2, w3;
     std::memcpy(&w0, ptr, 8);
@@ -380,6 +451,33 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
               prev = cr[bx + 31];
               continue;
             }
+#if defined(__AVX2__)
+            if (use_avx2_horiz) {
+              for (int sub = 0; sub < 32; sub += 8) {
+                const int sx = bx + sub;
+                std::uint64_t pw;
+                std::memcpy(&pw, cp + sx, 8);
+                if (pw == 0) {
+                  prev = cr[sx + 7];
+                } else if (all_nonzero8_word(pw)) {
+                  horiz_fwd_avx2_8(cr, sx, step, v_ramp_fwd, v_i32_max, prev, h_first, h_last);
+                } else {
+                  for (int x = sx; x <= sx + 7; ++x) {
+                    const std::int32_t cur = cr[x];
+                    const std::int32_t cand = prev + step;
+                    if (cp[x] && cand < cur) {
+                      cr[x] = cand;
+                      prev = cand;
+                      if (x < h_first) h_first = x;
+                      h_last = x;
+                    } else {
+                      prev = cur;
+                    }
+                  }
+                }
+              }
+            } else
+#endif
             for (int x = bx; x <= bx + 31; ++x) {
               const std::int32_t cur = cr[x];
               const std::int32_t cand = prev + step;
@@ -525,6 +623,33 @@ int field_cpu_fast(const FieldProblem& p, std::vector<std::int32_t>& out) {
               prev = cr[bs];
               continue;
             }
+#if defined(__AVX2__)
+            if (use_avx2_horiz) {
+              for (int sub = 24; sub >= 0; sub -= 8) {
+                const int sbs = bs + sub;
+                std::uint64_t pw;
+                std::memcpy(&pw, cp + sbs, 8);
+                if (pw == 0) {
+                  prev = cr[sbs];
+                } else if (all_nonzero8_word(pw)) {
+                  horiz_rev_avx2_8(cr, sbs, step, v_ramp_rev, v_i32_max, prev, h_first, h_last);
+                } else {
+                  for (int x = sbs + 7; x >= sbs; --x) {
+                    const std::int32_t cur = cr[x];
+                    const std::int32_t cand = prev + step;
+                    if (cp[x] && cand < cur) {
+                      cr[x] = cand;
+                      prev = cand;
+                      h_first = x;
+                      if (x > h_last) h_last = x;
+                    } else {
+                      prev = cur;
+                    }
+                  }
+                }
+              }
+            } else
+#endif
             for (int x = bx; x >= bs; --x) {
               const std::int32_t cur = cr[x];
               const std::int32_t cand = prev + step;
