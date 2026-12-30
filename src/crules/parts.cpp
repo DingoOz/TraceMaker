@@ -12,6 +12,7 @@
 
 #include "crules/names.hpp"
 #include "geom/point.hpp"
+#include "geom/shape.hpp"
 #include "model/rules.hpp"
 
 namespace tmk::crules {
@@ -413,6 +414,23 @@ std::vector<GeneratedKeepout> generate_part_keepouts(const model::Board& b, cons
       }
       if (!mask) continue;
 
+      // Safety guard (doc 15 §2.3): never emit a generated part keep-out on a layer where it covers an electrical
+      // pad (e.g. when a board uses an alternate footprint package whose pad coordinates differ from the library's).
+      model::LayerMask safe_mask = 0;
+      for (int l = 0; l < nl; ++l) {
+        if (!(mask & model::layer_bit(l))) continue;
+        bool covers_pad = false;
+        for (const auto& pad : b.pads) {
+          if (pad.net <= 0 || !(pad.copper & model::layer_bit(l))) continue;
+          if (geom::point_in_polygon(pad.pos, poly)) {
+            covers_pad = true;
+            break;
+          }
+        }
+        if (!covers_pad) safe_mask |= model::layer_bit(l);
+      }
+      if (!safe_mask) continue;
+
       GeneratedKeepout g;
       g.rule = "PART:" + m.part->id;
       g.ref = fp.reference;
@@ -424,9 +442,9 @@ std::vector<GeneratedKeepout> generate_part_keepouts(const model::Board& b, cons
       g.zone.keepout_pour = ko.pour;
       g.zone.keepout_footprints = ko.footprints;
       g.zone.name = "tmk:PART:" + m.part->id + ":" + fp.reference + (m.part->keepouts.size() > 1 ? ("#" + std::to_string(ki + 1)) : "");
-      g.zone.copper = mask;
+      g.zone.copper = safe_mask;
       for (int l = 0; l < nl; ++l)
-        if (mask & model::layer_bit(l)) g.zone.layers.push_back(b.copper_name(l));
+        if (safe_mask & model::layer_bit(l)) g.zone.layers.push_back(b.copper_name(l));
       g.zone.outline.push_back(std::move(poly));
       out.push_back(std::move(g));
     }

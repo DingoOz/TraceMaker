@@ -14,6 +14,7 @@
 
 #include "core/platform.hpp"
 #include "crules/engine.hpp"
+#include "crules/parts.hpp"
 #include "io/kicad/board_editor.hpp"
 #include "io/kicad/netlist_reader.hpp"
 #include "io/kicad/board_reader.hpp"
@@ -474,7 +475,30 @@ int apply_component_rules(const model::Board& b, const std::string& mode_s, cons
     }
     return 0;
   }
-  const auto det = crules::detect(b, cat, override_path.empty() ? nullptr : &ov);
+  // Enrich missing pad pinfunction/pintype from the built-in KiCad part library on KiCad 5 / unannotated boards.
+  bool any_unannotated_ic = false;
+  for (const auto& fp : b.footprints) {
+    if (fp.pads.size() < 3) continue;
+    for (int pi : fp.pads)
+      if (b.pads[static_cast<std::size_t>(pi)].pinfunction.empty()) {
+        any_unannotated_ic = true;
+        break;
+      }
+    if (any_unannotated_ic) break;
+  }
+  model::Board enriched_storage;
+  const model::Board* det_board = &b;
+  if (any_unannotated_ic) {
+    std::vector<crules::PartMatch> pmatches;
+    enriched_storage = crules::enrich_board_pins(b, crules::builtin_part_library(), &pmatches);
+    int enriched_pins = 0;
+    for (const auto& pm : pmatches) enriched_pins += pm.pins_enriched;
+    if (enriched_pins > 0) {
+      std::printf("  part library: matched %zu footprint(s), enriched %d missing pin name(s)\n", pmatches.size(), enriched_pins);
+      det_board = &enriched_storage;
+    }
+  }
+  const auto det = crules::detect(*det_board, cat, override_path.empty() ? nullptr : &ov);
   if (!override_path.empty()) {
     std::printf("  component rules: %zu user override(s) from %s\n", det.override_entries.size(), override_path.c_str());
     for (const auto& u : det.override_unused) std::printf("  warning: override matched nothing: %s\n", u.c_str());
@@ -483,11 +507,11 @@ int apply_component_rules(const model::Board& b, const std::string& mode_s, cons
   for (const auto& in : det.instances) ++per_cat[cat.categories[static_cast<std::size_t>(in.category)].id];
   std::string s;
   for (const auto& [k, n] : per_cat) s += " " + k + "=" + std::to_string(n);
-  const auto aff = crules::placement_affinities(b, cat, det, mode);
+  const auto aff = crules::placement_affinities(*det_board, cat, det, mode);
   std::printf("  component rules (%s):%s; %zu proximity pseudo-net(s)\n", mode_s.c_str(), s.c_str(), aff.size());
   for (const auto& a : aff) eo.affinities.push_back({a.pad_a, a.pad_b, a.weight, a.name});
   if (edge_attraction) {
-    const auto pulls = crules::edge_attractions(b, cat, det, mode);
+    const auto pulls = crules::edge_attractions(*det_board, cat, det, mode);
     std::printf("  component rules: %zu connector edge pull candidate(s) (--edge-attraction)\n", pulls.size());
     for (const auto& e : pulls) eo.edge_pulls.push_back({e.footprint, e.body, e.weight, e.name});
   }

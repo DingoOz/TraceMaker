@@ -189,4 +189,12 @@ TEST_CASE("Deterministic part matching, pin enrichment, and rotated keep-out tra
   const model::Board enriched2 = enrich_board_pins(b, lib, &matches2);
   const std::string j2 = part_matches_json(enriched2, lib, matches2, generate_part_keepouts(enriched2, lib)).dump();
   CHECK(j1 == j2);
+
+  // Pad-safety guard: if an electrical pad on F.Cu falls inside the keep-out polygon (e.g. shifted custom footprint),
+  // F.Cu is skipped while the other 3 pad-free copper layers still enforce the keep-out!
+  model::Board b_pad_in_ko = enriched;
+  add_pad(b_pad_in_ko, u_rf, "99", Point{mm_to_nm(80), mm_to_nm(50)}, 2);  // inside rotated keep-out on F.Cu only
+  const auto safe_kos = generate_part_keepouts(b_pad_in_ko, lib);
+  REQUIRE(safe_kos.size() == 1);
+  CHECK(safe_kos[0].zone.layers.size() == 3);  // F.Cu skipped, In1.Cu/In2.Cu/B.Cu kept!
 }
