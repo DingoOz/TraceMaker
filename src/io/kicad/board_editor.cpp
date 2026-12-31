@@ -118,15 +118,38 @@ void BoardEditor::set_pad_net(std::size_t index, model::NetId net) {
   }
 }
 
+namespace {
+
+// Updates a footprint's placement in place, preserving KiCad <= 10's (at X Y [ANGLE]) or
+// KiCad 11's (transform (translate X Y) (rotate ANGLE) (scale SX SY)).
+void set_footprint_pose(sexpr::Document& doc, sexpr::NodeId fp_node, std::int64_t board_version, model::Point pos, double angle) {
+  const std::string a = format_angle(angle);
+  if (const sexpr::NodeId at = doc.find(fp_node, "at"); at != kNoNode) {
+    doc.replace(at, "(at " + format_mm(pos.x) + " " + format_mm(pos.y) + (a == "0" ? "" : " " + a) + ")");
+    return;
+  }
+  if (const sexpr::NodeId tr = doc.find(fp_node, "transform"); tr != kNoNode) {
+    const std::string t_text = "(translate " + format_mm(pos.x) + " " + format_mm(pos.y) + ")";
+    if (const sexpr::NodeId t = doc.find(tr, "translate"); t != kNoNode) doc.replace(t, t_text);
+    else doc.append_child(tr, t_text);
+    if (const sexpr::NodeId r = doc.find(tr, "rotate"); r != kNoNode) doc.replace(r, "(rotate " + a + ")");
+    else if (a != "0") doc.append_child(tr, "(rotate " + a + ")");
+    return;
+  }
+  if (board_version >= 20261031) {
+    doc.append_child(fp_node, "(transform\n\t(translate " + format_mm(pos.x) + " " + format_mm(pos.y) + ")\n\t(rotate " + a + ")\n\t(scale 1 1)\n)");
+  } else {
+    doc.append_child(fp_node, "(at " + format_mm(pos.x) + " " + format_mm(pos.y) + (a == "0" ? "" : " " + a) + ")");
+  }
+}
+
+}  // namespace
+
 void BoardEditor::move_footprint(std::size_t index, model::Point pos, double angle) {
   auto& doc = lb_.doc;
   const auto& fp = lb_.board.footprints.at(index);
   const double delta = angle - fp.angle;
-  const std::string a = format_angle(angle);
-  const sexpr::NodeId at = doc.find(fp.node, "at");
-  std::string at_text = "(at " + format_mm(pos.x) + " " + format_mm(pos.y) + (a == "0" ? "" : " " + a) + ")";
-  if (at != kNoNode) doc.replace(at, at_text);
-  else doc.append_child(fp.node, at_text);
+  set_footprint_pose(doc, fp.node, lb_.board.version, pos, angle);
 
   // KiCad stores the outline points of a footprint's own zones (keepouts) in board coordinates, not in the
   // footprint frame: move them by the same rigid motion, p' = pos + R(delta)·(p − pos0) (D202).
@@ -322,6 +345,14 @@ bool flip_supported(const LoadedBoard& lb, std::size_t index, std::string* why) 
     if (!doc.is_list(c)) continue;
     const std::string_view h = doc.head(c);
     if (h == "layer" || h == "at" || inert_child(h)) continue;
+    if (h == "transform") {
+      if (const NodeId sc = doc.find(c, "scale"); sc != kNoNode) {
+        const double sx = doc.number_at(sc, 1).value_or(1.0);
+        const double sy = doc.number_at(sc, 2).value_or(1.0);
+        if (std::fabs(sx - 1.0) > 1e-6 || std::fabs(sy - 1.0) > 1e-6) return no("footprint with non-unit scale");
+      }
+      continue;
+    }
     if (h == "pad") {
       if (doc.find(c, "padstack") != kNoNode) return no("pad with a padstack");
       if (doc.find(c, "zone_layer_connections") != kNoNode) return no("pad with zone layer connections");
@@ -346,11 +377,7 @@ void BoardEditor::flip_footprint(std::size_t index, model::Point pos, double ang
   const auto& fp = lb_.board.footprints.at(index);
   const double delta = angle + fp.angle;  // the flip alone gives −angle0; then rotate by delta
   Flipper fl{lb_.board, doc};
-  const std::string a = format_angle(angle);
-  const NodeId at = doc.find(fp.node, "at");
-  std::string at_text = "(at " + format_mm(pos.x) + " " + format_mm(pos.y) + (a == "0" ? "" : " " + a) + ")";
-  if (at != kNoNode) doc.replace(at, at_text);
-  else doc.append_child(fp.node, at_text);
+  set_footprint_pose(doc, fp.node, lb_.board.version, pos, angle);
   for (NodeId c : doc.children(fp.node)) {
     if (!doc.is_list(c)) continue;
     const std::string_view h = doc.head(c);

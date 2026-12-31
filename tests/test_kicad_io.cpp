@@ -513,3 +513,115 @@ TEST_CASE("generated ids do not repeat the ids of a board written with the same 
   tmk::io::BoardEditor ed3(lb3, 1);
   CHECK(lb.doc.write().find(ed3.next_uuid()) != std::string::npos);
 }
+
+TEST_CASE("KiCad 11 footprint (transform ...) is read, moved, and flipped losslessly", "[kicad][io][editor]") {
+  const std::string text =
+      "(kicad_pcb\n"
+      "\t(version 20261031)\n"
+      "\t(generator \"pcbnew\")\n"
+      "\t(generator_version \"11.0\")\n"
+      "\t(layers\n"
+      "\t\t(0 \"F.Cu\" signal)\n"
+      "\t\t(2 \"B.Cu\" signal)\n"
+      "\t\t(25 \"Edge.Cuts\" user)\n"
+      "\t)\n"
+      "\t(net 0 \"\")\n"
+      "\t(net 1 \"SIG\")\n"
+      "\t(footprint \"Resistor_SMD:R_0603\"\n"
+      "\t\t(layer \"F.Cu\")\n"
+      "\t\t(transform\n"
+      "\t\t\t(translate 10 20)\n"
+      "\t\t\t(rotate 90)\n"
+      "\t\t\t(scale 1 1)\n"
+      "\t\t)\n"
+      "\t\t(property \"Reference\" \"R1\" (at 0 -1.5 90) (layer \"F.SilkS\")\n"
+      "\t\t\t(effects (font (size 1 1) (thickness 0.15))))\n"
+      "\t\t(fp_line (start -1 2) (end 1 2) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))\n"
+      "\t\t(pad \"1\" smd rect (at -0.8 0 90) (size 0.8 0.9) (layers \"F.Cu\" \"F.Mask\") (net \"SIG\"))\n"
+      "\t\t(zone (layer \"F.Cu\") (hatch edge 0.5)\n"
+      "\t\t\t(keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))\n"
+      "\t\t\t(polygon (pts (xy 10 19) (xy 11 19) (xy 11 20))))\n"
+      "\t)\n"
+      ")\n";
+
+  // 1. Read + lossless round-trip.
+  auto lb = board_from_text(text);
+  CHECK(lb.doc.write() == text);
+  CHECK(lb.board.warnings.empty());
+  REQUIRE(lb.board.footprints.size() == 1);
+  CHECK(lb.board.footprints[0].pos == tmk::model::Point{10'000'000, 20'000'000});
+  CHECK(angle_diff(lb.board.footprints[0].angle, 90.0) < 1e-6);
+  REQUIRE(lb.board.pads.size() == 1);
+  // Local (-0.8, 0) rotated 90 deg CCW in KiCad y-down -> (0, +0.8), so board pos is (10, 20.8).
+  CHECK(lb.board.pads[0].pos == tmk::model::Point{10'000'000, 20'800'000});
+
+  // 2. Move + rotate: updates (translate ...) and (rotate ...) in-place, preserves (scale 1 1), adds no (at ...).
+  {
+    auto lm = board_from_text(text);
+    tmk::io::BoardEditor(lm).move_footprint(0, {30'000'000, 40'000'000}, 180.0);
+    const std::string out = lm.doc.write();
+    CHECK(has(out, "(translate 30 40)"));
+    CHECK(has(out, "(rotate 180)"));
+    CHECK(has(out, "(scale 1 1)"));
+    CHECK(out.find("\t\t(at ") == std::string::npos);
+    const auto moved = tmk::io::read_board(lm.doc);
+    CHECK(moved.footprints[0].pos == tmk::model::Point{30'000'000, 40'000'000});
+    CHECK(angle_diff(moved.footprints[0].angle, 180.0) < 1e-6);
+    // Local (-0.8, 0) rotated 180 deg -> (+0.8, 0), so board pos is (30.8, 40).
+    CHECK(moved.pads[0].pos == tmk::model::Point{30'800'000, 40'000'000});
+  }
+
+  // 3. Flip: supported on unit scale (for flippable footprints without child zones), updates (transform ...) in-place.
+  const std::string flip_text =
+      "(kicad_pcb\n"
+      "\t(version 20261031)\n"
+      "\t(generator \"pcbnew\")\n"
+      "\t(generator_version \"11.0\")\n"
+      "\t(layers\n"
+      "\t\t(0 \"F.Cu\" signal)\n"
+      "\t\t(2 \"B.Cu\" signal)\n"
+      "\t\t(25 \"Edge.Cuts\" user)\n"
+      "\t)\n"
+      "\t(net 0 \"\")\n"
+      "\t(net 1 \"SIG\")\n"
+      "\t(footprint \"Resistor_SMD:R_0603\"\n"
+      "\t\t(layer \"F.Cu\")\n"
+      "\t\t(transform\n"
+      "\t\t\t(translate 10 20)\n"
+      "\t\t\t(rotate 90)\n"
+      "\t\t\t(scale 1 1)\n"
+      "\t\t)\n"
+      "\t\t(property \"Reference\" \"R1\" (at 0 -1.5 90) (layer \"F.SilkS\")\n"
+      "\t\t\t(effects (font (size 1 1) (thickness 0.15))))\n"
+      "\t\t(fp_line (start -1 2) (end 1 2) (stroke (width 0.12) (type solid)) (layer \"F.SilkS\"))\n"
+      "\t\t(pad \"1\" smd rect (at -0.8 0 90) (size 0.8 0.9) (layers \"F.Cu\" \"F.Mask\") (net \"SIG\"))\n"
+      "\t)\n"
+      ")\n";
+  {
+    auto lf = board_from_text(flip_text);
+    std::string why;
+    REQUIRE(tmk::io::flip_supported(lf, 0, &why));
+    tmk::io::BoardEditor(lf).flip_footprint(0, {10'000'000, 20'000'000}, 270.0);
+    const std::string out = lf.doc.write();
+    CHECK(has(out, "(layer \"B.Cu\")"));
+    CHECK(has(out, "(translate 10 20)"));
+    CHECK(has(out, "(rotate 270)"));
+    CHECK(has(out, "(scale 1 1)"));
+    CHECK(has(out, "(fp_line (start -1 -2) (end 1 -2)"));
+    const auto flipped = tmk::io::read_board(lf.doc);
+    CHECK(flipped.footprints[0].back);
+    CHECK(flipped.footprints[0].pos == tmk::model::Point{10'000'000, 20'000'000});
+    CHECK(angle_diff(flipped.footprints[0].angle, 270.0) < 1e-6);
+  }
+
+  // 4. Non-unit scale emits a reader warning and is declined by flip_supported.
+  {
+    std::string scaled = flip_text;
+    scaled.replace(scaled.find("(scale 1 1)"), 11, "(scale 2 1)");
+    auto ls = board_from_text(scaled);
+    CHECK(!ls.board.warnings.empty());
+    std::string why;
+    CHECK(!tmk::io::flip_supported(ls, 0, &why));
+    CHECK(has(why, "scale"));
+  }
+}

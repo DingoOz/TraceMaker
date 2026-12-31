@@ -267,9 +267,22 @@ class Reader {
       const std::string ln = d_.str_at(l, 1);
       fp.back = ln == "B.Cu" || (b_.copper_count() > 1 && b_.copper_index(ln) == b_.copper_count() - 1);
     }
+    // KiCad <= 10 writes (at X Y [ANGLE]); KiCad 11 (format >= 20261031) writes
+    // (transform (translate X Y) (rotate ANGLE) (scale SX SY)).
     if (NodeId a = d_.find(f, "at"); a != kNoNode) {
       fp.pos = xy(a);
       fp.angle = d_.number_at(a, 3).value_or(0.0);
+    } else if (NodeId tr = d_.find(f, "transform"); tr != kNoNode) {
+      if (NodeId t = d_.find(tr, "translate"); t != kNoNode) fp.pos = xy(t);
+      if (NodeId r = d_.find(tr, "rotate"); r != kNoNode) fp.angle = d_.number_at(r, 1).value_or(0.0);
+      if (NodeId sc = d_.find(tr, "scale"); sc != kNoNode) {
+        const double sx = d_.number_at(sc, 1).value_or(1.0);
+        const double sy = d_.number_at(sc, 2).value_or(1.0);
+        if (std::fabs(sx - 1.0) > 1e-6 || std::fabs(sy - 1.0) > 1e-6) {
+          b_.warnings.push_back("footprint " + fp.lib_id + ": non-unit transform scale (" + std::to_string(sx) + ", " +
+                                std::to_string(sy) + ") is not supported");
+        }
+      }
     }
     if (NodeId u = d_.find(f, "uuid"); u != kNoNode) fp.uuid = d_.str_at(u, 1);
     if (NodeId c = d_.find(f, "clearance"); c != kNoNode) fp.clearance = d_.nm_at(c, 1).value_or(-1);

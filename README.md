@@ -17,7 +17,7 @@ reference (command line, C++ API) and the design documents.
 
 ## In one minute
 
-- **What it does:** routes unrouted connections on KiCad 9 and 10 boards, and can place components first.
+- **What it does:** routes unrouted connections on KiCad 9, 10, and 11 boards (verified against KiCad 10.0.9 and 11.0.0-rc1), and can place components first.
 - **How it is judged:** by KiCad's own design-rule check (`kicad-cli pcb drc`), not by its own opinion.
 - **What it never does:** touch anything it did not create. The rest of your file round-trips byte for byte.
 - **What it runs on:** Linux, C++20. A CUDA 12.x GPU speeds it up; it works without one. A macOS build with a
@@ -100,7 +100,7 @@ Full detail: [design and results report](report/report.pdf) ·
 Step by step for Linux, macOS and Windows (WSL2): [the quick start in the docs](https://dingooz.github.io/TraceMaker/dev/quick-start/).
 
 **0. Or skip the build (Linux x86_64).** A tagged release carries `tracemaker-VERSION-linux-x86_64.tar.gz` (the programs, the live viewer, an example board, the agent skills; start with its
-`INSTALL.txt`) and `tracemaker-VERSION-pcm-linux-x86_64.zip` (the KiCad 10 plugin with the router inside: Plugin and Content Manager > Install from File...). They need no compiler, no CUDA
+`INSTALL.txt`) and `tracemaker-VERSION-pcm-linux-x86_64.zip` (the KiCad 10/11 IPC plugin with the router inside: Plugin and Content Manager > Install from File...). They need no compiler, no CUDA
 and no library beyond glibc 2.38 or newer: tried on Ubuntu 24.04, Debian 13 and current Fedora; Debian 12 (glibc 2.36) fails, and Ubuntu 22.04 (2.35) is older still. CI builds and tests them (the `Release files` workflow
 installs them in a clean container and routes the example board) and attaches them when a version tag is pushed; 0.10.0 is the first release that carries them.
 To make them yourself: `python3 scripts/make_release.py --build-viewer`. No macOS build yet.
@@ -157,7 +157,7 @@ No KiCad installed? `scripts/kicad-cli` runs it from the `kicad/kicad:10.0.6` Do
 | Linux, built from source | `cmake --preset release` or `cpu-only` | Ubuntu 26.04 only (development machine and CI); other distributions untested |
 | macOS 15 or 26, Apple silicon | `cmake --preset macos-metal` or `macos-cpu` | by a contributor, not in CI: [Chris Hemingway](https://github.com/cHemingway), Apple M2 with macOS 15, every test passes and the `quick` tier matches Linux board for board ([doc 07 §8.2](docs/07-gpu.md)) |
 | Windows 10/11 | the Linux release inside WSL2 | **untested** |
-| KiCad plugin | release `pcm` zip, KiCad 10 | Linux only; KiCad for Windows or macOS cannot use it |
+| KiCad plugin | release `pcm` zip, KiCad 10 & 11 (IPC API) | Linux only; verified against KiCad 10.0.9 and 11.0.0-rc1 (`kicad-python` IPC); KiCad for Windows or macOS cannot use it |
 
 If you try an untested platform, please [open an issue](https://github.com/DingoOz/TraceMaker/issues) with what
 happened, whether it worked or not.
@@ -299,7 +299,7 @@ down beside the board and reported.
 <details>
 <summary><b>KiCad plugin</b></summary>
 
-`kicad_plugin/` is a KiCad 10 action plugin. It routes the open board and adds the result as **one commit**, so a
+`kicad_plugin/` is a KiCad 10/11 IPC action plugin. It routes the open board and adds the result as **one commit**, so a
 single Ctrl-Z removes it. It can also re-route existing copper, move footprints and refill zones.
 
 - Build the package: `python3 scripts/make_pcm_package.py`
